@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indic Transcription Services API</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Premium Dark Mode Palette */
+            --primary: #6366f1;       /* Indigo */
+            --primary-light: #818cf8;
+            --secondary: #ec4899;     /* Pink */
+            --accent: #06b6d4;        /* Cyan */
+            
+            --bg-body: #0f172a;       /* Slate 900 */
+            --bg-surface: #1e293b;    /* Slate 800 */
+            --bg-sidebar: #0b1120;    /* Darker Slate */
+            
+            /* Text Colors - Enforcing White/Bright */
+            --text-main: #ffffff;     /* Pure White */
+            --text-muted: #e2e8f0;    /* Off-white / Slate 200 */
+            --border: #334155;        /* Slate 700 */
+            
+            /* Badges */
+            --get-bg: rgba(59, 130, 246, 0.2); --get-text: #60a5fa; --get-border: #3b82f6;
+            --post-bg: rgba(34, 197, 94, 0.2); --post-text: #4ade80; --post-border: #22c55e;
+            
+            /* Code / Dark Mode */
+            --code-bg: #020617;       /* Slate 950 */
+            --code-text: #f8fafc;
+            --json-key: #7dd3fc;      /* Light Blue */
+            --json-string: #a7f3d0;   /* Light Green */
+            --json-number: #fbcfe8;   /* Light Pink */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow-y: auto;
+            padding: 2rem 1.5rem;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.5);
+        }
+
+        .sidebar-brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin: 1.5rem 0 0.75rem 0;
+            opacity: 0.7;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar a:hover {
+            background-color: var(--bg-surface);
+            color: var(--primary-light);
+            transform: translateX(3px);
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            margin-left: 280px;
+            padding: 3rem 4rem;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        /* --- Hero Header --- */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: #ffffff;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -50%; right: -10%;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; color: #ffffff; }
+        .hero p { font-size: 1.1rem; opacity: 0.95; max-width: 600px; color: #ffffff; }
+
+        h2 { font-size: 1.8rem; margin: 3rem 0 1.5rem 0; color: var(--text-main); border-bottom: 2px solid var(--border); padding-bottom: 0.5rem;}
+        h3 { font-size: 1.3rem; margin: 2rem 0 1rem 0; color: var(--text-main); }
+        p { margin-bottom: 1rem; color: var(--text-muted); }
+
+        /* --- Cards & Workflow --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.4);
+            border-color: var(--primary-light);
+        }
+
+        .card h4 { color: var(--primary-light); font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .card p { margin: 0; font-size: 0.95rem; color: var(--text-muted); }
+
+        /* --- API Endpoints --- */
+        .endpoint-block {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1.25rem 1.5rem;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .method-badge {
+            font-family: 'Fira Code', monospace;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .post { background: var(--post-bg); color: var(--post-text); border: 1px solid var(--post-border); }
+        .get { background: var(--get-bg); color: var(--get-text); border: 1px solid var(--get-border); }
+        
+        .endpoint-url {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .endpoint-body { padding: 1.5rem; }
+        
+        /* --- Code Blocks --- */
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 1.5rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+        }
+
+        /* Fake syntax highlighting for JSON */
+        .key { color: var(--json-key); }
+        .str { color: var(--json-string); }
+        .num { color: var(--json-number); }
+        .bool { color: #fde047; }
+        .comment { color: #94a3b8; font-style: italic; }
+
+        /* --- Callouts --- */
+        .callout {
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            display: flex;
+            gap: 15px;
+            background: rgba(234, 179, 8, 0.1);
+            border-left: 5px solid #eab308;
+            color: #fef08a;
+        }
+
+        .callout-icon { font-size: 1.5rem; }
+
+        /* --- Responsive --- */
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .sidebar {
+                width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--border); padding: 1rem;
+            }
+            .main-content { margin-left: 0; padding: 2rem; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+            Indic API
+        </div>
+
+        <h3>Overview</h3>
+        <a href="#architecture">Architecture & Workflow</a>
+        <a href="#env-vars">Environment Setup</a>
+        
+        <h3>API Endpoints</h3>
+        <a href="#api-transcribe">Create Job</a>
+        <a href="#api-resume">Resume Job</a>
+        <a href="#api-cancel">Cancel Job</a>
+        <a href="#api-status">Job Status</a>
+        <a href="#api-jobs">List All Jobs</a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        
+        <div class="hero">
+            <h1>Indic Transcription Services API</h1>
+            <p>High-performance, asynchronous audio/video transcription powered by Nvidia's <strong>IndicConformer</strong> ASR models, Flask, and Python Multiprocessing.</p>
+        </div>
+
+        <!-- Architecture Section -->
+        <h2 id="architecture">⚙️ System Architecture & Workflow</h2>
+        <p>This API is optimized to process regional Indian languages (Hindi, Kannada, Tamil, Telugu) by leveraging large-scale GPU inference. Here is how <code>app.py</code> and <code>utils.py</code> collaborate:</p>
+        
+        <div class="grid">
+            <div class="card">
+                <h4>1. Dynamic Language Loading</h4>
+                <p>The worker pool intelligently loads the <code>EncDecCTCModel</code> based on the requested language (hi, kn, ta, te). VRAM is flushed via <code>torch.cuda.empty_cache()</code> when switching models to prevent OOM errors.</p>
+            </div>
+            <div class="card">
+                <h4>2. Audio Preprocessing</h4>
+                <p>Before AI inferencing, FFmpeg strips video streams and resamples audio to strict NeMo requirements: <b>16kHz, 16-bit Mono WAV</b>.</p>
+            </div>
+            <div class="card">
+                <h4>3. 15-Second Chunking</h4>
+                <p><code>pydub</code> slices audio into precise <b>15-second chunks</b>. The worker checks a shared memory list for cancel signals <i>before</i> processing every chunk, ensuring instantaneous job halting.</p>
+            </div>
+            <div class="card">
+                <h4>4. Robust SQLite DB</h4>
+                <p>Job status and outputs are recorded into <code>transcriptions.db</code> using WAL mode, enabling concurrent reads/writes without database locking.</p>
+            </div>
+        </div>
+
+        <div class="callout">
+            <div class="callout-icon">💡</div>
+            <div>
+                <strong>Smart Resume Technology:</strong><br>
+                The <code>transcriptions</code> table enforces a <code>UNIQUE(job_id, channel, filename, date)</code> constraint. When a job is resumed, the API filters the filesystem against the DB, skips finished files, and accurately recalculates progress metrics.
+            </div>
+        </div>
+
+        <!-- Env Variables Section -->
+        <h2 id="env-vars">🔧 Environment Setup</h2>
+        <p>Ensure these environment variables are set before starting the Flask server (Port 5003).</p>
+        <pre><code><span class="comment"># Path to the raw media files</span>
+INPUT_RECORDINGS_PATH=<span class="str">"/run/user/1000/gvfs/.../disk1-recordings"</span>
+
+<span class="comment"># Output directory for chunks and text files</span>
+TRANSCRIPTION_BASE_PATH=<span class="str">"./transcription_data"</span>
+
+<span class="comment"># SQLite Database path</span>
+TRANSCRIPTION_DB_PATH=<span class="str">"./transcriptions.db"</span></code></pre>
+
+        <hr style="border: 0; border-bottom: 1px solid var(--border); margin: 3rem 0;">
+
+        <!-- API REFERENCE -->
+        <h2>🔌 API Reference</h2>
+
+        <!-- POST /transcribe -->
+        <div class="endpoint-block" id="api-transcribe">
+            <div class="endpoint-header">
+                <span class="method-badge post">POST</span>
+                <span class="endpoint-url">/transcribe</span>
+            </div>
+            <div class="endpoint-body">
+                <p>Initiates a new transcription job for Indic languages.</p>
+                
+                <h3>Request Body</h3>
+                <pre><code>{
+    <span class="key">"channel"</span>: <span class="str">"NewsChannel_HI"</span>,    <span class="comment">// String OR Array ["Chan1", "Chan2"]</span>
+    <span class="key">"dates"</span>: [<span class="str">"2024-01-15"</span>],        <span class="comment">// (Optional) Scans all dates if omitted</span>
+    <span class="key">"times"</span>: [<span class="str">"09"</span>, <span class="str">"10"</span>],          <span class="comment">// (Optional) File prefixes like "09_"</span>
+    <span class="key">"language"</span>: <span class="str">"hindi"</span>             <span class="comment">// Accepts: hindi, kannada, tamil, telugu</span>
+}</code></pre>
+                
+                <h3>Response <span style="color:var(--post-text); font-size:0.9rem; margin-left:10px;">202 Accepted</span></h3>
+                <pre><code>{
+    <span class="key">"job_id"</span>: <span class="str">"c13d8-uuid-..."</span>,
+    <span class="key">"status"</span>: <span class="str">"accepted"</span>,
+    <span class="key">"total_files"</span>: <span class="num">120</span>
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- POST /resume -->
+        <div class="endpoint-block" id="api-resume">
+            <div class="endpoint-header">
+                <span class="method-badge post">POST</span>
+                <span class="endpoint-url">/resume/&lt;job_id&gt;</span>
+            </div>
+            <div class="endpoint-body">
+                <p>Resumes a cancelled/interrupted job. The system skips files completed prior to cancellation and restarts workers for the remaining files.</p>
+                
+                <h3>Request Body</h3>
+                <p><em>Provide the exact same payload used in the original <code>/transcribe</code> request.</em></p>
+
+                <h3>Response <span style="color:var(--post-text); font-size:0.9rem; margin-left:10px;">202 Accepted</span></h3>
+                <pre><code>{
+    <span class="key">"job_id"</span>: <span class="str">"c13d8-uuid-..."</span>,
+    <span class="key">"status"</span>: <span class="str">"accepted"</span>,
+    <span class="key">"already_done"</span>: <span class="num">40</span>,
+    <span class="key">"remaining_files"</span>: <span class="num">80</span>,
+    <span class="key">"total_files"</span>: <span class="num">120</span>,
+    <span class="key">"message"</span>: <span class="str">"Resuming 80 remaining files (skipped 40 already done)."</span>
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- POST /cancel -->
+        <div class="endpoint-block" id="api-cancel">
+            <div class="endpoint-header">
+                <span class="method-badge post">POST</span>
+                <span class="endpoint-url">/cancel/&lt;job_id&gt;</span>
+            </div>
+            <div class="endpoint-body">
+                <p>Triggers a hard-stop via multiprocessing shared memory. Workers abort the current 15s chunk, delete temporary data, and the pool restarts to flush GPU VRAM.</p>
+                
+                <h3>Response <span style="color:var(--get-text); font-size:0.9rem; margin-left:10px;">200 OK</span></h3>
+                <pre><code>{
+    <span class="key">"message"</span>: <span class="str">"Job c13d8-uuid-... cancelled. Workers restarted."</span>
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- GET /status -->
+        <div class="endpoint-block" id="api-status">
+            <div class="endpoint-header">
+                <span class="method-badge get">GET</span>
+                <span class="endpoint-url">/status/&lt;job_id&gt;?page=1&page_size=100</span>
+            </div>
+            <div class="endpoint-body">
+                <p>Retrieves job metadata and paginated JSON results of all completed transcriptions.</p>
+                
+                <h3>Response <span style="color:var(--get-text); font-size:0.9rem; margin-left:10px;">200 OK</span></h3>
+                <pre><code>{
+    <span class="key">"job_id"</span>: <span class="str">"c13d8-uuid-..."</span>,
+    <span class="key">"status"</span>: <span class="str">"processing"</span>,
+    <span class="key">"language"</span>: <span class="str">"hindi"</span>,
+    <span class="key">"total_files"</span>: <span class="num">120</span>,
+    <span class="key">"completed_files"</span>: <span class="num">40</span>,
+    <span class="key">"transcriptions"</span>: {
+        <span class="key">"total_records"</span>: <span class="num">40</span>,
+        <span class="key">"page"</span>: <span class="num">1</span>,
+        <span class="key">"page_size"</span>: <span class="num">100</span>,
+        <span class="key">"records"</span>: [
+            {
+                <span class="key">"channel"</span>: <span class="str">"NewsChannel_HI"</span>,
+                <span class="key">"filename"</span>: <span class="str">"09_15_30.mp4"</span>,
+                <span class="key">"file_status"</span>: <span class="str">"success"</span>,
+                <span class="key">"content"</span>: [
+                    { <span class="key">"start"</span>: <span class="num">0.0</span>, <span class="key">"end"</span>: <span class="num">15.0</span>, <span class="key">"text"</span>: <span class="str">"नमस्ते दुनिया"</span> }
+                ]
+            }
+        ]
+    }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- GET /jobs -->
+        <div class="endpoint-block" id="api-jobs">
+            <div class="endpoint-header">
+                <span class="method-badge get">GET</span>
+                <span class="endpoint-url">/jobs</span>
+            </div>
+            <div class="endpoint-body">
+                <p>Returns a lightweight array of all historical jobs and their overarching progress. Does not return heavy text array content.</p>
+                
+                <h3>Response <span style="color:var(--get-text); font-size:0.9rem; margin-left:10px;">200 OK</span></h3>
+                <pre><code>[
+    {
+        <span class="key">"job_id"</span>: <span class="str">"c13d8-uuid-..."</span>,
+        <span class="key">"status"</span>: <span class="str">"completed"</span>,
+        <span class="key">"language"</span>: <span class="str">"hindi"</span>,
+        <span class="key">"total_files"</span>: <span class="num">120</span>,
+        <span class="key">"completed_files"</span>: <span class="num">120</span>,
+        <span class="key">"created_at"</span>: <span class="str">"2024-10-25T12:00:00.000"</span>
+    }
+]</code></pre>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Smooth Scrolling Script -->
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
