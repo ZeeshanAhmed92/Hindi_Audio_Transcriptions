@@ -10,6 +10,38 @@ VIDEO_EXTS = (".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv", ".m4v", ".mpeg", "
 AUDIO_EXTS = (".wav", ".mp3", ".aac", ".ogg", ".flac", ".wma", ".m4a")
 VALID_EXTS = VIDEO_EXTS + AUDIO_EXTS
 
+
+def _longest_suffix_prefix_word_overlap(prev_text: str, curr_text: str) -> int:
+    """How many leading words of curr_text match the trailing words of prev_text."""
+    prev_w = prev_text.split()
+    curr_w = curr_text.split()
+    max_n = min(len(prev_w), len(curr_w))
+    for n in range(max_n, 0, -1):
+        if prev_w[-n:] == curr_w[:n]:
+            return n
+    return 0
+
+
+def _merge_chunk_text(accumulated: str, curr_raw: str) -> tuple[str, str]:
+    """
+    Returns (new_accumulated, incremental_text) where incremental is the part of
+    curr_raw that does not repeat the overlap already present at the end of accumulated.
+    """
+    curr = curr_raw.strip()
+    if not accumulated:
+        return curr, curr
+    if not curr:
+        return accumulated, ""
+    n = _longest_suffix_prefix_word_overlap(accumulated, curr)
+    curr_w = curr.split()
+    incremental_w = curr_w[n:]
+    incremental = " ".join(incremental_w).strip()
+    if not incremental:
+        return accumulated, ""
+    sep = "" if accumulated[-1:] in " \n\t" else " "
+    return accumulated + sep + incremental, incremental
+
+
 def preprocess_file(input_path: str, out_dir: str) -> Optional[str]:
     os.makedirs(out_dir, exist_ok=True)
     base_name = os.path.splitext(os.path.basename(input_path))[0]
@@ -33,21 +65,26 @@ def chunk_and_transcribe_batched(
     language_id: str, 
     job_id: str,
     cancelled_jobs: list, # Pass the shared cancel list here
-    chunk_sec: int = 15,
+    chunk_sec: int = 30,
+    overlap_sec: int = 5,
     out_dir: str = "chunks"
 ) -> List[Dict[str, Any]]:
     
     audio = AudioSegment.from_file(path)
     duration_ms = len(audio)
     chunk_ms = chunk_sec * 1000
-    
+    step_ms = max(chunk_ms - overlap_sec * 1000, 1)
+
     base_name = os.path.splitext(os.path.basename(path))[0]
     temp_chunk_dir = os.path.join(out_dir, base_name)
     os.makedirs(temp_chunk_dir, exist_ok=True)
 
-    segments = []
-    
-    for i, start_ms in enumerate(range(0, duration_ms, chunk_ms)):
+    segments: List[Dict[str, Any]] = []
+    accumulated_text = ""
+    start_ms = 0
+    i = 0
+
+    while start_ms < duration_ms:
         # --- CRITICAL: Check if job was cancelled during transcription ---
         if job_id in cancelled_jobs:
             print(f"🛑 Job {job_id} cancelled. Stopping transcription mid-file.")
@@ -63,17 +100,22 @@ def chunk_and_transcribe_batched(
             hypos = model.transcribe([chunk_path], language_id=language_id, return_hypotheses=True)
             if isinstance(hypos, tuple): hypos = hypos[0]
             
-            text = hypos[0].text if hasattr(hypos[0], 'text') else str(hypos[0])
+            raw = hypos[0].text if hasattr(hypos[0], 'text') else str(hypos[0])
+            raw = raw.strip()
+            accumulated_text, text_out = _merge_chunk_text(accumulated_text, raw)
             segments.append({
                 "start": start_ms / 1000.0,
                 "end": end_ms / 1000.0,
-                "text": text.strip()
+                "text": text_out
             })
         except Exception as e:
             print(f"Error in chunk {i}: {e}")
         
         if os.path.exists(chunk_path):
             os.remove(chunk_path)
+
+        start_ms += step_ms
+        i += 1
 
     return segments
 
