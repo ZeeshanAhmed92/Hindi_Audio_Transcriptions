@@ -15,8 +15,14 @@ from typing import Optional, Dict, Any, List
 import utils
 from utils import VALID_EXTS
 
+import db as dash_db
+import ingest
+from dashboard import bp as dashboard_bp
+
 # --- Config ---
-NUM_WORKERS = 5
+# Each worker that loads a model holds ~2 GB RAM (+VRAM); size the pool to
+# the machine. Continuous ingest only keeps INGEST_MAX_INFLIGHT (2) busy.
+NUM_WORKERS = int(os.environ.get("TRANSCRIPTION_WORKERS", "5"))
 MODEL_PATHS = {
     "hindi":   "./Models/indicconformer_stt_hi_hybrid_rnnt_large.nemo",
     "kannada": "./Models/indicconformer_stt_kn_hybrid_rnnt_large.nemo",
@@ -33,6 +39,7 @@ BASE_OUTPUT_PATH = os.environ.get("TRANSCRIPTION_BASE_PATH", "./transcription_da
 DB_PATH          = os.environ.get("TRANSCRIPTION_DB_PATH",   "./transcriptions.db")
 
 app = Flask(__name__)
+app.register_blueprint(dashboard_bp)
 
 # --- Global State ---
 worker_pool:          Optional[mp.Pool] = None
@@ -255,6 +262,23 @@ def worker_init(shared_list):
     print(f"[Worker {os.getpid()}] Ready.")
 
 
+def _ensure_model(target_lang):
+    """Dynamic model switching (shared by legacy jobs and slot ingest)."""
+    global asr_model, current_model_lang
+    if current_model_lang != target_lang:
+        print(f"[Worker {os.getpid()}] Loading {target_lang} model...")
+        if asr_model is not None:
+            # Rebind to None (not `del`): if the load below raises, the global
+            # must stay defined or every later task in this worker NameErrors.
+            asr_model = None
+            gc.collect()
+            torch.cuda.empty_cache()
+        current_model_lang = None   # only valid once the load succeeds
+        asr_model          = nemo_asr.models.EncDecCTCModel.restore_from(MODEL_PATHS[target_lang])
+        asr_model.eval()
+        current_model_lang = target_lang
+
+
 def run_task(task):
     global asr_model, current_model_lang, cancelled_jobs
 
@@ -265,16 +289,7 @@ def run_task(task):
         return {"status": "cancelled", "file": task['file'],
                 "channel": task['channel'], "date": task['date'], "segments": []}
 
-    # Dynamic model switching
-    if current_model_lang != target_lang:
-        print(f"[Worker {os.getpid()}] Loading {target_lang} model...")
-        if asr_model is not None:
-            del asr_model
-            gc.collect()
-            torch.cuda.empty_cache()
-        asr_model          = nemo_asr.models.EncDecCTCModel.restore_from(MODEL_PATHS[target_lang])
-        asr_model.eval()
-        current_model_lang = target_lang
+    _ensure_model(target_lang)
 
     try:
         audio_dir = os.path.join(BASE_OUTPUT_PATH, "audio",       task['channel'], task['date'])
@@ -306,6 +321,50 @@ def run_task(task):
         return {"status": "error", "file": task['file'],
                 "channel": task['channel'], "date": task['date'],
                 "segments": [], "message": traceback.format_exc()}
+    finally:
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+
+
+def run_slot_task(task):
+    """Continuous-ingest worker: transcribe one recorder slot's audio.
+
+    task = {slot_id, local_path, is_wav, language}. The .wav sidecar is
+    already 16 kHz mono so it skips preprocessing; a .ts goes through the
+    same ffmpeg path as legacy files.
+    """
+    global cancelled_jobs
+
+    slot_id     = task['slot_id']
+    target_lang = task['language']
+    local_path  = task['local_path']
+    wav_path    = None
+
+    try:
+        _ensure_model(target_lang)
+
+        if task.get('is_wav'):
+            wav = local_path
+        else:
+            wav = utils.preprocess_file(local_path, os.path.dirname(local_path))
+            wav_path = wav
+            if wav is None:
+                return {"slot_id": slot_id, "status": "error", "segments": [],
+                        "local_path": local_path,
+                        "message": "ffmpeg preprocessing failed"}
+
+        chunk_dir = os.path.join(BASE_OUTPUT_PATH, "ingest_chunks")
+        segments  = utils.chunk_and_transcribe_batched(
+            wav, asr_model, LANG_ID_MAP[target_lang],
+            f"slot-{slot_id}", cancelled_jobs, out_dir=chunk_dir
+        )
+        return {"slot_id": slot_id, "status": "success", "segments": segments,
+                "local_path": local_path, "wav_path": wav_path}
+
+    except Exception:
+        return {"slot_id": slot_id, "status": "error", "segments": [],
+                "local_path": local_path, "wav_path": wav_path,
+                "message": traceback.format_exc()}
     finally:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -590,7 +649,8 @@ def list_jobs():
 if __name__ == '__main__':
     mp.set_start_method('spawn', force=True)
 
-    init_db()   # creates DB + tables on first run
+    init_db()                     # legacy tables (jobs, transcriptions)
+    dash_db.init_dashboard_db()   # dashboard tables (channels, keywords, slots, alerts)
 
     manager             = mp.Manager()
     cancelled_jobs_list = manager.list()
@@ -600,4 +660,6 @@ if __name__ == '__main__':
         initargs    = (cancelled_jobs_list,)
     )
 
-    app.run(debug=False, host='0.0.0.0', port=5003)
+    ingest.start(worker_pool, run_slot_task)
+
+    app.run(debug=False, host='0.0.0.0', port=5003, threaded=True)

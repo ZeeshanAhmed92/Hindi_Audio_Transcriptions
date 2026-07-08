@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+{% block title %}Settings · Monitoring{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title">
+    <h1>Settings</h1>
+    <span class="count" id="settings-count"></span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="active" data-tab="channels">Channels</button>
+  <button data-tab="keywords">Keywords</button>
+</div>
+
+<!-- ============ Channels tab ============ -->
+<section id="tab-channels" class="card">
+  <div class="card-strip">
+    <span class="strip-title">CHANNELS</span>
+    <div class="strip-tools">
+      <span id="recorder-status" class="muted"></span>
+    </div>
+  </div>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th style="width:26%">Channel</th>
+        <th style="width:16%">Recorder State</th>
+        <th style="width:10%">WAV Feed</th>
+        <th style="width:18%">Language</th>
+        <th style="width:16%">Transcription</th>
+        <th>Source</th>
+      </tr>
+    </thead>
+    <tbody id="channels-body">
+      <tr><td colspan="6" class="tbl-empty">Loading…</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ Keywords tab ============ -->
+<section id="tab-keywords" class="hidden">
+  <div class="card" style="margin-bottom:14px; padding:16px;">
+    <div class="form-row">
+      <div class="form-field" style="flex:1; max-width:420px;">
+        <label>Keyword (English)</label>
+        <input class="input" id="kw-input" type="text" placeholder="e.g. election, protest, modi …">
+      </div>
+      <div class="form-field">
+        <label>Severity</label>
+        <select class="input" id="kw-severity">
+          <option value="high">High</option>
+          <option value="medium" selected>Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <button class="btn primary" id="kw-add">+ Add Keyword</button>
+      <span class="muted" id="kw-add-status"></span>
+    </div>
+    <div class="faint" style="margin-top:9px; font-size:11.5px;">
+      Keywords are transliterated automatically into Hindi, Kannada, Tamil and Telugu
+      (multiple spelling variants) and matched against all incoming transcripts.
+      Type initialisms in CAPITALS — e.g. <b>PM Modi</b>, <b>BJP</b>, <b>FIR</b> — so they are
+      spelled letter-by-letter (पीएम / पी एम). For unusual English spellings, write the word
+      as it sounds (scheme → <b>skeem</b>).
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-strip">
+      <span class="strip-title">KEYWORDS</span>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:22%">Keyword</th>
+          <th style="width:11%">Severity</th>
+          <th style="width:12%">Variants</th>
+          <th style="width:14%">Created</th>
+          <th style="width:12%">Enabled</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="keywords-body">
+        <tr><td colspan="6" class="tbl-empty">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

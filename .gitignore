@@ -4,3 +4,15 @@
 NeMo
 *.ts
 *.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.pyc
+.venv/
+transcription_data/
+Models/
+Logs/
+translit_service/.venv/
+*.log
+*.part
+nohup.out

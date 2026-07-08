@@ -1,0 +1,221 @@
+/* Preview panel: resolves playback through /api/dash/play/<segment_id>,
+   plays MP4 natively, HLS via hls.js, raw .ts via mpegts.js, and polls the
+   recorder's snapshot/preview builds when the MP4 isn't ready yet. */
+
+const Player = (() => {
+  let hls = null, mpegts = null, pollTimer = null;
+  let current = null;   // {segStart, segEnd, meta}
+
+  const $ = id => document.getElementById(id);
+
+  function destroyEngines() {
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+    if (hls) { hls.destroy(); hls = null; }
+    if (mpegts) { try { mpegts.destroy(); } catch (e) {} mpegts = null; }
+    const v = $("preview-video");
+    v.pause(); v.removeAttribute("src"); v.load();
+  }
+
+  function overlay(text) {
+    const o = $("preview-overlay");
+    if (text === null) { o.classList.add("hidden"); return; }
+    o.classList.remove("hidden");
+    $("preview-overlay-text").textContent = text;
+  }
+
+  function seekWhenReady(video, sec) {
+    const onMeta = () => {
+      try { video.currentTime = sec || 0; } catch (e) {}
+      video.play().catch(() => {});
+      video.removeEventListener("loadedmetadata", onMeta);
+    };
+    video.addEventListener("loadedmetadata", onMeta);
+  }
+
+  function playMp4(url, seek) {
+    const v = $("preview-video");
+    overlay(null);
+    v.src = url;
+    seekWhenReady(v, seek);
+  }
+
+  function playHls(url, seek) {
+    const v = $("preview-video");
+    overlay(null);
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ maxBufferLength: 30 });
+      hls.loadSource(url);
+      hls.attachMedia(v);
+      seekWhenReady(v, seek);
+    } else if (v.canPlayType("application/vnd.apple.mpegurl")) {
+      v.src = url;
+      seekWhenReady(v, seek);
+    } else {
+      overlay("HLS playback not supported in this browser");
+    }
+  }
+
+  function playTs(url, seek) {
+    const v = $("preview-video");
+    if (window.mpegts && window.mpegts.isSupported()) {
+      overlay(null);
+      mpegts = window.mpegts.createPlayer({ type: "mpegts", isLive: false, url });
+      mpegts.attachMediaElement(v);
+      mpegts.load();
+      seekWhenReady(v, seek);
+    } else {
+      overlay("This recording is still being prepared — try again shortly.");
+    }
+  }
+
+  function pollBuild(kind, key, seek, tsUrl) {
+    const url = kind === "snapshot"
+      ? `/api/dash/snapshot_status?key=${encodeURIComponent(key)}`
+      : `/api/dash/preview_status?token=${encodeURIComponent(key)}`;
+    let tries = 0;
+    const tick = async () => {
+      tries++;
+      try {
+        const st = await apiGet(url);
+        if (st.state === "ready" && st.url) { playMp4(st.url, seek); return; }
+        if (st.state === "error" || tries > 90) {
+          // Build failed — fall back to the raw .ts.
+          if (tsUrl) playTs(tsUrl, seek);
+          else overlay("Video preparation failed");
+          return;
+        }
+      } catch (e) { /* transient — keep polling */ }
+      pollTimer = setTimeout(tick, 2000);
+    };
+    overlay("Preparing seekable video…");
+    tick();
+  }
+
+  function metaItem(label, value, muted) {
+    return `<div class="meta-item">
+      <div class="meta-label">${esc(label)}</div>
+      <div class="meta-value ${muted ? "muted" : ""}">${value}</div>
+    </div>`;
+  }
+
+  function renderMeta(d, variants) {
+    const m = d.metadata || {};
+    const air = fmtAir(m.air_time);
+    const kws = (m.keywords || []);
+    const kwText = kws.length
+      ? kws.map(k => `${esc(k.keyword)}`).join(", ")
+      : "—";
+    const sev = kws.length
+      ? sevBadge(kws.reduce((a, k) => (SEV_ORDER[k.severity] > SEV_ORDER[a] ? k.severity : a), "low"))
+      : `<span class="muted">—</span>`;
+    $("preview-meta").innerHTML = [
+      metaItem("Channel", esc(m.channel || "—")),
+      metaItem("Language", esc((m.language || "—").replace(/^./, c => c.toUpperCase()))),
+      metaItem("Air Time", m.air_time ? `${air.dateStr} ${air.time12}` : "—"),
+      metaItem("Duration", esc(fmtDur(m.duration_sec))),
+      metaItem("Keyword", kwText === "—" ? `<span class="muted">—</span>` : kwText),
+      metaItem("Severity", sev),
+      metaItem("Capture", "Recording", true),
+      metaItem("Confidence", `<span class="muted">—</span>`, true),
+      metaItem("Source", m.source_url
+        ? `<a href="${esc(m.source_url)}" target="_blank" rel="noopener" style="font-size:11px;word-break:break-all;">${esc(m.source_ref || "recording")}</a>`
+        : esc(m.source_ref || "—"), true),
+    ].join("");
+
+    const hlVariants = variants && variants.length ? variants
+      : kws.map(k => k.matched_variant).filter(Boolean);
+    $("preview-transcript").innerHTML = highlight(m.text || "", hlVariants) || `<span class="muted">No transcript text</span>`;
+  }
+
+  function bindProgress() {
+    const v = $("preview-video");
+    v.ontimeupdate = () => {
+      if (!current) return;
+      const { segStart, segEnd } = current;
+      const span = Math.max(1, segEnd - segStart);
+      const pct = Math.min(100, Math.max(0, ((v.currentTime - segStart) / span) * 100));
+      $("preview-t-bar").style.width = `${pct}%`;
+    };
+  }
+
+  async function open(segmentId, opts = {}) {
+    destroyEngines();
+    $("preview-empty").classList.add("hidden");
+    $("preview-body").classList.remove("hidden");
+    if (opts.title) $("preview-title").textContent = opts.title;
+    overlay("Loading…");
+
+    let d;
+    try {
+      d = await apiGet(`/api/dash/play/${segmentId}`);
+    } catch (e) {
+      overlay(`Playback unavailable: ${e.message}`);
+      $("preview-meta").innerHTML = "";
+      $("preview-transcript").textContent = "";
+      return;
+    }
+
+    current = { segStart: d.seg_start || 0, segEnd: d.seg_end || 0, segmentId };
+    renderMeta(d, opts.variants);
+    bindProgress();
+
+    // Absolute segment air times on the range display.
+    const at = (d.metadata || {}).air_time || "";
+    const startHms = at.split(" ")[1] || secToHms(d.seg_start);
+    const endSecOfDay = (d.slot_seconds_of_day || 0) + (d.seg_end || 0);
+    $("preview-t-start").textContent = startHms;
+    $("preview-t-end").textContent = secToHms(endSecOfDay % 86400);
+    $("preview-t-bar").style.width = "0%";
+
+    $("preview-open-player").href = d.recorder_base || "#";
+
+    const exportBtn = $("preview-export");
+    exportBtn.disabled = false;
+    exportBtn.textContent = "⇩ Export";
+    exportBtn.onclick = () => exportClip(segmentId, exportBtn);
+
+    if (!d.video_url) {
+      overlay(d.reason || "No video available for this slot");
+      return;
+    }
+    const seek = d.seek_sec || 0;
+    if (d.video_type === "application/vnd.apple.mpegurl") {
+      playHls(d.video_url, seek);
+    } else if (d.video_type === "video/mp4") {
+      playMp4(d.video_url, seek);
+    } else if (d.snapshot_key) {
+      pollBuild("snapshot", d.snapshot_key, seek, d.video_url);
+    } else if (d.preview_token) {
+      pollBuild("preview", d.preview_token, seek, d.video_url);
+    } else {
+      playTs(d.video_url, seek);
+    }
+  }
+
+  async function exportClip(segmentId, btn) {
+    btn.disabled = true;
+    btn.textContent = "Exporting… 0%";
+    try {
+      let job = await apiPost("/api/dash/export_clip", { segment_id: segmentId });
+      const jid = job.job_id;
+      while (true) {
+        if (job.state === "done" && (job.download_url || job.url)) {
+          window.open(job.download_url || job.url, "_blank");
+          break;
+        }
+        if (job.state === "error") throw new Error(job.error || "export failed");
+        btn.textContent = `Exporting… ${Math.round((job.progress || 0) * 100)}%`;
+        await new Promise(r => setTimeout(r, 1500));
+        job = await apiGet(`/api/dash/export_status?job_id=${encodeURIComponent(jid)}`);
+      }
+      toast("Clip exported", "ok");
+    } catch (e) {
+      toast(`Export failed: ${e.message}`, "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "⇩ Export";
+    }
+  }
+
+  return { open };
+})();

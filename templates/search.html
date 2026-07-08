@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% block title %}Search · Monitoring{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title">
+    <h1>Search</h1>
+    <span class="count" id="search-count"></span>
+  </div>
+</div>
+
+<div id="filterbar"></div>
+
+<div class="split">
+  <div class="card split-main">
+    <div class="card-strip">
+      <span class="strip-title" id="strip-count">SEARCH RESULTS</span>
+      <div class="strip-tools">
+        <span id="variant-note" class="faint" style="max-width:520px; text-align:right;"></span>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:11%">Time</th>
+          <th>Result</th>
+          <th style="width:16%">Channel</th>
+          <th style="width:9%">Duration</th>
+          <th style="width:11%">Action</th>
+        </tr>
+      </thead>
+      <tbody id="search-body">
+        <tr><td colspan="5" class="tbl-empty">Type a keyword above to search all transcripts.
+          English queries are automatically transliterated into Hindi, Kannada, Tamil and Telugu.</td></tr>
+      </tbody>
+    </table>
+    <div class="tbl-foot">
+      <div class="pager" id="pager"></div>
+      <div class="tbl-foot-right">
+        <span>Rows per page:
+          <select id="page-size">
+            <option>10</option><option>25</option><option>50</option>
+          </select>
+        </span>
+        <span id="range-label"></span>
+      </div>
+    </div>
+  </div>
+
+  {% include "_preview.html" %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/hls.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/mpegts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+<script src="{{ url_for('static', filename='js/player.js') }}"></script>
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

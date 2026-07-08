@@ -1,0 +1,45 @@
+<div class="card split-side" id="preview-panel">
+  <div class="card-strip">
+    <span class="strip-title" id="preview-title">ALERT PREVIEW</span>
+    <div class="strip-tools">
+      <a id="preview-open-player" href="#" target="_blank" rel="noopener">Open in Player &#8599;</a>
+    </div>
+  </div>
+
+  <div id="preview-empty" class="preview-empty">
+    Select an alert to preview the broadcast segment here.
+  </div>
+
+  <div id="preview-body" class="hidden">
+    <div class="preview-video-wrap">
+      <video id="preview-video" controls playsinline></video>
+      <div class="preview-overlay hidden" id="preview-overlay">
+        <div class="spinner"></div>
+        <span id="preview-overlay-text">Preparing video…</span>
+      </div>
+    </div>
+
+    <div class="preview-timerange">
+      <span id="preview-t-start" class="mono">--:--:--</span>
+      <div class="bar"><div id="preview-t-bar"></div></div>
+      <span id="preview-t-end" class="mono">--:--:--</span>
+    </div>
+
+    <div class="meta-grid" id="preview-meta"></div>
+
+    <div class="preview-actions">
+      <button class="btn" disabled title="Coming soon">&#9986; Create Clip</button>
+      <button class="btn" id="preview-export">&#8681; Export</button>
+      <button class="btn" disabled title="Coming soon">+ Add to Story</button>
+      <button class="kebab" title="More">&#8943;</button>
+    </div>
+
+    <div class="preview-tabs">
+      <button class="active">Transcript</button>
+      <button disabled title="Not available">OCR Text</button>
+      <button disabled title="Not available">Audio Waveform</button>
+      <button disabled title="Not available">Notes</button>
+    </div>
+    <div class="preview-transcript" id="preview-transcript"></div>
+  </div>
+</div>

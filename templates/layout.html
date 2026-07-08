@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Monitoring{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dash.css') }}">
+</head>
+<body>
+  <nav class="topnav">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div class="brand-name">MediaPlanet<small>MONITORING</small></div>
+    </div>
+    <div class="nav-links">
+      <a class="disabled" title="Coming soon">Live Monitor</a>
+      <a href="/transcripts" class="{{ 'active' if active_page == 'transcripts' }}">Transcripts</a>
+      <a href="/search" class="{{ 'active' if active_page == 'search' }}">Search</a>
+      <a href="/alerts" class="{{ 'active' if active_page == 'alerts' }}">Alerts</a>
+      <a class="disabled" title="Coming soon">Reports</a>
+      <a class="disabled" title="Coming soon">Analytics</a>
+      <a href="/settings" class="{{ 'active' if active_page == 'settings' }}">Settings</a>
+    </div>
+    <div class="nav-right">
+      <div class="bell" id="nav-bell" title="Unread alerts">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="bell-badge hidden" id="bell-badge">0</span>
+      </div>
+      <div class="operator">
+        <div class="operator-avatar">O1</div>
+        <div>
+          <div class="operator-name">Operator 1</div>
+          <div class="operator-status">Online</div>
+        </div>
+        <span class="chev">&#9662;</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="toast-wrap"></div>
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

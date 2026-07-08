@@ -1,0 +1,8 @@
+# Install into translit_service/.venv (Python 3.10) — see setup.sh.
+# fairseq 0.12.2 is why this service has its own venv: it is incompatible
+# with the main app's torch 2.8 / NeMo stack.
+flask>=3.0
+torch==2.1.2
+numpy==1.23.5
+fairseq==0.12.2
+ai4bharat-transliteration==1.1.3

@@ -91,6 +91,10 @@ def chunk_and_transcribe_batched(
             return segments 
 
         end_ms = min(start_ms + chunk_ms, duration_ms)
+        if end_ms - start_ms < 500:
+            # A few-ms tail chunk crashes the acoustic model's conv padding
+            # and carries no usable speech — skip it.
+            break
         chunk = audio[start_ms:end_ms]
         chunk_path = os.path.join(temp_chunk_dir, f"chunk_{i:04d}.wav")
         chunk.export(chunk_path, format="wav")
