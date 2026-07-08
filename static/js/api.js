@@ -87,8 +87,30 @@ function sevBadge(sev) {
 
 function chanLogo(slug, name) {
   const initial = esc((name || slug || "?").charAt(0).toUpperCase());
-  return `<img class="chan-logo" src="/api/dash/channels/${encodeURIComponent(slug)}/logo"
-       onerror="this.outerHTML='<div class=&quot;chan-logo ph&quot;>${initial}</div>'" alt="">`;
+  return `<span class="chan-logo-wrap">
+    <img class="chan-logo" src="/api/dash/channels/${encodeURIComponent(slug)}/logo"
+         onerror="this.outerHTML='<div class=&quot;chan-logo ph&quot;>${initial}</div>'" alt="">
+    <span class="chan-dot" style="background:${chanColor(slug)}" title="${esc(name || slug)}"></span>
+  </span>`;
+}
+
+/* Deterministic per-channel identity color — stable across reloads,
+   picked from a palette kept clear of severity/brand hues (blue-violet-
+   pink-cyan family only). */
+const CHAN_PALETTE = [
+  "var(--chan-0)", "var(--chan-1)", "var(--chan-2)", "var(--chan-3)",
+  "var(--chan-4)", "var(--chan-5)", "var(--chan-6)", "var(--chan-7)",
+];
+function chanColor(slug) {
+  const s = String(slug || "");
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return CHAN_PALETTE[h % CHAN_PALETTE.length];
+}
+
+/* Small lime pulsing "LIVE" marker — only for channels currently recording. */
+function livePulse() {
+  return `<span class="live-pulse"><span class="dot-wrap"></span>Live</span>`;
 }
 
 /* ---- unread-alerts bell ---- */

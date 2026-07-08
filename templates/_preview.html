@@ -1,5 +1,5 @@
 <div class="card split-side" id="preview-panel">
-  <div class="card-strip">
+  <div class="card-strip preview-header">
     <span class="strip-title" id="preview-title">ALERT PREVIEW</span>
     <div class="strip-tools">
       <a id="preview-open-player" href="#" target="_blank" rel="noopener">Open in Player &#8599;</a>
@@ -28,9 +28,12 @@
     <div class="meta-grid" id="preview-meta"></div>
 
     <div class="preview-actions">
-      <button class="btn" disabled title="Coming soon">&#9986; Create Clip</button>
-      <button class="btn" id="preview-export">&#8681; Export</button>
-      <button class="btn" disabled title="Coming soon">+ Add to Story</button>
+      <!-- Export is the one action actually wired to the recorder's clip-export
+           API, so it gets the primary lime treatment; Create Clip/Add to Story
+           remain non-functional placeholders. -->
+      <button class="btn primary" id="preview-export">&#8681; Export</button>
+      <button class="btn ghost" disabled title="Coming soon">&#9986; Create Clip</button>
+      <button class="btn ghost" disabled title="Coming soon">+ Add to Story</button>
       <button class="kebab" title="More">&#8943;</button>
     </div>
 

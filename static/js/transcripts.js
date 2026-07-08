@@ -1,45 +1,97 @@
-/* Transcripts page: chronological browser over everything transcribed. */
+/* Transcripts page: editorial feed grouped by channel — channel identity
+   dot + live pulse + oversized group header, dense per-row timestamp/text/
+   severity underneath.
+
+   Channels ingest concurrently, so raw chronological order interleaves
+   almost every row (multiple channels land the same air_time down to the
+   second) — grouping by "consecutive same channel" would produce a new
+   full-width header on nearly every row. Instead we bucket the whole page
+   by channel and order the buckets by each channel's most recent segment,
+   so the newest-active channel's section still leads, but each section is
+   a real, scannable block instead of noise. */
 
 let state = { page: 1, pageSize: 25, total: 0 };
 let bar;
+let liveMap = {};  // channel_slug -> true if recorder currently recording
 
-function row(r) {
+async function refreshLiveMap() {
+  try {
+    const r = await apiGet("/api/dash/channels");
+    liveMap = Object.fromEntries(r.channels.map(c => [c.slug, c.state === "running"]));
+  } catch (e) { /* keep last known map */ }
+}
+
+function sevTag(r) {
+  if (!r.severity) return "";
+  const title = (r.matched_keywords || []).join(", ");
+  return `<span title="${esc(title)}">${sevBadge(r.severity)}</span>`;
+}
+
+function trRow(r) {
   const air = fmtAir(r.air_time);
   return `
-    <tr data-seg="${r.segment_id}">
-      <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span></td>
-      <td><div class="alert-text">${esc(r.text)}</div></td>
-      <td><div class="cell-channel">
-        ${chanLogo(r.channel_slug, r.channel_name)}
-        <div class="chan-name">${esc(r.channel_name)}<span class="sub">${esc(r.language)}</span></div>
-      </div></td>
-      <td class="muted mono">${fmtDur(r.duration_sec)}</td>
-      <td><div class="cell-actions">
+    <div class="tr-row" data-seg="${r.segment_id}">
+      <div class="tr-row-time">${air.time12}<span class="tr-row-date">${air.dateStr}</span></div>
+      <div class="tr-row-text">${highlight(r.text, r.matched_variants)}</div>
+      <div class="tr-row-meta">
+        ${sevTag(r)}
+        <span class="tr-row-dur">${fmtDur(r.duration_sec)}</span>
         <button class="play-btn" title="Play">&#9654;</button>
-      </div></td>
-    </tr>`;
+      </div>
+    </div>`;
+}
+
+function trGroup(rows, names, idx) {
+  const first = rows[0];
+  const isLive = !!liveMap[first.channel_slug];
+  const name = names.get(first.channel_slug) || first.channel_slug;
+  return `
+    <div class="tr-group" style="animation-delay:${Math.min(idx, 6) * 30}ms">
+      <div class="tr-group-head">
+        ${chanLogo(first.channel_slug, name)}
+        <h2 class="tr-group-title">${esc(name)}</h2>
+        ${isLive ? livePulse() : ""}
+        <span class="tr-group-meta">${esc((first.language || "").toUpperCase())} &middot; ${rows.length} segment${rows.length > 1 ? "s" : ""}</span>
+      </div>
+      ${rows.map(trRow).join("")}
+    </div>`;
+}
+
+function renderFeed(rows) {
+  const feed = document.getElementById("tr-feed");
+  if (!rows.length) {
+    feed.innerHTML = `<div class="tbl-empty">No transcripts yet.
+      Enable transcription for a channel under Settings &rarr; Channels.</div>`;
+    return;
+  }
+  const names = new Map();
+  const buckets = new Map();  // channel_slug -> rows[], each already newest-first
+  for (const r of rows) {
+    names.set(r.channel_slug, r.channel_name);
+    if (!buckets.has(r.channel_slug)) buckets.set(r.channel_slug, []);
+    buckets.get(r.channel_slug).push(r);
+  }
+  const groups = [...buckets.values()].sort((a, b) => (a[0].air_time < b[0].air_time ? 1 : -1));
+  feed.innerHTML = groups.map((g, i) => trGroup(g, names, i)).join("");
+
+  feed.querySelectorAll(".tr-row[data-seg]").forEach(row => {
+    row.addEventListener("click", () => {
+      feed.querySelectorAll(".tr-row").forEach(x => x.classList.toggle("selected", x === row));
+      Player.open(row.dataset.seg, { title: "PREVIEW" });
+    });
+  });
 }
 
 async function load() {
-  const body = document.getElementById("tr-body");
+  const feed = document.getElementById("tr-feed");
+  feed.classList.add("loading");
   const params = filterParams(bar.getState(), { page: state.page, page_size: state.pageSize });
   try {
-    const d = await apiGet(`/api/dash/transcripts?${params}`);
+    const [d] = await Promise.all([apiGet(`/api/dash/transcripts?${params}`), refreshLiveMap()]);
     state.total = d.total;
     document.getElementById("tr-count").textContent = `${d.total} segments`;
     document.getElementById("strip-count").textContent = `${d.total} SEGMENTS`;
-    if (!d.rows.length) {
-      body.innerHTML = `<tr><td colspan="5" class="tbl-empty">No transcripts yet.
-        Enable transcription for a channel under Settings → Channels.</td></tr>`;
-    } else {
-      body.innerHTML = d.rows.map(row).join("");
-      document.querySelectorAll("#tr-body tr[data-seg]").forEach(tr => {
-        tr.addEventListener("click", () => {
-          document.querySelectorAll("#tr-body tr").forEach(x => x.classList.toggle("selected", x === tr));
-          Player.open(tr.dataset.seg, { title: "PREVIEW" });
-        });
-      });
-    }
+    renderFeed(d.rows);
     renderPager(document.getElementById("pager"), {
       page: state.page, total: d.total, pageSize: state.pageSize,
       onPage: p => { state.page = p; load(); },
@@ -48,7 +100,9 @@ async function load() {
     const hi = Math.min(state.page * state.pageSize, d.total);
     document.getElementById("range-label").textContent = `${lo} – ${hi} of ${d.total}`;
   } catch (e) {
-    body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Failed to load: ${esc(e.message)}</td></tr>`;
+    feed.innerHTML = `<div class="tbl-empty">Failed to load: ${esc(e.message)}</div>`;
+  } finally {
+    feed.classList.remove("loading");
   }
 }
 

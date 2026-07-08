@@ -528,10 +528,25 @@ def api_transcripts():
         params.extend(chans)
     w = " AND ".join(where)
 
+    # Real severity/keyword data only — surfaced when the segment actually
+    # matched a keyword (no fabricated confidence score; NeMo hypothesis
+    # confidence isn't computed or stored anywhere in this pipeline).
     sel = """SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.start_sec, seg.end_sec,
                     sl.channel_slug, sl.language, sl.source_ref, sl.status AS slot_status,
-                    datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') AS air_time
-             FROM segments seg JOIN slots sl ON sl.id = seg.slot_id"""
+                    datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') AS air_time,
+                    al.severity AS severity, al.keywords AS matched_keywords,
+                    al.variants AS matched_variants
+             FROM segments seg
+             JOIN slots sl ON sl.id = seg.slot_id
+             LEFT JOIN (
+                 SELECT a.segment_id,
+                        CASE MAX(CASE a.severity WHEN 'high' THEN 3 WHEN 'medium' THEN 2 ELSE 1 END)
+                             WHEN 3 THEN 'high' WHEN 2 THEN 'medium' ELSE 'low' END AS severity,
+                        GROUP_CONCAT(DISTINCT k.keyword) AS keywords,
+                        GROUP_CONCAT(DISTINCT a.matched_variant) AS variants
+                 FROM alerts a JOIN keywords k ON k.id = a.keyword_id
+                 GROUP BY a.segment_id
+             ) al ON al.segment_id = seg.id"""
     total = db.query(f"""SELECT COUNT(*) AS c FROM (
                            {sel}) t WHERE {w}""", params, one=True)["c"]
     rows = db.query(f"""SELECT * FROM ({sel}) t WHERE {w}
@@ -541,7 +556,10 @@ def api_transcripts():
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
     out = [{**r, "channel_name": names.get(r["channel_slug"], r["channel_slug"]),
             "duration_sec": (r["end_sec"] or 0) - (r["start_sec"] or 0),
-            "offset_sec": r["start_sec"]} for r in rows]
+            "offset_sec": r["start_sec"],
+            "matched_keywords": r["matched_keywords"].split(",") if r["matched_keywords"] else [],
+            "matched_variants": r["matched_variants"].split(",") if r["matched_variants"] else []}
+           for r in rows]
     return jsonify({"total": total, "page": page, "page_size": page_size, "rows": out})
 
 
