@@ -2,10 +2,16 @@
 
    makeFilterBar(container, {
      dateRange: true, keywords: true, channels: true, programs: true,
-     searchBox: "Search alerts…", severity: true, status: true,
+     searchBox: "Search alerts…", searchChips: "Search words…",
+     severity: true, status: true,
      onChange: fn
-   }) -> { getState(), clear() }
-   State: {from, to, keywords[], channels[], severities[], statuses[], q}
+   }) -> { getState(), addTerm(t) }
+   State: {from, to, keywords[], channels[], severities[], statuses[], q, terms[]}
+
+   searchChips is the multi-term variant used by the Search page: Enter (or
+   a suggestion click via addTerm) turns the text into a removable chip and
+   results are the OR-union of all chips; text still being typed counts as a
+   provisional term so live search keeps working mid-word.
 */
 
 function makeFilterBar(container, cfg) {
@@ -118,6 +124,50 @@ function makeFilterBar(container, cfg) {
     chips.searchInput = inp;
   }
 
+  /* ---- Search chips (multi-term OR search) ---- */
+  if (cfg.searchChips) {
+    state.terms = [];
+    const el = document.createElement("div");
+    el.innerHTML = `<div class="filter-control chips-control">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span class="term-chips"></span>
+      <input type="search" placeholder="${esc(cfg.searchChips)}">
+    </div>`;
+    group("Search", el);
+    const inp = el.querySelector("input");
+    const box = el.querySelector(".term-chips");
+    el.querySelector(".filter-control").addEventListener("click", () => inp.focus());
+    const renderChips = () => {
+      box.innerHTML = state.terms.map((t, i) =>
+        `<span class="term-chip">${esc(t)}<span class="chip-x" data-i="${i}">&#10005;</span></span>`).join("");
+      box.querySelectorAll(".chip-x").forEach(x =>
+        x.addEventListener("click", e => {
+          e.stopPropagation();
+          state.terms.splice(parseInt(x.dataset.i, 10), 1);
+          renderChips(); fire();
+        }));
+    };
+    const addTerm = t => {
+      t = (t || "").trim();
+      if (!t || state.terms.includes(t)) return;
+      state.terms.push(t);
+      inp.value = "";
+      renderChips(); fire();
+    };
+    let deb;
+    inp.addEventListener("input", () => {
+      clearTimeout(deb);
+      deb = setTimeout(fire, 350);
+    });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { clearTimeout(deb); addTerm(inp.value); }
+      else if (e.key === "Backspace" && !inp.value && state.terms.length) {
+        state.terms.pop(); renderChips(); fire();
+      }
+    });
+    chips.termChips = { addTerm, renderChips, input: inp };
+  }
+
   /* ---- Severity / Status chip groups ---- */
   function chipGroup(label, defs, key) {
     const el = document.createElement("div");
@@ -171,6 +221,11 @@ function makeFilterBar(container, cfg) {
       chips.dtRender();
     }
     if (chips.searchInput) chips.searchInput.value = "";
+    if (chips.termChips) {
+      state.terms = [];
+      chips.termChips.input.value = "";
+      chips.termChips.renderChips();
+    }
     Object.values(dds).forEach(d => d.clear());
     chips.severity && chips.severity.reset();
     chips.status && chips.status.reset();
@@ -181,15 +236,21 @@ function makeFilterBar(container, cfg) {
   function getState() {
     const sevs = chips.severity && chips.severity.isFiltered() ? chips.severity.getActive() : [];
     const sts = chips.status && chips.status.isFiltered() ? chips.status.getActive() : [];
+    let terms;
+    if (chips.termChips) {
+      terms = [...state.terms];
+      const pending = chips.termChips.input.value.trim();
+      if (pending && !terms.includes(pending)) terms.push(pending);
+    }
     return {
-      from: state.from, to: state.to, q: state.q,
+      from: state.from, to: state.to, q: state.q, terms,
       keywords: dds.keywords ? dds.keywords.getSelected() : [],
       channels: dds.channels ? dds.channels.getSelected() : [],
       severities: sevs,
       statuses: sts,
     };
   }
-  return { getState };
+  return { getState, addTerm: chips.termChips ? chips.termChips.addTerm : undefined };
 }
 
 /* Build query-string params from filter state (shared shape across APIs). */
@@ -197,7 +258,8 @@ function filterParams(st, extra = {}) {
   const p = new URLSearchParams();
   if (st.from) p.set("from", st.from);
   if (st.to) p.set("to", st.to);
-  if (st.q) p.set("q", st.q);
+  if (st.terms) st.terms.forEach(t => p.append("q", t));
+  else if (st.q) p.set("q", st.q);
   if (st.keywords.length) p.set("keywords", st.keywords.join(","));
   if (st.channels.length) p.set("channels", st.channels.join(","));
   if (st.severities.length) p.set("severities", st.severities.join(","));

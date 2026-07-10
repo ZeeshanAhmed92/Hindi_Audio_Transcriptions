@@ -1,8 +1,11 @@
-/* Search page: on-demand keyword search across ALL transcripts with
-   automatic transliteration of the English query. */
+/* Search page: on-demand keyword search across ALL transcripts.
+   Multi-term OR search: each chip is a term (roman terms are transliterated,
+   native-script terms match as typed); a suggestion strip offers fuzzy-close
+   corpus words to add as extra chips. */
 
 let state = { page: 1, pageSize: 10, total: 0, variants: [] };
 let bar;
+let suggestSeq = 0;
 
 function resultRow(r) {
   const air = fmtAir(r.air_time);
@@ -21,17 +24,42 @@ function resultRow(r) {
     </tr>`;
 }
 
+async function loadSuggestions(terms) {
+  const strip = document.getElementById("suggest-strip");
+  const seq = ++suggestSeq;
+  if (!terms.length) { strip.classList.add("hidden"); strip.innerHTML = ""; return; }
+  const p = new URLSearchParams();
+  terms.forEach(t => p.append("q", t));
+  try {
+    const d = await apiGet(`/api/dash/search/suggest?${p}`);
+    if (seq !== suggestSeq) return; // terms changed while fetching
+    if (!d.suggestions.length) { strip.classList.add("hidden"); strip.innerHTML = ""; return; }
+    strip.innerHTML = `<span class="suggest-label">Also in transcripts:</span>` +
+      d.suggestions.map(s => `
+        <button class="suggest-chip" data-w="${esc(s.word)}" title="Add to search">
+          ${esc(s.word)}<span class="s-count">${s.count}</span>
+        </button>`).join("");
+    strip.classList.remove("hidden");
+    strip.querySelectorAll(".suggest-chip").forEach(b =>
+      b.addEventListener("click", () => bar.addTerm(b.dataset.w)));
+  } catch (e) {
+    if (seq === suggestSeq) { strip.classList.add("hidden"); strip.innerHTML = ""; }
+  }
+}
+
 async function load() {
   const body = document.getElementById("search-body");
   const st = bar.getState();
-  if (!st.q) {
-    body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Type a keyword above to search all transcripts.
+  const terms = st.terms || [];
+  if (!terms.length) {
+    body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Type a word above to search all transcripts — Enter adds it as a chip, so you can search several words at once.
       English queries are automatically transliterated into Hindi, Kannada, Tamil and Telugu.</td></tr>`;
     document.getElementById("search-count").textContent = "";
     document.getElementById("strip-count").textContent = "SEARCH RESULTS";
     document.getElementById("variant-note").textContent = "";
     document.getElementById("pager").innerHTML = "";
     document.getElementById("range-label").textContent = "";
+    loadSuggestions([]);
     return;
   }
   body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Searching…</td></tr>`;
@@ -46,7 +74,7 @@ async function load() {
     document.getElementById("variant-note").textContent =
       state.variants.length ? `Searched as: ${shown}${state.variants.length > 10 ? " …" : ""}` : "";
     if (!d.rows.length) {
-      body.innerHTML = `<tr><td colspan="5" class="tbl-empty">No matches for “${esc(st.q)}”.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="5" class="tbl-empty">No matches for “${esc(terms.join('”, “'))}”.</td></tr>`;
     } else {
       body.innerHTML = d.rows.map(resultRow).join("");
       document.querySelectorAll("#search-body tr[data-seg]").forEach(tr => {
@@ -63,6 +91,7 @@ async function load() {
     const lo = d.total === 0 ? 0 : (state.page - 1) * state.pageSize + 1;
     const hi = Math.min(state.page * state.pageSize, d.total);
     document.getElementById("range-label").textContent = `${lo} – ${hi} of ${d.total}`;
+    loadSuggestions(terms);
   } catch (e) {
     body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Search failed: ${esc(e.message)}</td></tr>`;
   }
@@ -71,7 +100,7 @@ async function load() {
 document.addEventListener("DOMContentLoaded", () => {
   bar = makeFilterBar(document.getElementById("filterbar"), {
     dateRange: true, channels: true,
-    searchBox: "Search any keyword…", severity: true,
+    searchChips: "Search any keyword…", severity: true,
     onChange: () => { state.page = 1; load(); },
   });
   document.getElementById("page-size").addEventListener("change", e => {

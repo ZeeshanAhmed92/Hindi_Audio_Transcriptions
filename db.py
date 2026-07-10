@@ -61,6 +61,8 @@ CREATE TABLE IF NOT EXISTS keywords (
   keyword   TEXT NOT NULL UNIQUE COLLATE NOCASE,
   severity  TEXT NOT NULL DEFAULT 'medium',
   enabled   INTEGER NOT NULL DEFAULT 1,
+  whole_word INTEGER NOT NULL DEFAULT 0,
+  parent_id INTEGER REFERENCES keywords(id) ON DELETE CASCADE,
   created_at TEXT
 );
 
@@ -69,6 +71,7 @@ CREATE TABLE IF NOT EXISTS keyword_variants (
   keyword_id INTEGER NOT NULL REFERENCES keywords(id) ON DELETE CASCADE,
   language   TEXT NOT NULL,
   variant    TEXT NOT NULL,
+  custom     INTEGER NOT NULL DEFAULT 0,
   UNIQUE(keyword_id, language, variant)
 );
 
@@ -142,6 +145,23 @@ def init_dashboard_db():
                         "SELECT id, text FROM segments")
             print(f"[db] rebuilt segments_fts with Indic-aware tokenizer "
                   f"({con.execute('SELECT COUNT(*) FROM segments').fetchone()[0]} rows)")
+        # Column migrations for tables created before these features existed
+        # (CREATE TABLE IF NOT EXISTS never alters an existing table).
+        for table, col, ddl in (
+            ("keywords", "whole_word",
+             "ALTER TABLE keywords ADD COLUMN whole_word INTEGER NOT NULL DEFAULT 0"),
+            ("keyword_variants", "custom",
+             "ALTER TABLE keyword_variants ADD COLUMN custom INTEGER NOT NULL DEFAULT 0"),
+            # NULL parent = root keyword; children are "related terms" that
+            # inherit severity/enabled/whole_word and roll up in the UI.
+            ("keywords", "parent_id",
+             "ALTER TABLE keywords ADD COLUMN parent_id INTEGER "
+             "REFERENCES keywords(id) ON DELETE CASCADE"),
+        ):
+            cols = [r[1] for r in con.execute(f"PRAGMA table_info({table})")]
+            if col not in cols:
+                con.execute(ddl)
+                print(f"[db] added column {table}.{col}")
         con.commit()
     finally:
         con.close()

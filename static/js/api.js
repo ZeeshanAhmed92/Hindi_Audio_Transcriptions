@@ -17,7 +17,7 @@ async function apiSend(url, method, body) {
 }
 const apiPost = (u, b) => apiSend(u, "POST", b);
 const apiPatch = (u, b) => apiSend(u, "PATCH", b);
-const apiDelete = (u) => apiSend(u, "DELETE");
+const apiDelete = (u, b) => apiSend(u, "DELETE", b);
 
 function toast(msg, kind = "") {
   const wrap = document.getElementById("toast-wrap");

@@ -34,17 +34,68 @@ def _strip_joiners(s: str) -> str:
 
 
 VIRAMAS = "्್்్"  # devanagari, kannada, tamil, telugu
+# Anusvara-final stems are TELUGU-ONLY: Telugu plurals replace the final
+# anusvara (వర్షం -> వర్షాలు), so the bare stem is needed for recall.
+# Extending the rule to Kannada was measured to produce only homograph junk
+# ("varsham" stem ವರ್ಷ matches ವರ್ಷಗಳಲ್ಲಿ "in years" — 15 segments).
+# Hindi anusvara is lexical — never stripped. The matcher's right-boundary
+# rule still covers both anusvaras (ANUSVARAS_BOUND).
+ANUSVARAS = "ం"
+ANUSVARAS_BOUND = "ంಂ"
+
+
+def _prune_prefixes(variants):
+    """Drop a DEEP-ranked, SHORT variant that is a proper prefix of a
+    higher-ranked one (पार्ट at rank 10 ⊂ पार्टी at rank 1): such tail
+    candidates are truncation fuzz, and as prefixes they match strictly more
+    text than the longer form — all of it junk (पार्टनरशिप, डिपार्टमेंट).
+
+    Both conditions matter: an EARLY-ranked prefix is usually the real
+    unsuffixed word with the fuzz ranked above it (सरकार rank 4 ⊂ सरकारा
+    rank 1 — pruning it would lose all 79 real सरकार segments), so rank
+    must be deep (>=7) and the variant short (<=5 codepoints) before it is
+    dropped. Runs on raw beam output only — deliberately generated stems
+    are prefixes of their parent by design."""
+    out = []
+    for rank0, v in enumerate(variants):
+        if (rank0 >= 6 and len(v) <= 5
+                and any(o != v and o.startswith(v) for o in out)):
+            continue
+        out.append(v)
+    return out
 
 
 def _expand_stems(variants):
     """Dravidian case suffixes replace a word-final virama (பாகிஸ்தான் ->
-    பாகிஸ்தானின்), so a virama-final variant also gets its bare stem, which
-    substring-matches every inflected form."""
+    பாகிஸ்தானின்) or anusvara (వర్షం -> వర్షాలు), so such variants also get
+    their bare stem, which substring-matches every inflected form. Stems
+    under 4 codepoints are too collision-prone to store (இரண் -> இரణ would
+    match இரண்டு, Tamil for "two" — 96 junk segments in the recall audit)."""
     out = []
     for v in variants:
         out.append(v)
-        if v and v[-1] in VIRAMAS and len(v) > 3:
-            out.append(v[:-1])
+        # Spaced forms (acronyms: "సి ఎం") must not be stemmed — stripping
+        # the anusvara off the last letter-name just makes noise ("సి ఎ").
+        if v and v[-1] in VIRAMAS + ANUSVARAS and " " not in v:
+            stem = v[:-1]
+            if len(stem) >= 4:
+                out.append(stem)
+    return list(dict.fromkeys(out))
+
+
+def _conjunct_drops(variants):
+    """ASR frequently simplifies a conjunct by dropping its virama — Hindi
+    ASR wrote Trump as ट्रमप (not ट्रम्प) in 36 real segments — so every
+    space-free variant also gets forms with one internal virama removed.
+    Word-final viramas are the stem rule's job; short variants are skipped
+    for the usual collision reasons."""
+    out = list(variants)
+    for v in variants:
+        if " " in v or len(v) < 5:
+            continue
+        for i, ch in enumerate(v):
+            if ch in VIRAMAS and 0 < i < len(v) - 1:
+                out.append(v[:i] + v[i + 1:])
     return list(dict.fromkeys(out))
 
 
@@ -67,8 +118,8 @@ def variants_for(keyword: str):
         # IndicXlit appends invisible ZWNJ/ZWJ after final consonants in
         # Dravidian scripts; ASR text never contains them, so they'd break
         # exact substring matching. Strip before storing.
-        result = {lang: _expand_stems(list(dict.fromkeys(
-                      _strip_joiners(v) for v in raw.get(lang, []))))
+        result = {lang: _conjunct_drops(_expand_stems(_prune_prefixes(list(dict.fromkeys(
+                      s for s in (_strip_joiners(v) for v in raw.get(lang, [])) if s)))))
                   for lang in LANG_SCRIPTS}
         source = "indicxlit"
     except Exception:

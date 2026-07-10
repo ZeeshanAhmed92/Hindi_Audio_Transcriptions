@@ -540,12 +540,85 @@ button { font-family: inherit; }
 .switch input:checked + .track { background: var(--lime-dim); border-color: var(--lime); }
 .switch input:checked + .track::before { transform: translateX(16px); background: var(--lime); }
 
-.variant-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.variant-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .variant-chip {
   background: var(--surface-2); border: 1px solid var(--border-strong);
-  border-radius: 6px; padding: 2px 8px; font-size: 12px;
+  border-radius: 6px; padding: 2px 4px 2px 8px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.variant-chip.custom { border-style: dashed; border-color: var(--lime-dim); }
+.variant-chip .chip-x {
+  background: none; border: 0; color: var(--faint); cursor: pointer;
+  font-size: 13px; line-height: 1; padding: 0 3px; border-radius: 4px;
+}
+.variant-chip .chip-x:hover { color: var(--high); background: var(--high-bg); }
+.chip-add-input {
+  min-height: 24px; padding: 2px 8px; font-size: 12px; width: 130px;
+  border-style: dashed; background: transparent;
+}
+.ww-tag {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--muted); border: 1px solid var(--border-strong); border-radius: 4px;
+  padding: 1px 5px; margin-left: 7px; vertical-align: 1px; white-space: nowrap;
+}
+.ww-toggle {
+  display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted);
+  margin: 2px 0 8px; cursor: pointer; user-select: none;
 }
 .lang-label { font-size: 10.5px; color: var(--faint); font-weight: 700; margin: 6px 0 3px; text-transform: uppercase; letter-spacing: .6px; }
+.section-label {
+  font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase;
+  letter-spacing: .7px; margin: 12px 0 5px; padding-top: 9px; border-top: 1px solid var(--border);
+}
+.related-terms .rel-add-input { width: 240px; margin-top: 7px; }
+.related-term {
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 10px 9px; margin: 6px 0;
+}
+.related-head { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+.related-head .rel-del { margin-left: auto; }
+
+/* Corpus-suggestion chips (settings panel + search strip) */
+.kw-suggest { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border); }
+.kw-suggest-body { margin-top: 7px; }
+.suggest-chip {
+  background: var(--surface-2); border: 1px dashed var(--border-strong);
+  border-radius: 6px; padding: 2px 4px 2px 8px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 4px; color: var(--text);
+}
+.suggest-chip .s-count { font-size: 10.5px; color: var(--faint); font-weight: 700; }
+.suggest-chip .s-accept, .suggest-chip .s-dismiss {
+  background: none; border: 0; cursor: pointer; font-size: 13px;
+  line-height: 1; padding: 0 3px; border-radius: 4px; color: var(--faint);
+}
+.suggest-chip .s-accept:hover { color: var(--lime); background: rgba(163,230,53,.12); }
+.suggest-chip .s-dismiss:hover { color: var(--high); background: var(--high-bg); }
+
+/* Search page: term chips inside the search control + suggestion strip */
+.chips-control { flex-wrap: wrap; cursor: text; }
+.term-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.term-chip {
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  border-radius: 6px; padding: 1px 3px 1px 7px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+}
+.term-chip .chip-x {
+  cursor: pointer; color: var(--faint); font-size: 11px;
+  padding: 0 3px; border-radius: 4px;
+}
+.term-chip .chip-x:hover { color: var(--high); background: var(--high-bg); }
+.suggest-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: -6px 0 14px; padding: 8px 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.suggest-strip.hidden { display: none; }
+.suggest-strip .suggest-label {
+  font-size: 10.5px; color: var(--faint); font-weight: 700;
+  text-transform: uppercase; letter-spacing: .6px; margin-right: 2px;
+}
+.suggest-strip .suggest-chip { cursor: pointer; }
+.suggest-strip .suggest-chip:hover { border-color: var(--lime-dim); color: var(--lime); }
 
 .tag {
   display: inline-block; background: rgba(255,255,255,.06); color: var(--text);

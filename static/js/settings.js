@@ -67,17 +67,36 @@ async function loadChannels() {
 /* ---------------- keywords ---------------- */
 const SEV_LABEL = s => s[0].toUpperCase() + s.slice(1);
 
+/* Root ids whose corpus-suggestions panel is open — re-fetched after every
+   list reload so accepting one suggestion doesn't close the panel. */
+const suggestOpen = new Set();
+
+/* Per-language variant chips + add-spelling input for one keyword (root or
+   related term); data-kid routes chip actions to the right keyword. */
+function variantSection(k) {
+  return LANGS.map(l => {
+    const vs = (k.variants || {})[l] || [];
+    return `<div class="lang-label">${l}</div>
+            <div class="variant-chips" data-lang="${l}" data-kid="${k.id}">
+              ${vs.map(v => `<span class="variant-chip${v.custom ? " custom" : ""}" data-variant="${esc(v.variant)}">${esc(v.variant)}<button class="chip-x" title="Remove this spelling (and its alerts)">&times;</button></span>`).join("")}
+              <input class="input chip-add-input" data-lang="${l}" placeholder="+ add spelling" title="Add a spelling seen in transcripts that the generator missed (e.g. ट्रमप)">
+            </div>`;
+  }).join("");
+}
+
 function keywordRow(k) {
   const created = (k.created_at || "").slice(0, 16);
+  const children = k.children || [];
+  const countLabel = `${k.variant_count} variants${children.length ? ` · ${children.length} related` : ""}`;
   return `
     <tr data-id="${k.id}">
-      <td><strong>${esc(k.keyword)}</strong></td>
+      <td><strong>${esc(k.keyword)}</strong>${k.whole_word ? `<span class="ww-tag" title="Matches only as a whole word">whole word</span>` : ""}</td>
       <td>
         <select class="input kw-sev" style="min-height:28px;padding:3px 8px;">
           ${["high", "medium", "low"].map(s => `<option value="${s}" ${s === k.severity ? "selected" : ""}>${SEV_LABEL(s)}</option>`).join("")}
         </select>
       </td>
-      <td><a href="#" class="kw-expand">${k.variant_count} variants</a></td>
+      <td><a href="#" class="kw-expand">${countLabel}</a></td>
       <td class="muted">${esc(created)}</td>
       <td>
         <label class="switch">
@@ -89,19 +108,73 @@ function keywordRow(k) {
     </tr>
     <tr class="kw-variants hidden" data-for="${k.id}">
       <td colspan="6" style="background:var(--surface-2);">
-        ${LANGS.map(l => {
-          const vs = (k.variants || {})[l] || [];
-          return `<div class="lang-label">${l}</div>
-                  <div class="variant-chips">${vs.length
-                    ? vs.map(v => `<span class="variant-chip">${esc(v)}</span>`).join("")
-                    : `<span class="faint">none</span>`}</div>`;
-        }).join("")}
+        <label class="ww-toggle" title="Match only when the word stands alone — e.g. 'part' without also catching पार्टी">
+          <input type="checkbox" class="kw-wholeword" ${k.whole_word ? "checked" : ""}>
+          Whole word only (suffix forms like मोदीजी stop matching)
+        </label>
+        ${variantSection(k)}
+        <div class="related-terms">
+          <div class="section-label" title="Alternate romanizations (rupaye for rupai) — each gets its own transliterations; alerts count under this keyword">Related terms</div>
+          ${children.map(c => `
+            <div class="related-term" data-kid="${c.id}">
+              <div class="related-head">
+                <strong>${esc(c.keyword)}</strong>
+                <span class="muted">${c.variant_count} variants</span>
+                <button class="btn danger-ghost rel-del" style="padding:2px 8px;">Remove</button>
+              </div>
+              ${variantSection(c)}
+            </div>`).join("")}
+          <input class="input chip-add-input rel-add-input" placeholder="+ add related term (e.g. rupaye for rupai)"
+                 title="A different romanization of the same word — transliterated into all four languages; its alerts show under this keyword">
+        </div>
+        <div class="kw-suggest" data-kid="${k.id}">
+          <button class="btn kw-suggest-btn" title="Fuzzy-search all transcripts for spellings close to this group's variants">Find corpus spellings</button>
+          <div class="kw-suggest-body"></div>
+        </div>
       </td>
     </tr>`;
 }
 
-async function loadKeywords() {
+async function fetchSuggestions(rootId, cont) {
+  const out = cont.querySelector(".kw-suggest-body");
+  out.innerHTML = `<span class="faint">Scanning transcripts…</span>`;
+  try {
+    const d = await apiGet(`/api/dash/keywords/${rootId}/suggestions`);
+    const langs = LANGS.filter(l => (d[l] || []).length);
+    if (!langs.length) {
+      out.innerHTML = `<span class="faint">No new corpus spellings found — the current variants already cover everything close.</span>`;
+      return;
+    }
+    out.innerHTML = langs.map(l => `
+      <div class="lang-label">${l}</div>
+      <div class="variant-chips">
+        ${d[l].map(s => `
+          <span class="suggest-chip" data-lang="${l}" data-word="${esc(s.word)}" title="Seen in ${s.count} segment${s.count === 1 ? "" : "s"}">
+            ${esc(s.word)}<span class="s-count">${s.count}</span>
+            <button class="s-accept" title="Add as spelling">&#10003;</button>
+            <button class="s-dismiss" title="Dismiss">&times;</button>
+          </span>`).join("")}
+      </div>`).join("");
+    out.querySelectorAll(".s-accept").forEach(b => b.addEventListener("click", async () => {
+      const chip = b.closest(".suggest-chip");
+      try {
+        await apiPost(`/api/dash/keywords/${rootId}/variants`,
+                      { language: chip.dataset.lang, variant: chip.dataset.word });
+        toast(`Added spelling “${chip.dataset.word}” — matching past broadcasts…`, "ok");
+        loadKeywords();
+      } catch (e) { toast(`Add failed: ${e.message}`, "error"); }
+    }));
+    out.querySelectorAll(".s-dismiss").forEach(b => b.addEventListener("click", () =>
+      b.closest(".suggest-chip").remove()));
+  } catch (e) {
+    out.innerHTML = `<span class="faint">Suggestion scan failed: ${esc(e.message)}</span>`;
+  }
+}
+
+async function loadKeywords(openId) {
   const body = document.getElementById("keywords-body");
+  const open = new Set([...body.querySelectorAll(".kw-variants:not(.hidden)")].map(r => r.dataset.for));
+  if (openId) open.add(String(openId));
   try {
     const kws = await apiGet("/api/dash/keywords");
     if (!kws.length) {
@@ -110,6 +183,12 @@ async function loadKeywords() {
     }
     body.innerHTML = kws.map(keywordRow).join("");
     bindKeywordRows(body);
+    open.forEach(id => body.querySelector(`.kw-variants[data-for="${id}"]`)?.classList.remove("hidden"));
+    suggestOpen.forEach(id => {
+      const cont = body.querySelector(`.kw-suggest[data-kid="${id}"]`);
+      if (cont && open.has(String(id))) fetchSuggestions(id, cont);
+      else suggestOpen.delete(id);
+    });
   } catch (e) {
     body.innerHTML = `<td colspan="6" class="tbl-empty">Failed to load: ${esc(e.message)}</td>`;
   }
@@ -128,18 +207,83 @@ function bindKeywordRows(body) {
           severity: tr.querySelector(".kw-sev").value,
           enabled: tr.querySelector(".kw-enabled").checked,
         });
-        toast("Keyword updated", "ok");
+        toast("Keyword updated (related terms follow)", "ok");
       } catch (e) { toast(`Update failed: ${e.message}`, "error"); }
     };
     tr.querySelector(".kw-sev").addEventListener("change", save);
     tr.querySelector(".kw-enabled").addEventListener("change", save);
     tr.querySelector(".kw-del").addEventListener("click", async () => {
-      if (!confirm("Delete this keyword and all of its alerts?")) return;
+      if (!confirm("Delete this keyword, its related terms and all of their alerts?")) return;
       try {
         await apiDelete(`/api/dash/keywords/${id}`);
         toast("Keyword deleted", "ok");
         loadKeywords();
       } catch (e) { toast(`Delete failed: ${e.message}`, "error"); }
+    });
+
+    const vrow = body.querySelector(`.kw-variants[data-for="${id}"]`);
+    vrow.querySelector(".kw-wholeword").addEventListener("change", async e => {
+      try {
+        await apiPatch(`/api/dash/keywords/${id}`, { whole_word: e.target.checked });
+        toast(`Whole-word matching ${e.target.checked ? "on" : "off"} — applies to new matches`, "ok");
+      } catch (err) { toast(`Update failed: ${err.message}`, "error"); }
+    });
+
+    /* Spelling chips — data-kid on the chip group routes to root or child. */
+    vrow.querySelectorAll(".chip-x").forEach(x => x.addEventListener("click", async () => {
+      const chip = x.closest(".variant-chip");
+      const group = chip.closest(".variant-chips");
+      const variant = chip.dataset.variant;
+      if (!confirm(`Remove spelling “${variant}” and any alerts it produced?`)) return;
+      try {
+        const res = await apiDelete(`/api/dash/keywords/${group.dataset.kid}/variants`,
+                                    { language: group.dataset.lang, variant });
+        toast(`Removed “${variant}” (${res.alerts_removed} alerts cleaned)`, "ok");
+        loadKeywords();
+      } catch (e) { toast(`Remove failed: ${e.message}`, "error"); }
+    }));
+    vrow.querySelectorAll(".variant-chips .chip-add-input").forEach(inp => inp.addEventListener("keydown", async e => {
+      if (e.key !== "Enter") return;
+      const variant = inp.value.trim();
+      if (!variant) return;
+      const group = inp.closest(".variant-chips");
+      try {
+        await apiPost(`/api/dash/keywords/${group.dataset.kid}/variants`,
+                      { language: inp.dataset.lang, variant });
+        toast(`Added spelling “${variant}” — matching past broadcasts…`, "ok");
+        loadKeywords();
+      } catch (err) { toast(`Add failed: ${err.message}`, "error"); }
+    }));
+
+    /* Related terms */
+    vrow.querySelectorAll(".rel-del").forEach(b => b.addEventListener("click", async () => {
+      const child = b.closest(".related-term");
+      if (!confirm("Remove this related term and its alerts?")) return;
+      try {
+        await apiDelete(`/api/dash/keywords/${child.dataset.kid}`);
+        toast("Related term removed", "ok");
+        loadKeywords();
+      } catch (e) { toast(`Remove failed: ${e.message}`, "error"); }
+    }));
+    const relAdd = vrow.querySelector(".rel-add-input");
+    relAdd.addEventListener("keydown", async e => {
+      if (e.key !== "Enter") return;
+      const keyword = relAdd.value.trim();
+      if (!keyword) return;
+      relAdd.disabled = true;
+      try {
+        const res = await apiPost("/api/dash/keywords", { keyword, parent_id: parseInt(id, 10) });
+        toast(`Added related term “${keyword}” — ${res.variant_count} variants (${res.translit_source})`, "ok");
+        loadKeywords(id);
+      } catch (err) { toast(`Add failed: ${err.message}`, "error"); }
+      finally { relAdd.disabled = false; }
+    });
+
+    /* Corpus suggestions */
+    const sug = vrow.querySelector(".kw-suggest");
+    sug.querySelector(".kw-suggest-btn").addEventListener("click", () => {
+      suggestOpen.add(id);
+      fetchSuggestions(id, sug);
     });
   });
 }
@@ -155,10 +299,12 @@ document.getElementById("kw-add").addEventListener("click", async () => {
   try {
     const res = await apiPost("/api/dash/keywords", {
       keyword, severity: document.getElementById("kw-severity").value,
+      whole_word: document.getElementById("kw-wholeword").checked,
     });
     input.value = "";
     toast(`Added “${keyword}” — ${res.variant_count} variants (${res.translit_source})`, "ok");
-    loadKeywords();
+    suggestOpen.add(String(res.id));   // auto-open corpus suggestions
+    loadKeywords(res.id);
   } catch (e) {
     toast(`Add failed: ${e.message}`, "error");
   } finally {

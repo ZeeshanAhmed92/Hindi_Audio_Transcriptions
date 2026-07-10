@@ -75,5 +75,30 @@ cd translit_service && ./setup.sh    # own venv — fairseq is incompatible with
   `slot_length_sec`, currently 300 s) plus transcription time.
 - "All spelling variations" = top-k IndicXlit candidates per language
   (`TRANSLIT_TOPK`), not an exhaustive list.
+- Keyword entry practice (from the 30-keyword recall audit):
+  - Names/loanwords with two plausible English spellings should be grouped:
+    add the second romanization as a **related term** under the keyword
+    (Settings → Keywords → expand → "+ add related term"; "rupai" scores 100%
+    in Tamil but 0% in Hindi, where the convention is "rupaye"; likewise
+    Maken / Makan). Each related term gets its own transliterations; alerts
+    and filters roll up to the parent keyword.
+  - After adding a keyword, click **Find corpus spellings** in the expanded
+    row: it fuzzy-searches all transcripts for near-miss words the generator
+    missed (rupai → रूपए ×45) with segment counts — accept the real ones,
+    dismiss the noise. The same suggestions appear under the Search page
+    ("Also in transcripts"), where each click adds an OR'd search chip.
+  - When a broadcast spelling the generator missed shows up (Hindi ASR writes
+    Trump as ट्रमप), add it as a custom spelling on the keyword's variant list
+    (Settings → Keywords → expand → "+ add spelling") — past broadcasts are
+    re-matched automatically.
+  - Transliteration is not translation: "varsham" (rain) will never catch the
+    native Hindi synonym बारिश — monitor concepts per language.
+  - "Whole word" on a keyword stops prefix collisions ("part" without पार्टी)
+    but also stops suffixed forms (मोदीजी) — leave it off for names.
+- Matching is substring-based with a word-boundary rule on the left edge;
+  variants of ≥5 letters also match across spaces (ASR splits compounds:
+  दहशत गर्दी). A residual known gap: a generated variant that is a prefix of a
+  longer unrelated word matches at word start (मोडि inside मोडिफिकेशन) —
+  remove such a variant from the chip list if it turns noisy.
 - Source failover (primary/backup stream URLs) is a recorder-side feature and
   is not implemented yet.

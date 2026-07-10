@@ -16,3 +16,4 @@ translit_service/.venv/
 *.log
 *.part
 nohup.out
+reports/

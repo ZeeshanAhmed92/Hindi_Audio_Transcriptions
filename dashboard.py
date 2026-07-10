@@ -15,6 +15,7 @@ from flask import Blueprint, Response, abort, jsonify, render_template, request
 import db
 import matcher
 import recorder_client as rec
+import suggest
 import transliterate
 from recorder_client import RecorderUnavailable
 
@@ -170,13 +171,15 @@ def _keyword_payload(rows):
     variants = {}
     if ids:
         ph = ",".join("?" * len(ids))
-        for v in db.query(f"SELECT keyword_id, language, variant FROM keyword_variants "
+        for v in db.query(f"SELECT keyword_id, language, variant, custom FROM keyword_variants "
                           f"WHERE keyword_id IN ({ph}) ORDER BY language, id", ids):
-            variants.setdefault(v["keyword_id"], {}).setdefault(v["language"], []).append(v["variant"])
+            variants.setdefault(v["keyword_id"], {}).setdefault(v["language"], []).append(
+                {"variant": v["variant"], "custom": bool(v["custom"])})
     out = []
     for r in rows:
         vmap = variants.get(r["id"], {})
-        out.append({**r, "enabled": bool(r["enabled"]), "variants": vmap,
+        out.append({**r, "enabled": bool(r["enabled"]),
+                    "whole_word": bool(r["whole_word"]), "variants": vmap,
                     "variant_count": sum(len(v) for v in vmap.values())})
     return out
 
@@ -184,7 +187,19 @@ def _keyword_payload(rows):
 @bp.route("/api/dash/keywords")
 def api_keywords():
     rows = db.query("SELECT * FROM keywords ORDER BY created_at DESC, id DESC")
-    return jsonify(_keyword_payload(rows))
+    payload = _keyword_payload(rows)
+    # Roots only at the top level; children ("related terms") nest under
+    # their parent, so the alerts keyword filter naturally lists groups.
+    children = {}
+    for p in payload:
+        if p.get("parent_id"):
+            children.setdefault(p["parent_id"], []).append(p)
+    roots = []
+    for p in payload:
+        if not p.get("parent_id"):
+            p["children"] = sorted(children.get(p["id"], []), key=lambda c: c["id"])
+            roots.append(p)
+    return jsonify(roots)
 
 
 @bp.route("/api/dash/keywords", methods=["POST"])
@@ -197,13 +212,29 @@ def api_keyword_create():
     if severity not in SEVERITIES:
         return jsonify({"error": f"severity must be one of {SEVERITIES}"}), 400
     if db.query("SELECT id FROM keywords WHERE keyword=? COLLATE NOCASE", (keyword,), one=True):
-        return jsonify({"error": "keyword already exists"}), 409
+        return jsonify({"error": "already exists as a keyword or related term"}), 409
+
+    # A related term (rupaye under rupai) is a full keyword with its own
+    # transliterations, but severity/enabled/whole_word come from the parent.
+    parent_id = data.get("parent_id")
+    parent = None
+    if parent_id:
+        parent = db.query("SELECT * FROM keywords WHERE id=?", (parent_id,), one=True)
+        if not parent:
+            return jsonify({"error": "parent keyword not found"}), 404
+        if parent["parent_id"]:
+            return jsonify({"error": "related terms cannot be nested"}), 400
 
     variants, translit_source = transliterate.variants_for(keyword)
 
+    whole_word = parent["whole_word"] if parent else (1 if data.get("whole_word") else 0)
+    if parent:
+        severity = parent["severity"]
+    enabled = parent["enabled"] if parent else 1
     kid, _ = db.execute(
-        "INSERT INTO keywords (keyword, severity, created_at) VALUES (?,?,?)",
-        (keyword, severity, db.now_iso()))
+        "INSERT INTO keywords (keyword, severity, whole_word, enabled, parent_id, created_at) "
+        "VALUES (?,?,?,?,?,?)",
+        (keyword, severity, whole_word, enabled, parent_id or None, db.now_iso()))
     con = db.get_con()
     try:
         for lang, vlist in variants.items():
@@ -215,7 +246,8 @@ def api_keyword_create():
         con.close()
 
     matcher.invalidate_cache()
-    threading.Thread(target=matcher.retro_match, args=(kid,), daemon=True).start()
+    if enabled:
+        threading.Thread(target=matcher.retro_match, args=(kid,), daemon=True).start()
 
     row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
     return jsonify({**_keyword_payload([row])[0], "translit_source": translit_source}), 201
@@ -227,12 +259,15 @@ def api_keyword_update(kid):
     row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
     if not row:
         return jsonify({"error": "not found"}), 404
+    if row["parent_id"]:
+        return jsonify({"error": "related terms inherit settings from their parent"}), 400
     severity = (data.get("severity") or row["severity"]).lower()
     if severity not in SEVERITIES:
         return jsonify({"error": f"severity must be one of {SEVERITIES}"}), 400
     enabled = 1 if data.get("enabled", row["enabled"]) else 0
-    db.execute("UPDATE keywords SET severity=?, enabled=? WHERE id=?",
-               (severity, enabled, kid))
+    whole_word = 1 if data.get("whole_word", row["whole_word"]) else 0
+    db.execute("UPDATE keywords SET severity=?, enabled=?, whole_word=? WHERE id=? OR parent_id=?",
+               (severity, enabled, whole_word, kid, kid))
     matcher.invalidate_cache()
     return jsonify({"ok": True})
 
@@ -242,6 +277,69 @@ def api_keyword_delete(kid):
     db.execute("DELETE FROM keywords WHERE id=?", (kid,))
     matcher.invalidate_cache()
     return jsonify({"ok": True})
+
+
+@bp.route("/api/dash/keywords/<int:kid>/variants", methods=["POST"])
+def api_keyword_variant_add(kid):
+    """Operator-added custom spelling. The variant generator cannot predict
+    systematic ASR spellings (Hindi writes Trump as ट्रमप in 36 real
+    segments); this makes the observed form a 10-second fix."""
+    data = request.get_json() or {}
+    language = (data.get("language") or "").strip().lower()
+    variant = transliterate._strip_joiners((data.get("variant") or ""))
+    if language not in transliterate.LANG_SCRIPTS:
+        return jsonify({"error": f"language must be one of {list(transliterate.LANG_SCRIPTS)}"}), 400
+    if not variant:
+        return jsonify({"error": "variant required"}), 400
+    row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
+    if not row:
+        return jsonify({"error": "not found"}), 404
+    db.execute("INSERT OR IGNORE INTO keyword_variants (keyword_id, language, variant, custom) "
+               "VALUES (?,?,?,1)", (kid, language, variant))
+    matcher.invalidate_cache()
+    threading.Thread(target=matcher.retro_match, args=(kid,), daemon=True).start()
+    row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
+    return jsonify(_keyword_payload([row])[0]), 201
+
+
+@bp.route("/api/dash/keywords/<int:kid>/variants", methods=["DELETE"])
+def api_keyword_variant_delete(kid):
+    """Remove a spelling (generated or custom) — e.g. a variant that turns
+    out to collide with an unrelated word. Alerts that stored exactly this
+    variant are removed with it; span-based alerts (cross-space matches)
+    are left untouched since their source variant isn't recorded."""
+    data = request.get_json() or {}
+    language = (data.get("language") or "").strip().lower()
+    variant = (data.get("variant") or "").strip()
+    if not language or not variant:
+        return jsonify({"error": "language and variant required"}), 400
+    db.execute("DELETE FROM keyword_variants WHERE keyword_id=? AND language=? AND variant=?",
+               (kid, language, variant))
+    _, deleted = db.execute("DELETE FROM alerts WHERE keyword_id=? AND matched_variant=?",
+                            (kid, variant))
+    matcher.invalidate_cache()
+    return jsonify({"ok": True, "alerts_removed": deleted})
+
+
+@bp.route("/api/dash/keywords/<int:kid>/suggestions")
+def api_keyword_suggestions(kid):
+    """Corpus spellings fuzzy-close to the group's variants but not yet
+    covered by them — the ASR forms the beam never proposes (rupai ->
+    रूपए/रुपये). Computed over the whole group (root + related terms);
+    accepting one goes through the normal POST /variants (custom=1)."""
+    row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
+    if not row:
+        return jsonify({"error": "not found"}), 404
+    root_id = row["parent_id"] or row["id"]
+    ids = [root_id] + [r["id"] for r in
+                       db.query("SELECT id FROM keywords WHERE parent_id=?", (root_id,))]
+    ph = ",".join("?" * len(ids))
+    by_lang = {}
+    for v in db.query(f"SELECT language, variant FROM keyword_variants "
+                      f"WHERE keyword_id IN ({ph}) ORDER BY id", ids):
+        by_lang.setdefault(v["language"], []).append(v["variant"])
+    return jsonify({lang: suggest.suggest(vlist, lang)
+                    for lang, vlist in by_lang.items()})
 
 
 # =============================================================
@@ -263,21 +361,28 @@ def _alert_filters():
     if args.get("to"):
         where.append("a.air_time <= ?"); params.append(_dt(args["to"]))
     for key, col in (("channels", "a.channel_slug"),
-                     ("keywords", "a.keyword_id"),
                      ("severities", "a.severity")):
         vals = [v for v in (args.get(key) or "").split(",") if v]
         if vals:
             where.append(f"{col} IN ({','.join('?' * len(vals))})")
             params.extend(vals)
+    # Keyword filter selects groups: a root id also covers its related terms.
+    kws = [v for v in (args.get("keywords") or "").split(",") if v]
+    if kws:
+        ph = ",".join("?" * len(kws))
+        where.append(f"a.keyword_id IN (SELECT id FROM keywords "
+                     f"WHERE id IN ({ph}) OR parent_id IN ({ph}))")
+        params.extend(kws + kws)
     if args.get("q"):
-        where.append("(seg.text LIKE ? OR k.keyword LIKE ?)")
-        params.extend([f"%{args['q']}%"] * 2)
+        where.append("(seg.text LIKE ? OR k.keyword LIKE ? OR pk.keyword LIKE ?)")
+        params.extend([f"%{args['q']}%"] * 3)
     return " AND ".join(where) or "1=1", params
 
 
 _ALERT_JOIN = """
     FROM alerts a
     JOIN keywords k  ON k.id = a.keyword_id
+    LEFT JOIN keywords pk ON pk.id = k.parent_id
     JOIN segments seg ON seg.id = a.segment_id
     JOIN slots sl    ON sl.id = a.slot_id
 """
@@ -319,7 +424,9 @@ def api_alerts():
         rows = db.query(f"""
             SELECT a.id AS alert_id, a.segment_id, a.slot_id, a.keyword_id,
                    a.matched_variant, a.channel_slug, a.air_time, a.offset_sec,
-                   a.severity, a.status, k.keyword,
+                   a.severity, a.status,
+                   COALESCE(pk.keyword, k.keyword) AS keyword,
+                   COALESCE(pk.id, k.id) AS group_id,
                    seg.text, seg.start_sec, seg.end_sec,
                    sl.date, sl.basename, sl.language, sl.source_ref
             {_ALERT_JOIN} WHERE a.segment_id IN ({ph})""", seg_ids)
@@ -337,8 +444,11 @@ def api_alerts():
             "source_ref": r["source_ref"],
             "keywords": [], "variants": [], "severity": "low", "status": "viewed",
         })
-        g["keywords"].append({"id": r["keyword_id"], "keyword": r["keyword"],
-                              "severity": r["severity"]})
+        # A root's custom chip and one of its related terms can both hit a
+        # segment (two alert rows) — the group shows one keyword tag.
+        if not any(kw["id"] == r["group_id"] for kw in g["keywords"]):
+            g["keywords"].append({"id": r["group_id"], "keyword": r["keyword"],
+                                  "severity": r["severity"]})
         if r["matched_variant"] not in g["variants"]:
             g["variants"].append(r["matched_variant"])
         if SEV_RANK[r["severity"]] > SEV_RANK[g["severity"]]:
@@ -387,7 +497,8 @@ def api_alerts_csv():
         ph = ",".join("?" * len(seg_ids))
         rows = db.query(f"""
             SELECT a.segment_id, a.air_time, a.channel_slug, a.severity,
-                   a.status, a.matched_variant, k.keyword, seg.text, sl.source_ref
+                   a.status, a.matched_variant, seg.text, sl.source_ref,
+                   COALESCE(pk.keyword, k.keyword) AS keyword
             {_ALERT_JOIN} WHERE a.segment_id IN ({ph}) ORDER BY a.air_time {order}""",
             seg_ids)
         by_seg = {}
@@ -425,19 +536,54 @@ def _fts_query(variants):
     return " OR ".join(terms)
 
 
+def _term_variants(term):
+    """Matchable forms for one search term. Roman terms expand through
+    transliteration; native-script terms are matched exactly as typed
+    (IndicXlit is en->indic only — a Devanagari input would just garble)."""
+    if term.isascii():
+        vmap, source = transliterate.variants_for(term)
+        return list(dict.fromkeys([term] + [v for vl in vmap.values() for v in vl])), source
+    return [term], "verbatim"
+
+
+def _term_segment_ids(variants):
+    """Segment ids matching any variant — FTS first, LIKE fallback PER TERM.
+    (A global fallback would starve a term whose matches are only mid-word
+    whenever another term has FTS hits.)"""
+    fts = _fts_query(variants)
+    ids = set()
+    if fts:
+        ids = {r["id"] for r in db.query(
+            """SELECT seg.id AS id FROM segments_fts f
+               JOIN segments seg ON seg.id = f.rowid
+               WHERE segments_fts MATCH ?""", [fts])}
+    if not ids:
+        likes = " OR ".join(["text LIKE ?"] * len(variants))
+        ids = {r["id"] for r in db.query(
+            f"SELECT id FROM segments WHERE {likes}",
+            [f"%{v}%" for v in variants])}
+    return ids
+
+
 @bp.route("/api/dash/search")
 def api_search():
     args = request.args
-    q = (args.get("q") or "").strip()
-    if not q:
-        return jsonify({"total": 0, "page": 1, "rows": [], "variants": []})
+    terms = list(dict.fromkeys(t for t in (s.strip() for s in args.getlist("q")) if t))
+    if not terms:
+        return jsonify({"total": 0, "page": 1, "rows": [], "variants": [], "terms": []})
     page = max(1, args.get("page", 1, type=int))
     page_size = min(100, max(1, args.get("page_size", 10, type=int)))
 
-    vmap, translit_source = transliterate.variants_for(q)
-    variants = [q] + [v for vl in vmap.values() for v in vl]
-    # dedupe, preserve order
-    variants = list(dict.fromkeys(variants))
+    # OR semantics across terms: each chip resolves to its own segment set.
+    term_info, seg_ids = [], set()
+    translit_source = "indicxlit"
+    for t in terms:
+        variants, source = _term_variants(t)
+        term_info.append({"term": t, "variants": variants, "translit_source": source})
+        if source == "rule-based":
+            translit_source = source
+        seg_ids |= _term_segment_ids(variants)
+    variants = list(dict.fromkeys(v for ti in term_info for v in ti["variants"]))
 
     where, params = [], []
 
@@ -462,43 +608,55 @@ def api_search():
         params.extend(sevs)
     extra = (" AND " + " AND ".join(where)) if where else ""
 
-    base = """FROM segments_fts f
-              JOIN segments seg ON seg.id = f.rowid
-              JOIN slots sl ON sl.id = seg.slot_id
-              WHERE segments_fts MATCH ?"""
-    fts = _fts_query(variants)
-    total = db.query(f"SELECT COUNT(*) AS c {base}{extra}", [fts] + params, one=True)["c"]
-
-    rows = []
-    if total == 0:
-        # LIKE fallback: catches matches inside words that FTS tokens miss.
-        likes = " OR ".join(["seg.text LIKE ?"] * len(variants))
-        lparams = [f"%{v}%" for v in variants]
+    total, rows = 0, []
+    if seg_ids:
+        id_list = list(seg_ids)
         base = f"""FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
-                   WHERE ({likes})"""
-        total = db.query(f"SELECT COUNT(*) AS c {base}{extra}", lparams + params,
-                         one=True)["c"]
+                   WHERE seg.id IN ({','.join('?' * len(id_list))})"""
+        total = db.query(f"SELECT COUNT(*) AS c {base}{extra}",
+                         id_list + params, one=True)["c"]
         rows = db.query(f"""
             SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.start_sec, seg.end_sec,
                    sl.channel_slug, sl.language, sl.source_ref,
                    datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') AS air_time
             {base}{extra} ORDER BY air_time DESC LIMIT ? OFFSET ?""",
-            lparams + params + [page_size, (page - 1) * page_size])
-    else:
-        rows = db.query(f"""
-            SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.start_sec, seg.end_sec,
-                   sl.channel_slug, sl.language, sl.source_ref,
-                   datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') AS air_time
-            {base}{extra} ORDER BY air_time DESC LIMIT ? OFFSET ?""",
-            [fts] + params + [page_size, (page - 1) * page_size])
+            id_list + params + [page_size, (page - 1) * page_size])
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
     out = [{**r, "channel_name": names.get(r["channel_slug"], r["channel_slug"]),
             "duration_sec": (r["end_sec"] or 0) - (r["start_sec"] or 0),
             "offset_sec": r["start_sec"]} for r in rows]
     return jsonify({"total": total, "page": page, "page_size": page_size,
-                    "rows": out, "variants": variants,
+                    "rows": out, "variants": variants, "terms": term_info,
                     "translit_source": translit_source})
+
+
+@bp.route("/api/dash/search/suggest")
+def api_search_suggest():
+    """Corpus words fuzzy-close to the current search terms but not already
+    matched by them — candidates for extra chips ("hakumat" while searching
+    hukumat). The variant sets double as the exclusion set, so covered words
+    and already-added chips never resurface."""
+    terms = list(dict.fromkeys(
+        t for t in (s.strip() for s in request.args.getlist("q")) if t))
+    if not terms:
+        return jsonify({"suggestions": []})
+    anchors = {}
+    for t in terms:
+        if t.isascii():
+            vmap, _ = transliterate.variants_for(t)  # cache warm from search
+            for lang, vlist in vmap.items():
+                anchors.setdefault(lang, []).extend(vlist)
+        else:
+            lang = suggest.script_lang(t)
+            if lang:
+                anchors.setdefault(lang, []).append(t)
+    out = []
+    for lang, vlist in anchors.items():
+        for s in suggest.suggest(list(dict.fromkeys(vlist)), lang, limit=10):
+            out.append({**s, "language": lang})
+    out.sort(key=lambda s: -s["count"])
+    return jsonify({"suggestions": out[:12]})
 
 
 # =============================================================
@@ -542,9 +700,10 @@ def api_transcripts():
                  SELECT a.segment_id,
                         CASE MAX(CASE a.severity WHEN 'high' THEN 3 WHEN 'medium' THEN 2 ELSE 1 END)
                              WHEN 3 THEN 'high' WHEN 2 THEN 'medium' ELSE 'low' END AS severity,
-                        GROUP_CONCAT(DISTINCT k.keyword) AS keywords,
+                        GROUP_CONCAT(DISTINCT COALESCE(pk.keyword, k.keyword)) AS keywords,
                         GROUP_CONCAT(DISTINCT a.matched_variant) AS variants
                  FROM alerts a JOIN keywords k ON k.id = a.keyword_id
+                 LEFT JOIN keywords pk ON pk.id = k.parent_id
                  GROUP BY a.segment_id
              ) al ON al.segment_id = seg.id"""
     total = db.query(f"""SELECT COUNT(*) AS c FROM (
@@ -605,8 +764,10 @@ def api_play(segment_id):
         url = RECORDER_PUBLIC_URL + url
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
-    kws = db.query("""SELECT k.keyword, a.severity, a.matched_variant
+    kws = db.query("""SELECT COALESCE(pk.keyword, k.keyword) AS keyword,
+                             a.severity, a.matched_variant
                       FROM alerts a JOIN keywords k ON k.id = a.keyword_id
+                      LEFT JOIN keywords pk ON pk.id = k.parent_id
                       WHERE a.segment_id=?""", (segment_id,))
     seg_air = db.query(
         "SELECT datetime(?, '+' || CAST(? AS INT) || ' seconds') AS t",
