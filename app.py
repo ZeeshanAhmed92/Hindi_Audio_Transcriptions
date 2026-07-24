@@ -289,7 +289,8 @@ def run_task(task):
         return {"status": "cancelled", "file": task['file'],
                 "channel": task['channel'], "date": task['date'], "segments": []}
 
-    _ensure_model(target_lang)
+    if target_lang != "english":
+        _ensure_model(target_lang)
 
     try:
         audio_dir = os.path.join(BASE_OUTPUT_PATH, "audio",       task['channel'], task['date'])
@@ -297,9 +298,14 @@ def run_task(task):
         trans_dir = os.path.join(BASE_OUTPUT_PATH, "transcripts", task['channel'], task['date'])
 
         wav      = utils.preprocess_file(task['full_path'], audio_dir)
-        segments = utils.chunk_and_transcribe_batched(
-            wav, asr_model, LANG_ID_MAP[target_lang], job_id, cancelled_jobs, out_dir=chunk_dir
-        )
+        if target_lang == "english":
+            # Offloaded to the Parakeet service (see utils.ENGLISH_ASR_URL) —
+            # its NeMo 2.x checkpoints can't load in this venv's forked 1.23.
+            segments = utils.transcribe_english_remote(wav)
+        else:
+            segments = utils.chunk_and_transcribe_batched(
+                wav, asr_model, LANG_ID_MAP[target_lang], job_id, cancelled_jobs, out_dir=chunk_dir
+            )
 
         if job_id in cancelled_jobs:
             return {"status": "cancelled", "file": task['file'],
@@ -341,7 +347,8 @@ def run_slot_task(task):
     wav_path    = None
 
     try:
-        _ensure_model(target_lang)
+        if target_lang != "english":
+            _ensure_model(target_lang)
 
         if task.get('is_wav'):
             wav = local_path
@@ -353,11 +360,14 @@ def run_slot_task(task):
                         "local_path": local_path,
                         "message": "ffmpeg preprocessing failed"}
 
-        chunk_dir = os.path.join(BASE_OUTPUT_PATH, "ingest_chunks")
-        segments  = utils.chunk_and_transcribe_batched(
-            wav, asr_model, LANG_ID_MAP[target_lang],
-            f"slot-{slot_id}", cancelled_jobs, out_dir=chunk_dir
-        )
+        if target_lang == "english":
+            segments = utils.transcribe_english_remote(wav)
+        else:
+            chunk_dir = os.path.join(BASE_OUTPUT_PATH, "ingest_chunks")
+            segments  = utils.chunk_and_transcribe_batched(
+                wav, asr_model, LANG_ID_MAP[target_lang],
+                f"slot-{slot_id}", cancelled_jobs, out_dir=chunk_dir
+            )
         return {"slot_id": slot_id, "status": "success", "segments": segments,
                 "local_path": local_path, "wav_path": wav_path}
 

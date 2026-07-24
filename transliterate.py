@@ -12,7 +12,8 @@ import threading
 import requests
 from indic_transliteration import sanscript
 
-from translit_letters import acronym_forms, is_acronym
+from translit_letters import (WORD_FORMS, acronym_forms, initialisms,
+                              is_acronym, number_words)
 
 SERVICE_URL = os.environ.get("TRANSLIT_SERVICE_URL", "http://127.0.0.1:5004").rstrip("/")
 TOPK = int(os.environ.get("TRANSLIT_TOPK", "8"))
@@ -147,12 +148,32 @@ def _rule_based(key: str) -> dict:
                     per_tok.append(acronym_forms(tok, lang))
                 else:
                     v = sanscript.transliterate(tok, sanscript.ITRANS, script).strip()
-                    per_tok.append([v] if v and v != tok else [])
+                    cands = [v] if v and v != tok else []
+                    if not cands and number_words(tok):
+                        cands = [tok]
+                    per_tok.append(cands)
             if not per_tok or any(not p for p in per_tok):
-                out[lang] = []
-                continue
-            combos = itertools.product(*per_tok)
-            out[lang] = list(dict.fromkeys(" ".join(c) for c in combos))[:4]
+                base = []
+            else:
+                combos = itertools.product(*per_tok)
+                base = list(dict.fromkeys(" ".join(c) for c in combos))[:4]
+            # Additive spoken-form extras, mirroring the service (appended
+            # after the base so nothing existing changes): WORD_FORMS
+            # lexicon + Hindi number words + auto-initialisms.
+            extras = []
+            tops = [p[0] if p else None for p in per_tok]
+            if all(t is not None for t in tops):
+                for ti, tok in enumerate(tokens):
+                    forms = list(WORD_FORMS.get(tok.lower(), {}).get(lang, []))
+                    nw = number_words(tok)
+                    if nw and lang == "hindi":
+                        forms.append(nw["hindi"])
+                    for f in forms:
+                        extras.append(" ".join(f if tj == ti else tops[tj]
+                                               for tj in range(len(tokens))))
+            for ini in initialisms(tokens):
+                extras.extend(acronym_forms(ini, lang))
+            out[lang] = list(dict.fromkeys(base + extras))
         except Exception:
             out[lang] = []
     return out

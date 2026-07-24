@@ -1,10 +1,16 @@
 import os
 import torch
 import shutil
+import requests
 import subprocess
-from pydub import AudioSegment 
+from pydub import AudioSegment
 import nemo.collections.asr as nemo_asr
 from typing import List, Dict, Any, Optional
+
+# English is transcribed by the Parakeet microservice (english_asr_service/,
+# its own venv on :5006): the TDT v2/v3 checkpoints need NeMo >= 2.2, which
+# the AI4Bharat fork this venv is pinned to cannot load.
+ENGLISH_ASR_URL = os.environ.get("ENGLISH_ASR_URL", "http://127.0.0.1:5006").rstrip("/")
 
 VIDEO_EXTS = (".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv", ".m4v", ".mpeg", ".ts")
 AUDIO_EXTS = (".wav", ".mp3", ".aac", ".ogg", ".flac", ".wma", ".m4a")
@@ -122,6 +128,30 @@ def chunk_and_transcribe_batched(
         i += 1
 
     return segments
+
+def transcribe_english_remote(
+    path: str,
+    chunk_sec: int = 30,
+    overlap_sec: int = 5,
+) -> List[Dict[str, Any]]:
+    """Offload one file to the English ASR service. Same segment schema and
+    chunk/overlap semantics as chunk_and_transcribe_batched. Raises on any
+    service failure so callers hit their normal error path (slot retry /
+    file_status=error) instead of storing an empty transcript.
+
+    No mid-file cancellation: the service call is atomic per file. At the
+    5-minute recorder slot size that costs at most one slot of extra work."""
+    r = requests.post(
+        f"{ENGLISH_ASR_URL}/transcribe",
+        json={"path": os.path.abspath(path),
+              "chunk_sec": chunk_sec, "overlap_sec": overlap_sec},
+        timeout=int(os.environ.get("ENGLISH_ASR_TIMEOUT", "1800")))
+    r.raise_for_status()
+    data = r.json()
+    if "segments" not in data:
+        raise RuntimeError(f"english ASR service error: {data.get('error', data)}")
+    return data["segments"]
+
 
 def delete_folder(path: str):
     if os.path.exists(path):

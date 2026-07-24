@@ -29,12 +29,20 @@ function sevTag(r) {
 
 function trRow(r) {
   const air = fmtAir(r.air_time);
+  const hasCorr = r.corrected_text && r.corrected_text !== r.text;
+  const textCell = hasCorr
+    ? `<div class="tr-row-text">
+         <span class="tr-orig">${highlight(r.text, r.matched_variants)}</span>
+         <span class="tr-corr" hidden>${highlight(r.corrected_text, r.matched_variants)}</span>
+       </div>`
+    : `<div class="tr-row-text">${highlight(r.text, r.matched_variants)}</div>`;
   return `
     <div class="tr-row" data-seg="${r.segment_id}">
       <div class="tr-row-time">${air.time12}<span class="tr-row-date">${air.dateStr}</span></div>
-      <div class="tr-row-text">${highlight(r.text, r.matched_variants)}</div>
+      ${textCell}
       <div class="tr-row-meta">
         ${sevTag(r)}
+        ${hasCorr ? `<button class="tr-corr-toggle" title="Show/hide the ByT5-corrected transcript">&#9998;</button>` : ""}
         <span class="tr-row-dur">${fmtDur(r.duration_sec)}</span>
         <button class="play-btn" title="Play">&#9654;</button>
       </div>
@@ -78,6 +86,16 @@ function renderFeed(rows) {
     row.addEventListener("click", () => {
       feed.querySelectorAll(".tr-row").forEach(x => x.classList.toggle("selected", x === row));
       Player.open(row.dataset.seg, { title: "PREVIEW" });
+    });
+  });
+  feed.querySelectorAll(".tr-corr-toggle").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();  // don't open the player
+      const cell = btn.closest(".tr-row").querySelector(".tr-row-text");
+      const orig = cell.querySelector(".tr-orig"), corr = cell.querySelector(".tr-corr");
+      const showCorr = orig.hidden;  // currently showing corrected? -> back to orig
+      orig.hidden = !showCorr; corr.hidden = showCorr;
+      btn.classList.toggle("active", !showCorr);
     });
   });
 }

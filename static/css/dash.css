@@ -345,10 +345,20 @@ button { font-family: inherit; }
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden;  /* full text lives in the preview panel */
 }
-.alert-text mark, .preview-transcript mark, .tr-row-text mark {
+.alert-text mark, .preview-transcript mark, .tr-row-text mark,
+.alert-corrected mark {
   background: var(--lime-dim); color: var(--lime);
   border: 1px solid rgba(228,255,138,.4); border-radius: 4px;
   padding: 0 4px; font-weight: 600;
+}
+/* the ByT5-corrected copy of the transcript, shown when a match came from it */
+.alert-corrected {
+  margin-top: 5px; font-size: 12.5px; line-height: 1.55;
+  color: var(--muted); word-break: break-word;
+}
+.alert-corrected .corr-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #7fb4ff; margin-right: 6px;
 }
 .kw-row { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
 .kw-row .kw-tag {
@@ -356,6 +366,10 @@ button { font-family: inherit; }
   border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px;
   font-size: 11px; font-weight: 600;
 }
+/* fuzzy-tier (near-match) matches: dashed border + ≈ prefix */
+.kw-row .kw-tag.kw-fuzzy { border-style: dashed; color: var(--muted); }
+/* matched in the ByT5-corrected transcript: blue-tinted border + ✎ prefix */
+.kw-row .kw-tag.kw-corrected { border-color: rgba(127,180,255,.55); }
 
 .cell-channel { display: flex; align-items: center; gap: 9px; }
 .chan-logo-wrap { position: relative; flex: 0 0 30px; }
@@ -408,6 +422,17 @@ button { font-family: inherit; }
 }
 .play-btn:hover { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); transform: scale(1.06); }
 .play-btn:active { transform: scale(.94); }
+/* transcripts: toggle between raw ASR and the ByT5-corrected copy */
+.tr-corr-toggle {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--faint); cursor: pointer; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+.tr-corr-toggle:hover { border-color: #7fb4ff; color: #7fb4ff; }
+.tr-corr-toggle.active { background: rgba(127,180,255,.14); border-color: #7fb4ff; color: #7fb4ff; }
+.tr-row-text .tr-corr { color: var(--muted); }
 .icon-ghost {
   background: none; border: 0; color: var(--faint); cursor: pointer;
   padding: 5px; font-size: 13px; border-radius: 6px; transition: background .15s, color .15s;

@@ -27,7 +27,9 @@ RECORDER_PUBLIC_URL = os.environ.get(
     "RECORDER_PUBLIC_URL", rec.BASE_URL).rstrip("/")
 
 SEVERITIES = ("low", "medium", "high")
-LANGUAGES = ("hindi", "kannada", "tamil", "telugu")
+# english is transcribed by the Parakeet microservice (english_asr_service/),
+# not a local .nemo model — see utils.transcribe_english_remote.
+LANGUAGES = ("hindi", "kannada", "tamil", "telugu", "english")
 SEV_RANK = {"low": 1, "medium": 2, "high": 3}
 
 
@@ -424,10 +426,10 @@ def api_alerts():
         rows = db.query(f"""
             SELECT a.id AS alert_id, a.segment_id, a.slot_id, a.keyword_id,
                    a.matched_variant, a.channel_slug, a.air_time, a.offset_sec,
-                   a.severity, a.status,
+                   a.severity, a.status, a.match_type, a.match_source,
                    COALESCE(pk.keyword, k.keyword) AS keyword,
                    COALESCE(pk.id, k.id) AS group_id,
-                   seg.text, seg.start_sec, seg.end_sec,
+                   seg.text, seg.corrected_text, seg.start_sec, seg.end_sec,
                    sl.date, sl.basename, sl.language, sl.source_ref
             {_ALERT_JOIN} WHERE a.segment_id IN ({ph})""", seg_ids)
 
@@ -439,6 +441,7 @@ def api_alerts():
             "air_time": r["air_time"], "channel_slug": r["channel_slug"],
             "channel_name": names.get(r["channel_slug"], r["channel_slug"]),
             "language": r["language"], "text": r["text"],
+            "corrected_text": r["corrected_text"],
             "offset_sec": r["offset_sec"],
             "duration_sec": (r["end_sec"] or 0) - (r["start_sec"] or 0),
             "source_ref": r["source_ref"],
@@ -448,7 +451,9 @@ def api_alerts():
         # segment (two alert rows) — the group shows one keyword tag.
         if not any(kw["id"] == r["group_id"] for kw in g["keywords"]):
             g["keywords"].append({"id": r["group_id"], "keyword": r["keyword"],
-                                  "severity": r["severity"]})
+                                  "severity": r["severity"],
+                                  "match_type": r["match_type"],
+                                  "match_source": r["match_source"]})
         if r["matched_variant"] not in g["variants"]:
             g["variants"].append(r["matched_variant"])
         if SEV_RANK[r["severity"]] > SEV_RANK[g["severity"]]:
@@ -492,31 +497,38 @@ def api_alerts_csv():
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["Air Time", "Channel", "Severity", "Keywords", "Matched Variants",
-                "Transcript", "Status", "Source"])
+                "Transcript", "Corrected Transcript", "Match Source", "Status",
+                "Source"])
     if seg_ids:
         ph = ",".join("?" * len(seg_ids))
         rows = db.query(f"""
             SELECT a.segment_id, a.air_time, a.channel_slug, a.severity,
-                   a.status, a.matched_variant, seg.text, sl.source_ref,
+                   a.status, a.matched_variant, a.match_type, a.match_source,
+                   seg.text, seg.corrected_text, sl.source_ref,
                    COALESCE(pk.keyword, k.keyword) AS keyword
             {_ALERT_JOIN} WHERE a.segment_id IN ({ph}) ORDER BY a.air_time {order}""",
             seg_ids)
         by_seg = {}
         for r in rows:
             g = by_seg.setdefault(r["segment_id"], {**r, "keywords": set(),
-                                                    "variants": set(),
+                                                    "variants": set(), "srcs": set(),
                                                     "sev": "low", "st": "viewed"})
             g["keywords"].add(r["keyword"])
-            g["variants"].add(r["matched_variant"])
+            g["variants"].add(("≈ " if r["match_type"] == "fuzzy" else "")
+                              + r["matched_variant"])
+            g["srcs"].add(r["match_source"])
             if SEV_RANK[r["severity"]] > SEV_RANK[g["sev"]]:
                 g["sev"] = r["severity"]
             if r["status"] == "new":
                 g["st"] = "new"
         for g in by_seg.values():
+            src = "corrected" if g["srcs"] == {"corrected"} else \
+                  "mixed" if "corrected" in g["srcs"] else "original"
             w.writerow([g["air_time"], g["channel_slug"], g["sev"],
                         "; ".join(sorted(g["keywords"])),
                         "; ".join(sorted(g["variants"])),
-                        g["text"], g["st"], g["source_ref"]])
+                        g["text"], g["corrected_text"] or "", src, g["st"],
+                        g["source_ref"]])
     return Response(buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition":
                              f"attachment; filename=alerts_{datetime.now():%Y%m%d_%H%M%S}.csv"})
@@ -616,7 +628,8 @@ def api_search():
         total = db.query(f"SELECT COUNT(*) AS c {base}{extra}",
                          id_list + params, one=True)["c"]
         rows = db.query(f"""
-            SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.start_sec, seg.end_sec,
+            SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.corrected_text,
+                   seg.start_sec, seg.end_sec,
                    sl.channel_slug, sl.language, sl.source_ref,
                    datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') AS air_time
             {base}{extra} ORDER BY air_time DESC LIMIT ? OFFSET ?""",
@@ -689,7 +702,8 @@ def api_transcripts():
     # Real severity/keyword data only — surfaced when the segment actually
     # matched a keyword (no fabricated confidence score; NeMo hypothesis
     # confidence isn't computed or stored anywhere in this pipeline).
-    sel = """SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.start_sec, seg.end_sec,
+    sel = """SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.corrected_text,
+                    seg.start_sec, seg.end_sec,
                     sl.channel_slug, sl.language, sl.source_ref, sl.status AS slot_status,
                     datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') AS air_time,
                     al.severity AS severity, al.keywords AS matched_keywords,
@@ -765,7 +779,7 @@ def api_play(segment_id):
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
     kws = db.query("""SELECT COALESCE(pk.keyword, k.keyword) AS keyword,
-                             a.severity, a.matched_variant
+                             a.severity, a.matched_variant, a.match_type
                       FROM alerts a JOIN keywords k ON k.id = a.keyword_id
                       LEFT JOIN keywords pk ON pk.id = k.parent_id
                       WHERE a.segment_id=?""", (segment_id,))

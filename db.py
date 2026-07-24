@@ -99,9 +99,24 @@ CREATE TABLE IF NOT EXISTS segments (
   seg_index INTEGER NOT NULL,
   start_sec REAL NOT NULL,
   end_sec   REAL NOT NULL,
-  text      TEXT NOT NULL
+  text      TEXT NOT NULL,
+  -- ByT5-corrected copy of `text` (Hindi only); NULL = uncorrected/identical.
+  -- `text` is never overwritten, so revert is always available.
+  corrected_text TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_segments_slot ON segments(slot_id);
+
+-- The correction dictionary: one row per word ByT5 changed, locating it in
+-- the ORIGINAL text so a correction is auditable and revertible.
+CREATE TABLE IF NOT EXISTS segment_corrections (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  segment_id     INTEGER NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
+  word_index     INTEGER NOT NULL,
+  char_start     INTEGER,
+  original_word  TEXT NOT NULL,
+  corrected_word TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_segcorr_seg ON segment_corrections(segment_id);
 
 -- categories: default unicode61 treats Indic vowel signs (Mn/Mc) as token
 -- separators, shredding words into consonant fragments and making MATCH
@@ -122,6 +137,9 @@ CREATE TABLE IF NOT EXISTS alerts (
   offset_sec      REAL NOT NULL,
   severity        TEXT NOT NULL,
   status          TEXT NOT NULL DEFAULT 'new',
+  match_type      TEXT NOT NULL DEFAULT 'exact',
+  -- whether the match was found in the original or the corrected transcript
+  match_source    TEXT NOT NULL DEFAULT 'original',
   created_at      TEXT,
   UNIQUE(segment_id, keyword_id)
 );
@@ -157,6 +175,16 @@ def init_dashboard_db():
             ("keywords", "parent_id",
              "ALTER TABLE keywords ADD COLUMN parent_id INTEGER "
              "REFERENCES keywords(id) ON DELETE CASCADE"),
+            # which matching tier produced the alert:
+            # 'exact' | 'phonetic' | 'fuzzy' (fuzzy shows an ≈ badge)
+            ("alerts", "match_type",
+             "ALTER TABLE alerts ADD COLUMN match_type TEXT NOT NULL DEFAULT 'exact'"),
+            # ByT5-corrected copy of a segment's text (Hindi only), and whether
+            # an alert was matched in the original or the corrected transcript.
+            ("segments", "corrected_text",
+             "ALTER TABLE segments ADD COLUMN corrected_text TEXT"),
+            ("alerts", "match_source",
+             "ALTER TABLE alerts ADD COLUMN match_source TEXT NOT NULL DEFAULT 'original'"),
         ):
             cols = [r[1] for r in con.execute(f"PRAGMA table_info({table})")]
             if col not in cols:

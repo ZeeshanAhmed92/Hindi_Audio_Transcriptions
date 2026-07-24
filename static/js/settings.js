@@ -1,6 +1,10 @@
 /* Settings page: Channels + Keywords tabs. */
 
 const LANGS = ["hindi", "kannada", "tamil", "telugu"];
+/* Channel ASR languages: english transcripts come from the separate Parakeet
+   service; keyword variant chips stay Indic-only until english keyword
+   matching is added. */
+const CHAN_LANGS = [...LANGS, "english"];
 
 /* ---------------- tabs ---------------- */
 document.querySelectorAll(".tabs button").forEach(b => {
@@ -33,7 +37,7 @@ async function loadChannels() {
         <td>${c.wav_export ? `<span class="tag">WAV</span>` : `<span class="faint">—</span>`}</td>
         <td>
           <select class="input chan-lang">
-            ${LANGS.map(l => `<option value="${l}" ${l === c.language ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}
+            ${CHAN_LANGS.map(l => `<option value="${l}" ${l === c.language ? "selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}
           </select>
         </td>
         <td>

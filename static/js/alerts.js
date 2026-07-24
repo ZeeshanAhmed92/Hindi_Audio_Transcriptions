@@ -4,20 +4,36 @@
 let state = { page: 1, pageSize: 10, sort: "newest", total: 0 };
 let bar;
 
+// Keyword tag: ≈ marks a fuzzy (near-match) tier, ✎ marks a keyword found in
+// the ByT5-corrected transcript rather than the raw ASR text.
+function kwTag(k) {
+  const fuzzy = k.match_type === "fuzzy";
+  const corr = k.match_source === "corrected";
+  const cls = "kw-tag" + (fuzzy ? " kw-fuzzy" : "") + (corr ? " kw-corrected" : "");
+  const tips = [];
+  if (fuzzy) tips.push("Near-match (fuzzy) — verify against the clip");
+  if (corr) tips.push("Matched in the ByT5-corrected transcript");
+  const title = tips.length ? ` title="${esc(tips.join(" · "))}"` : "";
+  const pre = (fuzzy ? "≈ " : "") + (corr ? "✎ " : "");
+  return `<span class="${cls}"${title}>${pre}${esc(k.keyword)}</span>`;
+}
+
 function alertRow(r) {
   const air = fmtAir(r.air_time);
   const kws = r.keywords || [];
   const st = r.status === "new"
     ? `<span class="pill st-new">New</span>`
     : `<span class="pill st-viewed">Viewed</span>`;
+  const showCorr = r.corrected_text && r.corrected_text !== r.text;
   return `
     <tr data-seg="${r.segment_id}">
       <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span></td>
       <td>${sevBadge(r.severity)}</td>
       <td>
         <div class="alert-text">${highlight(r.text, r.variants)}</div>
+        ${showCorr ? `<div class="alert-corrected"><span class="corr-label">✎ corrected</span> ${highlight(r.corrected_text, r.variants)}</div>` : ""}
         <div class="kw-row">Keywords:
-          ${kws.map(k => `<span class="kw-tag">${esc(k.keyword)}</span>`).join(", ")}
+          ${kws.map(kwTag).join(", ")}
         </div>
       </td>
       <td><div class="cell-channel">

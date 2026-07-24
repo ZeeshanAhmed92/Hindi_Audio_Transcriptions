@@ -20,7 +20,8 @@ from flask import Flask, jsonify, request
 
 # Letter-name tables live in the repo root, shared with the fallback path.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from translit_letters import acronym_forms, is_acronym
+from translit_letters import (WORD_FORMS, acronym_forms, initialisms,
+                              is_acronym, number_words)
 
 LANGS = {"hi": "hindi", "kn": "kannada", "ta": "tamil", "te": "telugu"}
 PORT = 5004
@@ -90,9 +91,15 @@ def transliterate():
                 if is_acronym(tok):
                     per_tok.append(acronym_forms(tok, lang))
                 else:
-                    per_tok.append(_candidates(engine, tok.lower(), code, topk))
+                    cands = _candidates(engine, tok.lower(), code, topk)
+                    if not cands and number_words(tok):
+                        # a digit token the model can't handle must not
+                        # silently empty the whole phrase
+                        cands = [tok]
+                    per_tok.append(cands)
             if any(not p for p in per_tok):
-                out[lang] = []
+                out[lang] = _spoken_extras(engine, tokens, per_tok, lang,
+                                           code, [])
                 continue
             if len(per_tok) == 1:
                 out[lang] = per_tok[0][:topk]
@@ -126,10 +133,61 @@ def transliterate():
                                     s += ("" if (mask >> i) & 1 else " ") + p
                                 extras.append(s)
                 out[lang] = list(dict.fromkeys(best + extras))[:topk + 12]
+            out[lang] = _spoken_extras(engine, tokens, per_tok, lang, code,
+                                       out[lang])
         except Exception as e:
             out[lang] = []
             app.logger.warning("translit %s/%s failed: %s", word, code, e)
     return jsonify(out)
+
+
+def _spoken_extras(engine, tokens, per_tok, lang, code, base):
+    """Append spoken-form variants AFTER the beam output, so existing
+    variants and their order never change (additive by construction):
+
+    - WORD_FORMS lexicon: conventional spellings the beam systematically
+      misses ("of" -> ऑफ, "oil" -> ऑयल), substituted per token position
+      with every other token at its top-ranked form.
+    - number words: digit tokens as ASR writes them ("200" -> दो सौ /
+      टू हंड्रेड alongside the literal).
+    - auto-initialisms: broadcasts speak the short form of long names
+      (Memorandum of Understanding -> एमओयू, Reserve Bank of India ->
+      आरबीआई) — derived generically, never per-keyword."""
+    tops = [p[0] if p else None for p in per_tok]
+    extras = []
+
+    def _subs_for(tok):
+        forms = list(WORD_FORMS.get(tok.lower(), {}).get(lang, []))
+        nw = number_words(tok)
+        if nw:
+            # spoken English digits: lexicon spelling first (टू), beam as
+            # fallback for words the lexicon doesn't carry
+            en_parts = []
+            for w in nw["en"].split():
+                wf = WORD_FORMS.get(w, {}).get(lang, [])
+                en_parts.append(wf or _candidates(engine, w, code, 2))
+            if all(en_parts):
+                forms.append(" ".join(p[0] for p in en_parts))
+            if lang == "hindi":
+                forms.append(nw["hindi"])
+        return forms
+
+    if all(t is not None for t in tops):
+        all_sub, any_sub = [], False
+        for ti, tok in enumerate(tokens):
+            forms = _subs_for(tok)
+            for f in forms:
+                extras.append(" ".join(f if tj == ti else tops[tj]
+                                       for tj in range(len(tokens))))
+            all_sub.append(forms[0] if forms else tops[ti])
+            any_sub = any_sub or bool(forms)
+        # every substitutable token substituted at once (Strait of Hormuz
+        # with ऑफ AND a number word both applied, etc.)
+        if any_sub and len(tokens) > 2:
+            extras.append(" ".join(all_sub))
+    for ini in initialisms(tokens):
+        extras.extend(acronym_forms(ini, lang))
+    return list(dict.fromkeys(base + extras))
 
 
 if __name__ == "__main__":

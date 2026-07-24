@@ -14,6 +14,7 @@ import time
 import traceback
 from datetime import datetime, timedelta
 
+import correct
 import db
 import matcher
 import recorder_client as rec
@@ -154,6 +155,39 @@ def _fetch_audio(slot):
     return None, None
 
 
+def _apply_corrections(inserted, language):
+    """For a slot's just-inserted segments, fetch ByT5-corrected text and
+    persist the corrected copy + the per-word correction dictionary. No-op
+    unless correction returns a change (so non-Hindi / disabled / service-down
+    slots leave corrected_text NULL and match the original only)."""
+    if not inserted:
+        return
+    texts = [t for _, t in inserted]
+    corrected = correct.correct_texts(texts, language)
+    con = db.get_con()
+    try:
+        n = 0
+        for (seg_id, orig), corr in zip(inserted, corrected):
+            if not corr or corr == orig:
+                continue
+            con.execute("UPDATE segments SET corrected_text=? WHERE id=?",
+                        (corr, seg_id))
+            for r in correct.diff_words(orig, corr):
+                con.execute(
+                    """INSERT INTO segment_corrections
+                         (segment_id, word_index, char_start,
+                          original_word, corrected_word)
+                       VALUES (?,?,?,?,?)""",
+                    (seg_id, r["word_index"], r["char_start"],
+                     r["original_word"], r["corrected_word"]))
+            n += 1
+        con.commit()
+        if n:
+            _log(f"slot corrections: {n}/{len(inserted)} segment(s) corrected")
+    finally:
+        con.close()
+
+
 def _on_result(res):
     """Pool callback: persist a finished slot's segments, run the matcher."""
     global _inflight
@@ -161,8 +195,12 @@ def _on_result(res):
     try:
         if res.get("status") == "success":
             segments = res.get("segments") or []
+            inserted = []  # (segment_id, text) in insertion order
             con = db.get_con()
             try:
+                row = con.execute("SELECT language FROM slots WHERE id=?",
+                                  (slot_id,)).fetchone()
+                language = row["language"] if row else None
                 for i, seg in enumerate(segments):
                     text = (seg.get("text") or "").strip()
                     if not text:
@@ -174,11 +212,21 @@ def _on_result(res):
                     con.execute(
                         "INSERT INTO segments_fts (rowid, text) VALUES (?,?)",
                         (cur.lastrowid, text))
+                    inserted.append((cur.lastrowid, text))
                 con.execute("UPDATE slots SET status='done', error_msg=NULL, updated_at=? WHERE id=?",
                             (db.now_iso(), slot_id))
                 con.commit()
             finally:
                 con.close()
+            # ByT5 correction (Hindi only; no-op / graceful fallback otherwise)
+            # runs OUTSIDE the write above so segments persist even if the
+            # service is slow or down, and BEFORE matching so match_slot sees
+            # the corrected copy. correct_texts returns the input unchanged
+            # for non-Hindi / disabled / unreachable.
+            try:
+                _apply_corrections(inserted, language)
+            except Exception:
+                _log("correction error:\n" + traceback.format_exc())
             try:
                 created = matcher.match_slot(slot_id)
                 if created:
