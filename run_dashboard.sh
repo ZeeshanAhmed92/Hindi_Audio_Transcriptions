@@ -6,9 +6,10 @@ if curl -s -m 2 -o /dev/null http://127.0.0.1:5003/alerts; then
   echo "already running on :5003"
   exit 0
 fi
-PY="$HOME/.pyenv/versions/nemo_trans/bin/python"
+PY="$HOME/.pyenv/versions/3.10.12/envs/hindi_transcription/bin/python"
 : "${TRANSCRIPTION_WORKERS:=2}"
 : "${INGEST_BACKFILL_DAYS:=2}"
+: "${RECORDER_BASE_URL:=http://192.168.39.7:5005}"
 # Loosened fuzzy (experimental — "for now"): drop the first-letter guard and
 # widen the length-gap so acronyms the broadcast says as a WORD match (HBL ->
 # हबल "habal"). NOTE: the first-letter guard was measured to block ~58 junk
@@ -16,7 +17,7 @@ PY="$HOME/.pyenv/versions/nemo_trans/bin/python"
 # two lines (defaults: first-letter guard ON, len-diff 2).
 : "${MATCHER_FUZZY_FIRST_LETTER:=0}"
 : "${MATCHER_FUZZY_LEN_DIFF:=3}"
-export TRANSCRIPTION_WORKERS INGEST_BACKFILL_DAYS
+export TRANSCRIPTION_WORKERS INGEST_BACKFILL_DAYS RECORDER_BASE_URL
 export MATCHER_FUZZY_FIRST_LETTER MATCHER_FUZZY_LEN_DIFF
 mkdir -p Logs
 setsid nohup "$PY" app.py >> Logs/dashboard.log 2>&1 < /dev/null &

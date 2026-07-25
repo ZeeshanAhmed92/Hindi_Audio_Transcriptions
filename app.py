@@ -10,10 +10,11 @@ import multiprocessing as mp
 from datetime import datetime
 from flask import Flask, request, jsonify
 import nemo.collections.asr as nemo_asr
+from omegaconf import OmegaConf
 from typing import Optional, Dict, Any, List
 
 import utils
-from utils import VALID_EXTS
+from utils import select_recording_files
 
 import db as dash_db
 import ingest
@@ -33,7 +34,7 @@ LANG_ID_MAP = {"hindi": "hi", "kannada": "kn", "tamil": "ta", "telugu": "te"}
 
 BASE_INPUT_PATH  = os.environ.get(
     "INPUT_RECORDINGS_PATH",
-    "/run/user/1000/gvfs/smb-share:server=192.168.39.4,share=mps/disk1/disk1-recordings"
+    "/run/user/1000/gvfs/smb-share:server=192.168.39.7,share=mps/disk1/temp_recordings"
 )
 BASE_OUTPUT_PATH = os.environ.get("TRANSCRIPTION_BASE_PATH", "./transcription_data")
 DB_PATH          = os.environ.get("TRANSCRIPTION_DB_PATH",   "./transcriptions.db")
@@ -275,6 +276,10 @@ def _ensure_model(target_lang):
             torch.cuda.empty_cache()
         current_model_lang = None   # only valid once the load succeeds
         asr_model          = nemo_asr.models.EncDecCTCModel.restore_from(MODEL_PATHS[target_lang])
+        asr_model.change_decoding_strategy(
+            OmegaConf.create({"strategy": "greedy_batch"}),
+            decoder_type="rnnt",
+        )
         asr_model.eval()
         current_model_lang = target_lang
 
@@ -439,13 +444,7 @@ def transcribe():
             d_path = os.path.join(chan_path, d_str)
             if not os.path.exists(d_path):
                 continue
-            for f in os.listdir(d_path):
-                if not f.lower().endswith(VALID_EXTS):
-                    continue
-                if times:
-                    base = os.path.splitext(f)[0].split('.')[0]
-                    if not any(base.startswith(t) for t in times):
-                        continue
+            for f in select_recording_files(d_path, times):
                 tasks.append({
                     "job_id":    job_id,
                     "channel":   chan,
@@ -508,13 +507,7 @@ def resume(job_id):
             d_path = os.path.join(chan_path, d_str)
             if not os.path.exists(d_path):
                 continue
-            for f in os.listdir(d_path):
-                if not f.lower().endswith(VALID_EXTS):
-                    continue
-                if times:
-                    base = os.path.splitext(f)[0].split('.')[0]
-                    if not any(base.startswith(t) for t in times):
-                        continue
+            for f in select_recording_files(d_path, times):
                 all_tasks.append({
                     "job_id":    job_id,
                     "channel":   chan,
