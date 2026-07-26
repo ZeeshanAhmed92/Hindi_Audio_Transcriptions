@@ -176,42 +176,79 @@ VALID_EXTS = VIDEO_EXTS + AUDIO_EXTS
 
 
 def _overlap_char_cutoff(
-    prev_text: str, curr_text: str, max_chars: int = 200, min_ratio: float = 0.8, min_len: int = 15
+    prev_text: str, curr_text: str, max_chars: int = 200,
+    min_match: int = 10, max_gap: int = 25, min_block: int = 5, prev_end_gap: int = 30,
 ) -> int:
     """
     Returns how many leading characters of curr_text are a re-transcription of the tail of
     prev_text (the same overlapping audio, decoded independently in two adjacent chunks).
 
-    Operates on raw characters rather than words: ASR output for the same overlapping audio
-    can differ slightly between chunks (different word choice, e.g. "हबी" vs "सबी", or
-    different word segmentation, e.g. "बिकवाली" vs "बिकवा ली"), and character-level fuzzy
-    comparison is robust to both, where a rigid word-by-word comparison is not.
+    Precisely aligns the two strings with difflib and walks the matching blocks that form
+    the leading overlap of curr_text, cutting exactly where the duplicated run ends and new
+    content begins. This replaces an earlier heuristic that accepted the longest word-boundary
+    prefix of curr_text clearing a fixed similarity threshold: that over-trimmed, because a cut
+    running one or two words PAST the true overlap still scored "similar enough", so genuinely
+    new words sitting right after the duplicated region (e.g. "यानी बड़े", "भारतीय") were
+    silently dropped at every boundary. Aligning to the real matching blocks removes that guess.
 
-    Tries word-boundary cut points in curr_text from longest to shortest; for each, compares
-    it against the same-length tail of prev_text and accepts the first (longest) one whose
-    similarity ratio clears `min_ratio`. Capped to `max_chars` so a coincidental match on a
-    common phrase far back in the transcript can't be mistaken for chunk overlap.
+    The overlap is a suffix of prev_text re-transcribed as a prefix of curr_text, so the aligned
+    region must be anchored at the start of curr_head. ASR decodes the same audio slightly
+    differently between chunks (e.g. "पर्सेट" vs "पर्सेंट"), producing short mismatched runs
+    inside the overlap; small gaps are tolerated, but the first LARGE gap (`max_gap`) marks the
+    end of the duplicated audio — everything past it is new content and is kept. When the two
+    chunks share no leading overlap (`matched < min_match`) nothing is trimmed.
+
+    Only SUBSTANTIAL matching blocks (>= `min_block` chars) count as overlap. Short common words
+    ("और", "की", "है") scatter-match all over the transcript, and a 2-char match landing inside
+    genuinely-new content downstream would otherwise drag the cut past it and drop real words —
+    the exact failure that made an earlier length-greedy version eat "भारतीय बाजारों". Real
+    overlap runs are long and contiguous; the incidental noise is 1-3 chars, so the size filter
+    cleanly separates them.
+
+    Finally, the aligned region must reach near the END of prev_tail (`prev_end_gap`): a real overlap
+    is prev's suffix, so a substantial match that stops mid-prev is a repeated phrase, not the
+    boundary, and nothing is trimmed.
+
+    Biased toward under-trimming: on ambiguity it keeps a little duplicate text rather than
+    risk dropping real words, since a repeated phrase loses no information (and keyword search
+    still matches) whereas a dropped word is gone for good.
     """
     prev_tail = prev_text[-max_chars:]
     curr_head = curr_text[:max_chars]
     if not prev_tail or not curr_head:
         return 0
 
-    positions = []
-    pos = 0
-    for word in curr_head.split(" "):
-        pos += len(word) + 1
-        positions.append(min(pos, len(curr_head)))
+    blocks = difflib.SequenceMatcher(None, prev_tail, curr_head, autojunk=False).get_matching_blocks()
 
-    for k in reversed(positions):
-        if k < min_len:
-            break
-        candidate = curr_head[:k]
-        compare_prev = prev_tail[-k:] if k <= len(prev_tail) else prev_tail
-        ratio = difflib.SequenceMatcher(None, compare_prev, candidate, autojunk=False).ratio()
-        if ratio >= min_ratio:
-            return k
-    return 0
+    cutoff = 0
+    matched = 0
+    curr_end = 0  # end index in curr_head of the running aligned overlap region
+    prev_end = 0  # end index in prev_tail of the running aligned overlap region
+    for i, j, n in blocks:
+        if n < min_block:
+            continue             # too short to be real overlap -> incidental common-word match
+        if cutoff == 0:
+            if j > max_gap:
+                break            # first substantial match isn't anchored at curr's start
+        elif j - curr_end > max_gap:
+            break                # large gap -> duplicated audio has ended, rest is new content
+        curr_end = j + n
+        cutoff = curr_end
+        prev_end = i + n
+        matched += n
+
+    # A true overlap is prev_text's SUFFIX re-transcribed as curr_text's prefix, so the aligned
+    # region must reach near the END of prev_tail. When it stops well short, the match landed on
+    # a phrase repeated mid-transcript (e.g. an anchor saying "अगर देखे तो" twice) rather than the
+    # chunk boundary — trimming there would delete genuinely-new content, so trim nothing instead.
+    if matched < min_match or (len(prev_tail) - prev_end) > prev_end_gap:
+        return 0
+
+    # Snap forward to a word boundary so a partial overlap word is fully dropped rather than
+    # left as a fragment glued onto the kept text.
+    while cutoff < len(curr_text) and curr_text[cutoff] not in " \n\t":
+        cutoff += 1
+    return cutoff
 
 
 def _merge_chunk_text(accumulated: str, curr_raw: str) -> tuple[str, str]:
@@ -277,7 +314,7 @@ def chunk_and_transcribe_batched(
     job_id: str,
     cancelled_jobs: list, # Pass the shared cancel list here
     chunk_sec: int = 20,
-    overlap_sec: int = 5,
+    overlap_sec: int = 7,
     out_dir: str = "chunks"
 ) -> List[Dict[str, Any]]:
 
