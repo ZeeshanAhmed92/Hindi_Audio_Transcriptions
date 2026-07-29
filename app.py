@@ -1,5 +1,6 @@
 import os
 import gc
+import time
 import uuid
 import json
 import torch
@@ -7,6 +8,7 @@ import sqlite3
 import threading
 import traceback
 import multiprocessing as mp
+import soundfile as sf
 from datetime import datetime
 from flask import Flask, request, jsonify
 import nemo.collections.asr as nemo_asr
@@ -17,6 +19,7 @@ import utils
 from utils import select_recording_files
 
 import db as dash_db
+import governor
 import ingest
 from dashboard import bp as dashboard_bp
 
@@ -297,6 +300,9 @@ def run_task(task):
     if target_lang != "english":
         _ensure_model(target_lang)
 
+    t0    = time.perf_counter()
+    stats = {}
+
     try:
         audio_dir = os.path.join(BASE_OUTPUT_PATH, "audio",       task['channel'], task['date'])
         chunk_dir = os.path.join(BASE_OUTPUT_PATH, "chunks",      task['channel'], task['date'])
@@ -309,7 +315,8 @@ def run_task(task):
             segments = utils.transcribe_english_remote(wav)
         else:
             segments = utils.chunk_and_transcribe_batched(
-                wav, asr_model, LANG_ID_MAP[target_lang], job_id, cancelled_jobs, out_dir=chunk_dir
+                wav, asr_model, LANG_ID_MAP[target_lang], job_id, cancelled_jobs,
+                out_dir=chunk_dir, stats=stats
             )
 
         if job_id in cancelled_jobs:
@@ -324,17 +331,40 @@ def run_task(task):
             for seg in segments:
                 f.write(f"{seg['start']:.2f} - {seg['end']:.2f}: {seg['text']}\n")
 
+        proc_sec  = round(time.perf_counter() - t0, 3)
+        audio_sec = _audio_seconds(wav)
+        rtf       = f"{audio_sec / proc_sec:.1f}x" if audio_sec and proc_sec else "n/a"
+        print(f"[job {job_id}] {task['channel']}/{task['date']}/{task['file']}: "
+              f"done in {proc_sec:.1f}s ({audio_sec or 0:.0f}s audio, {rtf} realtime, "
+              f"{stats.get('n_chunks', 0)} chunks, {len(segments)} segments)", flush=True)
+
         return {"status": "success", "file": task['file'],
                 "channel": task['channel'], "date": task['date'],
-                "segments": segments, "txt_path": out_file}
+                "segments": segments, "txt_path": out_file,
+                "proc_sec": proc_sec, "audio_sec": audio_sec,
+                "worker_pid": os.getpid(), **stats}
 
     except Exception:
         return {"status": "error", "file": task['file'],
                 "channel": task['channel'], "date": task['date'],
-                "segments": [], "message": traceback.format_exc()}
+                "segments": [], "message": traceback.format_exc(),
+                "proc_sec": round(time.perf_counter() - t0, 3),
+                "worker_pid": os.getpid(), **stats}
     finally:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
+
+
+def _audio_seconds(path: Optional[str]) -> Optional[float]:
+    """Duration of a decoded audio file, or None if it can't be read. The
+    recorder does not populate slots.duration_sec in practice, so this is what
+    makes realtime-factor computable."""
+    if not path:
+        return None
+    try:
+        return round(sf.info(path).duration, 3)
+    except Exception:
+        return None
 
 
 def run_slot_task(task):
@@ -343,6 +373,9 @@ def run_slot_task(task):
     task = {slot_id, local_path, is_wav, language}. The .wav sidecar is
     already 16 kHz mono so it skips preprocessing; a .ts goes through the
     same ffmpeg path as legacy files.
+
+    Every return carries proc_sec / worker_pid / audio_sec plus the decode
+    stats, so the caller can report elapsed time and throughput per slot.
     """
     global cancelled_jobs
 
@@ -350,6 +383,15 @@ def run_slot_task(task):
     target_lang = task['language']
     local_path  = task['local_path']
     wav_path    = None
+    wav         = None
+    t0          = time.perf_counter()
+    stats       = {}
+
+    def _timing():
+        return {"proc_sec": round(time.perf_counter() - t0, 3),
+                "worker_pid": os.getpid(),
+                "audio_sec": _audio_seconds(wav),
+                **stats}
 
     try:
         if target_lang != "english":
@@ -363,7 +405,7 @@ def run_slot_task(task):
             if wav is None:
                 return {"slot_id": slot_id, "status": "error", "segments": [],
                         "local_path": local_path,
-                        "message": "ffmpeg preprocessing failed"}
+                        "message": "ffmpeg preprocessing failed", **_timing()}
 
         if target_lang == "english":
             segments = utils.transcribe_english_remote(wav)
@@ -371,15 +413,16 @@ def run_slot_task(task):
             chunk_dir = os.path.join(BASE_OUTPUT_PATH, "ingest_chunks")
             segments  = utils.chunk_and_transcribe_batched(
                 wav, asr_model, LANG_ID_MAP[target_lang],
-                f"slot-{slot_id}", cancelled_jobs, out_dir=chunk_dir
+                f"slot-{slot_id}", cancelled_jobs, out_dir=chunk_dir,
+                stats=stats
             )
         return {"slot_id": slot_id, "status": "success", "segments": segments,
-                "local_path": local_path, "wav_path": wav_path}
+                "local_path": local_path, "wav_path": wav_path, **_timing()}
 
     except Exception:
         return {"slot_id": slot_id, "status": "error", "segments": [],
                 "local_path": local_path, "wav_path": wav_path,
-                "message": traceback.format_exc()}
+                "message": traceback.format_exc(), **_timing()}
     finally:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -424,6 +467,18 @@ def background_executor(job_id, tasks):
 # FLASK ROUTES
 # =============================================================
 
+# The /transcribe family reads the SMB mount, keys work by filename into the
+# `transcriptions` table and writes .txt files. That output is not `segments`,
+# so it is not searchable, matchable or playable in the dashboard. Queue jobs
+# (POST /api/dash/jobs) supersede it: they pull from the recorder and land in
+# the same tables as continuous ingest. These routes keep working unchanged —
+# only this advisory flag is new.
+DEPRECATION = {
+    "deprecated": True,
+    "superseded_by": "POST /api/dash/jobs",
+}
+
+
 @app.route('/transcribe', methods=['POST'])
 def transcribe():
     data         = request.get_json()
@@ -462,7 +517,8 @@ def transcribe():
 
     threading.Thread(target=background_executor, args=(job_id, tasks)).start()
 
-    return jsonify({"job_id": job_id, "status": "accepted", "total_files": len(tasks)}), 202
+    return jsonify({"job_id": job_id, "status": "accepted",
+                    "total_files": len(tasks), **DEPRECATION}), 202
 
 
 @app.route('/resume/<job_id>', methods=['POST'])
@@ -536,7 +592,8 @@ def resume(job_id):
             "status":          "completed",
             "message":         "All files were already processed. Job marked complete.",
             "total_files":     already_done,
-            "completed_files": already_done
+            "completed_files": already_done,
+            **DEPRECATION
         }), 200
 
     # --- Fix total_files so completed never exceeds it ---
@@ -567,14 +624,13 @@ def resume(job_id):
         "already_done":    already_done,
         "remaining_files": len(remaining),
         "total_files":     correct_total,
-        "message":         f"Resuming {len(remaining)} remaining files (skipped {already_done} already done)."
+        "message":         f"Resuming {len(remaining)} remaining files (skipped {already_done} already done).",
+        **DEPRECATION
     }), 202
 
 
 @app.route('/cancel/<job_id>', methods=['POST'])
 def cancel(job_id):
-    global worker_pool
-
     if job_id not in jobs_status:
         return jsonify({"error": "Job not found"}), 404
 
@@ -582,17 +638,21 @@ def cancel(job_id):
     jobs_status[job_id]["status"] = "cancelled"
     db_update_job_status(job_id, "cancelled")
 
-    # Terminate in-flight workers immediately and spin up a fresh pool
-    print(f"🛑 Job {job_id} cancelled. Restarting worker pool...")
-    worker_pool.terminate()
-    worker_pool.join()
-    worker_pool = mp.Pool(
-        processes   = NUM_WORKERS,
-        initializer = worker_init,
-        initargs    = (cancelled_jobs_list,)
-    )
+    # Cancellation is cooperative: cancelled_jobs_list is a Manager().list()
+    # shared with every worker, and the decode loop checks it once per chunk
+    # (utils.chunk_and_transcribe_batched), so in-flight files stop within a
+    # chunk on their own.
+    #
+    # We deliberately do NOT terminate and rebuild the pool here. That pool is
+    # shared with continuous ingest, and tearing it down mid-task meant the
+    # ingest callbacks never fired: its in-flight counter never decremented
+    # (so after two cancels its budget was permanently zero) and its reference
+    # pointed at a dead pool, making every later dispatch raise "Pool not
+    # running" into a swallowed except — ingest stopped transcribing until the
+    # process was restarted, leaving slots stuck in 'processing'.
+    print(f"🛑 Job {job_id} cancelled; workers will stop at the next chunk.")
 
-    return jsonify({"message": f"Job {job_id} cancelled. Workers restarted."}), 200
+    return jsonify({"message": f"Job {job_id} cancelled."}), 200
 
 
 @app.route('/status/<job_id>', methods=['GET'])
@@ -655,14 +715,23 @@ if __name__ == '__main__':
     init_db()                     # legacy tables (jobs, transcriptions)
     dash_db.init_dashboard_db()   # dashboard tables (channels, keywords, slots, alerts)
 
+    # Size the pool to VRAM before creating it. Every worker loads its own copy
+    # of the model on first use and holds it for the life of the process, so
+    # the worker count — not the in-flight count — is what actually determines
+    # peak VRAM. Getting this wrong is what makes the box fall over.
+    workers, why = governor.plan_workers(NUM_WORKERS, utils.ASR_BATCH)
+    print(f"[startup] workers: {why}", flush=True)
+
     manager             = mp.Manager()
     cancelled_jobs_list = manager.list()
     worker_pool         = mp.Pool(
-        processes   = NUM_WORKERS,
+        processes   = workers,
         initializer = worker_init,
         initargs    = (cancelled_jobs_list,)
     )
 
-    ingest.start(worker_pool, run_slot_task)
+    governor.start(workers, ingest.SPOOL_DIR,
+                   log=lambda m: print(f"[governor] {m}", flush=True))
+    ingest.start(worker_pool, run_slot_task, cancelled_jobs_list)
 
     app.run(debug=False, host='0.0.0.0', port=5003, threaded=True)

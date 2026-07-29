@@ -8,14 +8,18 @@ Two daemon threads (started from app.main):
     .ts fallback) -> worker_pool.apply_async(run_slot_task) -> on result store
     segments + FTS, run the keyword matcher.
 """
+import functools
 import os
+import queue
 import threading
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 import correct
 import db
+import governor
 import matcher
 import recorder_client as rec
 from recorder_client import RecorderUnavailable
@@ -23,20 +27,100 @@ from recorder_client import RecorderUnavailable
 POLL_SEC = int(os.environ.get("INGEST_POLL_SEC", "30"))
 BACKFILL_DAYS = int(os.environ.get("INGEST_BACKFILL_DAYS", "2"))
 MAX_ATTEMPTS = int(os.environ.get("INGEST_MAX_ATTEMPTS", "3"))
-MAX_INFLIGHT = int(os.environ.get("INGEST_MAX_INFLIGHT", "2"))
+# Manual hard ceiling on concurrent slots. 0 (the default) means "no manual
+# cap" — the governor sizes concurrency from the pool and live resource
+# pressure. Set it only to force a specific limit; it can lower the governor's
+# target but never raise it.
+MAX_INFLIGHT = int(os.environ.get("INGEST_MAX_INFLIGHT", "0"))
+# Correction + matching happen on these threads instead of the pool's single
+# result-handler thread. 2 is enough to stay ahead of the GPU; the bound keeps
+# a stalled downstream service from growing an unbounded backlog.
+POST_THREADS   = int(os.environ.get("ASR_POST_THREADS", "2"))
+POST_QUEUE_MAX = int(os.environ.get("ASR_POST_QUEUE", "64"))
+# Slot downloads (~115 MB each) run here so they overlap with GPU work instead
+# of blocking the dispatcher.
+FETCH_THREADS  = int(os.environ.get("ASR_FETCH_THREADS", "2"))
+# Spool files older than this with no slot still using them get reaped.
+SPOOL_TTL_SEC  = int(os.environ.get("ASR_SPOOL_TTL_SEC", "7200"))
 
 SPOOL_DIR = os.path.join(
     os.environ.get("TRANSCRIPTION_BASE_PATH", "./transcription_data"), "ingest")
 
 _pool = None            # the shared mp worker pool (set by start())
 _run_slot_task = None   # worker fn (picklable, lives in app.py)
+_cancel_list = None     # Manager().list() shared with workers (set by start())
 _inflight = 0
 _inflight_lock = threading.Lock()
 _recorder_down = False  # log unreachable only on state change
+_post_q = queue.Queue(maxsize=POST_QUEUE_MAX)
+_inflight_lang = None   # language currently in flight (see _dispatch_once)
+# Recorder download health, tracked separately from the discovery API's health:
+# the two can diverge, and this is the one that starves the GPU.
+_fetch_down_since = None
+_fetch_last_error = None
+_fetch_fail_count = 0
+_fetch_backoff_until = 0.0
+_fetch_state_lock = threading.Lock()
+_fetch_pool = ThreadPoolExecutor(max_workers=FETCH_THREADS,
+                                 thread_name_prefix="ingest-fetch")
 
 
 def _log(msg):
     print(f"[ingest {datetime.now():%H:%M:%S}] {msg}", flush=True)
+
+
+def inflight() -> int:
+    """Slots currently submitted to the pool. Read-only accessor for the
+    dashboard/governor so nothing else touches the counter directly."""
+    with _inflight_lock:
+        return _inflight
+
+
+def target_inflight() -> int:
+    """How many slots we're currently willing to have in flight.
+
+    The governor decides this from pool size and live resource pressure.
+    INGEST_MAX_INFLIGHT, if set, still applies as a hard manual ceiling so the
+    old knob keeps working for anyone who relies on it.
+    """
+    t = governor.target_inflight()
+    return min(t, MAX_INFLIGHT) if MAX_INFLIGHT else t
+
+
+def _release_inflight():
+    """Give back one in-flight slot. Clearing the language when the pool
+    drains is what lets the dispatcher switch to a different language."""
+    global _inflight, _inflight_lang
+    with _inflight_lock:
+        _inflight -= 1
+        if _inflight <= 0:
+            _inflight = max(_inflight, 0)
+            _inflight_lang = None
+
+
+def request_cancel(slot_id):
+    """Ask whichever worker holds this slot to stop. Cooperative: the decode
+    loop checks this shared list once per batch and returns what it has."""
+    if _cancel_list is not None:
+        _cancel_list.append(f"slot-{slot_id}")
+
+
+def _refresh_jobs_for_slot(slot_id):
+    """Advance any queue jobs this slot belongs to. Imported lazily because
+    queue_jobs imports this module (for upsert_slot / request_cancel), and a
+    top-level import here would be circular."""
+    try:
+        import queue_jobs
+        for r in db.query("SELECT job_id FROM job_slots WHERE slot_id=?", (slot_id,)):
+            queue_jobs.refresh_job_status(r["job_id"])
+    except Exception:
+        _log("job status refresh failed:\n" + traceback.format_exc())
+
+
+def post_backlog() -> int:
+    """Slots waiting on correction + matching. A number that climbs and stays
+    high means a downstream service (ByT5) is the bottleneck, not the GPU."""
+    return _post_q.qsize()
 
 
 def _hms(sec):
@@ -68,6 +152,30 @@ def _sync_channels(sources):
         con.commit()
     finally:
         con.close()
+
+
+def upsert_slot(con, channel_slug, date_ymd, basename, air_time, language,
+                source_ref=None, duration_sec=None, priority=0):
+    """Register one recorder slot as queue work. Shared by continuous
+    discovery and by queue jobs so both produce identical rows.
+
+    INSERT OR IGNORE against UNIQUE(channel_slug, date, basename) is the
+    idempotency gate: re-discovering an hour, or a job asking for one ingest
+    already has, attaches to the existing row instead of duplicating it.
+    Returns the slot id either way.
+    """
+    con.execute(
+        """INSERT OR IGNORE INTO slots
+             (channel_slug, date, basename, air_time, language,
+              status, source_ref, duration_sec, updated_at, priority)
+           VALUES (?,?,?,?,?, 'pending', ?,?,?,?)""",
+        (channel_slug, date_ymd, basename, air_time, language,
+         source_ref or f"{channel_slug}/{date_ymd}/{basename}.ts",
+         duration_sec, db.now_iso(), priority))
+    row = con.execute(
+        "SELECT id FROM slots WHERE channel_slug=? AND date=? AND basename=?",
+        (channel_slug, date_ymd, basename)).fetchone()
+    return row["id"] if row else None
 
 
 def _discover_once():
@@ -104,16 +212,11 @@ def _discover_once():
                     if not s.get("has_file") or s.get("in_progress") or s.get("is_live"):
                         continue
                     basename = _basename_for(s["slot_start_sec"])
-                    con.execute(
-                        """INSERT OR IGNORE INTO slots
-                             (channel_slug, date, basename, air_time, language,
-                              status, source_ref, duration_sec, updated_at)
-                           VALUES (?,?,?,?,?, 'pending', ?,?,?)""",
-                        (ch["slug"], ymd, basename,
-                         f"{date_dash} {_hms(s['slot_start_sec'])}",
-                         ch["language"],
-                         f"{ch['slug']}/{ymd}/{basename}.ts",
-                         s.get("duration_sec"), db.now_iso()))
+                    upsert_slot(
+                        con, ch["slug"], ymd, basename,
+                        f"{date_dash} {_hms(s['slot_start_sec'])}",
+                        ch["language"], duration_sec=s.get("duration_sec"),
+                        priority=0)
         con.commit()
     finally:
         con.close()
@@ -138,6 +241,20 @@ def _mark(slot_id, status, error_msg=None, bump_attempts=False):
               attempts = attempts + {1 if bump_attempts else 0}, updated_at=?
             WHERE id=?""",
         (status, error_msg, db.now_iso(), slot_id))
+
+
+def _fmt_dur(sec):
+    """Human elapsed: 47.2s / 2m 51s / 1h 08m."""
+    if sec is None:
+        return "?"
+    sec = float(sec)
+    if sec < 60:
+        return f"{sec:.1f}s"
+    m, s = divmod(int(round(sec)), 60)
+    if m < 60:
+        return f"{m}m {s:02d}s"
+    h, m = divmod(m, 60)
+    return f"{h}h {m:02d}m"
 
 
 def _fetch_audio(slot):
@@ -188,19 +305,71 @@ def _apply_corrections(inserted, language):
         con.close()
 
 
+def _post_worker():
+    """Drain the post-processing queue: ByT5 correction then keyword matching.
+
+    These run here, off the pool's callback thread, because both are slow and
+    one of them blocks on the network: correct_texts POSTs to the ByT5 service
+    with a 120 s timeout. multiprocessing.Pool delivers every result through a
+    SINGLE handler thread, so doing that work inline stalled delivery of every
+    other worker's result and froze the in-flight counter with it — a hung
+    correction service could idle the whole GPU pool for two minutes.
+    """
+    while True:
+        item = _post_q.get()
+        try:
+            slot_id, inserted, language = item
+            # Correction first so the matcher sees the corrected copy;
+            # correct_texts returns input unchanged when the service is
+            # disabled, unreachable, or the language isn't Hindi.
+            try:
+                _apply_corrections(inserted, language)
+            except Exception:
+                _log("correction error:\n" + traceback.format_exc())
+            try:
+                created = matcher.match_slot(slot_id)
+                if created:
+                    _log(f"slot {slot_id}: {created} alert(s) created")
+            except Exception:
+                _log("matcher error:\n" + traceback.format_exc())
+        except Exception:
+            _log("post-processing error:\n" + traceback.format_exc())
+        finally:
+            _post_q.task_done()
+
+
+def _queue_post(slot_id, inserted, language):
+    """Hand a finished slot to the post-processing threads. Never blocks: if
+    the backlog is full we log and skip, because stalling here would reproduce
+    exactly the pool-wide stall this queue exists to prevent. Segments are
+    already committed at this point — only correction/alerts are skipped, and
+    the matcher can be re-run for the slot later."""
+    try:
+        _post_q.put_nowait((slot_id, inserted, language))
+    except queue.Full:
+        _log(f"slot {slot_id}: post-processing backlog full "
+             f"({POST_QUEUE_MAX}); skipped correction + matching")
+
+
 def _on_result(res):
-    """Pool callback: persist a finished slot's segments, run the matcher."""
+    """Pool callback: persist a finished slot's segments and release its
+    in-flight budget. Deliberately does no network or heavy CPU work — see
+    _post_worker."""
     global _inflight
     slot_id = res.get("slot_id")
     try:
         if res.get("status") == "success":
             segments = res.get("segments") or []
             inserted = []  # (segment_id, text) in insertion order
+            language = None
             con = db.get_con()
             try:
-                row = con.execute("SELECT language FROM slots WHERE id=?",
-                                  (slot_id,)).fetchone()
+                row = con.execute(
+                    "SELECT language, channel_slug, date, basename "
+                    "FROM slots WHERE id=?", (slot_id,)).fetchone()
                 language = row["language"] if row else None
+                label = (f"{row['channel_slug']}/{row['date']}/{row['basename']}"
+                         if row else f"slot-{slot_id}")
                 for i, seg in enumerate(segments):
                     text = (seg.get("text") or "").strip()
                     if not text:
@@ -213,30 +382,34 @@ def _on_result(res):
                         "INSERT INTO segments_fts (rowid, text) VALUES (?,?)",
                         (cur.lastrowid, text))
                     inserted.append((cur.lastrowid, text))
-                con.execute("UPDATE slots SET status='done', error_msg=NULL, updated_at=? WHERE id=?",
-                            (db.now_iso(), slot_id))
+                con.execute(
+                    """UPDATE slots SET status='done', error_msg=NULL,
+                         updated_at=?, finished_at=?, proc_sec=?, worker_pid=?,
+                         n_chunks=?, duration_sec=COALESCE(?, duration_sec)
+                       WHERE id=?""",
+                    (db.now_iso(), db.now_iso(), res.get("proc_sec"),
+                     res.get("worker_pid"), res.get("n_chunks"),
+                     res.get("audio_sec"), slot_id))
                 con.commit()
             finally:
                 con.close()
-            # ByT5 correction (Hindi only; no-op / graceful fallback otherwise)
-            # runs OUTSIDE the write above so segments persist even if the
-            # service is slow or down, and BEFORE matching so match_slot sees
-            # the corrected copy. correct_texts returns the input unchanged
-            # for non-Hindi / disabled / unreachable.
-            try:
-                _apply_corrections(inserted, language)
-            except Exception:
-                _log("correction error:\n" + traceback.format_exc())
-            try:
-                created = matcher.match_slot(slot_id)
-                if created:
-                    _log(f"slot {slot_id}: {created} alert(s) created")
-            except Exception:
-                _log("matcher error:\n" + traceback.format_exc())
-            _log(f"slot {slot_id}: done ({len(segments)} segments)")
+            # Correction + matching are deferred to the post-processing
+            # threads; segments are already committed above, so they survive
+            # regardless of what happens downstream.
+            _queue_post(slot_id, inserted, language)
+            proc_sec  = res.get("proc_sec")
+            audio_sec = res.get("audio_sec")
+            rtf = (f"{audio_sec / proc_sec:.1f}x realtime"
+                   if audio_sec and proc_sec else "rtf n/a")
+            _log(f"slot {slot_id} {label}: done in {_fmt_dur(proc_sec)} — "
+                 f"{audio_sec or 0:.0f}s audio, {rtf}, "
+                 f"{res.get('n_chunks') or 0} chunks, {len(segments)} segments, "
+                 f"worker {res.get('worker_pid')}")
         else:
-            _mark(slot_id, "error", res.get("message", "worker failed"))
-            _log(f"slot {slot_id}: worker error: {(res.get('message') or '')[:300]}")
+            _retry_or_fail(slot_id, res.get("message"))
+            _log(f"slot {slot_id}: worker error after {_fmt_dur(res.get('proc_sec'))}: "
+                 f"{(res.get('message') or '')[:300]}")
+        _refresh_jobs_for_slot(slot_id)
     except Exception:
         _log("result handling error:\n" + traceback.format_exc())
     finally:
@@ -246,50 +419,199 @@ def _on_result(res):
                     os.remove(p)
                 except OSError:
                     pass
-        with _inflight_lock:
-            _inflight -= 1
+        _release_inflight()
 
 
-def _on_error(exc):
-    global _inflight
-    _log(f"pool task raised: {exc}")
-    with _inflight_lock:
-        _inflight -= 1
+# Failures worth another go rather than burning the slot. GPU OOM is the one
+# that matters: any concurrency policy that pushes VRAM toward its ceiling will
+# occasionally hit it, and marking those terminal silently loses transcripts.
+_RETRYABLE_MARKERS = (
+    "CUDA out of memory",
+    "OutOfMemoryError",
+    "CUDA error: out of memory",
+    "RecorderUnavailable",
+    "cuDNN error",
+)
+
+
+def _retry_or_fail(slot_id, message, what="worker failed"):
+    """Send a failed slot back to pending when the cause looks transient and
+    it still has attempts left; otherwise mark it terminally errored."""
+    msg = message or what
+    retryable = any(m in msg for m in _RETRYABLE_MARKERS)
+    row = db.query("SELECT attempts FROM slots WHERE id=?", (slot_id,), one=True)
+    attempt = ((row or {}).get("attempts") or 0) + 1
+    if retryable and attempt < MAX_ATTEMPTS:
+        _mark(slot_id, "pending", msg[:500], bump_attempts=True)
+        _log(f"slot {slot_id}: transient failure (attempt {attempt}/{MAX_ATTEMPTS}), "
+             f"requeued: {msg.strip().splitlines()[-1][:200]}")
+    else:
+        _mark(slot_id, "error", msg[:2000], bump_attempts=True)
+
+
+def _on_error(slot_id, exc):
+    """Pool error callback. Bound to its slot with functools.partial: without
+    the id a task that dies without returning leaves its slot stuck in
+    'processing' until the next process restart."""
+    _log(f"slot {slot_id}: pool task raised: {exc}")
+    try:
+        _retry_or_fail(slot_id, f"{type(exc).__name__}: {exc}", "pool task raised")
+        _refresh_jobs_for_slot(slot_id)
+    except Exception:
+        _log("error-callback handling failed:\n" + traceback.format_exc())
+    finally:
+        _release_inflight()
 
 
 def _dispatch_once():
-    global _inflight
+    global _inflight, _inflight_lang
+    # While downloads are failing, don't re-claim every pending slot on every
+    # tick — that just churns rows between fetching and pending. One probe per
+    # backoff window is enough to notice the recorder coming back.
+    with _fetch_state_lock:
+        if _fetch_backoff_until and time.time() < _fetch_backoff_until:
+            return
     with _inflight_lock:
-        budget = MAX_INFLIGHT - _inflight
+        budget = target_inflight() - _inflight
     if budget <= 0:
         return
+    # Language affinity: each worker holds one model and switching languages
+    # makes it unload and reload a 523 MB checkpoint. mp.Pool gives no control
+    # over which worker takes a task, so an interleaved queue would make almost
+    # every worker reload on almost every task. While anything is in flight we
+    # only dispatch that same language; when the pool drains we're free to
+    # switch. Ordering by priority puts explicitly requested work ahead of the
+    # rolling backfill.
+    params = [budget]
+    lang_clause = ""
+    if _inflight_lang is not None and inflight() > 0:
+        lang_clause = "AND language = ?"
+        params = [_inflight_lang, budget]
     pending = db.query(
-        """SELECT * FROM slots WHERE status='pending'
-           ORDER BY language, air_time LIMIT ?""", (budget,))
+        f"""SELECT * FROM slots WHERE status='pending' {lang_clause}
+            ORDER BY priority DESC, air_time LIMIT ?""", params)
+    if not pending and lang_clause:
+        return  # other languages wait until the current ones drain
     for slot in pending:
-        try:
-            local_path, is_wav = _fetch_audio(slot)
-        except RecorderUnavailable:
-            return  # network trouble — retry whole batch next tick
-        if local_path is None:
-            if slot["attempts"] + 1 >= MAX_ATTEMPTS:
-                _mark(slot["id"], "error", "audio not available on recorder",
-                      bump_attempts=True)
-                _log(f"slot {slot['id']} ({slot['source_ref']}): giving up, no file")
-            else:
-                _mark(slot["id"], "pending", "audio not yet available",
-                      bump_attempts=True)
-            continue
-
-        _mark(slot["id"], "processing")
-        task = {"slot_id": slot["id"], "local_path": local_path,
-                "is_wav": is_wav, "language": slot["language"]}
+        # Claim the slot before handing it to a fetch thread so the next tick
+        # can't pick it up again, and count it against the budget immediately —
+        # a slot being downloaded is a slot on its way to the GPU.
+        _mark(slot["id"], "fetching")
         with _inflight_lock:
             _inflight += 1
-        _pool.apply_async(_run_slot_task, (task,),
-                          callback=_on_result, error_callback=_on_error)
-        _log(f"slot {slot['id']} ({slot['source_ref']}): submitted "
-             f"({'wav' if is_wav else 'ts'}, {slot['language']})")
+            _inflight_lang = slot["language"]
+        _fetch_pool.submit(_fetch_and_submit, dict(slot))
+
+
+FETCH_BACKOFF_SEC = int(os.environ.get("ASR_FETCH_BACKOFF_SEC", "30"))
+
+
+def _note_fetch_failure(exc):
+    """Record a failed slot download and back the dispatcher off.
+
+    Without the backoff the loop re-claims every pending slot every 5 s while
+    the recorder is down, churning the DB (fetching -> pending, hundreds of
+    rows) for nothing. Logging is state-change-based so a long outage costs a
+    couple of lines, not one per slot per tick.
+    """
+    global _fetch_down_since, _fetch_last_error, _fetch_fail_count, _fetch_backoff_until
+    with _fetch_state_lock:
+        first = _fetch_down_since is None
+        if first:
+            _fetch_down_since = time.time()
+            _fetch_fail_count = 0
+        _fetch_fail_count += 1
+        _fetch_last_error = str(exc)[:300]
+        _fetch_backoff_until = time.time() + FETCH_BACKOFF_SEC
+        n = _fetch_fail_count
+    if first:
+        _log(f"recorder downloads failing — queue is stalled, slots stay pending "
+             f"and keep their retries. Backing off {FETCH_BACKOFF_SEC}s between "
+             f"attempts. Cause: {exc}")
+    elif n % 20 == 0:
+        down_for = _fmt_dur(time.time() - _fetch_down_since)
+        _log(f"recorder downloads still failing after {down_for} ({n} attempts)")
+
+
+def _note_fetch_success():
+    global _fetch_down_since, _fetch_last_error, _fetch_fail_count, _fetch_backoff_until
+    with _fetch_state_lock:
+        if _fetch_down_since is None:
+            return
+        down_for = _fmt_dur(time.time() - _fetch_down_since)
+        n = _fetch_fail_count
+        _fetch_down_since = None
+        _fetch_last_error = None
+        _fetch_fail_count = 0
+        _fetch_backoff_until = 0.0
+    _log(f"recorder downloads recovered after {down_for} ({n} failed attempts)")
+
+
+def recorder_fetch_status():
+    """Whether slot downloads are working — what the queue page shows when
+    nothing is progressing."""
+    with _fetch_state_lock:
+        if _fetch_down_since is None:
+            return {"ok": True}
+        return {
+            "ok": False,
+            "down_for_sec": round(time.time() - _fetch_down_since, 1),
+            "failed_attempts": _fetch_fail_count,
+            "last_error": _fetch_last_error,
+        }
+
+
+def _fetch_and_submit(slot):
+    """Download one slot and hand it to the worker pool. Runs on a fetch
+    thread: a slot is ~115 MB, and doing this inline on the dispatch thread
+    serialised GPU feeding behind the network."""
+    _fetch_t0 = time.perf_counter()
+    try:
+        local_path, is_wav = _fetch_audio(slot)
+    except RecorderUnavailable as e:
+        # The slot goes straight back to pending WITHOUT bumping attempts —
+        # the recorder being down is not the slot's fault and must not burn
+        # its retry budget. Log on the way into the failing state (and count
+        # the rest) so a starved queue is never silent: without this the UI
+        # shows "running, nothing in flight, no throttle reason", which is
+        # indistinguishable from a hang.
+        _note_fetch_failure(e)
+        _mark(slot["id"], "pending", f"recorder unavailable: {e}")
+        _release_inflight()
+        return
+    except Exception:
+        _log("fetch error:\n" + traceback.format_exc())
+        _retry_or_fail(slot["id"], traceback.format_exc(), "fetch failed")
+        _release_inflight()
+        return
+    fetch_sec = round(time.perf_counter() - _fetch_t0, 3)
+    _note_fetch_success()
+
+    if local_path is None:
+        if slot["attempts"] + 1 >= MAX_ATTEMPTS:
+            _mark(slot["id"], "error", "audio not available on recorder",
+                  bump_attempts=True)
+            _log(f"slot {slot['id']} ({slot['source_ref']}): giving up, no file")
+        else:
+            _mark(slot["id"], "pending", "audio not yet available",
+                  bump_attempts=True)
+        _release_inflight()
+        return
+
+    db.execute(
+        """UPDATE slots SET status='processing', error_msg=NULL,
+             updated_at=?, started_at=?, finished_at=NULL,
+             proc_sec=NULL, fetch_sec=?
+           WHERE id=?""",
+        (db.now_iso(), db.now_iso(), fetch_sec, slot["id"]))
+    task = {"slot_id": slot["id"], "local_path": local_path,
+            "is_wav": is_wav, "language": slot["language"]}
+    _pool.apply_async(_run_slot_task, (task,),
+                      callback=_on_result,
+                      error_callback=functools.partial(_on_error, slot["id"]))
+    _log(f"slot {slot['id']} ({slot['source_ref']}): submitted "
+         f"({'wav' if is_wav else 'ts'}, {slot['language']}, "
+         f"fetched in {_fmt_dur(fetch_sec)})")
 
 
 def _dispatch_loop():
@@ -301,23 +623,70 @@ def _dispatch_loop():
         time.sleep(5)
 
 
+def _reap_spool_once():
+    """Delete stale spool files. Normally a slot's audio is removed as soon as
+    its result lands, but a crash between download and result leaves a ~115 MB
+    orphan behind and nothing else would ever clean it up."""
+    if not os.path.isdir(SPOOL_DIR):
+        return
+    busy = {r["source_ref"] for r in db.query(
+        "SELECT source_ref FROM slots WHERE status IN ('fetching','processing')")}
+    cutoff = time.time() - SPOOL_TTL_SEC
+    freed = 0
+    for root, _dirs, files in os.walk(SPOOL_DIR):
+        for name in files:
+            p = os.path.join(root, name)
+            rel = os.path.relpath(p, SPOOL_DIR)
+            # source_ref is "<slug>/<date>/<basename>.ts"; the spooled file may
+            # be the .wav sidecar, so compare without the extension.
+            stem = os.path.splitext(rel)[0]
+            if any(os.path.splitext(b or "")[0] == stem for b in busy):
+                continue
+            try:
+                if os.path.getmtime(p) < cutoff:
+                    freed += os.path.getsize(p)
+                    os.remove(p)
+            except OSError:
+                pass
+    if freed:
+        _log(f"spool reaper: freed {freed / (1 << 20):.0f} MiB of stale audio")
+
+
+def _reaper_loop():
+    while True:
+        try:
+            _reap_spool_once()
+        except Exception:
+            _log("spool reaper error:\n" + traceback.format_exc())
+        time.sleep(max(SPOOL_TTL_SEC // 4, 300))
+
+
 # =============================================================
 # Entry
 # =============================================================
 
-def start(worker_pool, run_slot_task):
+def start(worker_pool, run_slot_task, cancel_list=None):
     """Called from app.main after the pool exists."""
-    global _pool, _run_slot_task
+    global _pool, _run_slot_task, _cancel_list
     _pool = worker_pool
     _run_slot_task = run_slot_task
+    _cancel_list = cancel_list
 
     # Reconcile slots orphaned by a previous crash/restart.
-    db.execute("UPDATE slots SET status='pending' WHERE status='processing'")
+    db.execute("UPDATE slots SET status='pending' "
+               "WHERE status IN ('processing', 'fetching')")
 
     os.makedirs(SPOOL_DIR, exist_ok=True)
     threading.Thread(target=_discovery_loop, daemon=True,
                      name="ingest-discovery").start()
     threading.Thread(target=_dispatch_loop, daemon=True,
                      name="ingest-dispatch").start()
+    for i in range(POST_THREADS):
+        threading.Thread(target=_post_worker, daemon=True,
+                         name=f"ingest-post-{i}").start()
+    threading.Thread(target=_reaper_loop, daemon=True,
+                     name="ingest-reaper").start()
+    cap = f" cap={MAX_INFLIGHT}" if MAX_INFLIGHT else ""
     _log(f"started (poll={POLL_SEC}s backfill={BACKFILL_DAYS}d "
-         f"inflight={MAX_INFLIGHT} recorder={rec.BASE_URL})")
+         f"target={target_inflight()}{cap} fetch_threads={FETCH_THREADS} "
+         f"post_threads={POST_THREADS} recorder={rec.BASE_URL})")

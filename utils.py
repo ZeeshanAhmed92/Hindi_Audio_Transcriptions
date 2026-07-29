@@ -161,14 +161,34 @@
 #             pass
 
 import os
+import time
 import difflib
 import torch
 import shutil
+import requests
 import subprocess
+import soundfile as sf
 from pydub import AudioSegment
 from omegaconf import OmegaConf
 import nemo.collections.asr as nemo_asr
 from typing import List, Dict, Any, Optional
+
+# How chunks reach the model.
+#   file — export each chunk to a wav and hand NeMo the path (original path)
+#   mem  — read the frames ourselves and hand NeMo the samples, no temp files
+# See _mem_feed_ok for why "mem" is bit-identical rather than merely similar.
+ASR_FEED = os.environ.get("ASR_FEED", "file").lower()
+
+# Chunks per model.transcribe call. Defaults to 1 — today's exact behaviour.
+# Raising it is the biggest throughput lever on a single GPU, but it can shift
+# wording slightly (see _batch_indices), so it stays opt-in until an A/B on
+# real slots shows the transcripts and the keyword alerts both hold up.
+ASR_BATCH = int(os.environ.get("ASR_BATCH", "1"))
+
+# English is transcribed by the Parakeet microservice (english_asr_service/,
+# its own venv on :5006): the TDT v2/v3 checkpoints need NeMo >= 2.2, which
+# the AI4Bharat fork this venv is pinned to cannot load.
+ENGLISH_ASR_URL = os.environ.get("ENGLISH_ASR_URL", "http://127.0.0.1:5006").rstrip("/")
 
 VIDEO_EXTS = (".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv", ".m4v", ".mpeg", ".ts")
 AUDIO_EXTS = (".wav", ".mp3", ".aac", ".ogg", ".flac", ".wma", ".m4a")
@@ -307,6 +327,155 @@ def preprocess_file(input_path: str, out_dir: str) -> Optional[str]:
         print(f"❌ FFmpeg error: {e}")
         return None
 
+
+def transcribe_english_remote(
+    path: str,
+    chunk_sec: int = 30,
+    overlap_sec: int = 5,
+) -> List[Dict[str, Any]]:
+    """Offload one file to the English ASR service. Same segment schema and
+    chunk/overlap semantics as chunk_and_transcribe_batched. Raises on any
+    service failure so callers hit their normal error path (slot retry /
+    file_status=error) instead of storing an empty transcript.
+
+    `path` is read by the service from the local filesystem, so this only
+    works while that service runs on this machine.
+
+    No mid-file cancellation: the service call is atomic per file.
+    """
+    r = requests.post(
+        f"{ENGLISH_ASR_URL}/transcribe",
+        json={"path": os.path.abspath(path),
+              "chunk_sec": chunk_sec, "overlap_sec": overlap_sec},
+        timeout=int(os.environ.get("ENGLISH_ASR_TIMEOUT", "1800")))
+    r.raise_for_status()
+    data = r.json()
+    if "segments" not in data:
+        raise RuntimeError(f"english ASR service error: {data.get('error', data)}")
+    return data["segments"]
+
+def _plan_chunks(duration_ms: int, chunk_ms: int, step_ms: int) -> List[tuple]:
+    """The (start_ms, end_ms) windows to decode, in order.
+
+    Kept as its own pass so the decode strategy can change without touching
+    the boundaries: identical windows in, identical transcript out.
+    """
+    spans = []
+    start_ms = 0
+    while start_ms < duration_ms:
+        end_ms = min(start_ms + chunk_ms, duration_ms)
+        if end_ms - start_ms < 500:
+            # A few-ms tail chunk crashes the acoustic model's conv padding
+            # and carries no usable speech — skip it.
+            break
+        spans.append((start_ms, end_ms))
+        start_ms += step_ms
+    return spans
+
+
+def _mem_feed_ok(path: str) -> bool:
+    """Whether we can hand NeMo samples instead of a chunk file.
+
+    NeMo's own loader is `sf.SoundFile(f).read(dtype='float32')`, and it skips
+    resampling when the file is already at the model's 16 kHz and skips the
+    downmix when it's mono. Under exactly those two conditions, reading the
+    frames ourselves produces the identical array — so this is bit-identical,
+    not merely equivalent. Anything else (other sample rate, stereo) must go
+    through a file so NeMo still does its own resample/downmix.
+    """
+    try:
+        info = sf.info(path)
+        return info.samplerate == 16000 and info.channels == 1
+    except Exception:
+        return False
+
+
+def _decode_many(model, payloads: list, language_id: str) -> List[str]:
+    """Decode a batch through the model's current decoder. Each payload is
+    either a chunk-file path or a float32 sample array — NeMo accepts both,
+    and preserves input order in both routes (its loaders are built with
+    shuffle=False and the collate function does not sort), so result k belongs
+    to payload k.
+
+    num_workers is pinned to 0 deliberately: left unset NeMo spawns up to
+    min(batch_size, cpu_count-1) dataloader subprocesses *per call, per worker
+    process*, which would quietly multiply into dozens of processes.
+    """
+    hypos = model.transcribe(payloads, language_id=language_id,
+                             return_hypotheses=True, num_workers=0)
+    if isinstance(hypos, tuple): hypos = hypos[0]
+    return [(h.text if hasattr(h, "text") else str(h)).strip() for h in hypos]
+
+
+def _decode_one(model, payload, language_id: str) -> str:
+    """One chunk through the model's current decoder."""
+    return _decode_many(model, [payload], language_id)[0]
+
+
+def _batch_indices(spans: List[tuple], chunk_ms: int, batch_size: int) -> List[List[int]]:
+    """Group chunk indices into decode batches, preserving order.
+
+    A chunk shorter than the full window — in practice only the final one —
+    is always decoded alone. NeMo's ConvSubsampling does not mask padded
+    frames before its striding convolutions, so batching a short sample
+    alongside full-length ones bleeds zero-padding into its tail and changes
+    its transcript. Keeping every batch equal-length removes the only
+    structural difference between batched and single decoding.
+    """
+    batches: List[List[int]] = []
+    cur: List[int] = []
+    for i, (s, e) in enumerate(spans):
+        if e - s < chunk_ms:
+            if cur:
+                batches.append(cur)
+                cur = []
+            batches.append([i])
+        else:
+            cur.append(i)
+            if len(cur) >= batch_size:
+                batches.append(cur)
+                cur = []
+    if cur:
+        batches.append(cur)
+    return batches
+
+
+def _ctc_repass(model, targets: List[tuple], language_id: str,
+                raw_texts: List[Optional[str]], stats: Dict[str, Any]):
+    """Re-decode the chunks RNNT returned empty for, using CTC, and splice the
+    results back into raw_texts in place.
+
+    Greedy RNNT can collapse into predicting blank for an entire chunk (seen on
+    acoustically unusual audio, e.g. phone-in callers) with no way to
+    self-correct mid-decode. CTC doesn't have this failure mode — each frame is
+    classified independently.
+
+    Done as one deferred pass rather than per chunk because
+    change_decoding_strategy rebuilds the whole decoding object and its WER
+    metric from config defaults; the old inline version paid that twice for
+    every empty chunk. Skipped entirely when nothing came back empty, so a
+    clean file never touches the decoder config at all.
+    """
+    if not targets:
+        return
+    model.change_decoding_strategy(OmegaConf.create({"strategy": "greedy"}),
+                                   decoder_type="ctc")
+    try:
+        for idx, payload in targets:
+            try:
+                raw = _decode_one(model, payload, language_id)
+            except Exception as e:
+                print(f"Error in CTC re-pass for chunk {idx}: {e}")
+                continue
+            if raw:
+                raw_texts[idx] = raw
+                stats["ctc_recovered"] += 1
+                print(f"[chunk {idx}] RNNT returned empty, recovered via CTC fallback")
+    finally:
+        model.change_decoding_strategy(
+            OmegaConf.create({"strategy": "greedy_batch"}), decoder_type="rnnt")
+
+
 def chunk_and_transcribe_batched(
     path: str,
     model: nemo_asr.models.EncDecCTCModel,
@@ -315,77 +484,161 @@ def chunk_and_transcribe_batched(
     cancelled_jobs: list, # Pass the shared cancel list here
     chunk_sec: int = 20,
     overlap_sec: int = 7,
-    out_dir: str = "chunks"
+    out_dir: str = "chunks",
+    stats: Optional[Dict[str, Any]] = None,
+    batch_size: Optional[int] = None,
 ) -> List[Dict[str, Any]]:
+    """Chunk `path`, decode every chunk, then merge the overlaps.
 
-    audio = AudioSegment.from_file(path)
-    duration_ms = len(audio)
+    Three passes — plan the windows, decode them, merge them — rather than one
+    interleaved loop. The merge is what dedups the 7 s overlap between
+    consecutive chunks and it is order-dependent, so isolating it means the
+    decode strategy (batching, feed method) can change while the transcript
+    assembly stays exactly as tuned.
+
+    `stats`, when given, is filled in place with per-file timing so callers can
+    report throughput without changing this function's return type: keys are
+    n_chunks, decode_sec, io_sec (audio load + chunk export/remove),
+    ctc_fallbacks (chunks RNNT returned empty for) and ctc_recovered (of those,
+    how many CTC rescued). Updated as work proceeds so an early cancel still
+    leaves usable numbers.
+    """
+    if stats is None:
+        stats = {}
+    stats.update({"n_chunks": 0, "decode_sec": 0.0, "io_sec": 0.0,
+                  "ctc_fallbacks": 0, "ctc_recovered": 0})
+
+    use_mem = ASR_FEED == "mem" and _mem_feed_ok(path)
+    batch_size = max(1, batch_size if batch_size is not None else ASR_BATCH)
+    stats["feed"] = "mem" if use_mem else "file"
+    stats["batch"] = batch_size
+
+    _t0 = time.perf_counter()
+    if use_mem:
+        # Streaming reads: never materialise the whole file. A 1-hour slot is
+        # ~115 MB, and pydub would hold that plus a copy per slice.
+        handle = sf.SoundFile(path)
+        sr = handle.samplerate
+        # Match pydub's len(): milliseconds rounded from the frame count, so
+        # the planned windows and the tail-skip are unchanged.
+        duration_ms = round(handle.frames / sr * 1000)
+        audio = None
+    else:
+        handle = None
+        audio = AudioSegment.from_file(path)
+        duration_ms = len(audio)
+    stats["io_sec"] += time.perf_counter() - _t0
+
     chunk_ms = chunk_sec * 1000
     step_ms = max(chunk_ms - overlap_sec * 1000, 1)
+    spans = _plan_chunks(duration_ms, chunk_ms, step_ms)
 
-    base_name = os.path.splitext(os.path.basename(path))[0]
-    temp_chunk_dir = os.path.join(out_dir, base_name)
-    os.makedirs(temp_chunk_dir, exist_ok=True)
+    temp_chunk_dir = None
+    if not use_mem:
+        base_name = os.path.splitext(os.path.basename(path))[0]
+        temp_chunk_dir = os.path.join(out_dir, base_name)
+        os.makedirs(temp_chunk_dir, exist_ok=True)
 
+    # --- decode pass: raw_texts[i] is None when chunk i could not be decoded
+    # (it then contributes no segment at all, as before) --------------------
+    raw_texts: List[Optional[str]] = [None] * len(spans)
+    empties: List[tuple] = []           # (index, payload) awaiting CTC
+    keep_paths: Dict[int, str] = {}     # chunk files the CTC re-pass still needs
+    decoded = 0
+
+    def _materialise(i):
+        """Produce the payload for chunk i, plus the temp path if one was
+        written (None in mem mode)."""
+        start_ms, end_ms = spans[i]
+        if use_mem:
+            start_frame = start_ms * sr // 1000
+            end_frame = min(end_ms * sr // 1000, handle.frames)
+            handle.seek(start_frame)
+            return handle.read(end_frame - start_frame, dtype="float32"), None
+        chunk_path = os.path.join(temp_chunk_dir, f"chunk_{i:04d}.wav")
+        audio[start_ms:end_ms].export(chunk_path, format="wav")
+        return chunk_path, chunk_path
+
+    try:
+        for batch in _batch_indices(spans, chunk_ms, batch_size):
+            # --- CRITICAL: Check if job was cancelled during transcription ---
+            if job_id in cancelled_jobs:
+                print(f"🛑 Job {job_id} cancelled. Stopping transcription mid-file.")
+                break
+
+            _t0 = time.perf_counter()
+            payloads, paths = [], {}
+            for i in batch:
+                payload, chunk_path = _materialise(i)
+                payloads.append(payload)
+                if chunk_path:
+                    paths[i] = chunk_path
+            stats["io_sec"] += time.perf_counter() - _t0
+
+            _decode_t0 = time.perf_counter()
+            try:
+                texts = _decode_many(model, payloads, language_id)
+            except Exception as e:
+                # One bad chunk must not cost the whole batch: fall back to
+                # decoding this batch one chunk at a time so the loss stays at
+                # a single chunk, exactly as it was before batching.
+                print(f"Batch decode failed for chunks {batch}: {e}; retrying individually")
+                texts = []
+                for i, payload in zip(batch, payloads):
+                    try:
+                        texts.append(_decode_one(model, payload, language_id))
+                    except Exception as e2:
+                        print(f"Error in chunk {i}: {e2}")
+                        texts.append(None)
+            finally:
+                stats["decode_sec"] += time.perf_counter() - _decode_t0
+
+            for i, payload, text in zip(batch, payloads, texts):
+                raw_texts[i] = text
+                if text == "":
+                    stats["ctc_fallbacks"] += 1
+                    empties.append((i, payload))
+                    if i in paths:
+                        keep_paths[i] = paths.pop(i)
+
+            _t0 = time.perf_counter()
+            for chunk_path in paths.values():
+                if os.path.exists(chunk_path):
+                    os.remove(chunk_path)
+            stats["io_sec"] += time.perf_counter() - _t0
+
+            decoded = batch[-1] + 1
+            stats["n_chunks"] = decoded
+
+        _decode_t0 = time.perf_counter()
+        _ctc_repass(model, empties, language_id, raw_texts, stats)
+        stats["decode_sec"] += time.perf_counter() - _decode_t0
+    finally:
+        if handle is not None:
+            handle.close()
+        _t0 = time.perf_counter()
+        for p in keep_paths.values():
+            if os.path.exists(p):
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+        stats["io_sec"] += time.perf_counter() - _t0
+
+    # --- merge pass: unchanged accumulation over the decoded chunks, in order
     segments: List[Dict[str, Any]] = []
     accumulated_text = ""
-    start_ms = 0
-    i = 0
-
-    while start_ms < duration_ms:
-        # --- CRITICAL: Check if job was cancelled during transcription ---
-        if job_id in cancelled_jobs:
-            print(f"🛑 Job {job_id} cancelled. Stopping transcription mid-file.")
-            return segments
-
-        end_ms = min(start_ms + chunk_ms, duration_ms)
-        if end_ms - start_ms < 500:
-            # A few-ms tail chunk crashes the acoustic model's conv padding
-            # and carries no usable speech — skip it.
-            break
-        chunk = audio[start_ms:end_ms]
-        chunk_path = os.path.join(temp_chunk_dir, f"chunk_{i:04d}.wav")
-        chunk.export(chunk_path, format="wav")
-
-        try:
-            # Transcribe single chunk
-            hypos = model.transcribe([chunk_path], language_id=language_id, return_hypotheses=True)
-            if isinstance(hypos, tuple): hypos = hypos[0]
-
-            raw = hypos[0].text if hasattr(hypos[0], 'text') else str(hypos[0])
-            raw = raw.strip()
-
-            if not raw:
-                # Greedy RNNT can collapse into predicting blank for an entire chunk
-                # (seen on acoustically unusual audio, e.g. phone-in callers) with no
-                # way to self-correct mid-decode. CTC doesn't have this failure mode
-                # (each frame is classified independently), so retry just this chunk
-                # with CTC before giving up on it, then switch back to RNNT.
-                model.change_decoding_strategy(OmegaConf.create({"strategy": "greedy"}), decoder_type="ctc")
-                hypos = model.transcribe([chunk_path], language_id=language_id, return_hypotheses=True)
-                if isinstance(hypos, tuple): hypos = hypos[0]
-                raw = hypos[0].text if hasattr(hypos[0], 'text') else str(hypos[0])
-                raw = raw.strip()
-                model.change_decoding_strategy(
-                    OmegaConf.create({"strategy": "greedy_batch"}), decoder_type="rnnt"
-                )
-                if raw:
-                    print(f"[chunk {i}] RNNT returned empty, recovered via CTC fallback")
-
-            accumulated_text, text_out = _merge_chunk_text(accumulated_text, raw)
-            segments.append({
-                "start": start_ms / 1000.0,
-                "end": end_ms / 1000.0,
-                "text": text_out
-            })
-        except Exception as e:
-            print(f"Error in chunk {i}: {e}")
-
-        if os.path.exists(chunk_path):
-            os.remove(chunk_path)
-
-        start_ms += step_ms
-        i += 1
+    for i in range(decoded):
+        raw = raw_texts[i]
+        if raw is None:      # decode failed for this chunk — contributes nothing
+            continue
+        start_ms, end_ms = spans[i]
+        accumulated_text, text_out = _merge_chunk_text(accumulated_text, raw)
+        segments.append({
+            "start": start_ms / 1000.0,
+            "end": end_ms / 1000.0,
+            "text": text_out
+        })
 
     return segments
 

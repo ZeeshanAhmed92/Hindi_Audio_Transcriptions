@@ -86,12 +86,64 @@ CREATE TABLE IF NOT EXISTS slots (
   attempts     INTEGER NOT NULL DEFAULT 0,
   error_msg    TEXT,
   source_ref   TEXT,
+  -- audio length; the recorder rarely reports it, so the worker fills it in
+  -- from the decoded wav. Without it realtime-factor is uncomputable.
   duration_sec REAL,
   updated_at   TEXT,
+  -- per-slot timing: started_at/finished_at bracket the whole dispatch,
+  -- proc_sec is what the worker actually spent, fetch_sec the download.
+  started_at   TEXT,
+  finished_at  TEXT,
+  proc_sec     REAL,
+  fetch_sec    REAL,
+  worker_pid   INTEGER,
+  n_chunks     INTEGER,
+  -- higher runs first. Continuous backfill sits at 0; work someone explicitly
+  -- asked for via a queue job comes in above it so it isn't stuck behind a
+  -- two-day backfill.
+  priority     INTEGER NOT NULL DEFAULT 0,
   UNIQUE(channel_slug, date, basename)
 );
 CREATE INDEX IF NOT EXISTS idx_slots_status ON slots(status);
 CREATE INDEX IF NOT EXISTS idx_slots_air    ON slots(air_time);
+
+-- A queue job is one submission: "these channels, these dates, these hours".
+-- It owns no work of its own — the work lives in `slots`, shared with
+-- continuous ingest — so progress is always derived by counting its slots
+-- (see job_slots). That means a job's numbers cannot drift out of sync with
+-- reality the way a stored completed/total counter can.
+CREATE TABLE IF NOT EXISTS queue_jobs (
+  job_id      TEXT PRIMARY KEY,
+  label       TEXT,
+  language    TEXT,
+  spec        TEXT,            -- JSON: {channels, dates, hours, mode}
+  total_slots INTEGER NOT NULL DEFAULT 0,
+  skipped     INTEGER NOT NULL DEFAULT 0,   -- already-done slots not re-run
+  status      TEXT NOT NULL DEFAULT 'queued', -- queued|running|completed|cancelled|error
+  created_at  TEXT,
+  started_at  TEXT,
+  finished_at TEXT,
+  -- frozen at completion: summing the slots later would drift if another job
+  -- re-runs one of them
+  proc_sec    REAL,
+  audio_sec   REAL,
+  wall_sec    REAL
+);
+CREATE INDEX IF NOT EXISTS idx_queue_jobs_created ON queue_jobs(created_at);
+
+-- Many-to-many on purpose. `slots` is uniquely keyed by
+-- (channel_slug, date, basename), so a job covering an hour that ingest
+-- already discovered must attach to that existing row rather than insert its
+-- own. A slot can therefore belong to several jobs, and a scalar slots.job_id
+-- would let a later job steal an earlier one's slot — the earlier job would
+-- lose a member from its count and never reach completed.
+CREATE TABLE IF NOT EXISTS job_slots (
+  job_id   TEXT NOT NULL REFERENCES queue_jobs(job_id) ON DELETE CASCADE,
+  slot_id  INTEGER NOT NULL REFERENCES slots(id) ON DELETE CASCADE,
+  added_at TEXT,
+  PRIMARY KEY (job_id, slot_id)
+);
+CREATE INDEX IF NOT EXISTS idx_job_slots_slot ON job_slots(slot_id);
 
 CREATE TABLE IF NOT EXISTS segments (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -105,6 +157,11 @@ CREATE TABLE IF NOT EXISTS segments (
   corrected_text TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_segments_slot ON segments(slot_id);
+-- Re-transcribing a slot must replace its segments, not add a second copy.
+-- purge_slot_segments() clears the old rows first; this index is the backstop
+-- that turns a missed purge into a loud failure instead of a silent duplicate.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_segments_slot_seg
+  ON segments(slot_id, seg_index);
 
 -- The correction dictionary: one row per word ByT5 changed, locating it in
 -- the ORIGINAL text so a correction is auditable and revertible.
@@ -148,6 +205,28 @@ CREATE INDEX IF NOT EXISTS idx_alerts_chan ON alerts(channel_slug);
 """
 
 
+def purge_slot_segments(con, slot_id):
+    """Remove a slot's transcript so it can be re-transcribed cleanly.
+    Returns how many segments were removed. Caller commits.
+
+    segments_fts is an external-content FTS5 table with no triggers, so
+    deleting from `segments` does NOT remove the index entries — the old text
+    would stay MATCH-able and search would keep returning the stale transcript.
+    The 'delete' command form must be issued BEFORE the row goes away, and with
+    the exact text that was indexed, or FTS5 corrupts its own postings.
+
+    alerts and segment_corrections clean themselves up via ON DELETE CASCADE
+    (PRAGMA foreign_keys is ON in get_con).
+    """
+    rows = con.execute(
+        "SELECT id, text FROM segments WHERE slot_id=?", (slot_id,)).fetchall()
+    for r in rows:
+        con.execute("INSERT INTO segments_fts(segments_fts, rowid, text) "
+                    "VALUES('delete', ?, ?)", (r["id"], r["text"]))
+    con.execute("DELETE FROM segments WHERE slot_id=?", (slot_id,))
+    return len(rows)
+
+
 def init_dashboard_db():
     con = get_con()
     try:
@@ -185,11 +264,27 @@ def init_dashboard_db():
              "ALTER TABLE segments ADD COLUMN corrected_text TEXT"),
             ("alerts", "match_source",
              "ALTER TABLE alerts ADD COLUMN match_source TEXT NOT NULL DEFAULT 'original'"),
+            # Per-slot timing, so a finished slot/job can report elapsed time
+            # and realtime factor instead of only an updated_at stamp.
+            ("slots", "started_at",  "ALTER TABLE slots ADD COLUMN started_at TEXT"),
+            ("slots", "finished_at", "ALTER TABLE slots ADD COLUMN finished_at TEXT"),
+            ("slots", "proc_sec",    "ALTER TABLE slots ADD COLUMN proc_sec REAL"),
+            ("slots", "fetch_sec",   "ALTER TABLE slots ADD COLUMN fetch_sec REAL"),
+            ("slots", "worker_pid",  "ALTER TABLE slots ADD COLUMN worker_pid INTEGER"),
+            ("slots", "n_chunks",    "ALTER TABLE slots ADD COLUMN n_chunks INTEGER"),
+            ("slots", "priority",
+             "ALTER TABLE slots ADD COLUMN priority INTEGER NOT NULL DEFAULT 0"),
         ):
             cols = [r[1] for r in con.execute(f"PRAGMA table_info({table})")]
             if col not in cols:
                 con.execute(ddl)
                 print(f"[db] added column {table}.{col}")
+
+        # Indexes over columns added above must be created HERE, not in DDL:
+        # executescript(DDL) runs before the loop, so on an existing database
+        # the column would not exist yet and the whole script would fail.
+        con.execute("CREATE INDEX IF NOT EXISTS idx_slots_dispatch "
+                    "ON slots(status, priority DESC, air_time)")
         con.commit()
     finally:
         con.close()
