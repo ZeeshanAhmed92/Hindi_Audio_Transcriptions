@@ -9,15 +9,55 @@ on-demand search and video playback seeked to the matched moment.
 | Component | Port | Venv | Start |
 |---|---|---|---|
 | Recorder (`ffmpeg_recorder_v2`) | 5005 | `recorder` | `python app.py` (its repo) |
-| Transliteration service | 5004 | `translit_service/.venv` | `translit_service/.venv/bin/python translit_service/app.py` |
+| Transliteration service | 5004 | `translit_service/.venv`, or `~/.pyenv/versions/translit` | `translit_service/app.py` (run from the repo root) |
 | English ASR service (Parakeet) | 5006 | `english_asr_service/.venv` | `english_asr_service/run.sh` |
 | ByT5 correction service (Hindi) | 5007 | `byt5_correction_service/.venv` | `byt5_correction_service/run.sh` |
-| Dashboard + transcription engine (this repo) | 5003 | `nemo_trans` (pyenv) | `python app.py` |
+| Dashboard + transcription engine (this repo) | 5003 | `hindi_transcription` (pyenv) | `./run_dashboard.sh` |
+
+### Starting everything: `./run_all.sh`
+
+One command brings the whole stack up instead of starting each service by
+hand. It is **idempotent** — a service already answering its health check is
+left strictly alone, never restarted — so it is safe to run while
+transcription is in flight.
+
+```bash
+./run_all.sh            # start everything that can start, then wait for health
+./run_all.sh status     # health table (+ GPU use), starts nothing
+./run_all.sh stop       # stop the local services
+./run_all.sh restart
+./run_all.sh logs       # tail every service log at once
+./run_all.sh reap       # kill worker processes orphaned by an earlier run
+./run_all.sh setup      # create whichever per-service venvs are missing
+./run_all.sh start translit dashboard    # only these
+```
+
+The dashboard is started through `run_dashboard.sh`, so all the worker /
+governor / fuzzy-matcher tuning stays in that one file. The recorder is a
+different repo (usually another box, `RECORDER_BASE_URL`) — it is health-checked
+and reported, never started here.
+
+Two services start only on demand, and `status` says why when they don't:
+
+- **English ASR** is skipped while no channel has `language=english` **and**
+  `enabled=1`, since Parakeet takes a share of the contended 12 GB card for
+  nothing. Force it with `./run_all.sh start english`.
+- **ByT5 correction** is skipped unless the checkpoint exists at
+  `Models/byt5-asr-correction`. Ingest already treats it as optional.
+
+Each service is launched under `setsid`, so `stop` takes down the whole process
+group — which is what reaps the NeMo worker pool. Workers left behind by a
+dashboard killed some other way are reparented to init, hold ~0.9 GB of RAM
+each and bind no port, so nothing else finds them; since the governor throttles
+on free RAM (`ASR_RAM_FLOOR_MIB`), a few stale runs' worth quietly shrinks the
+next run's pool. `status` warns when any exist and `reap` clears them.
 
 Open **http://localhost:5003/** for the dashboard (Alerts · Search ·
-Transcripts · Settings). The legacy batch API (`/transcribe`, `/status/...`,
-`/jobs`, …, documented in `instructions.html`) is unchanged and served by the
-same process.
+Transcripts · **Queue** · Settings). The legacy batch API (`/transcribe`,
+`/status/...`, `/jobs`, …, documented in `instructions.html`) still works
+unchanged, but is **deprecated** in favour of queue jobs — it reads the SMB
+mount and writes `.txt` + a JSON blob, so its output is not searchable,
+alertable or playable. Its responses now carry `"deprecated": true`.
 
 ## How it works
 
@@ -36,7 +76,16 @@ same process.
    top-k spelling variants via the IndicXlit service (rule-based fallback when
    it's down) and matched — retroactively on creation, and against every new
    transcript (`matcher.py`). Matches become **alerts**.
-4. **Alerts page**: filterable (date/keywords/channels/severity/status) table;
+4. **Queue page** (`/queue`): transcribe any channels × dates × hours on
+   demand. Pick them and submit; the request is resolved against the recorder
+   (only finished recordings are offerable) and each matching hour is queued as
+   a slot — the *same* `slots` table continuous ingest uses, so both share one
+   dispatcher and never fight over the worker pool. Explicit jobs outrank the
+   rolling backfill. The page shows live progress, **elapsed time and realtime
+   factor per hour and a total when the job finishes**, plus an engine strip
+   (workers busy, GPU, RAM, load) so overload is visible at a glance.
+   Already-transcribed hours are skipped by default, or re-done on request.
+5. **Alerts page**: filterable (date/keywords/channels/severity/status) table;
    opening an alert marks it Viewed and plays the recording in the preview
    panel, seeked to the matched segment; Export builds an MP4 clip of the
    segment via the recorder. **Search page**: transliterates any English query
@@ -56,11 +105,41 @@ MATCHER_FUZZY_DEDUP_SEC=180                    # per channel+keyword fuzzy de-du
 INGEST_POLL_SEC=30
 INGEST_BACKFILL_DAYS=2
 INGEST_MAX_ATTEMPTS=3
-INGEST_MAX_INFLIGHT=2                      # concurrent GPU slot transcriptions
+INGEST_MAX_INFLIGHT=0                      # 0 = governor decides; >0 = hard cap
 TRANSCRIPTION_DB_PATH=./transcriptions.db
 TRANSCRIPTION_BASE_PATH=./transcription_data
 INPUT_RECORDINGS_PATH=...                  # legacy batch API only
 ```
+
+### Throughput and load control
+
+```
+TRANSCRIPTION_WORKERS=5      # requested; lowered at startup to what VRAM fits
+ASR_FEED=mem                 # mem = feed samples directly; file = wav per chunk
+ASR_BATCH=4                  # chunks per model.transcribe call
+ASR_TARGET_UTIL=0.80         # fraction of workers kept busy
+ASR_VRAM_RESERVE_MIB=1536    # held back when sizing the pool
+ASR_WORKER_VRAM_MIB=2048     # per-worker model footprint used in that sum
+ASR_BATCH_VRAM_MIB=128       # extra VRAM per batch item
+ASR_VRAM_FLOOR_MIB=1536      # runtime circuit breakers -> shrink concurrency
+ASR_RAM_FLOOR_MIB=8192
+ASR_LOAD_CEIL=0.85           # 1-min loadavg / cores
+ASR_DISK_FLOOR_GIB=20
+ASR_GROW_TICKS=3             # consecutive calm 5s ticks before growing back
+ASR_FETCH_THREADS=2          # slot downloads, overlapped with GPU work
+ASR_POST_THREADS=2           # correction + keyword matching, off the pool thread
+ASR_SPOOL_TTL_SEC=7200       # stale spool audio reaped after this
+```
+
+**Worker count is what bounds VRAM, not concurrency.** Every pool worker loads
+its own copy of the model on first use and holds it for the process lifetime,
+so the governor sizes the pool at startup — `(VRAM - reserve) / per-worker` —
+and logs the arithmetic. Its runtime checks then throttle *in-flight work*,
+which absorbs stalls and protects CPU/RAM/disk, but cannot give VRAM back; that
+is a deliberate limitation, not an oversight.
+
+On a 12 GB card at batch 4 this yields 4 workers with 3 kept busy. Measured on
+one RTX 3060: **~47× realtime before, ~70× after** (3 one-hour slots in 154 s).
 
 If users browse the dashboard from another machine, set `RECORDER_PUBLIC_URL`
 to a hostname/IP they can reach (video is streamed directly from the recorder).
