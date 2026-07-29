@@ -13,9 +13,13 @@ from datetime import datetime
 from flask import Blueprint, Response, abort, jsonify, render_template, request
 
 import db
+import governor
+import ingest
 import matcher
+import queue_jobs as qj
 import recorder_client as rec
 import suggest
+import sysinfo
 import transliterate
 from recorder_client import RecorderUnavailable
 
@@ -55,6 +59,12 @@ def search_page():
 @bp.route("/transcripts")
 def transcripts_page():
     return render_template("transcripts.html", active_page="transcripts")
+
+
+@bp.route("/queue")
+def queue_page():
+    # Not /jobs — app.py's legacy batch API already owns that path.
+    return render_template("jobs.html", active_page="queue")
 
 
 @bp.route("/settings")
@@ -871,3 +881,154 @@ def api_export_status():
         if (st.get(f) or "").startswith("/"):
             st[f] = RECORDER_PUBLIC_URL + st[f]
     return jsonify(st)
+
+
+# =============================================================
+# Queue jobs
+# =============================================================
+
+@bp.route("/api/dash/jobs/dates")
+def api_job_dates():
+    """Dates the recorder actually has recordings for, for one channel."""
+    slug = request.args.get("slug", "")
+    if not slug:
+        return jsonify({"error": "slug is required"}), 400
+    try:
+        return jsonify({"dates": rec.recording_dates(slug)})
+    except RecorderUnavailable as e:
+        return jsonify({"error": f"recorder unreachable: {e}"}), 502
+
+
+@bp.route("/api/dash/jobs/slots")
+def api_job_slots_available():
+    """The hour slots for one channel-day, flagged with whether they can be
+    queued. Finished recordings only — anything still recording or live is
+    offered as unavailable so it can't be picked."""
+    slug = request.args.get("slug", "")
+    date = request.args.get("date", "")
+    if not slug or not date:
+        return jsonify({"error": "slug and date are required"}), 400
+    try:
+        raw = rec.recording_slots(slug, qj._dash(date))
+    except RecorderUnavailable as e:
+        return jsonify({"error": f"recorder unreachable: {e}"}), 502
+
+    ymd = qj._ymd(date)
+    known = {r["basename"]: r for r in db.query(
+        "SELECT basename, status FROM slots WHERE channel_slug=? AND date=?",
+        (slug, ymd))}
+    out = []
+    for s in raw:
+        basename = ingest._basename_for(s["slot_start_sec"])
+        available = bool(s.get("has_file")) and not s.get("in_progress") \
+            and not s.get("is_live")
+        out.append({
+            "basename":     basename,
+            "hms":          s.get("slot_start_hms"),
+            "duration_sec": s.get("duration_sec"),
+            "available":    available,
+            "reason":       None if available else (
+                "live" if s.get("is_live") else
+                "still recording" if s.get("in_progress") else "no file"),
+            "status":       (known.get(basename) or {}).get("status"),
+        })
+    return jsonify({"slug": slug, "date": ymd, "slots": out})
+
+
+@bp.route("/api/dash/jobs", methods=["GET"])
+def api_jobs_list():
+    limit = min(request.args.get("limit", 50, type=int), 200)
+    return jsonify({"jobs": qj.list_jobs(limit)})
+
+
+@bp.route("/api/dash/jobs", methods=["POST"])
+def api_jobs_create():
+    """Queue a transcription job.
+
+    Body: {channels: [...], dates: [...], hours: ["09","10"]?,
+           language: "hindi", mode: "skip_done"|"redo", label: "..."?}
+    """
+    d = request.get_json(silent=True) or {}
+    channels = d.get("channels") or ([d["channel"]] if d.get("channel") else [])
+    if isinstance(channels, str):
+        channels = [channels]
+    dates = d.get("dates") or ([d["date"]] if d.get("date") else [])
+    if isinstance(dates, str):
+        dates = [dates]
+    hours = d.get("hours") or d.get("times")
+    if isinstance(hours, str):
+        hours = [hours]
+    language = (d.get("language") or "hindi").lower()
+
+    if not channels or not dates:
+        return jsonify({"error": "channels and dates are required"}), 400
+    if language not in LANGUAGES:
+        return jsonify({"error": f"language must be one of {list(LANGUAGES)}"}), 400
+
+    try:
+        job_id, problems = qj.create_job(
+            channels, dates, hours, language,
+            mode=(d.get("mode") or "skip_done"), label=d.get("label"))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+
+    if job_id is None:
+        return jsonify({"error": "no finished recordings matched",
+                        "problems": problems}), 404
+    return jsonify({**qj.job_progress(job_id), "problems": problems}), 202
+
+
+@bp.route("/api/dash/jobs/<job_id>")
+def api_job_detail(job_id):
+    job = qj.job_progress(job_id)
+    if not job:
+        return jsonify({"error": "job not found"}), 404
+    return jsonify({**job, "slots": qj.job_slots(job_id)})
+
+
+@bp.route("/api/dash/jobs/<job_id>/cancel", methods=["POST"])
+def api_job_cancel(job_id):
+    res = qj.cancel_job(job_id)
+    if res is None:
+        return jsonify({"error": "job not found"}), 404
+    return jsonify(res)
+
+
+# =============================================================
+# Queue health
+# =============================================================
+
+@bp.route("/api/dash/queue/stats")
+def api_queue_stats():
+    """Live picture of the transcription queue: how much is in flight vs how
+    much we're willing to run, what the backlog looks like, recent throughput,
+    and the machine headroom the governor watches."""
+    counts = {r["status"]: r["c"] for r in db.query(
+        "SELECT status, COUNT(*) c FROM slots GROUP BY status")}
+
+    recent = db.query(
+        """SELECT id, channel_slug, date, basename, proc_sec, duration_sec,
+                  n_chunks, worker_pid, finished_at
+           FROM slots
+           WHERE status='done' AND proc_sec IS NOT NULL
+           ORDER BY finished_at DESC LIMIT 20""")
+    for r in recent:
+        r["rtf"] = (round(r["duration_sec"] / r["proc_sec"], 1)
+                    if r["duration_sec"] and r["proc_sec"] else None)
+
+    rtfs = [r["rtf"] for r in recent if r["rtf"]]
+    procs = [r["proc_sec"] for r in recent if r["proc_sec"]]
+
+    return jsonify({
+        "inflight":     ingest.inflight(),
+        "target":       ingest.target_inflight(),
+        "slots":        counts,
+        "backlog":      counts.get("pending", 0),
+        "post_backlog": ingest.post_backlog(),
+        "recorder":     ingest.recorder_fetch_status(),
+        "recent":       recent,
+        "mean_rtf":     round(sum(rtfs) / len(rtfs), 1) if rtfs else None,
+        "mean_proc_sec": round(sum(procs) / len(procs), 1) if procs else None,
+        "governor":     governor.status(),
+        "resources":    sysinfo.snapshot(ingest.SPOOL_DIR),
+    })

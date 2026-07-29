@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+{% block title %}Transcription Queue · Monitoring{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title">
+    <h1>Transcription Queue</h1>
+    <span class="count" id="jobs-count"></span>
+  </div>
+</div>
+
+<!-- ============ Health strip ============ -->
+<section class="card" style="margin-bottom:14px;">
+  <div class="card-strip">
+    <span class="strip-title">ENGINE</span>
+    <div class="strip-tools">
+      <span class="muted" id="health-updated"></span>
+    </div>
+  </div>
+  <div class="meta-grid" id="health-grid" style="padding:14px 16px;">
+    <div class="meta-item"><span class="faint">Loading…</span></div>
+  </div>
+  <div id="health-throttle" class="faint hidden"
+       style="padding:0 16px 12px; font-size:11.5px;"></div>
+</section>
+
+<!-- ============ New job ============ -->
+<section class="card" style="margin-bottom:14px; padding:16px;">
+  <div class="section-label" style="margin-bottom:10px;">NEW JOB</div>
+
+  <div class="form-row">
+    <div class="form-field" style="flex:1; min-width:240px;">
+      <label>Channels <span class="faint" style="font-weight:400;" id="chan-selected"></span></label>
+      <input class="input" id="chan-filter" type="text" placeholder="Filter channels…"
+             style="margin-bottom:6px;">
+      <div class="chips-control" id="chan-chips" style="max-height:132px; overflow-y:auto;">
+        <span class="faint">Loading channels…</span>
+      </div>
+    </div>
+    <div class="form-field">
+      <label>Language</label>
+      <select class="input" id="job-language">
+        <option value="hindi" selected>Hindi</option>
+        <option value="kannada">Kannada</option>
+        <option value="tamil">Tamil</option>
+        <option value="telugu">Telugu</option>
+        <option value="english">English</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label title="Skip hours that already have a transcript, or wipe and redo them.">Already transcribed</label>
+      <select class="input" id="job-mode">
+        <option value="skip_done" selected>Skip</option>
+        <option value="redo">Re-transcribe</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row" style="margin-top:10px;">
+    <div class="form-field" style="flex:1; min-width:240px;">
+      <label>Dates</label>
+      <div class="chip-row" id="date-chips">
+        <span class="faint">Pick a channel first</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row" style="margin-top:10px;">
+    <div class="form-field" style="flex:1;">
+      <label>
+        Hours
+        <span class="faint" style="font-weight:400;">
+          — greyed hours have no finished recording yet
+        </span>
+      </label>
+      <div class="chip-row" id="hour-chips">
+        <span class="faint">Pick a date first</span>
+      </div>
+      <div style="margin-top:8px; display:flex; gap:6px;">
+        <button class="btn ghost" id="hours-all" type="button">All available</button>
+        <button class="btn ghost" id="hours-none" type="button">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row" style="margin-top:14px; align-items:center;">
+    <button class="btn primary" id="job-submit" disabled>Queue transcription</button>
+    <span class="muted" id="job-preview">Select channels, dates and hours</span>
+  </div>
+</section>
+
+<!-- ============ Jobs ============ -->
+<section class="card">
+  <div class="card-strip">
+    <span class="strip-title">JOBS</span>
+    <div class="strip-tools">
+      <span class="muted" id="jobs-refreshed"></span>
+    </div>
+  </div>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th style="width:24%">Job</th>
+        <th style="width:11%">Status</th>
+        <th style="width:17%">Progress</th>
+        <th style="width:12%">Elapsed</th>
+        <th style="width:11%">Audio</th>
+        <th style="width:10%">Speed</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="jobs-body">
+      <tr><td colspan="7" class="tbl-empty">Loading…</td></tr>
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/jobs.js') }}"></script>
+{% endblock %}
