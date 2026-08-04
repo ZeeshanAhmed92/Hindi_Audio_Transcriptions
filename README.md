@@ -114,10 +114,13 @@ INPUT_RECORDINGS_PATH=...                  # legacy batch API only
 ### Throughput and load control
 
 ```
-TRANSCRIPTION_WORKERS=5      # requested; lowered at startup to what VRAM fits
+TRANSCRIPTION_WORKERS=4      # requested; lowered at startup to what VRAM fits
 ASR_FEED=mem                 # mem = feed samples directly; file = wav per chunk
 ASR_BATCH=4                  # chunks per model.transcribe call
-ASR_TARGET_UTIL=0.80         # fraction of workers kept busy
+ASR_TARGET_UTIL=1.0          # fraction of workers kept busy (1.0 = all of them)
+ASR_CHUNK_SEC=20             # decode window
+ASR_OVERLAP_SEC=5            # window overlap; smaller = fewer chunks = faster,
+                             # at the cost of context for boundary stitching
 ASR_VRAM_RESERVE_MIB=1536    # held back when sizing the pool
 ASR_WORKER_VRAM_MIB=2048     # per-worker model footprint used in that sum
 ASR_BATCH_VRAM_MIB=128       # extra VRAM per batch item
@@ -157,6 +160,27 @@ cd translit_service && ./setup.sh    # own venv — fairseq is incompatible with
 cd byt5_correction_service && ./setup.sh   # own venv — transformers 4.47 conflicts with NeMo 1.23
 ./run.sh                                   # model is local at Models/byt5-asr-correction
 ```
+
+The checkpoint is **not** downloaded by `setup.sh` and is not in this repo. It
+is `cazzz307/BYT5-SMALL-IndicVoice-W2V-IC-byt5small` on the Hub — a ByT5-small
+fine-tuned for Indic post-ASR error correction on IndicVoices, using IndicConformer
+(IC) and Wav2Vec2 (W2V) hypotheses. IC is the ASR this pipeline runs, so the
+correction is trained on the same error distribution we produce.
+
+That repo is **gated (manual approval)** — as are all ~57 of the author's
+sibling checkpoints, and there is no public alternative on the Hub. Request
+access on the model page first, then:
+
+```bash
+HF_TOKEN=$(cat ~/.cache/huggingface/token) byt5_correction_service/.venv/bin/hf \
+  download cazzz307/BYT5-SMALL-IndicVoice-W2V-IC-byt5small \
+  --local-dir Models/byt5-asr-correction
+```
+
+It takes raw hypothesis text in and returns corrected text — no task prefix,
+which is what `app.py` assumes. In practice it does orthographic normalisation
+(nuqta restoration `तेजी`→`तेज़ी`, acronym spacing `जीपीटी`→`जी पी टी`,
+spelling `पांच`→`पाँच`) rather than semantic rewriting.
 
 Defaults to CPU (`BYT5_DEVICE=cpu`); set `BYT5_DEVICE=cuda` (and install a CUDA
 torch wheel) if the added per-slot lag matters. The service is optional — if

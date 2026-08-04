@@ -34,9 +34,13 @@ async function loadSuggestions(terms) {
     const d = await apiGet(`/api/dash/search/suggest?${p}`);
     if (seq !== suggestSeq) return; // terms changed while fetching
     if (!d.suggestions.length) { strip.classList.add("hidden"); strip.innerHTML = ""; return; }
+    // Chips arrive closest-first. The title carries the edit distance so a
+    // near-identical rare word (सीडीए for GDA, 1 segment) reads as a likely
+    // misrecognition rather than as the least important thing on the strip.
     strip.innerHTML = `<span class="suggest-label">Also in transcripts:</span>` +
       d.suggestions.map(s => `
-        <button class="suggest-chip" data-w="${esc(s.word)}" title="Add to search">
+        <button class="suggest-chip" data-w="${esc(s.word)}"
+                title="Add to search — ${s.distance} character${s.distance === 1 ? "" : "s"} different, ${s.count} segment${s.count === 1 ? "" : "s"}">
           ${esc(s.word)}<span class="s-count">${s.count}</span>
         </button>`).join("");
     strip.classList.remove("hidden");
@@ -71,8 +75,17 @@ async function load() {
     document.getElementById("search-count").textContent = `${d.total} results found`;
     document.getElementById("strip-count").textContent = `${d.total} RESULTS`;
     const shown = state.variants.slice(0, 10).join(" · ");
-    document.getElementById("variant-note").textContent =
-      state.variants.length ? `Searched as: ${shown}${state.variants.length > 10 ? " …" : ""}` : "";
+    let note = state.variants.length
+      ? `Searched as: ${shown}${state.variants.length > 10 ? " …" : ""}` : "";
+    // Tier-3 hits are approximate, so say so with the score — an operator
+    // reading these rows must know they are not literal transcript matches.
+    const fuzzy = (d.terms || []).filter(t => t.match_tier === "fuzzy");
+    if (fuzzy.length) {
+      note += `  ·  no exact match for ${fuzzy.map(t =>
+        `“${t.term}” → ${t.fuzzy_variants.join(", ")} (${t.match_score}% similar)`
+      ).join("; ")}`;
+    }
+    document.getElementById("variant-note").textContent = note;
     if (!d.rows.length) {
       body.innerHTML = `<tr><td colspan="5" class="tbl-empty">No matches for “${esc(terms.join('”, “'))}”.</td></tr>`;
     } else {

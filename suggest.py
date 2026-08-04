@@ -80,24 +80,58 @@ def _get_vocab():
         return _vocab
 
 
+def vocab_for(language):
+    """{word: segment_count} for one language — shared with search_resolve so
+    the corpus is scanned and cached once, not once per consumer."""
+    return _get_vocab().get(language, {})
+
+
+def vocab_stamp():
+    """Staleness key of the current vocab, for caches derived from it."""
+    _get_vocab()
+    return _stamp
+
+
 def _max_dist(n: int) -> int:
     return 1 if n <= 4 else 2 if n <= 8 else 3
 
 
-def suggest(variants, language, limit=8):
-    """Corpus words fuzzy-close to any variant but NOT already matched by
+# A suggestion is worth showing only when the consumer cannot already reach
+# the word — and the two consumers reach differently, so the exclusion test
+# has to match the caller or it either floods or starves.
+#
+#   "matcher" — keyword variants. They feed the alerts pipeline, which really
+#               does run matcher's exact/phonetic/fuzzy tiers, so a word
+#               matcher already hits (हुकूमती via the open right boundary,
+#               ट्रमप via conjunct-drop) would add no alerts.
+#   "literal" — search terms. /api/dash/search matches text literally: an FTS
+#               phrase-prefix (`"v"*`) or a LIKE substring. It never calls
+#               matcher. Judging this path with matcher hid the single most
+#               useful suggestion there is — बाजार (2160 segments) is
+#               phon-equal to a typed बाज़ार, so it was dropped as "already
+#               covered" while search itself returned nothing at all.
+COVERAGE = ("matcher", "literal")
+
+
+def _covers(word, variants, rows, coverage):
+    if coverage == "literal":
+        return any(word.startswith(v) or v in word for v in variants)
+    return bool(matcher.match_text(word, rows))
+
+
+def suggest(variants, language, limit=8, coverage="matcher"):
+    """Corpus words fuzzy-close to any variant but NOT already reachable by
     the variant set. Returns [{word, count, distance}] by segment count.
 
     Anchors skip spaced forms (acronyms like "సి ఎం" fuzz badly against
-    single tokens); the exclusion check uses ALL variants via the real
-    matcher, so a word an existing variant already hits (हुकूमती via the
-    open right boundary, ट्रमप via conjunct-drop) is never suggested."""
+    single tokens). `coverage` selects how "already reachable" is judged —
+    see COVERAGE; it must match how the caller will actually use the
+    variants, or suggestions are either redundant or wrongly suppressed."""
     vocab = _get_vocab().get(language, {})
     if not vocab:
         return []
     words = list(vocab)
     anchors = [v for v in dict.fromkeys(variants) if v and " " not in v]
-    rows = [(1, "low", v, False) for v in variants if v]
     best = {}
     for a in anchors:
         cutoff = _max_dist(len(a))
@@ -110,10 +144,17 @@ def suggest(variants, language, limit=8):
                 continue
             if word not in best or dist < best[word]:
                 best[word] = dist
+    literal = [v for v in dict.fromkeys(variants) if v]
+    rows = [(1, "low", v, False) for v in literal]
     out = []
     for word, dist in best.items():
-        if matcher.match_text(word, rows):
-            continue  # already covered — adds no new recall
+        if _covers(word, literal, rows, coverage):
+            continue  # already reachable — adds no new recall
         out.append({"word": word, "count": vocab[word], "distance": dist})
-    out.sort(key=lambda s: (-s["count"], s["distance"], s["word"]))
+    # Closeness FIRST, frequency only to break ties. Ranking by count first
+    # buries the very thing these suggestions exist to surface: a rare ASR
+    # misrecognition. Searching GDA, the corpus's सीडीए (distance 1, ONE
+    # segment) sat at rank 16 — below common distance-2 noise like जीबी (95
+    # segments) — and never reached the UI's 12-chip cap.
+    out.sort(key=lambda s: (s["distance"], -s["count"], s["word"]))
     return out[:limit]

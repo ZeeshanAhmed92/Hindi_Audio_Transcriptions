@@ -185,6 +185,19 @@ ASR_FEED = os.environ.get("ASR_FEED", "file").lower()
 # real slots shows the transcripts and the keyword alerts both hold up.
 ASR_BATCH = int(os.environ.get("ASR_BATCH", "1"))
 
+# Chunk window and the overlap between consecutive windows. Decode cost scales
+# with the number of windows, i.e. with 1/(chunk - overlap): at chunk 20 s,
+# dropping the overlap 7 -> 5 s widens the step 13 -> 15 s and removes ~13% of
+# the chunks (277 -> 240 on a 1-hour slot), so it is a real speed lever.
+#
+# It is not free. The overlap is the only context the merge has to stitch a
+# word the window split in half, and 7 s was what stopped the boundary
+# word-dropping the CTC-fallback work chased (see git log). 5 is a deliberate
+# throughput choice: it trades boundary fidelity for speed, and a lost word is
+# a lost keyword alert. Put this back to 7 first if alert recall regresses.
+ASR_CHUNK_SEC = int(os.environ.get("ASR_CHUNK_SEC", "20"))
+ASR_OVERLAP_SEC = int(os.environ.get("ASR_OVERLAP_SEC", "5"))
+
 # English is transcribed by the Parakeet microservice (english_asr_service/,
 # its own venv on :5006): the TDT v2/v3 checkpoints need NeMo >= 2.2, which
 # the AI4Bharat fork this venv is pinned to cannot load.
@@ -482,8 +495,8 @@ def chunk_and_transcribe_batched(
     language_id: str,
     job_id: str,
     cancelled_jobs: list, # Pass the shared cancel list here
-    chunk_sec: int = 20,
-    overlap_sec: int = 7,
+    chunk_sec: int = ASR_CHUNK_SEC,
+    overlap_sec: int = ASR_OVERLAP_SEC,
     out_dir: str = "chunks",
     stats: Optional[Dict[str, Any]] = None,
     batch_size: Optional[int] = None,

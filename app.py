@@ -25,8 +25,9 @@ from dashboard import bp as dashboard_bp
 
 # --- Config ---
 # Each worker that loads a model holds ~2 GB RAM (+VRAM); size the pool to
-# the machine. Continuous ingest only keeps INGEST_MAX_INFLIGHT (2) busy.
-NUM_WORKERS = int(os.environ.get("TRANSCRIPTION_WORKERS", "5"))
+# the machine. 4 is what a 12 GB card fits at batch 4, so asking for more only
+# makes plan_workers() log a request it immediately overrides.
+NUM_WORKERS = int(os.environ.get("TRANSCRIPTION_WORKERS", "4"))
 MODEL_PATHS = {
     "hindi":   "./Models/indicconformer_stt_hi_hybrid_rnnt_large.nemo",
     "kannada": "./Models/indicconformer_stt_kn_hybrid_rnnt_large.nemo",

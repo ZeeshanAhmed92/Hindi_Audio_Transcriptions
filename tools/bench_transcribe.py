@@ -43,8 +43,10 @@ def parse_args():
     # an unflagged run reproduces production rather than a config nobody uses.
     p.add_argument("--feed", default="mem", choices=["mem", "file"])
     p.add_argument("--batch", type=int, default=4)
-    p.add_argument("--chunk-sec", type=int, default=20)
-    p.add_argument("--overlap-sec", type=int, default=7)
+    # Read the same env the pipeline does, so an unflagged bench tracks whatever
+    # run_dashboard.sh currently sets instead of drifting from a stale literal.
+    p.add_argument("--chunk-sec", type=int, default=int(os.environ.get("ASR_CHUNK_SEC", 20)))
+    p.add_argument("--overlap-sec", type=int, default=int(os.environ.get("ASR_OVERLAP_SEC", 5)))
     p.add_argument("--repeat", type=int, default=1, help="decode N times, report median")
     p.add_argument("--keep-text", metavar="PATH", help="write the transcript here")
     p.add_argument("--force", action="store_true",

@@ -5,7 +5,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PY="${PY:-$HOME/.pyenv/versions/3.10.14/bin/python}"
+# 3.10.12 is what is actually installed here; 3.10.14 (the original default)
+# is not, so setup died on a missing interpreter. Override with PY= if needed.
+PY="${PY:-$HOME/.pyenv/versions/3.10.12/bin/python}"
 
 "$PY" -m venv .venv
 .venv/bin/pip install -U pip setuptools wheel

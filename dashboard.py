@@ -18,6 +18,7 @@ import ingest
 import matcher
 import queue_jobs as qj
 import recorder_client as rec
+import search_resolve
 import suggest
 import sysinfo
 import transliterate
@@ -560,12 +561,36 @@ def _fts_query(variants):
 
 def _term_variants(term):
     """Matchable forms for one search term. Roman terms expand through
-    transliteration; native-script terms are matched exactly as typed
-    (IndicXlit is en->indic only — a Devanagari input would just garble)."""
+    transliteration; native-script terms cannot (IndicXlit is en->indic only —
+    a Devanagari input would just garble), so they expand through the corpus
+    instead: search_resolve adds the spellings the ASR actually produced that
+    are phonetically identical to what was typed. Without that, a pasted
+    बाज़ार never reaches the corpus's बाजार — the nukta is a token character
+    for FTS and a plain byte difference for LIKE."""
     if term.isascii():
         vmap, source = transliterate.variants_for(term)
         return list(dict.fromkeys([term] + [v for vl in vmap.values() for v in vl])), source
-    return [term], "verbatim"
+    variants = [term] + search_resolve.resolve_native(term, suggest.script_lang(term))
+    return list(dict.fromkeys(variants)), "verbatim"
+
+
+def _fuzzy_anchors(term, variants):
+    """[(anchor, language)] to fuzz a term against the corpus vocabulary.
+
+    A native-script term anchors on itself. A roman term has no corpus form of
+    its own, so it anchors on its transliterations — the top few per script,
+    since the beam is ranked and deep candidates are spelling fuzz."""
+    lang = suggest.script_lang(term)
+    if lang:
+        return [(term, lang)]
+    per_lang, out = {}, []
+    for v in dict.fromkeys(variants):
+        vlang = suggest.script_lang(v)
+        if not vlang or per_lang.get(vlang, 0) >= 2:
+            continue
+        per_lang[vlang] = per_lang.get(vlang, 0) + 1
+        out.append((v, vlang))
+    return out
 
 
 def _term_segment_ids(variants):
@@ -596,15 +621,41 @@ def api_search():
     page = max(1, args.get("page", 1, type=int))
     page_size = min(100, max(1, args.get("page_size", 10, type=int)))
 
+    # Fuzzy floor, as a percentage. Exposed per-request so an operator can
+    # tighten a noisy term (min_score=90) without a restart.
+    min_score = args.get("min_score", type=float) or search_resolve.MIN_SCORE
+
     # OR semantics across terms: each chip resolves to its own segment set.
     term_info, seg_ids = [], set()
     translit_source = "indicxlit"
     for t in terms:
         variants, source = _term_variants(t)
-        term_info.append({"term": t, "variants": variants, "translit_source": source})
         if source == "rule-based":
             translit_source = source
-        seg_ids |= _term_segment_ids(variants)
+        # Tiers 1 and 2 are searched TOGETHER, not in sequence: the corpus
+        # holds both spellings of many words, so stopping at the first exact
+        # hit for बाज़ार would return its 3 segments and miss बाजार's 2159.
+        # Tier 3 is different — a genuine fallback, reached only when the two
+        # of them found nothing, so a term that matches real text is never
+        # diluted by near-misses.
+        ids = _term_segment_ids(variants)
+        lang = suggest.script_lang(t)
+        tier = ("exact" if search_resolve.attested(t, lang) else "phonetic") \
+            if ids else "none"
+        score, fuzzy = (100.0 if ids else 0.0), []
+        if not ids:
+            for anchor, alang in _fuzzy_anchors(t, variants):
+                cands, cscore = search_resolve.fuzzy_variants(anchor, alang, min_score)
+                hits = _term_segment_ids(cands) if cands else set()
+                if hits:
+                    ids, fuzzy, score, tier = hits, cands, cscore, "fuzzy"
+                    variants = list(dict.fromkeys(variants + cands))
+                    break
+        term_info.append({"term": t, "variants": variants,
+                          "translit_source": source, "match_tier": tier,
+                          "match_score": round(score, 1),
+                          "fuzzy_variants": fuzzy})
+        seg_ids |= ids
     variants = list(dict.fromkeys(v for ti in term_info for v in ti["variants"]))
 
     where, params = [], []
@@ -673,12 +724,20 @@ def api_search_suggest():
         else:
             lang = suggest.script_lang(t)
             if lang:
-                anchors.setdefault(lang, []).append(t)
+                # Same expansion search uses, so the exclusion set reflects
+                # what the results already cover — otherwise every phon-equal
+                # corpus spelling would resurface as a "new" suggestion.
+                anchors.setdefault(lang, []).extend(
+                    [t] + search_resolve.resolve_native(t, lang))
     out = []
     for lang, vlist in anchors.items():
-        for s in suggest.suggest(list(dict.fromkeys(vlist)), lang, limit=10):
+        for s in suggest.suggest(list(dict.fromkeys(vlist)), lang, limit=10,
+                                 coverage="literal"):
             out.append({**s, "language": lang})
-    out.sort(key=lambda s: -s["count"])
+    # Merging per-language lists must preserve suggest()'s closeness-first
+    # order — re-sorting on count alone here would re-bury the near-misses it
+    # just lifted (see the GDA -> सीडीए case in suggest.suggest).
+    out.sort(key=lambda s: (s["distance"], -s["count"], s["word"]))
     return jsonify({"suggestions": out[:12]})
 
 

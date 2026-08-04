@@ -13,11 +13,16 @@ plan_workers(), applied at startup. The runtime VRAM check here is a circuit
 breaker for the unexpected — another process taking the GPU, a fragmentation
 spike — not the primary defence.
 
-Why the target sits below 100% of the pool: an idle worker still holds ~2 GB of
-VRAM, so idling one is not free. The justification is stall absorption. A
-worker that has to switch language is out of service while it loads a 523 MB
-checkpoint, and a slot retried after an OOM needs somewhere to run. The spare
-capacity is that shock absorber — not headroom for its own sake.
+TARGET_UTIL now defaults to 1.0 — every worker in the pool is kept busy. The
+earlier 0.80 held one worker of a four-worker pool in reserve as a shock
+absorber: a worker switching language is out of service while it loads a 523 MB
+checkpoint, and a slot retried after an OOM needs somewhere to run. That
+reserve was measured to cost real wall-clock (a 55-slot job packed only 2.86
+workers deep against a base target of 3), and an idle worker holds its ~2 GB of
+VRAM anyway, so it was never free. Running at 1.0 gives up the absorber, not
+the safety net: the circuit breakers below still shrink the target the moment
+VRAM, RAM, load or disk crosses a floor. Language switches and OOM retries now
+queue behind a busy worker instead of finding an idle one.
 """
 import os
 import threading
@@ -26,7 +31,7 @@ import time
 import sysinfo
 
 TICK_SEC = float(os.environ.get("ASR_GOVERNOR_TICK", "5"))
-TARGET_UTIL = float(os.environ.get("ASR_TARGET_UTIL", "0.80"))
+TARGET_UTIL = float(os.environ.get("ASR_TARGET_UTIL", "1.0"))
 
 # Circuit-breaker floors. Crossing one shrinks the target immediately.
 # The VRAM floor has to cover the activation memory a newly admitted slot will
