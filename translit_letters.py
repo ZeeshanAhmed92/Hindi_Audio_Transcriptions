@@ -169,11 +169,44 @@ def number_words(token: str):
     return {"en": _en_words(n), "hindi": _hi_words(n)}
 
 
-def acronym_forms(token: str, lang: str) -> list:
+# How each English letter's NAME is spelled in roman. Not a translation of
+# anything — it is how the letter is said aloud — so one table serves every
+# language, and a caller with a transliteration engine can turn it into letter
+# names for a script this module has no hand-written table for. That is the
+# difference between an acronym search working in four languages and in all of
+# them; see translit_service._derived_letter_names.
+LETTER_SPELLINGS = {
+    "a": "ay", "b": "bee", "c": "see", "d": "dee", "e": "ee", "f": "ef",
+    "g": "jee", "h": "aitch", "i": "ai", "j": "jay", "k": "kay", "l": "el",
+    "m": "em", "n": "en", "o": "oh", "p": "pee", "q": "cue", "r": "aar",
+    "s": "es", "t": "tee", "u": "you", "v": "vee", "w": "doubleu",
+    "x": "eks", "y": "why", "z": "zed", "&": "and",
+}
+
+
+def has_letter_names(lang: str) -> bool:
+    """Is there a hand-written letter table for this language?"""
+    return lang in LETTER_NAMES
+
+
+def acronym_forms(token: str, lang: str, names=None) -> list:
     """['पीएम', 'पी एम', ...] — joined and spaced spellings across letter-name
     alternates (primary combination first), plus any fused colloquial forms.
-    Capped so alternate-rich acronyms don't flood the variant list."""
-    names = [LETTER_NAMES[lang][ch] for ch in token.lower()]
+    Capped so alternate-rich acronyms don't flood the variant list.
+
+    `names` supplies the {letter: [spelling, ...]} table for a language this
+    module has none for — derived from LETTER_SPELLINGS by a caller that has a
+    transliteration engine. Without it such a language used to raise KeyError,
+    which the service logged per language and swallowed, so an acronym search
+    silently returned nothing for every language but four.
+    """
+    table = names or LETTER_NAMES.get(lang)
+    if not table:
+        return []
+    try:
+        names = [table[ch] for ch in token.lower()]
+    except KeyError:          # a letter the table has no name for
+        return []
     joined, spaced = [], []
     for combo in itertools.product(*names):
         if len(joined) < 8:

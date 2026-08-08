@@ -8,9 +8,12 @@ per script — degraded but functional).
 import itertools
 import os
 import threading
+import unicodedata
 
 import requests
 from indic_transliteration import sanscript
+
+import languages
 
 from translit_letters import (WORD_FORMS, acronym_forms, initialisms,
                               is_acronym, number_words)
@@ -18,12 +21,27 @@ from translit_letters import (WORD_FORMS, acronym_forms, initialisms,
 SERVICE_URL = os.environ.get("TRANSLIT_SERVICE_URL", "http://127.0.0.1:5004").rstrip("/")
 TOPK = int(os.environ.get("TRANSLIT_TOPK", "8"))
 
-LANG_SCRIPTS = {
-    "hindi":   sanscript.DEVANAGARI,
-    "kannada": sanscript.KANNADA,
-    "tamil":   sanscript.TAMIL,
-    "telugu":  sanscript.TELUGU,
+# Scripts indic_transliteration can actually render for the RULE-BASED
+# fallback. Deliberately a subset of languages.LANGUAGES: sanscript has no
+# Perso-Arabic, Meetei Mayek or Ol Chiki target, so Kashmiri/Urdu, Manipuri
+# and Santali have no fallback and depend on the IndicXlit service being up.
+# The nine Devanagari languages all share one sanscript target, which is
+# correct — the script is the same, only the vocabulary differs.
+_SANSCRIPT = {
+    "Devanagari": sanscript.DEVANAGARI, "Kannada": sanscript.KANNADA,
+    "Tamil": sanscript.TAMIL,           "Telugu": sanscript.TELUGU,
+    "Bengali": sanscript.BENGALI,       "Gujarati": sanscript.GUJARATI,
+    "Gurmukhi": sanscript.GURMUKHI,     "Malayalam": sanscript.MALAYALAM,
+    "Odia": sanscript.ORIYA,
 }
+LANG_SCRIPTS = {name: _SANSCRIPT[script]
+                for name, script in languages.LANGUAGE_SCRIPTS.items()
+                if script in _SANSCRIPT}
+
+# Every transcribable language, including the ones with no rule-based
+# fallback — this drives script DETECTION and the junk filter, which must
+# cover anything the ASR can emit.
+SCRIPT_RANGES = languages.SCRIPT_RANGES
 
 _cache = {}
 _cache_lock = threading.Lock()
@@ -34,7 +52,44 @@ def _strip_joiners(s: str) -> str:
     return s.replace("‌", "").replace("‍", "").strip()
 
 
-VIRAMAS = "्್்్"  # devanagari, kannada, tamil, telugu
+def is_clean_script(s: str, language: str) -> bool:
+    """Is this a spellable word in the language's own script?
+
+    The IndicXlit beam has a joint output vocabulary and no notion of a valid
+    syllable, so on short or out-of-vocabulary input (a half-typed "pol",
+    "nga") it emits two kinds of unspellable junk:
+
+      - strings starting with a combining mark — ोल, ंगा — which render as a
+        dotted circle because there is no base consonant to attach to;
+      - other scripts leaking in — ಪಿಎಫ್এನ್ (Bengali এ inside Kannada),
+        عాజ్ (Arabic ع inside Telugu).
+
+    Both reach the user as garbage search variants, so every candidate must
+    start with a letter and stay inside its own Unicode block. Space is
+    allowed: multi-token variants ("पी एम मोदी") are joined with it.
+    """
+    lo, hi = SCRIPT_RANGES.get(language, (0, 0))
+    if not s or unicodedata.category(s[0])[0] != "L":
+        return False
+    return all(ch == " " or lo <= ord(ch) <= hi for ch in s)
+
+
+# The virama (conjunct-former) of every script the ASR can emit. One entry per
+# SCRIPT, not per language — Devanagari's U+094D serves all nine Devanagari
+# languages. Ol Chiki and Perso-Arabic have no virama and so contribute
+# nothing; Meetei Mayek's apun iyek U+ABED plays the same role.
+VIRAMAS = (
+    "्"  # Devanagari  hi mr ne sa mai doi brx kok sd
+    "্"  # Bengali     as bn
+    "੍"  # Gurmukhi    pa
+    "્"  # Gujarati    gu
+    "୍"  # Odia        or
+    "்"  # Tamil       ta
+    "్"  # Telugu      te
+    "್"  # Kannada     kn
+    "്"  # Malayalam   ml
+    "꯭"  # Meetei Mayek apun iyek  mni
+)
 # Anusvara-final stems are TELUGU-ONLY: Telugu plurals replace the final
 # anusvara (వర్షం -> వర్షాలు), so the bare stem is needed for recall.
 # Extending the rule to Kannada was measured to produce only homograph junk
@@ -119,14 +174,23 @@ def variants_for(keyword: str):
         # IndicXlit appends invisible ZWNJ/ZWJ after final consonants in
         # Dravidian scripts; ASR text never contains them, so they'd break
         # exact substring matching. Strip before storing.
+        # is_clean_script runs first so the prune/stem/conjunct rules operate
+        # on spellable input only — and so nothing unspellable is cached.
+        # Iterate every transcribable language, NOT LANG_SCRIPTS: that map is
+        # only the subset indic_transliteration can render for the offline
+        # fallback, and using it here silently dropped Kashmiri, Urdu and
+        # Manipuri from the service's answer — the keyword page showed 16
+        # languages while IndicXlit had returned 19.
         result = {lang: _conjunct_drops(_expand_stems(_prune_prefixes(list(dict.fromkeys(
-                      s for s in (_strip_joiners(v) for v in raw.get(lang, [])) if s)))))
-                  for lang in LANG_SCRIPTS}
+                      s for s in (_strip_joiners(v) for v in raw.get(lang, []))
+                      if s and is_clean_script(s, lang))))))
+                  for lang in SCRIPT_RANGES}
         source = "indicxlit"
     except Exception:
         # ITRANS is case-sensitive (T=retroflex ट, t=dental त), so the
         # fallback gets the keyword as typed, not lowercased.
-        result = _rule_based(raw_kw)
+        result = {lang: [v for v in vs if is_clean_script(v, lang)]
+                  for lang, vs in _rule_based(raw_kw).items()}
         source = "rule-based"
 
     # Only cache real IndicXlit results — a cached fallback would keep

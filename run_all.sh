@@ -20,11 +20,15 @@ set -uo pipefail
 cd "$(dirname "$0")"
 ROOT="$(pwd)"
 
+# API keys live in .env (gitignored) — this script is tracked, so a key pasted
+# here would be committed. set -a exports everything the file defines.
+set -a; [ -f .env ] && . ./.env; set +a
+
 # ---------------------------------------------------------------- service table
 # Each service: port, health path, log, how long to wait for it to answer, and
 # the interpreters to try in order. Model-loading services get long waits
 # because a first start downloads the checkpoint.
-ORDER=(translit byt5 english dashboard)
+ORDER=(translit english dashboard)
 
 declare -A PORT HEALTH LOG WAIT DESC
 declare -A PY_CANDIDATES SCRIPT REQUIRE_DIR SELF_DETACH SETUP
@@ -33,21 +37,11 @@ PORT[translit]=5004
 HEALTH[translit]="/health"
 LOG[translit]="Logs/translit.log"
 WAIT[translit]=180                      # first start downloads the IndicXlit model
-DESC[translit]="Transliteration (IndicXlit) — keyword variants + search"
+DESC[translit]="Transliteration (IndicXlit) — keyword variants, search, roman readings"
 SCRIPT[translit]="translit_service/app.py"
 SETUP[translit]="translit_service/setup.sh"
 # The documented .venv first; the pyenv env is what this box actually has.
 PY_CANDIDATES[translit]="translit_service/.venv/bin/python $HOME/.pyenv/versions/translit/bin/python"
-
-PORT[byt5]=5007
-HEALTH[byt5]="/health"
-LOG[byt5]="Logs/byt5_correction.log"
-WAIT[byt5]=180
-DESC[byt5]="ByT5 Hindi ASR correction (optional — ingest skips it when down)"
-SCRIPT[byt5]="byt5_correction_service/app.py"
-SETUP[byt5]="byt5_correction_service/setup.sh"
-REQUIRE_DIR[byt5]="Models/byt5-asr-correction"   # local checkpoint, no download
-PY_CANDIDATES[byt5]="byt5_correction_service/.venv/bin/python"
 
 PORT[english]=5006
 HEALTH[english]="/health"
@@ -287,7 +281,7 @@ status_table() {
 
 do_setup() {
   local targets=("$@") s
-  [ ${#targets[@]} -eq 0 ] && targets=(translit byt5 english)
+  [ ${#targets[@]} -eq 0 ] && targets=(translit english)
   # The per-service setup.sh scripts default to a 3.10.14 interpreter that is
   # not installed here; 3.10.12 is what this box has and satisfies the same pins.
   local base_py="${PY:-$HOME/.pyenv/versions/3.10.12/bin/python}"
@@ -302,8 +296,6 @@ do_setup() {
     say "=== $s: ${SETUP[$s]} (this downloads several GB) ==="
     PY="$base_py" bash "${SETUP[$s]}" || err "  $s: setup failed"
   done
-  say ""
-  say "note: byt5 also needs the checkpoint at Models/byt5-asr-correction — it is not downloaded by setup."
 }
 
 # ----------------------------------------------------------------------- driver

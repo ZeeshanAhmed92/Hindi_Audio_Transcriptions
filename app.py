@@ -15,6 +15,7 @@ import nemo.collections.asr as nemo_asr
 from omegaconf import OmegaConf
 from typing import Optional, Dict, Any, List
 
+import languages
 import utils
 from utils import select_recording_files
 
@@ -28,13 +29,11 @@ from dashboard import bp as dashboard_bp
 # the machine. 4 is what a 12 GB card fits at batch 4, so asking for more only
 # makes plan_workers() log a request it immediately overrides.
 NUM_WORKERS = int(os.environ.get("TRANSCRIPTION_WORKERS", "4"))
-MODEL_PATHS = {
-    "hindi":   "./Models/indicconformer_stt_hi_hybrid_rnnt_large.nemo",
-    "kannada": "./Models/indicconformer_stt_kn_hybrid_rnnt_large.nemo",
-    "tamil":   "./Models/indicconformer_stt_ta_hybrid_rnnt_large.nemo",
-    "telugu":  "./Models/indicconformer_stt_te_hybrid_rnnt_large.nemo"
-}
-LANG_ID_MAP = {"hindi": "hi", "kannada": "kn", "tamil": "ta", "telugu": "te"}
+# All 22 IndicConformer checkpoints, from the single table in languages.py.
+# A worker holds ONE of these at a time — _ensure_model swaps on a language
+# change — so the count here costs disk, not VRAM.
+MODEL_PATHS = languages.MODEL_PATHS
+LANG_ID_MAP = languages.LANG_ID_MAP
 
 BASE_INPUT_PATH  = os.environ.get(
     "INPUT_RECORDINGS_PATH",

@@ -84,67 +84,46 @@ async function loadHealth() {
 
 let allChannels = [];
 
+/* Channels and dates are the shared multi-select dropdown — the same control
+   the filter bar uses on Search and Alerts. It brings its own type-to-filter
+   box, which is what the separate "Filter channels…" input used to be, and
+   keeps a selection visible as "N selected" even while filtered out of view. */
+let chanDD = null;
+let dateDD = null;
+
 async function loadChannels() {
+  let data;
   try {
-    const data = await apiGet("/api/dash/channels");
-    allChannels = data.channels || data || [];
+    data = await apiGet("/api/dash/channels");
   } catch (e) {
-    $("chan-chips").innerHTML = `<span class="faint">${esc(e.message)}</span>`;
+    toast(`Could not load channels — ${e.message}`, "err");
     return;
   }
+  allChannels = data.channels || data || [];
   // Channels already enabled for continuous ingest sort first — they're the
-  // ones most likely to be wanted, and there are ~150 in total.
+  // ones most likely to be wanted, and there are ~150 in total. The ● says
+  // why they are at the top.
   allChannels.sort((a, b) => (b.enabled ? 1 : 0) - (a.enabled ? 1 : 0) ||
                              String(a.name || a.slug).localeCompare(String(b.name || b.slug)));
-  renderChannels();
+  chanDD.setItems(allChannels.map(c => ({
+    value: c.slug, label: (c.name || c.slug) + (c.enabled ? " ●" : ""),
+  })));
 }
 
-function renderChannels() {
-  const q = ($("chan-filter").value || "").toLowerCase();
-  // Always render selected channels, even when filtered out, so a selection
-  // can't become invisible-but-active.
-  const list = allChannels.filter(c =>
-    sel.channels.has(c.slug) ||
-    !q || String(c.name || "").toLowerCase().includes(q) ||
-    String(c.slug || "").toLowerCase().includes(q));
-
-  const box = $("chan-chips");
-  if (!list.length) { box.innerHTML = `<span class="faint">No channels match</span>`; }
-  else {
-    box.innerHTML = list.map(c =>
-      `<span class="chip ${sel.channels.has(c.slug) ? "" : "off"}" data-slug="${esc(c.slug)}"
-             title="${esc(c.slug)}${c.enabled ? " · live ingest on" : ""}">
-         ${esc(c.name || c.slug)}${c.enabled ? " ●" : ""}</span>`).join("");
-
-    box.querySelectorAll(".chip").forEach(el => {
-      el.onclick = () => {
-        const slug = el.dataset.slug;
-        sel.channels.has(slug) ? sel.channels.delete(slug) : sel.channels.add(slug);
-        el.classList.toggle("off");
-        // Dates come from the recorder per channel, so the downstream picks
-        // are no longer valid once the channel set changes.
-        sel.dates.clear(); sel.hours.clear(); slotCache = {};
-        updateChanCount();
-        loadDates(); renderHours(); refreshPreview();
-      };
-    });
-  }
-  updateChanCount();
-}
-
-function updateChanCount() {
-  $("chan-selected").textContent = sel.channels.size
-    ? `— ${sel.channels.size} selected` : "";
+function onChannelsChanged(slugs) {
+  sel.channels = new Set(slugs);
+  // Dates come from the recorder per channel, so the downstream picks are no
+  // longer valid once the channel set changes.
+  sel.dates.clear(); sel.hours.clear(); slotCache = {};
+  dateDD.setSelected([]);
+  loadDates(); renderHours(); refreshPreview();
 }
 
 async function loadDates() {
-  const box = $("date-chips");
   if (!sel.channels.size) {
-    box.innerHTML = `<span class="faint">Pick a channel first</span>`;
+    dateDD.setItems([]);
     return;
   }
-  box.innerHTML = `<span class="faint">Loading dates…</span>`;
-
   // Union across the selected channels so a date that exists for any of them
   // is offerable; per-channel availability is resolved server-side at submit.
   const all = new Set();
@@ -155,23 +134,23 @@ async function loadDates() {
     } catch { /* channel with no recordings — skip */ }
   }
   const dates = [...all].sort().reverse();
-  if (!dates.length) {
-    box.innerHTML = `<span class="faint">No recordings for these channels</span>`;
-    return;
-  }
-  box.innerHTML = dates.map(d =>
-    `<span class="chip ${sel.dates.has(d) ? "" : "off"}" data-date="${esc(d)}">${esc(d)}</span>`
-  ).join("");
+  dateDD.setItems(dates.map(d => ({ value: d, label: fmtYmd(d) })));
+}
 
-  box.querySelectorAll(".chip").forEach(el => {
-    el.onclick = async () => {
-      const d = el.dataset.date;
-      sel.dates.has(d) ? sel.dates.delete(d) : sel.dates.add(d);
-      el.classList.toggle("off");
-      await loadSlots();
-      renderHours(); refreshPreview();
-    };
-  });
+/* '20260806' -> '6 Aug 2026'. The raw form is what the API wants and what
+   slots.date stores, so it stays as the option's value. */
+function fmtYmd(d) {
+  const s = String(d);
+  if (!/^\d{8}$/.test(s)) return s;
+  const dt = new Date(`${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}T00:00:00`);
+  return isNaN(dt) ? s : dt.toLocaleDateString(undefined,
+    { day: "numeric", month: "short", year: "numeric" });
+}
+
+async function onDatesChanged(dates) {
+  sel.dates = new Set(dates);
+  await loadSlots();
+  renderHours(); refreshPreview();
 }
 
 async function loadSlots() {
@@ -320,7 +299,10 @@ async function loadJobs() {
         <td class="mono">${esc(speed)}</td>
         <td class="cell-actions">
           <button class="btn ghost" data-toggle="${esc(j.job_id)}">${open ? "Hide" : "Slots"}</button>
-          ${live ? `<button class="btn ghost danger-ghost" data-cancel="${esc(j.job_id)}">Cancel</button>` : ""}
+          ${live
+            ? `<button class="btn ghost danger-ghost" data-cancel="${esc(j.job_id)}">Cancel</button>`
+            : `<button class="btn ghost danger-ghost" data-del="${esc(j.job_id)}"
+                       data-label="${esc(j.label || j.job_id.slice(0, 8))}">Delete</button>`}
         </td>
       </tr>`);
 
@@ -346,6 +328,20 @@ async function loadJobs() {
         const r = await apiPost(`/api/dash/jobs/${b.dataset.cancel}/cancel`, {});
         toast(`Cancelled — ${r.cancelled_pending} queued dropped, ` +
               `${r.signalled_in_flight} stopping mid-file`);
+        loadJobs();
+      } catch (e) { toast(e.message, "err"); b.disabled = false; }
+    };
+  });
+  $("jobs-body").querySelectorAll("[data-del]").forEach(b => {
+    b.onclick = async () => {
+      if (!confirm(`Delete job "${b.dataset.label}"?\n\n` +
+                   `Only the job's record goes. Everything it transcribed ` +
+                   `stays in the archive.`)) return;
+      b.disabled = true;
+      try {
+        await apiDelete(`/api/dash/jobs/${b.dataset.del}`);
+        expanded.delete(b.dataset.del);   // don't re-request slots for it
+        toast("Job deleted — transcripts untouched");
         loadJobs();
       } catch (e) { toast(e.message, "err"); b.disabled = false; }
     };
@@ -392,7 +388,12 @@ async function loadJobSlots(jobId) {
 /* ---------- boot ---------- */
 
 $("job-submit").onclick = submitJob;
-$("chan-filter").oninput = renderChannels;
+chanDD = makeDropdown($("job-channels"),
+  { allLabel: "All Channels", items: [], searchable: true,
+    onChange: onChannelsChanged });
+dateDD = makeDropdown($("job-dates"),
+  { allLabel: "Select dates", items: [], onChange: onDatesChanged,
+    emptyLabel: "Pick a channel first" });
 $("hours-all").onclick = () => {
   const { avail } = hourAvailability();
   Object.keys(avail).forEach(h => avail[h] && sel.hours.add(h));
@@ -400,6 +401,26 @@ $("hours-all").onclick = () => {
 };
 $("hours-none").onclick = () => { sel.hours.clear(); renderHours(); refreshPreview(); };
 
+/* The language list comes from the server so it always matches the
+   checkpoints actually present in Models/. A language whose .nemo is missing
+   is shown disabled rather than dropped — queueing it would fail at the
+   worker with a file-not-found that reads like a bug. */
+async function loadLanguages() {
+  let d;
+  try { d = await apiGet("/api/dash/languages"); }
+  catch (e) { return; }              // keep the hindi fallback already in the DOM
+  // Not named `sel` — that is the module-level selection object, and
+  // shadowing it here would be a trap for the next edit.
+  const box = $("job-language");
+  const keep = box.value || "hindi";
+  box.innerHTML = (d.languages || []).map(l =>
+    `<option value="${esc(l.name)}"${l.available ? "" : " disabled"}>${esc(l.label)}` +
+    `${l.available ? "" : " — model missing"}</option>`).join("");
+  box.value = keep;
+  if (!box.value) box.value = "hindi";
+}
+
+loadLanguages();
 loadChannels();
 loadHealth();
 loadJobs();

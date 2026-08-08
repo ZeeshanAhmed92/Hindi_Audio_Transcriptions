@@ -2,6 +2,9 @@
 # Start the transcription dashboard (detached). Idempotent: refuses to start
 # a second instance. Usage: ./run_dashboard.sh
 cd "$(dirname "$0")"
+# API keys live in .env (gitignored) — this script is tracked, so a key pasted
+# here would be committed. set -a exports everything the file defines.
+set -a; [ -f .env ] && . ./.env; set +a
 if curl -s -m 2 -o /dev/null http://127.0.0.1:5003/alerts; then
   echo "already running on :5003"
   exit 0

@@ -336,3 +336,31 @@ def cancel_job(job_id):
         con.close()
     return {"job_id": job_id, "cancelled_pending": stopped,
             "signalled_in_flight": signalled}
+
+
+def delete_job(job_id):
+    """Forget a finished job. Returns (result, error).
+
+    Only the job's own bookkeeping goes — the row and its job_slots
+    membership. The slots and everything transcribed from them stay: a job
+    does not own its work (see the module docstring), it merely asked for it,
+    and continuous ingest or another job may hold the same slots. Deleting the
+    request must never delete the archive.
+
+    job_slots is cleared explicitly rather than left to ON DELETE CASCADE, so
+    the intent is readable here and does not depend on the pragma.
+    """
+    job = db.query("SELECT status FROM queue_jobs WHERE job_id=?",
+                   (job_id,), one=True)
+    if not job:
+        return None, "not found"
+    if job["status"] in ("queued", "running"):
+        return None, f"job is {job['status']} — cancel it before deleting"
+    con = db.get_con()
+    try:
+        n = con.execute("DELETE FROM job_slots WHERE job_id=?", (job_id,)).rowcount
+        con.execute("DELETE FROM queue_jobs WHERE job_id=?", (job_id,))
+        con.commit()
+    finally:
+        con.close()
+    return {"job_id": job_id, "slots_unlinked": n}, None

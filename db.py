@@ -183,6 +183,15 @@ CREATE VIRTUAL TABLE IF NOT EXISTS segments_fts USING fts5(
   tokenize="unicode61 remove_diacritics 2 categories 'L* N* Co Mn Mc'"
 );
 
+-- The index's own term list: (term, doc) where doc is the number of segments
+-- containing the term. Storage-free — a view onto segments_fts, maintained by
+-- FTS5 as it is written — and it is what suggest.py reads instead of counting
+-- tokens over every transcript in Python. That scan cost 9.3 s at 118k
+-- segments and was invalidated by every ingest; this is 0.6 s and grows with
+-- the vocabulary rather than the corpus.
+CREATE VIRTUAL TABLE IF NOT EXISTS segments_vocab
+  USING fts5vocab(segments_fts, row);
+
 CREATE TABLE IF NOT EXISTS alerts (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   segment_id      INTEGER NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
@@ -202,6 +211,103 @@ CREATE TABLE IF NOT EXISTS alerts (
 );
 CREATE INDEX IF NOT EXISTS idx_alerts_time ON alerts(air_time);
 CREATE INDEX IF NOT EXISTS idx_alerts_chan ON alerts(channel_slug);
+
+-- One row per misspelled name or English term found in a segment, whoever
+-- found it (entity_type says which kind: 'proper_noun' | 'english_word'):
+-- an LLM review job ('llm', awaiting human approval), the word bank at ingest
+-- time ('auto'), or a retro sweep ('retro'). The last two are already applied
+-- when written — they only replay pairs a human approved earlier.
+--
+-- Unlike segment_corrections (the ByT5 audit, which annotates a separate
+-- corrected_text copy) an approved finding rewrites segments.text itself, so
+-- original_text snapshots the whole segment at apply time: that snapshot IS
+-- the revert path, and it is why no separate history table exists.
+CREATE TABLE IF NOT EXISTS name_findings (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  segment_id    INTEGER NOT NULL REFERENCES segments(id) ON DELETE CASCADE,
+  slot_id       INTEGER NOT NULL,
+  -- denormalized like alerts, so the report never joins slots to filter
+  channel_slug  TEXT NOT NULL,
+  air_time      TEXT NOT NULL,   -- the SEGMENT's air time, not the slot's
+  language      TEXT NOT NULL,
+  word_index    INTEGER,
+  char_start    INTEGER,
+  wrong_word    TEXT NOT NULL,
+  correct_word  TEXT NOT NULL,
+  entity_type   TEXT,            -- person|company|place|other
+  source        TEXT NOT NULL DEFAULT 'llm',      -- llm|auto|retro
+  provider      TEXT,
+  model         TEXT,
+  -- no FK: jobs can be pruned without dropping their findings
+  job_id        TEXT,
+  status        TEXT NOT NULL DEFAULT 'pending',  -- pending|rejected|applied
+  original_text TEXT,
+  created_at    TEXT,
+  reviewed_at   TEXT,
+  applied_at    TEXT,
+  -- also the idempotency key: re-running a review, or retro-applying a pair
+  -- twice, must not double-report the same occurrence
+  UNIQUE(segment_id, wrong_word, correct_word)
+);
+CREATE INDEX IF NOT EXISTS idx_findings_status ON name_findings(status);
+CREATE INDEX IF NOT EXISTS idx_findings_air    ON name_findings(air_time);
+CREATE INDEX IF NOT EXISTS idx_findings_pair   ON name_findings(wrong_word, correct_word);
+CREATE INDEX IF NOT EXISTS idx_findings_job    ON name_findings(job_id);
+
+-- Approved wrong->right pairs, replayed against every new transcript for free
+-- so the paid model is never asked the same question twice.
+CREATE TABLE IF NOT EXISTS word_bank (
+  id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+  language            TEXT NOT NULL,
+  wrong_word          TEXT NOT NULL,
+  correct_word        TEXT NOT NULL,
+  entity_type         TEXT,
+  enabled             INTEGER NOT NULL DEFAULT 1,
+  source_finding_id   INTEGER,
+  auto_applied_count  INTEGER NOT NULL DEFAULT 0,
+  retro_applied_count INTEGER NOT NULL DEFAULT 0,
+  created_at          TEXT,
+  updated_at          TEXT,
+  UNIQUE(language, wrong_word)
+);
+
+-- One paid LLM review submission: "these channels, this air-time range".
+-- Progress is STORED here, unlike queue_jobs which derives it by counting
+-- slots: a review job owns its segments exclusively for its lifetime, so a
+-- counter cannot drift, and there is no shared row whose status could be
+-- changed underneath it.
+CREATE TABLE IF NOT EXISTS llm_review_jobs (
+  job_id         TEXT PRIMARY KEY,
+  label          TEXT,
+  language       TEXT,
+  spec           TEXT,   -- JSON: {channels, from, to}
+  -- frozen at creation, not read from env at display time: findings must
+  -- stay attributable to the model that actually produced them
+  provider       TEXT,
+  model          TEXT,
+  status         TEXT NOT NULL DEFAULT 'queued', -- queued|running|completed|cancelled|error
+  segments_total INTEGER NOT NULL DEFAULT 0,
+  segments_done  INTEGER NOT NULL DEFAULT 0,
+  findings_count INTEGER NOT NULL DEFAULT 0,
+  input_tokens   INTEGER NOT NULL DEFAULT 0,
+  output_tokens  INTEGER NOT NULL DEFAULT 0,
+  cost_usd       REAL,
+  error_msg      TEXT,
+  created_at     TEXT,
+  started_at     TEXT,
+  finished_at    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_llm_jobs_created ON llm_review_jobs(created_at);
+
+-- Segments already sent to the model. Kept out of `segments` so that forcing
+-- a re-review is a DELETE rather than a column update, and so the marker
+-- disappears with the segment when a slot is re-transcribed.
+CREATE TABLE IF NOT EXISTS llm_reviewed (
+  segment_id  INTEGER PRIMARY KEY REFERENCES segments(id) ON DELETE CASCADE,
+  job_id      TEXT,
+  model       TEXT,
+  reviewed_at TEXT
+);
 """
 
 

@@ -192,7 +192,11 @@
       "Bash(node --check static/js/search.js)",
       "Bash(timeout 60 /home/mediaplanet/.pyenv/versions/3.10.12/envs/hindi_transcription/bin/python -c ' *)",
       "Bash(ps -eo pid,etime,cmd)",
-      "Bash(timeout 120 /home/mediaplanet/.pyenv/versions/3.10.12/envs/hindi_transcription/bin/python -c ' *)"
+      "Bash(timeout 120 /home/mediaplanet/.pyenv/versions/3.10.12/envs/hindi_transcription/bin/python -c ' *)",
+      "Skill(claude-api)",
+      "Skill(claude-api:*)",
+      "Bash(sed -n '/function loadChannels/,/^}/p' static/js/jobs.js)",
+      "Bash(sed -n '/chan-chips/,/^}/p' static/js/jobs.js)"
     ],
     "additionalDirectories": [
       "/tmp/claude-1000/-home-mediaplanet-Projects-Hindi-Audio-Transcriptions/6c0c531f-9bba-4ef6-ac8e-49aa2863d232/scratchpad"

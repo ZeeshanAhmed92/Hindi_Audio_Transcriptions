@@ -22,6 +22,7 @@ import db
 import governor
 import matcher
 import recorder_client as rec
+import wordbank
 from recorder_client import RecorderUnavailable
 
 POLL_SEC = int(os.environ.get("INGEST_POLL_SEC", "30"))
@@ -306,7 +307,7 @@ def _apply_corrections(inserted, language):
 
 
 def _post_worker():
-    """Drain the post-processing queue: ByT5 correction then keyword matching.
+    """Drain the post-processing queue: ByT5 correction, word bank, matching.
 
     These run here, off the pool's callback thread, because both are slow and
     one of them blocks on the network: correct_texts POSTs to the ByT5 service
@@ -326,6 +327,17 @@ def _post_worker():
                 _apply_corrections(inserted, language)
             except Exception:
                 _log("correction error:\n" + traceback.format_exc())
+            # Word bank AFTER ByT5 (which diffs against the texts in
+            # `inserted`, so rewriting them first would desync that diff) and
+            # BEFORE the matcher, so alerts see the corrected names. Its own
+            # try/except: an empty or broken word bank must never cost a slot
+            # its alerts.
+            try:
+                fixed = wordbank.apply_to_segments(inserted, language)
+                if fixed:
+                    _log(f"slot {slot_id}: word bank corrected {fixed} word(s)")
+            except Exception:
+                _log("word bank error:\n" + traceback.format_exc())
             try:
                 created = matcher.match_slot(slot_id)
                 if created:

@@ -34,6 +34,7 @@ runs in tens of ms; the phon index rides suggest's vocab cache and its
 import itertools
 import os
 import threading
+import unicodedata
 
 from rapidfuzz import fuzz, process
 from rapidfuzz.distance import Levenshtein
@@ -240,6 +241,44 @@ def fuzzy_variants(term, language, min_score=None):
         per_token.append(cands)
     best = min(cands[0][1] for cands in per_token)
     return _recombine(per_token, MAX_PHRASE_VARIANTS), best
+
+
+def inflected_forms(term, language):
+    """Corpus words that are `term` followed ONLY by combining marks.
+
+    Whole-word search means महिंद्र no longer finds महिंद्रा and सरकार no
+    longer finds सरकारों — a real loss, because those are the same word
+    wearing a suffix. Plain prefix matching would bring them back, but it also
+    brings back everything the whole-word change was made to kill (सिस inside
+    सिस्टम, सीज inside सीजन).
+
+    The line between the two is whether the extension opens a NEW SYLLABLE.
+    An Indic inflection is matras and anusvaras — Unicode categories Mn/Mc,
+    which cannot stand alone:
+
+        सरकार  + ों   -> all combining  -> same word, inflected
+        महिंद्र + ा    -> all combining  -> same word
+        सिस    + ्टम  -> virama + consonants -> सिस्टम, a different word
+        सीज    + न    -> a consonant     -> सीजन, a different word
+
+    So an extension of pure combining marks is admitted and anything that
+    starts a new syllable is not. This is a whole-word match against a real
+    corpus word either way — never a prefix query against arbitrary text.
+
+    Multi-word terms are handled by the caller, per token.
+    """
+    if not language or not term:
+        return []
+    vocab = suggest.vocab_for(language)
+    out = []
+    for word in vocab:
+        if len(word) <= len(term) or not word.startswith(term):
+            continue
+        ext = word[len(term):]
+        if all(unicodedata.category(ch)[0] == "M" for ch in ext):
+            out.append(word)
+    # Best-attested first, so a cap upstream keeps the useful ones.
+    return sorted(out, key=lambda w: (-vocab[w], w))
 
 
 def attested(term, language):

@@ -68,28 +68,80 @@ const Player = (() => {
     }
   }
 
+  const BUILD_BUDGET_MS = 180000;
+
+  /* Measured build time is ~5 s, so a flat 2 s poll spent up to 2 s of every
+     playback just waiting for the next check. Poll twice a second while a
+     build is plausibly finishing, then back off so a genuinely stuck build
+     doesn't hammer the recorder for three minutes. The budget is tracked in
+     wall-clock time so changing the intervals can't change how long we wait
+     before falling back. */
+  function pollDelay(elapsedMs) {
+    if (elapsedMs < 15000) return 500;
+    if (elapsedMs < 45000) return 1000;
+    return 2000;
+  }
+
   function pollBuild(kind, key, seek, tsUrl) {
     const url = kind === "snapshot"
       ? `/api/dash/snapshot_status?key=${encodeURIComponent(key)}`
       : `/api/dash/preview_status?token=${encodeURIComponent(key)}`;
-    let tries = 0;
+    const started = Date.now();
     const tick = async () => {
-      tries++;
+      const elapsed = Date.now() - started;
       try {
         const st = await apiGet(url);
         if (st.state === "ready" && st.url) { playMp4(st.url, seek); return; }
-        if (st.state === "error" || tries > 90) {
+        if (st.state === "error" || elapsed > BUILD_BUDGET_MS) {
           // Build failed — fall back to the raw .ts.
           if (tsUrl) playTs(tsUrl, seek);
           else overlay("Video preparation failed");
           return;
         }
       } catch (e) { /* transient — keep polling */ }
-      pollTimer = setTimeout(tick, 2000);
+      // Count up so the wait reads as progress rather than a frozen panel.
+      overlay(`Preparing seekable video… ${Math.round((Date.now() - started) / 1000)}s`);
+      pollTimer = setTimeout(tick, pollDelay(Date.now() - started));
     };
     overlay("Preparing seekable video…");
     tick();
   }
+
+  /* The recorder builds one seekable MP4 per channel-hour and every chunk in
+     that hour shares it: the first play of an hour waits ~5 s, the rest are
+     instant. Asking for it while the pointer rests on a play button starts
+     exactly the build the click would have started, just earlier — the
+     recorder dedups by slot, so repeat calls are a lookup, not another build.
+     The dwell matters: without it, sweeping the pointer down a 25-row table
+     would kick off a build for every hour it crossed. */
+  const WARM_DWELL_MS = 350;
+  const warmed = new Set();
+  let warmTimer = null;
+
+  function warm(segmentId) {
+    const id = String(segmentId || "");
+    if (!id || warmed.has(id)) return;
+    warmed.add(id);
+    apiGet(`/api/dash/play/${id}`).catch(() => warmed.delete(id));
+  }
+
+  function segmentIdFrom(el) {
+    if (el.dataset && el.dataset.seg) return el.dataset.seg;
+    const row = el.closest("[data-seg]");
+    return row ? row.dataset.seg : null;
+  }
+
+  document.addEventListener("mouseover", e => {
+    const btn = e.target.closest && e.target.closest(".play-btn, .f-play");
+    if (!btn) return;
+    const seg = segmentIdFrom(btn);
+    if (!seg) return;
+    clearTimeout(warmTimer);
+    warmTimer = setTimeout(() => warm(seg), WARM_DWELL_MS);
+  });
+  document.addEventListener("mouseout", e => {
+    if (e.target.closest && e.target.closest(".play-btn, .f-play")) clearTimeout(warmTimer);
+  });
 
   function metaItem(label, value, muted) {
     return `<div class="meta-item">
@@ -124,7 +176,7 @@ const Player = (() => {
 
     const hlVariants = variants && variants.length ? variants
       : kws.map(k => k.matched_variant).filter(Boolean);
-    $("preview-transcript").innerHTML = highlight(m.text || "", hlVariants) || `<span class="muted">No transcript text</span>`;
+    $("preview-transcript").innerHTML = highlight(m.display_text || m.text || "", hlVariants) || `<span class="muted">No transcript text</span>`;
   }
 
   function bindProgress() {
@@ -217,5 +269,5 @@ const Player = (() => {
     }
   }
 
-  return { open };
+  return { open, warm };
 })();

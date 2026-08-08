@@ -27,10 +27,26 @@ load; after that it stays warm.
 ```
 GET /transliterate?word=modi&topk=8
   -> {"hindi": ["मोदी", ...], "kannada": [...], "tamil": [...], "telugu": [...]}
+GET /romanize?word=मोदी&word=कांग्रेस&lang=hi&topk=4&min_score=90
+  -> {"roman": {"मोदी": ["modi", ...], "कांग्रेस": ["congress", ...]}, "lang": "hi"}
 GET /health
 ```
 
-The main dashboard calls this automatically when a keyword is created (env
-`TRANSLIT_SERVICE_URL`, default `http://127.0.0.1:5004`). If this service is
-down, the dashboard falls back to rule-based transliteration (one canonical
-form per script) — degraded but functional.
+The main dashboard calls `/transliterate` automatically when a keyword is
+created (env `TRANSLIT_SERVICE_URL`, default `http://127.0.0.1:5004`). If this
+service is down, the dashboard falls back to rule-based transliteration (one
+canonical form per script) — degraded but functional.
+
+`/romanize` is the reverse direction, for the Search and Reports pages: it
+reads a native-script word back in English letters for an operator who does
+not read the script. It runs a **different** IndicXlit checkpoint (indic→en,
+~120 MB) which is loaded lazily on the first call rather than at startup, so
+the first request after a restart is slow and the rest are ~80 ms per word.
+`lang` is an IndicXlit source code (`hi`, `ta`, `te`, `kn`, …), and `word`
+repeats — one call carries a whole page of results.
+
+`min_score` (percent, `0` = off) keeps only readings that transliterate
+**back** into something close to the word they claim to read — the sole way
+to compare a roman string with a Devanagari one. It costs one en→indic beam
+per candidate, so verified readings are cached in-process; the dashboard
+sends 90 by default (`ROMANIZE_MIN_SCORE`).

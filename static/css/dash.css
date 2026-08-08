@@ -127,30 +127,6 @@ button { font-family: inherit; }
 }
 .nav-links a:hover { color: var(--text); text-decoration: none; }
 .nav-links a.active { color: var(--text); border-bottom-color: var(--lime); }
-.nav-links a.disabled { color: var(--faint); cursor: default; pointer-events: none; }
-.nav-right { display: flex; align-items: center; gap: 18px; }
-.bell { position: relative; cursor: pointer; color: var(--muted); transition: color .15s; }
-.bell:hover { color: var(--text); }
-.bell svg { display: block; }
-.bell-badge {
-  position: absolute; top: -7px; right: -9px;
-  background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
-  border-radius: 9px; padding: 1px 5px; min-width: 17px; text-align: center;
-  border: 2px solid var(--bg); animation: pop-in .2s var(--ease);
-}
-.operator { display: flex; align-items: center; gap: 9px; cursor: default; }
-.operator-avatar {
-  width: 30px; height: 30px; border-radius: 50%;
-  background: var(--surface-3); border: 1px solid var(--border-strong);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 700; color: var(--muted);
-}
-.operator-name { font-size: 12.5px; font-weight: 600; }
-.operator-status { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--low); }
-.operator-status::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--low);
-}
-.operator .chev { color: var(--faint); font-size: 10px; }
 
 /* ---------------- Page frame ---------------- */
 .page { padding: 16px 22px 30px; max-width: 1720px; margin: 0 auto; }
@@ -248,18 +224,35 @@ button { font-family: inherit; }
 .dd-menu {
   position: absolute; top: calc(100% + 6px); left: 0; z-index: 60;
   background: var(--surface-2); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); min-width: 210px; max-height: 300px;
-  overflow-y: auto; padding: 6px; box-shadow: 0 16px 36px rgba(0,0,0,.6);
+  border-radius: var(--radius-sm); min-width: 232px; max-height: 320px;
+  padding: 6px; box-shadow: 0 16px 36px rgba(0,0,0,.6);
+  /* column + inner scroller, so the filter box stays put while the list
+     under it scrolls (165 channels is a long scroll to lose it in) */
+  display: flex; flex-direction: column; overflow: hidden;
   visibility: hidden; opacity: 0; transform: translateY(-4px); pointer-events: none;
   transition: opacity .15s var(--ease), transform .15s var(--ease), visibility .15s;
 }
 .dd.open .dd-menu { visibility: visible; opacity: 1; transform: translateY(0); pointer-events: auto; }
+.dd-list { overflow-y: auto; min-height: 0; }
+.dd-search {
+  display: flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  padding: 6px 8px; margin-bottom: 5px;
+  border: 1px solid var(--border-strong); border-radius: 6px;
+  background: var(--surface); color: var(--muted);
+}
+.dd-search:focus-within { border-color: var(--lime-dim); color: var(--text); }
+.dd-search input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: none;
+  color: var(--text); font-size: 12.5px; font-family: inherit;
+}
+.dd-search input::placeholder { color: var(--faint); }
 .dd-item {
   display: flex; align-items: center; gap: 9px; padding: 7px 9px;
   border-radius: 6px; cursor: pointer; font-size: 12.5px; transition: background .1s;
 }
 .dd-item:hover { background: var(--surface-3); }
 .dd-item input { accent-color: var(--lime); }
+.dd-empty { padding: 9px; font-size: 12.5px; }
 .dd-sep { border-top: 1px solid var(--border); margin: 5px 0; }
 
 /* Datetime range popover */
@@ -273,12 +266,20 @@ button { font-family: inherit; }
 }
 .dd.open .dt-pop { visibility: visible; opacity: 1; transform: translateY(0); pointer-events: auto; }
 .dt-pop label { display: block; font-size: 11px; color: var(--muted); margin: 7px 0 4px; }
-.dt-pop input[type="datetime-local"] {
+/* Date and time are separate controls: a date picker and an hour dropdown,
+   rather than one datetime-local whose four sub-fields have to be typed or
+   arrowed through. The date box is given the wider share of the row. */
+.dt-pop .dt-row { display: flex; gap: 6px; align-items: center; }
+.dt-pop .dt-row input[type="date"] { flex: 1 1 auto; min-width: 132px; }
+.dt-pop .dt-row select { flex: 0 0 auto; min-width: 116px; }
+.dt-pop input[type="date"], .dt-pop select {
   background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong);
   border-radius: 6px; padding: 6px 9px; font-family: inherit; font-size: 12.5px;
-  color-scheme: dark; transition: border-color .15s;
+  color-scheme: dark; transition: border-color .15s; cursor: pointer;
 }
-.dt-pop input[type="datetime-local"]:focus { outline: none; border-color: var(--lime); }
+.dt-pop input[type="date"]:focus, .dt-pop select:focus {
+  outline: none; border-color: var(--lime);
+}
 .dt-pop .dt-actions { display: flex; gap: 8px; margin-top: 11px; justify-content: flex-end; }
 
 /* ---------------- Cards / split layout ---------------- */
@@ -322,14 +323,34 @@ button { font-family: inherit; }
 .tbl tbody td {
   padding: 13px 14px; border-bottom: 1px solid var(--border);
   vertical-align: top; font-size: 12.5px;
+  /* Every column here has a fixed width (table-layout: fixed), so a token
+     with nowhere to wrap does not widen its cell — it spills out of it and
+     draws straight over the next column's text. That is how the Reports
+     chunk id (20260804/2200) came to print on top of the transcript beside
+     it. Only ever engages on a word that would otherwise overflow. */
+  overflow-wrap: anywhere;
 }
 .tbl tbody tr { cursor: pointer; transition: background .12s var(--ease), box-shadow .12s var(--ease); }
 .tbl tbody tr:hover { background: rgba(255,255,255,.025); }
 .tbl tbody tr.selected { background: rgba(255,255,255,.035); box-shadow: inset 3px 0 0 var(--lime); }
 .tbl tbody tr:last-child td { border-bottom: 0; }
 
+/* Search groups its results by how exactly the matched spelling reads as the
+   term, and only sorts by air time inside a group. This announces the seam,
+   so a date that steps backwards there reads as a new group and not a bug. */
+.tbl tbody tr.band-sep { cursor: default; background: rgba(255,255,255,.02); }
+.tbl tbody tr.band-sep:hover { background: rgba(255,255,255,.02); }
+.tbl tbody tr.band-sep td {
+  padding: 7px 14px; color: var(--muted); font-size: 11px;
+  font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  white-space: normal;
+}
+
 .cell-time { color: var(--text); font-weight: 700; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cell-time .sub { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 2px; }
+/* A second line directly inside any cell — the Chunk column's hour under its
+   date. Same treatment as the one under a time, which is what it is. */
+.tbl tbody td > .sub { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 2px; }
 
 .badge {
   display: inline-block; border: 1px solid; border-radius: 6px;
@@ -370,6 +391,21 @@ button { font-family: inherit; }
 .kw-row .kw-tag.kw-fuzzy { border-style: dashed; color: var(--muted); }
 /* matched in the ByT5-corrected transcript: blue-tinted border + ✎ prefix */
 .kw-row .kw-tag.kw-corrected { border-color: rgba(127,180,255,.55); }
+
+/* The roman reading of a native-script word, riding inside its chip. Muted
+   and hairline-separated: the transcript's own spelling stays the subject,
+   this is the gloss beside it. It is absent until the service answers, so
+   nothing here may reserve space or the row would jump. */
+.kw-row .kw-tag .kw-roman {
+  margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--border);
+  color: var(--lime); font-weight: 500; opacity: .85;
+}
+/* Same gloss in a table cell (Reports: under each wrong/right word) and
+   inline in a group header. :empty keeps an unanswered slot from adding a
+   blank line under every word. */
+.roman-hint { margin-top: 2px; font-size: 10.5px; color: var(--lime); opacity: .8; }
+.roman-hint:empty { display: none; }
+.roman-hint.inline { margin: 0 4px 0 2px; font-size: 11px; }
 
 .cell-channel { display: flex; align-items: center; gap: 9px; }
 .chan-logo-wrap { position: relative; flex: 0 0 30px; }
@@ -525,7 +561,6 @@ button { font-family: inherit; }
   transition: color .15s var(--ease), border-color .15s var(--ease);
 }
 .preview-tabs button.active { color: var(--lime); border-bottom-color: var(--lime); }
-.preview-tabs button:disabled { color: var(--faint); cursor: not-allowed; }
 .preview-transcript {
   padding: 13px 16px; font-size: 13.5px; line-height: 1.8;
   max-height: 220px; overflow-y: auto; word-break: break-word;
@@ -544,6 +579,16 @@ button { font-family: inherit; }
 .form-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .form-field { display: flex; flex-direction: column; gap: 5px; }
 .form-field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+/* The filter-bar dropdown and date-range controls are reused inside the New
+   Job / New Review forms. There the field stretches to the row instead of
+   hugging its own text, so the chevron has to be pushed to the trailing edge
+   and a long channel name has to ellipsize rather than overflow the box. */
+.form-field .filter-control { justify-content: space-between; }
+.form-field .filter-control .dd-text,
+.form-field .filter-control .dt-text { overflow: hidden; text-overflow: ellipsis; }
+/* Right-hand fields would otherwise open their menu off the card edge. */
+.form-row > .form-field:last-child .dd-menu,
+.form-row > .form-field:last-child .dt-pop { left: auto; right: 0; }
 .input, select.input {
   background: var(--surface-2); color: var(--text);
   border: 1px solid var(--border-strong); border-radius: var(--radius-sm);

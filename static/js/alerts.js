@@ -24,14 +24,18 @@ function alertRow(r) {
   const st = r.status === "new"
     ? `<span class="pill st-new">New</span>`
     : `<span class="pill st-viewed">Viewed</span>`;
-  const showCorr = r.corrected_text && r.corrected_text !== r.text;
+  // display_* carries the corrected word with the spelling it replaced in
+  // brackets (जीशान (जिशान)); the plain field is the transcript as stored.
+  const txt = r.display_text || r.text;
+  const corr = r.display_corrected_text || r.corrected_text;
+  const showCorr = corr && corr !== txt;
   return `
     <tr data-seg="${r.segment_id}">
       <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span></td>
       <td>${sevBadge(r.severity)}</td>
       <td>
-        <div class="alert-text">${highlight(r.text, r.variants)}</div>
-        ${showCorr ? `<div class="alert-corrected"><span class="corr-label">✎ corrected</span> ${highlight(r.corrected_text, r.variants)}</div>` : ""}
+        <div class="alert-text">${highlight(txt, r.variants)}</div>
+        ${showCorr ? `<div class="alert-corrected"><span class="corr-label">✎ corrected</span> ${highlight(corr, r.variants)}</div>` : ""}
         <div class="kw-row">Keywords:
           ${kws.map(kwTag).join(", ")}
         </div>
@@ -92,7 +96,6 @@ function bindRows(rows) {
         await apiPost(`/api/dash/alerts/segment/${seg}/viewed`);
         const pill = tr.querySelector(".pill");
         if (pill) { pill.className = "pill st-viewed"; pill.textContent = "Viewed"; }
-        refreshBell();
       } catch (e) {}
     };
     tr.addEventListener("click", e => {
@@ -124,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const params = filterParams(bar.getState());
       await apiPost(`/api/dash/alerts/mark_all_read?${params}`);
       toast("All matching alerts marked as read", "ok");
-      refreshBell(); load();
+      load();
     } catch (e) { toast(`Failed: ${e.message}`, "error"); }
   });
 

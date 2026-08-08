@@ -1,10 +1,31 @@
 /* Settings page: Channels + Keywords tabs. */
 
-const LANGS = ["hindi", "kannada", "tamil", "telugu"];
-/* Channel ASR languages: english transcripts come from the separate Parakeet
-   service; keyword variant chips stay Indic-only until english keyword
-   matching is added. */
-const CHAN_LANGS = [...LANGS, "english"];
+/* Filled from /api/dash/languages before the first render, so both the
+   keyword variant chips and the channel ASR dropdown always match the
+   checkpoints actually installed. These were hard-coded to four languages,
+   which meant a keyword whose variants WERE stored for 16 languages only
+   ever showed 4 of them, and a channel could not be set to Marathi at all.
+
+   The literals below are only a fallback for the API being unreachable —
+   the four that predate the multi-language work, so the page degrades to
+   its old behaviour instead of rendering nothing. */
+let LANGS = ["hindi", "kannada", "tamil", "telugu"];
+/* Channel ASR languages: english is transcribed by the separate Parakeet
+   service, so it belongs in the channel dropdown but has no Indic variant
+   chips (english keyword matching is not implemented). */
+let CHAN_LANGS = [...LANGS, "english"];
+
+async function loadLanguages() {
+  try {
+    const d = await apiGet("/api/dash/languages");
+    const all = (d.languages || []).filter(l => l.available);
+    if (!all.length) return;
+    CHAN_LANGS = all.map(l => l.name);
+    // Variant chips are for the transliterated Indic forms only — english
+    // has no transliteration and would render an empty section forever.
+    LANGS = all.filter(l => l.engine !== "parakeet").map(l => l.name);
+  } catch (e) { /* keep the fallback above */ }
+}
 
 /* ---------------- tabs ---------------- */
 document.querySelectorAll(".tabs button").forEach(b => {
@@ -78,7 +99,15 @@ const suggestOpen = new Set();
 /* Per-language variant chips + add-spelling input for one keyword (root or
    related term); data-kid routes chip actions to the right keyword. */
 function variantSection(k) {
-  return LANGS.map(l => {
+  // Only languages that actually produced a spelling. With 22 installed,
+  // rendering every one would bury the 16 real sections under empty ones —
+  // and a language the transliterator cannot spell this word in has nothing
+  // useful to show. Hindi always appears so there is somewhere to type a
+  // first custom spelling even when the beam returned nothing at all.
+  const withVariants = LANGS.filter(l => ((k.variants || {})[l] || []).length);
+  const shown = withVariants.length ? withVariants
+    : [LANGS.includes("hindi") ? "hindi" : LANGS[0]].filter(Boolean);
+  return shown.map(l => {
     const vs = (k.variants || {})[l] || [];
     return `<div class="lang-label">${l}</div>
             <div class="variant-chips" data-lang="${l}" data-kid="${k.id}">
@@ -320,5 +349,6 @@ document.getElementById("kw-input").addEventListener("keydown", e => {
   if (e.key === "Enter") document.getElementById("kw-add").click();
 });
 
-loadChannels();
-loadKeywords();
+/* Languages first: both renderers read LANGS/CHAN_LANGS at call time, so
+   fetching after them would paint the fallback four and leave it there. */
+loadLanguages().then(() => { loadChannels(); loadKeywords(); });

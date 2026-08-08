@@ -29,12 +29,47 @@ DEVICE = os.environ.get("ENGLISH_ASR_DEVICE",
                         "cuda" if torch.cuda.is_available() else "cpu")
 BATCH_SIZE = int(os.environ.get("ENGLISH_ASR_BATCH", "4"))
 TMP_DIR = os.environ.get("ENGLISH_ASR_TMP", "./chunks")
+# Off by default — see _disable_cuda_graph_decoder for what turning it on cost.
+CUDA_GRAPHS = os.environ.get("ENGLISH_ASR_CUDA_GRAPHS", "0") == "1"
 
 app = Flask(__name__)
 _model = None
+
+
+class NoAudio(Exception):
+    """The file decoded to nothing usable — an empty or truncated recording.
+
+    Kept distinct from a model failure because the two need opposite
+    responses: this one means go look at the recorder, not retry the GPU.
+    """
 # One transcription at a time: the GPU is shared with the IndicConformer
 # worker pool, and concurrent batched inference would spike VRAM.
 _infer_lock = threading.Lock()
+
+
+def _disable_cuda_graph_decoder(m):
+    """Take the TDT greedy decoder off its CUDA-graph path.
+
+    NeMo compiles the label-looping decoder into a CUDA graph. On this box
+    (RTX 3060, driver 570.133.20, torch 2.9.1+cu128) that compile fails with
+    "CUDA failure! 35" out of cu_call — and the damage is not the exception.
+    After the first failure the model keeps answering, returning an EMPTY
+    hypothesis for every chunk: a full hour of clear business news decoded to
+    144 blank segments and a 200 OK. A silent blank transcript is far worse
+    than a crash, because ingest would have stored it as a finished slot.
+
+    The same model on the same GPU with this path off decodes correctly and
+    faster than CPU, so nothing is being given up. Set
+    ENGLISH_ASR_CUDA_GRAPHS=1 to try the graph path again after a driver or
+    NeMo upgrade — but verify a known-speech file comes back non-empty first.
+    """
+    from omegaconf import open_dict
+    cfg = m.cfg.decoding
+    with open_dict(cfg):
+        if "greedy" not in cfg:
+            cfg.greedy = {}
+        cfg.greedy.use_cuda_graph_decoder = False
+    m.change_decoding_strategy(cfg)
 
 
 def _load_model():
@@ -44,6 +79,16 @@ def _load_model():
     m = nemo_asr.models.ASRModel.from_pretrained(model_name=MODEL_NAME)
     m = m.to(DEVICE)
     m.eval()
+    if DEVICE.startswith("cuda") and not CUDA_GRAPHS:
+        try:
+            _disable_cuda_graph_decoder(m)
+            print("CUDA graph decoder: disabled", flush=True)
+        except Exception as e:
+            # Worth shouting about: the fallback failing means the service may
+            # be back to emitting blank transcripts.
+            print(f"WARNING: could not disable CUDA graph decoder ({e!r}) — "
+                  f"verify output is not blank before trusting this service",
+                  flush=True)
     _model = m
     print(f"Model ready in {time.time() - t0:.0f}s", flush=True)
 
@@ -98,6 +143,13 @@ def _transcribe_file(path, chunk_sec=30, overlap_sec=5):
         i += 1
 
     try:
+        if not paths:
+            # Every window fell under the 500 ms floor, so there is nothing to
+            # decode. Handing NeMo an empty list makes it raise "Input `audio`
+            # is empty" from four frames deep in its dataloader, which says
+            # nothing about the recording being the problem.
+            raise NoAudio(f"no decodable audio in {os.path.basename(path)}: "
+                          f"{duration_ms} ms (need at least 500 ms)")
         with torch.inference_mode():
             hypos = _model.transcribe(paths, batch_size=BATCH_SIZE)
         if isinstance(hypos, tuple):
@@ -138,6 +190,11 @@ def transcribe():
     try:
         with _infer_lock:
             segments = _transcribe_file(path, chunk_sec, overlap_sec)
+    except NoAudio as e:
+        # 422, not 500: the request was fine and the service is healthy — the
+        # recording is empty. The status code is what lets the caller tell
+        # "fix the source" apart from "the model fell over".
+        return jsonify({"error": str(e)}), 422
     except Exception:
         return jsonify({"error": traceback.format_exc()}), 500
     finally:

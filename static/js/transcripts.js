@@ -29,13 +29,18 @@ function sevTag(r) {
 
 function trRow(r) {
   const air = fmtAir(r.air_time);
-  const hasCorr = r.corrected_text && r.corrected_text !== r.text;
+  // display_* is the same transcript with each word the word bank corrected
+  // followed by the spelling it replaced — जीशान (जिशान). Added server-side
+  // at render time; `text` remains the transcript exactly as stored.
+  const txt = r.display_text || r.text;
+  const corr = r.display_corrected_text || r.corrected_text;
+  const hasCorr = corr && corr !== txt;
   const textCell = hasCorr
     ? `<div class="tr-row-text">
-         <span class="tr-orig">${highlight(r.text, r.matched_variants)}</span>
-         <span class="tr-corr" hidden>${highlight(r.corrected_text, r.matched_variants)}</span>
+         <span class="tr-orig">${highlight(txt, r.matched_variants)}</span>
+         <span class="tr-corr" hidden>${highlight(corr, r.matched_variants)}</span>
        </div>`
-    : `<div class="tr-row-text">${highlight(r.text, r.matched_variants)}</div>`;
+    : `<div class="tr-row-text">${highlight(txt, r.matched_variants)}</div>`;
   return `
     <div class="tr-row" data-seg="${r.segment_id}">
       <div class="tr-row-time">${air.time12}<span class="tr-row-date">${air.dateStr}</span></div>

@@ -361,7 +361,19 @@ def transcribe_english_remote(
         json={"path": os.path.abspath(path),
               "chunk_sec": chunk_sec, "overlap_sec": overlap_sec},
         timeout=int(os.environ.get("ENGLISH_ASR_TIMEOUT", "1800")))
-    r.raise_for_status()
+    if r.status_code != 200:
+        # The service puts WHY it failed in the response body. raise_for_status
+        # discards the body, so a slot that died on an empty recording used to
+        # record its error_msg as bare "500 Server Error" — true, unactionable,
+        # and indistinguishable from the model being broken. Keep the tail of
+        # the text: for a traceback that is the exception line, which is the
+        # part worth showing on the queue page.
+        try:
+            detail = (r.json().get("error") or r.text)
+        except ValueError:
+            detail = r.text
+        raise RuntimeError(f"english ASR service returned {r.status_code} for "
+                           f"{path}: {detail.strip()[-500:]}")
     data = r.json()
     if "segments" not in data:
         raise RuntimeError(f"english ASR service error: {data.get('error', data)}")
