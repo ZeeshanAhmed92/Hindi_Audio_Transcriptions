@@ -1539,8 +1539,25 @@ SEARCH_RESULT_CACHE_MAX = 8
 _result_cache = {}
 
 
-def _materialise(cte, cte_params, extra, params):
-    """(ids, bands, band_counts, total) for a whole search, in display order.
+# A word under discussion is in EVERY chunk while the discussion lasts, so a
+# ten-minute segment about it returns thirty rows that say the same thing at
+# twenty-second intervals — the operator scrolls past all of them to reach the
+# next actual occurrence, and the browser lays out all of them to show it.
+#
+# So a channel yields at most one row per this many seconds: a hit closer than
+# that to the row above it is FOLDED into it and reported as a count, never
+# dropped silently. Anchored on the last row KEPT rather than on a wall-clock
+# bucket, which is what makes the guarantee true at every boundary — no two
+# rows shown for one channel are ever closer together than this.
+#
+# Per-channel, because two channels covering the same story are two facts.
+# Per-band, because the bands are separate groups on screen and a fold across
+# them would attach a distant spelling's hit to an exact one's row.
+SEARCH_COLLAPSE_SEC = int(os.environ.get("SEARCH_COLLAPSE_SEC", "120"))
+
+
+def _materialise(cte, cte_params, extra, params, collapse_sec=0):
+    """(ids, bands, folds, band_counts, shown, matched) for a whole search.
 
     Building the match set is the entire cost of a search and it does not
     depend on which batch is wanted. Measured on this archive, a five-term OR
@@ -1557,32 +1574,60 @@ def _materialise(cte, cte_params, extra, params):
     The cursor is walked rather than fetched: at a million matches, materialis-
     ing rows to throw all but a hundred away is how a search runs a server out
     of memory.
+
+    `collapse_sec` folds a channel's consecutive hits (see SEARCH_COLLAPSE_SEC);
+    0 shows every one. `shown` counts rows the table can display, `matched`
+    every segment that matched — the two differ only by what was folded, and
+    both are exact whatever the size.
+
+    The air time is taken as an INTEGER from SQLite rather than parsed here:
+    at a million matched rows, strptime in this loop costs more than the query.
     """
     sql = f"""{cte}
-        SELECT m.id AS id, m.band AS band
+        SELECT m.id AS id, m.band AS band, sl.channel_slug AS ch,
+               CAST(strftime('%s', datetime(sl.air_time,
+                    '+' || CAST(seg.start_sec AS INT) || ' seconds'))
+                    AS INTEGER) AS ts
         FROM matched m
         JOIN segments seg ON seg.id = m.id
         JOIN slots sl ON sl.id = seg.slot_id WHERE 1{extra}
-        ORDER BY m.band,
-                 datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT)
-                          || ' seconds') DESC,
-                 seg.id DESC"""
-    ids, bands, counts, total = array("q"), array("b"), {}, 0
+        ORDER BY m.band, ts DESC, seg.id DESC"""
+    ids, bands = array("q"), array("b")
+    folds = array("I")            # how many rows each kept row swallowed
+    counts, shown, matched = {}, 0, 0
+    last_ts, last_at = {}, {}     # (band, channel) -> ts / index of last kept
     con = db.get_con()
     try:
         for r in con.execute(sql, cte_params + params):
-            total += 1
+            matched += 1
             band = r["band"]
+            if collapse_sec:
+                key = (band, r["ch"])
+                prev, ts = last_ts.get(key), r["ts"]
+                # Times descend, so `prev - ts` is the gap back to the row
+                # above. A NULL air time cannot be compared and is always kept.
+                if (prev is not None and ts is not None
+                        and prev - ts < collapse_sec):
+                    at = last_at.get(key)
+                    if at is not None and at < len(folds):
+                        folds[at] += 1
+                    continue
+                last_ts[key] = ts
             counts[band] = counts.get(band, 0) + 1
+            shown += 1
             if len(ids) < SEARCH_MAX_MATERIALISED:
                 ids.append(r["id"])
                 bands.append(band)
+                folds.append(0)
+                if collapse_sec:
+                    last_at[(band, r["ch"])] = len(ids) - 1
     finally:
         con.close()
-    return ids, bands, {str(b): c for b, c in counts.items()}, total
+    return (ids, bands, folds, {str(b): c for b, c in counts.items()},
+            shown, matched)
 
 
-def _rows_for(ids, bands, offset, limit):
+def _rows_for(ids, bands, folds, offset, limit):
     """The rows of one batch, in the order the match set put them.
 
     Fetched by primary key, so the cost is the size of the BATCH and not of
@@ -1594,6 +1639,7 @@ def _rows_for(ids, bands, offset, limit):
     if not want:
         return []
     band_of = dict(zip(want, bands[offset:offset + limit]))
+    fold_of = dict(zip(want, folds[offset:offset + limit]))
     rows = db.query(f"""
         SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.corrected_text,
                seg.start_sec, seg.end_sec, sl.channel_slug, sl.language,
@@ -1607,7 +1653,8 @@ def _rows_for(ids, bands, offset, limit):
     for sid in want:
         r = by_id.get(sid)
         if r:                     # a segment purged mid-search simply drops
-            out.append({**r, "match_band": band_of[sid]})
+            out.append({**r, "match_band": band_of[sid],
+                        "folded": fold_of.get(sid, 0)})
     return out
 
 
@@ -1718,6 +1765,13 @@ def api_search():
     # tighten a noisy term (min_score=90) without a restart.
     min_score = args.get("min_score", type=float) or search_resolve.MIN_SCORE
 
+    # Fold a channel's consecutive hits into one row (SEARCH_COLLAPSE_SEC).
+    # `collapse=0` turns it off and shows every matching segment; the page
+    # offers that as a switch, because "why are there fewer rows than matches"
+    # must always be answerable by looking at the same screen.
+    collapse = args.get("collapse", type=int)
+    collapse_sec = SEARCH_COLLAPSE_SEC if collapse is None else max(0, collapse)
+
     # OR semantics across terms: each chip resolves to its own segment set.
     # Each also carries a per-segment band saying how exactly that segment's
     # spelling reads as the term; a segment reached by two chips keeps the
@@ -1786,7 +1840,7 @@ def api_search():
         params.extend(sevs)
     extra = (" AND " + " AND ".join(where)) if where else ""
 
-    total, rows, band_counts = 0, [], {}
+    total, matched_total, rows, band_counts = 0, 0, [], {}
     if band_pairs:
         # The match set is built once and every batch is served from it. The
         # key has to carry the filters as well as the query: narrowing to a
@@ -1795,13 +1849,15 @@ def api_search():
         # operator still reads a broadcast log top-down, just no longer one in
         # which an unrelated word outranks the one they typed.
         cte, cte_params = _band_pairs_to_sql(band_pairs)
-        key = (tuple(band_pairs), extra, tuple(params))
+        # collapse_sec belongs in the key: a different fold is a different set
+        # of rows, not a different view of the same one.
+        key = (tuple(band_pairs), extra, tuple(params), collapse_sec)
         got = _cache_get(_result_cache, key, follow_corpus=False)
         if got is None:
-            got = _materialise(cte, cte_params, extra, params)
+            got = _materialise(cte, cte_params, extra, params, collapse_sec)
             _cache_put(_result_cache, key, got, SEARCH_RESULT_CACHE_MAX)
-        ids, bands, band_counts, total = got
-        rows = _rows_for(ids, bands, offset, page_size)
+        ids, bands, folds, band_counts, total, matched_total = got
+        rows = _rows_for(ids, bands, folds, offset, page_size)
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
     out = corrections.annotate_rows(
@@ -1809,6 +1865,12 @@ def api_search():
           "duration_sec": (r["end_sec"] or 0) - (r["start_sec"] or 0),
           "offset_sec": r["start_sec"]} for r in rows])
     return jsonify({"total": total, "page": page, "page_size": page_size,
+                    # `total` is what the table can show; `matched_segments` is
+                    # every segment that matched. They differ only by folding,
+                    # so the page can say so instead of looking like it lost
+                    # rows.
+                    "matched_segments": matched_total,
+                    "collapse_sec": collapse_sec,
                     "rows": out, "variants": variants, "terms": term_info,
                     "keywords": kw_info, "bands": band_counts,
                     "band_labels": band_labels,

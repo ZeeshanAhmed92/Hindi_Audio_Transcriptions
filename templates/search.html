@@ -15,7 +15,17 @@
     <div class="card-strip">
       <span class="strip-title" id="strip-count">Search results</span>
       <div class="strip-tools">
-        <span id="variant-note" class="faint" style="max-width:520px; text-align:right;"></span>
+        <span id="variant-note" class="faint" style="max-width:420px; text-align:right;"></span>
+        <!-- A word under discussion is in every 20-second chunk for as long as
+             the discussion lasts; this shows one row per channel per two
+             minutes instead of six. Off shows every matching segment. -->
+        <label class="strip-toggle" title="Show one hit per channel per 2 minutes instead of every 20-second chunk of the same continuous mention">
+          <span class="switch">
+            <input type="checkbox" id="collapse-toggle" checked>
+            <span class="track"></span>
+          </span>
+          Group repeats
+        </label>
       </div>
     </div>
     <table class="tbl">

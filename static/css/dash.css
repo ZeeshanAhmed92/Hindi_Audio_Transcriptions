@@ -48,6 +48,12 @@
   --gold:          #ffc94d;
   --gold-dim:      rgba(255, 201, 77, .15);
   --gold-line:     rgba(255, 201, 77, .42);
+  /* One step back from --gold, for the secondary half of a gold statement
+     ("of 3,648" beside the counts). Still gold, so the strip reads as one
+     thing rather than gold facts on grey furniture. */
+  --gold-soft:     rgba(255, 201, 77, .62);
+  /* Ink for text ON a solid gold fill — the same job --lime-ink does for cyan. */
+  --gold-ink:      #2b1d00;
 
   /* ---- Brand: indigo-violet — reserved for ONE surface
      (preview panel frame / brand mark). ---- */
@@ -486,6 +492,12 @@ button { font-family: inherit; }
   text-transform: uppercase;
 }
 .strip-tools { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+/* A switch with its label, sitting in a card strip. */
+.strip-toggle {
+  display: inline-flex; align-items: center; gap: 7px;
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+.strip-toggle:has(input:checked) { color: var(--text); }
 .strip-tools select {
   background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
   border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 12px;
@@ -544,6 +556,18 @@ button { font-family: inherit; }
 /* A second line directly inside any cell — the Chunk column's hour under its
    date. Same treatment as the one under a time, which is what it is. */
 .tbl tbody td > .sub { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 2px; }
+
+/* "+5" under a search hit's time: this row stands for a continuous mention
+   that also matched in five more chunks just after it. Quiet — it qualifies
+   the row, it is not a second fact about it — but present, so a grouped run
+   never passes for a single utterance. */
+.fold-tag {
+  display: inline-block; margin-top: 4px;
+  background: rgba(255,255,255,.06); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 0 7px; font-size: 10.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums; cursor: help;
+}
 
 .badge {
   display: inline-block; border: 1px solid; border-radius: 6px;
@@ -698,26 +722,45 @@ button { font-family: inherit; }
 .tbl-empty { padding: 46px 20px; text-align: center; color: var(--muted); font-size: 13px; }
 
 /* ---------------- Pagination ---------------- */
+/* The whole footer strip is gold: it is one statement — how much of the
+   result set is on screen, how much is left, and the controls for getting
+   more — and splitting it into gold numbers on grey labels made the numbers
+   read as the only part worth reading. */
 .tbl-foot {
   display: flex; align-items: center; justify-content: space-between;
   padding: 11px 16px; border-top: 1px solid var(--border);
-  font-size: 12px; color: var(--muted);
+  font-size: 12px; color: var(--gold);
 }
+/* Secondary text inside the strip stays in the family, one step back.
+   NOT .muted: the footer borrows that class for "Could not load more: …",
+   and an error painted in the accent would read as part of the tally. */
+.tbl-foot .faint { color: var(--gold-soft); }
 .pager { display: flex; align-items: center; gap: 4px; }
 .pager button {
   min-width: 28px; height: 28px; border-radius: 6px;
-  background: var(--surface-2); border: 1px solid var(--border-strong);
-  color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600;
+  background: var(--surface-2); border: 1px solid var(--gold-line);
+  color: var(--gold); cursor: pointer; font-size: 12px; font-weight: 600;
   transition: background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
 }
-.pager button.active { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
-.pager button:hover:not(.active):not(:disabled) { background: var(--surface-3); color: var(--text); }
+/* The page you are on, in the same gold the switches use for "this one is
+   on". Dark ink, because a solid gold pill needs contrast, not more gold. */
+.pager button.active { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.pager button:hover:not(.active):not(:disabled) { background: var(--gold-dim); border-color: var(--gold); }
 .pager button:disabled { opacity: .4; cursor: default; }
-.pager .ell { padding: 0 4px; color: var(--faint); }
+.pager .ell { padding: 0 4px; color: var(--gold-soft); }
 .tbl-foot-right { display: flex; align-items: center; gap: 16px; }
+/* How much is loaded and how much is left. These are the numbers watched
+   while a long search fills in, so they take the accent instead of reading as
+   part of the grey label beside them. Tabular figures so a counter ticking up
+   does not shift the text around it. */
+.count-gold {
+  color: var(--gold); font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .tbl-foot-right select {
-  background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--gold); border: 1px solid var(--gold-line);
   border-radius: 6px; padding: 4px 7px; font-family: inherit; font-size: 12px;
+  font-weight: 600;
 }
 
 /* ---------------- Preview panel (indigo-violet reserved surface) ---------------- */

@@ -2,9 +2,10 @@
    Multi-term OR search: each chip is a term (roman terms are transliterated,
    native-script terms match as typed). */
 
-let state = { pageSize: 10, total: 0, variants: [],
+let state = { pageSize: 10, total: 0, matched: 0, variants: [],
               shown: 0, prevBand: 0, grouped: false, asked: [],
-              bandLabels: null, busy: false, done: false, autoFrom: 0 };
+              bandLabels: null, busy: false, done: false, autoFrom: 0,
+              collapse: true };
 let bar;
 let suggestSeq = 0;
 
@@ -25,6 +26,14 @@ const AUTO_ROWS = 500;
    AUTO_ROWS, one after another because batches must not interleave — and
    every one of those waits is round-trip latency, not work. */
 const AUTO_BATCH = 100;
+
+/* Request parameters this page adds to the shared filter state. `collapse=0`
+   asks for every matching segment; anything else leaves the server on its
+   default fold window. */
+function searchExtras(extra) {
+  return Object.assign({ page_size: state.pageSize },
+                       state.collapse ? {} : { collapse: 0 }, extra);
+}
 /* Every redraw of the table is numbered and only the newest may write to it.
    A search's latency is wildly uneven — a warm term answers in milliseconds, a
    cold one waits on the transliteration service and a vocabulary scan — so two
@@ -68,9 +77,16 @@ function resultRow(r) {
   // are two readings of the same spans, and a search carrying hundreds of
   // spellings paid for that scan twice on every row of a 500-row table.
   const ranges = matchRanges(txt, state.variants);
+  // What this row stands in for. A continuous mention is one row now, and the
+  // count is how the operator knows it was a run and not a single utterance —
+  // folded rows are summarised, never hidden.
+  const fold = r.folded > 0
+    ? `<span class="fold-tag" title="This channel matched in ${r.folded} more chunk${
+         r.folded === 1 ? "" : "s"} within the next couple of minutes — one continuous mention">+${r.folded}</span>`
+    : "";
   return `
     <tr data-seg="${r.segment_id}">
-      <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span></td>
+      <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span>${fold}</td>
       <td>
         <div class="alert-text">${markRanges(txt, ranges)}</div>
         ${matchedRowFrom(wordsFromRanges(txt, ranges), r.language)}
@@ -115,16 +131,24 @@ async function load() {
   state.prevBand = 0;
   state.done = false;
   state.autoFrom = 0;
-  const params = filterParams(st, { page: 1, page_size: state.pageSize });
+  const params = filterParams(st, searchExtras({ page: 1 }));
   const seq = ++loadSeq;
   try {
     const d = await apiGet(`/api/dash/search?${params}`);
     if (seq !== loadSeq) return;      // a newer search is already on screen
     state.total = d.total;
+    state.matched = d.matched_segments || d.total;
     state.shown = (d.rows || []).length;
     state.variants = d.variants || [];
-    document.getElementById("search-count").textContent = `${d.total} results found`;
-    document.getElementById("strip-count").textContent = `${d.total} results`;
+    // Two numbers, and the difference between them is the whole point of the
+    // grouping: how many moments to look at, out of how many segments matched.
+    const folded = state.matched - state.total;
+    document.getElementById("search-count").textContent =
+      `${d.total.toLocaleString()} results found`;
+    document.getElementById("strip-count").textContent =
+      folded > 0 ? `${d.total.toLocaleString()} results · ${
+        folded.toLocaleString()} repeats grouped`
+      : `${d.total.toLocaleString()} results`;
     const shown = state.variants.slice(0, 10).join(" · ");
     let note = state.variants.length
       ? `Searched as: ${shown}${state.variants.length > 10 ? " …" : ""}` : "";
@@ -259,7 +283,7 @@ async function loadMore(size) {
   try {
     do {
       const params = filterParams(bar.getState(),
-        { offset: state.shown, page_size: want });
+        searchExtras({ offset: state.shown, page_size: want }));
       const d = await apiGet(`/api/dash/search?${params}`);
       if (seq !== loadSeq) return;     // the operator searched something else
       state.shown += d.rows.length;
@@ -295,9 +319,11 @@ async function loadMore(size) {
 function renderFoot() {
   const pager = document.getElementById("pager");
   const left = state.total - state.shown;
+  const n = x => x.toLocaleString();
   if (!state.done && left > 0) {
-    pager.innerHTML = `<button id="load-more">Load ${
-      Math.min(left, state.pageSize)} more (${left} remaining)</button>`;
+    pager.innerHTML = `<button id="load-more">Load <b class="count-gold">${
+      n(Math.min(left, state.pageSize))}</b> more (<b class="count-gold">${
+      n(left)}</b> remaining)</button>`;
     pager.querySelector("#load-more").addEventListener("click", () => {
       // An explicit ask re-arms the automatic fetching for another AUTO_ROWS,
       // so one click keeps going rather than buying a single batch. The click
@@ -308,8 +334,13 @@ function renderFoot() {
   } else {
     pager.innerHTML = "";
   }
-  document.getElementById("range-label").textContent =
-    state.total ? `1 – ${state.shown} of ${state.total}` : "";
+  // How much is on screen and how much is left — the two numbers an operator
+  // checks while a long search fills in, so they carry the accent rather than
+  // sitting in the same grey as the label beside them.
+  document.getElementById("range-label").innerHTML = state.total
+    ? `<b class="count-gold">${n(state.shown)}</b> loaded · <b class="count-gold">${
+        n(Math.max(0, left))}</b> remaining <span class="faint">of ${n(state.total)}</span>`
+    : "";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -324,6 +355,17 @@ document.addEventListener("DOMContentLoaded", () => {
     state.pageSize = parseInt(e.target.value, 10); load();
   });
   rememberControl("page-size", v => { state.pageSize = parseInt(v, 10); });
+  const collapseBox = document.getElementById("collapse-toggle");
+  collapseBox.addEventListener("change", () => {
+    state.collapse = collapseBox.checked; load();
+  });
+  // rememberControl stores .value, which is "on" for a checkbox whether it is
+  // ticked or not — so the checked state is remembered separately.
+  const collapseStore = stateStore("collapse");
+  const savedCollapse = collapseStore.load();
+  if (savedCollapse !== null) collapseBox.checked = savedCollapse;
+  state.collapse = collapseBox.checked;
+  collapseBox.addEventListener("change", () => collapseStore.save(collapseBox.checked));
   // This page had no initial load — with an empty bar there is nothing to
   // search, so the first request only ever came from a keystroke. A restored
   // chip is a search nobody typed, so the results have to be asked for. With
