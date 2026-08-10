@@ -4,8 +4,10 @@ The legacy tables (jobs, transcriptions) are created by app.init_db() and left
 untouched. Everything the dashboard adds lives in the tables below, in the
 same DB file so a single WAL handles both.
 """
+import contextlib
 import os
 import sqlite3
+import threading
 from datetime import datetime
 
 DB_PATH = os.environ.get("TRANSCRIPTION_DB_PATH", "./transcriptions.db")
@@ -24,12 +26,48 @@ def get_con() -> sqlite3.Connection:
     return con
 
 
-def query(sql, params=(), one=False):
+# The connection a `reader()` block has open on this thread, if any.
+_local = threading.local()
+
+
+@contextlib.contextmanager
+def reader():
+    """Serve every db.query() inside this block from ONE connection.
+
+    Opening a connection means three PRAGMAs and a lock probe against a file
+    that ingest is writing to — around half a millisecond idle and a great
+    deal more under a busy writer. That is nothing per query and everything
+    per SEARCH: resolving one term asks "is this spelling in the corpus?"
+    once per candidate spelling, which is 156 connections for `ambani` and
+    1,273 for `jyotir aditya scindia`.
+
+    Read-only by contract. Writes keep opening their own connection, so a
+    reader block never holds a transaction open across a caller's work and
+    can never block ingest. Nesting is safe: an inner block reuses the outer
+    connection and leaves closing it to whoever opened it.
+    """
+    if getattr(_local, "con", None) is not None:
+        yield _local.con
+        return
     con = get_con()
+    _local.con = con
     try:
-        rows = con.execute(sql, params).fetchall()
+        yield con
     finally:
+        _local.con = None
         con.close()
+
+
+def query(sql, params=(), one=False):
+    con = getattr(_local, "con", None)
+    if con is not None:
+        rows = con.execute(sql, params).fetchall()
+    else:
+        con = get_con()
+        try:
+            rows = con.execute(sql, params).fetchall()
+        finally:
+            con.close()
     if one:
         return dict(rows[0]) if rows else None
     return [dict(r) for r in rows]

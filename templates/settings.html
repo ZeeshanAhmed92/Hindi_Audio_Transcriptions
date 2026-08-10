@@ -6,19 +6,28 @@
     <h1>Settings</h1>
     <span class="count" id="settings-count"></span>
   </div>
+  <div class="page-actions">
+    <!-- Keywords used to be the second tab here. They are their own page now:
+         a keyword is a working list, not a setting. -->
+    <a class="btn" href="/keywords">Keywords →</a>
+  </div>
 </div>
 
-<div class="tabs">
-  <button class="active" data-tab="channels">Channels</button>
-  <button data-tab="keywords">Keywords</button>
-</div>
-
-<!-- ============ Channels tab ============ -->
-<section id="tab-channels" class="card">
+<section class="card">
   <div class="card-strip">
     <span class="strip-title">Channels</span>
     <div class="strip-tools">
       <span id="recorder-status" class="muted"></span>
+      <input class="input" id="chan-search" type="search" placeholder="Filter channels…"
+             style="height:28px; padding:2px 10px; min-height:0; width:170px;">
+      <!-- Source type comes from the recorder's URL (udp:// vs youtube.com),
+           not from the channel name: 42 of the YouTube feeds have no "YT" in
+           their slug, so naming would mislabel them. -->
+      <select class="input" id="source-filter" style="height:28px; padding:2px 8px; min-height:0;">
+        <option value="">All sources</option>
+        <option value="udp">UDP</option>
+        <option value="youtube">YouTube</option>
+      </select>
     </div>
   </div>
   <table class="tbl">
@@ -36,67 +45,6 @@
       <tr><td colspan="6" class="tbl-empty">Loading…</td></tr>
     </tbody>
   </table>
-</section>
-
-<!-- ============ Keywords tab ============ -->
-<section id="tab-keywords" class="hidden">
-  <div class="card" style="margin-bottom:14px; padding:16px;">
-    <div class="form-row">
-      <div class="form-field" style="flex:1; max-width:420px;">
-        <label>Keyword (English)</label>
-        <input class="input" id="kw-input" type="text" placeholder="e.g. election, protest, modi …">
-      </div>
-      <div class="form-field">
-        <label>Severity</label>
-        <select class="input" id="kw-severity">
-          <option value="high">High</option>
-          <option value="medium" selected>Medium</option>
-          <option value="low">Low</option>
-        </select>
-      </div>
-      <div class="form-field">
-        <label title="Match only when the word stands alone — e.g. 'part' without also catching पार्टी. Leave off for names, so suffixed forms (मोदीजी) keep matching.">Whole word</label>
-        <label class="switch" style="margin-top:6px;">
-          <input type="checkbox" id="kw-wholeword">
-          <span class="track"></span>
-        </label>
-      </div>
-      <button class="btn primary" id="kw-add">+ Add Keyword</button>
-      <span class="muted" id="kw-add-status"></span>
-    </div>
-    <div class="faint" style="margin-top:9px; font-size:11.5px;">
-      Keywords are transliterated automatically into every installed language
-      (multiple spelling variants) and matched against all incoming transcripts.
-      For names with two plausible English spellings (Maken / Makan), add the second
-      as a <b>sub-keyword</b> inside the keyword (expand the row) — alerts count
-      under one keyword. After adding, review the suggested <b>corpus spellings</b>
-      to catch forms the ASR actually wrote.
-      Type initialisms in CAPITALS — e.g. <b>PM Modi</b>, <b>BJP</b>, <b>FIR</b> — so they are
-      spelled letter-by-letter (पीएम / पी एम). For unusual English spellings, write the word
-      as it sounds (scheme → <b>skeem</b>).
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-strip">
-      <span class="strip-title">Keywords</span>
-    </div>
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th style="width:22%">Keyword</th>
-          <th style="width:11%">Severity</th>
-          <th style="width:12%">Variants</th>
-          <th style="width:14%">Created</th>
-          <th style="width:12%">Enabled</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="keywords-body">
-        <tr><td colspan="6" class="tbl-empty">Loading…</td></tr>
-      </tbody>
-    </table>
-  </div>
 </section>
 {% endblock %}
 

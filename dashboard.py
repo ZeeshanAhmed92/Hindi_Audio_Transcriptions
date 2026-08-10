@@ -18,7 +18,8 @@ import time
 from array import array
 from datetime import datetime, timedelta
 
-from flask import Blueprint, Response, abort, jsonify, render_template, request
+from flask import (Blueprint, Response, abort, current_app, jsonify,
+                   render_template, request, url_for)
 from rapidfuzz import fuzz
 
 import acronym_index
@@ -54,6 +55,46 @@ SEVERITIES = ("low", "medium", "high")
 # not a local .nemo model — see utils.transcribe_english_remote.
 LANGUAGES = languages.ALL
 SEV_RANK = {"low": 1, "medium": 2, "high": 3}
+
+
+# =============================================================
+# Static assets
+# =============================================================
+#
+# Flask serves static files with `Cache-Control: no-cache` by default, so a
+# browser revalidates every one of them on every navigation: nine conditional
+# round trips before a page can paint, which is most of what "the pages take
+# too long to load" was. They are told to cache for a year instead, and the
+# URL carries the file's mtime so an edited stylesheet is a DIFFERENT url and
+# lands immediately — no restart, no hard refresh, no stale asset.
+
+STATIC_MAX_AGE = int(os.environ.get("STATIC_MAX_AGE", str(365 * 24 * 3600)))
+
+
+def _static_mtime(filename):
+    """Cache-busting token for a static file: its mtime, or '' if unknown."""
+    try:
+        return str(int(os.stat(os.path.join(
+            current_app.static_folder, filename)).st_mtime))
+    except OSError:
+        return ""
+
+
+@bp.app_context_processor
+def _versioned_static():
+    """Shadow url_for in templates so static URLs carry ?v=<mtime>."""
+    def _url_for(endpoint, **values):
+        if endpoint == "static" and "filename" in values and "v" not in values:
+            v = _static_mtime(values["filename"])
+            if v:
+                values["v"] = v
+        return url_for(endpoint, **values)
+    return {"url_for": _url_for}
+
+
+def init_app(app):
+    """Wire the app-level settings this blueprint depends on."""
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = STATIC_MAX_AGE
 
 
 # =============================================================
@@ -101,6 +142,17 @@ def wordbank_page():
     return render_template("wordbank.html", active_page="wordbank")
 
 
+@bp.route("/keywords")
+def keywords_page():
+    """The watch list, on its own page rather than a tab under Settings.
+
+    A keyword is not configuration you set once — it is edited all day, and
+    one row of it expands into nineteen languages of spellings, its
+    sub-keywords and a corpus scan. That never fitted beside the channel
+    table."""
+    return render_template("keywords.html", active_page="keywords")
+
+
 @bp.route("/settings")
 def settings_page():
     return render_template("settings.html", active_page="settings")
@@ -126,16 +178,44 @@ def _sync_channel_cache(sources):
         con.close()
 
 
+# The recorder's source list, and how long it may be reused.
+#
+# Every page in the dashboard builds a channel filter, so every navigation
+# used to cost a round trip to the recorder plus an upsert of all ~165 rows
+# and a commit against the file ingest is writing to — for a list that changes
+# when somebody adds a channel, which is not often. A few seconds of staleness
+# here is invisible; the round trip was not.
+CHANNELS_TTL_SEC = float(os.environ.get("CHANNELS_TTL_SEC", "20"))
+_sources_cache = {"at": 0.0, "sources": None}
+_sources_lock = threading.Lock()
+
+
+def _recorder_sources():
+    """(sources, recorder_ok), cached briefly.
+
+    An ANSWER is cached, including an empty one — a recorder with no sources
+    configured is up, and reporting it as down would put a false warning on
+    every page. A FAILURE is not cached: a recorder that just came back
+    should be noticed on the next page rather than after the TTL.
+    """
+    with _sources_lock:
+        hit = _sources_cache["sources"]
+        if hit is not None and time.time() - _sources_cache["at"] < CHANNELS_TTL_SEC:
+            return hit, True
+    try:
+        sources = rec.list_sources()
+    except RecorderUnavailable:
+        return [], False
+    _sync_channel_cache(sources)
+    with _sources_lock:
+        _sources_cache.update(at=time.time(), sources=sources)
+    return sources, True
+
+
 @bp.route("/api/dash/channels")
 def api_channels():
     cfg = {c["slug"]: c for c in db.query("SELECT * FROM channel_config")}
-    recorder_ok = True
-    sources = []
-    try:
-        sources = rec.list_sources()
-        _sync_channel_cache(sources)
-    except RecorderUnavailable:
-        recorder_ok = False
+    sources, recorder_ok = _recorder_sources()
 
     out = []
     if sources:
@@ -186,6 +266,11 @@ def api_channel_update(slug):
             wav_ok = True
         except RecorderUnavailable:
             wav_ok = False  # best-effort; .ts fallback still works
+    # This just changed what the recorder would report, so the cached copy is
+    # known-stale: the Settings page reloads immediately after saving and must
+    # not be shown the value it just replaced.
+    with _sources_lock:
+        _sources_cache["sources"] = None
     return jsonify({"ok": True, "wav_export_set": wav_ok})
 
 
@@ -1537,7 +1622,19 @@ def _resolve_term(t, min_score):
     cached = _resolve_cached(key)
     if cached is not None:
         return cached
+    with db.reader():
+        return _resolve_term_uncached(t, min_score, key)
 
+
+def _resolve_term_uncached(t, min_score, key):
+    """The body of _resolve_term, on one shared read connection.
+
+    Resolution asks the FTS index whether each candidate spelling appears at
+    all — 156 questions for `ambani`, 1,273 for `jyotir aditya scindia` — and
+    they were one connection apiece. Ingest keeps a writer on the same file,
+    so that per-question setup cost is exactly what grows when the machine is
+    busy, which is when a search feels slowest.
+    """
     plan = _plan_query(t)
     if plan.error:
         # A half-typed expression reaches here on every keystroke (the filter
@@ -1608,6 +1705,14 @@ def api_search():
                         "terms": [], "keywords": []})
     page = max(1, args.get("page", 1, type=int))
     page_size = min(100, max(1, args.get("page_size", 10, type=int)))
+    # The results table appends rather than pages, so it asks by ROW, not by
+    # page number: it can then keep the operator's batch size for the first
+    # paint and pull the automatic continuation in far larger bites, without
+    # the two having to divide into each other. `page` still works and still
+    # means what it did.
+    offset = args.get("offset", type=int)
+    if offset is None or offset < 0:
+        offset = (page - 1) * page_size
 
     # Fuzzy floor, as a percentage. Exposed per-request so an operator can
     # tighten a noisy term (min_score=90) without a restart.
@@ -1696,7 +1801,7 @@ def api_search():
             got = _materialise(cte, cte_params, extra, params)
             _cache_put(_result_cache, key, got, SEARCH_RESULT_CACHE_MAX)
         ids, bands, band_counts, total = got
-        rows = _rows_for(ids, bands, (page - 1) * page_size, page_size)
+        rows = _rows_for(ids, bands, offset, page_size)
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
     out = corrections.annotate_rows(
@@ -1841,8 +1946,20 @@ def api_transcripts():
                  LEFT JOIN keywords pk ON pk.id = k.parent_id
                  GROUP BY a.segment_id
              ) al ON al.segment_id = seg.id"""
+    # Counted WITHOUT the alerts aggregate. That LEFT JOIN is grouped by
+    # segment_id, so it decorates each row and can never add or remove one —
+    # and every filter above reads a segment or slot column, never an alert
+    # one. Building the whole decorated set to count it cost 150 ms of the
+    # 950 ms this page took; the same number comes out of the plain join in
+    # 18 ms.
     total = db.query(f"""SELECT COUNT(*) AS c FROM (
-                           {sel}) t WHERE {w}""", params, one=True)["c"]
+                           SELECT sl.channel_slug AS channel_slug,
+                                  datetime(sl.air_time,
+                                           '+' || CAST(seg.start_sec AS INT)
+                                           || ' seconds') AS air_time
+                           FROM segments seg
+                           JOIN slots sl ON sl.id = seg.slot_id) t
+                         WHERE {w}""", params, one=True)["c"]
     rows = db.query(f"""SELECT * FROM ({sel}) t WHERE {w}
                         ORDER BY air_time DESC LIMIT ? OFFSET ?""",
                     params + [page_size, (page - 1) * page_size])

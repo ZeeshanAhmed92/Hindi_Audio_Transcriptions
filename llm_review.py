@@ -21,6 +21,7 @@ could predict.
 import concurrent.futures as cf
 import json
 import threading
+import time
 import traceback
 import uuid
 
@@ -98,6 +99,17 @@ def _candidate_sql(channels, dt_from, dt_to, language):
     return f"SELECT * FROM ({sql}) t WHERE {w} ORDER BY air_time, id", params + oparams
 
 
+# language_stats aggregates every segment in the archive, so it costs ~180 ms
+# and grows with the corpus. It is asked for on every load of the Reports page
+# and again every 5 s while a review runs, to fill one advisory line ("233,107
+# of 453,652 segments not yet reviewed"). A few seconds of staleness there is
+# invisible; the query is not. Job PROGRESS does not come through here — that
+# is read from the job rows — so the poll keeps reporting live.
+LANG_STATS_TTL_SEC = 15.0
+_lang_stats = {"at": 0.0, "rows": None}
+_lang_stats_lock = threading.Lock()
+
+
 def language_stats():
     """Per-language segment counts and how many are still unreviewed.
 
@@ -106,7 +118,11 @@ def language_stats():
     languages that actually have transcripts, with the cost of each visible
     up front.
     """
-    return db.query(
+    now = time.monotonic()
+    with _lang_stats_lock:
+        if _lang_stats["rows"] is not None and now - _lang_stats["at"] < LANG_STATS_TTL_SEC:
+            return _lang_stats["rows"]
+    rows = db.query(
         """SELECT sl.language,
                   COUNT(*) AS segments,
                   SUM(CASE WHEN r.segment_id IS NULL THEN 1 ELSE 0 END)
@@ -115,6 +131,9 @@ def language_stats():
            JOIN slots sl ON sl.id = seg.slot_id
            LEFT JOIN llm_reviewed r ON r.segment_id = seg.id
            GROUP BY sl.language ORDER BY segments DESC""")
+    with _lang_stats_lock:
+        _lang_stats.update(at=time.monotonic(), rows=rows)
+    return rows
 
 
 def create_job(channels, dt_from, dt_to, language="hindi", label=None):

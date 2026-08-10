@@ -103,5 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("state-filter").addEventListener("change", e => {
     state.enabled = e.target.value; render();
   });
+  rememberControl("bank-search", v => { state.q = v; });
+  rememberControl("state-filter", v => { state.enabled = v; });
   load();
 });

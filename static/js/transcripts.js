@@ -137,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("page-size").addEventListener("change", e => {
     state.pageSize = parseInt(e.target.value, 10); state.page = 1; load();
   });
+  rememberControl("page-size", v => { state.pageSize = parseInt(v, 10); });
   load();
   setInterval(() => { if (state.page === 1) load(); }, 60000);
 });

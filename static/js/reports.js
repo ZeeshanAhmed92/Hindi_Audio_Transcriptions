@@ -172,9 +172,6 @@ async function loadJobs() {
           ${j.error_msg ? `<div class="faint" style="font-size:10.5px;">${esc(j.error_msg)}</div>` : ""}</td>
       <td>${j.segments_done} / ${j.segments_total} <span class="faint">(${pct}%)</span></td>
       <td>${j.findings_count}</td>
-      <td class="faint">${(j.input_tokens || 0).toLocaleString()} in ·
-          ${(j.output_tokens || 0).toLocaleString()} out</td>
-      <td>${j.cost_usd == null ? "—" : "$" + Number(j.cost_usd).toFixed(2)}</td>
       <td>${live
         ? `<button class="btn ghost job-cancel" data-id="${esc(j.job_id)}">Cancel</button>`
         : `<button class="btn ghost job-del" data-id="${esc(j.job_id)}"
@@ -183,7 +180,7 @@ async function loadJobs() {
                    data-applied="${j.applied_findings || 0}"
                    data-reviewed="${j.reviewed_segments || 0}">Delete</button>`}</td>
     </tr>`;
-  }).join("") : `<tr><td colspan="7" class="tbl-empty">No reviews run yet.</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="tbl-empty">No reviews run yet.</td></tr>`;
 
   $("jobs-body").querySelectorAll(".job-cancel").forEach(b => b.onclick = async () => {
     try {
@@ -367,6 +364,11 @@ document.addEventListener("DOMContentLoaded", () => {
   $("page-size").addEventListener("change", e => {
     state.pageSize = parseInt(e.target.value, 10); state.page = 1; loadFindings();
   });
+  // Restored before the first loadFindings() below, so the controls and the
+  // table agree on the first paint.
+  rememberControl("status-filter", v => { state.status = v; });
+  rememberControl("type-filter", v => { state.types = v; });
+  rememberControl("page-size", v => { state.pageSize = parseInt(v, 10); });
   revChannels = makeDropdown($("rev-channels"),
     { allLabel: "All Channels", items: [], searchable: true });
   revRange = makeDateRange($("rev-range"), { allLabel: "All time" });

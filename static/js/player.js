@@ -8,7 +8,41 @@ const Player = (() => {
 
   const $ = id => document.getElementById(id);
 
+  /* hls.js and mpegts.js are 632 KB between them, and four pages used to load
+     and parse both before painting a single row — on every navigation, for a
+     panel that is empty until somebody clicks a result. They are fetched the
+     first time a recording actually needs one. Most playbacks need neither:
+     the recorder's built MP4 plays natively. */
+  const VENDOR = Object.assign({
+    hls: "/static/vendor/hls.min.js",
+    mpegts: "/static/vendor/mpegts.min.js",
+  }, window.VENDOR_URLS || {});
+  const _loading = {};
+
+  function loadVendor(name) {
+    if (window[name === "hls" ? "Hls" : "mpegts"]) return Promise.resolve(true);
+    if (!_loading[name]) {
+      _loading[name] = new Promise(resolve => {
+        const s = document.createElement("script");
+        s.src = VENDOR[name];
+        s.onload = () => resolve(true);
+        // A missing or blocked library must degrade to "this format is not
+        // supported here", not to a promise that never settles.
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+    }
+    return _loading[name];
+  }
+
+  /* Bumped whenever the panel is torn down. Loading a player library is now
+     asynchronous, so a click on another row can land between the request and
+     the script arriving — and without this the late arrival would attach a
+     second engine to the video element behind the row now on screen. */
+  let engineSeq = 0;
+
   function destroyEngines() {
+    engineSeq++;
     if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
     if (hls) { hls.destroy(); hls = null; }
     if (mpegts) { try { mpegts.destroy(); } catch (e) {} mpegts = null; }
@@ -39,8 +73,12 @@ const Player = (() => {
     seekWhenReady(v, seek);
   }
 
-  function playHls(url, seek) {
+  async function playHls(url, seek) {
     const v = $("preview-video");
+    const seq = engineSeq;
+    // Safari plays HLS itself, so it never pays for the library.
+    if (!v.canPlayType("application/vnd.apple.mpegurl")) await loadVendor("hls");
+    if (seq !== engineSeq) return;        // another row took the panel
     overlay(null);
     if (window.Hls && Hls.isSupported()) {
       hls = new Hls({ maxBufferLength: 30 });
@@ -55,8 +93,11 @@ const Player = (() => {
     }
   }
 
-  function playTs(url, seek) {
+  async function playTs(url, seek) {
     const v = $("preview-video");
+    const seq = engineSeq;
+    await loadVendor("mpegts");
+    if (seq !== engineSeq) return;        // another row took the panel
     if (window.mpegts && window.mpegts.isSupported()) {
       overlay(null);
       mpegts = window.mpegts.createPlayer({ type: "mpegts", isLive: false, url });

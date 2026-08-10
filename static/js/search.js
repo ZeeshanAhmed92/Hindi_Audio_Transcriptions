@@ -2,7 +2,7 @@
    Multi-term OR search: each chip is a term (roman terms are transliterated,
    native-script terms match as typed). */
 
-let state = { page: 1, pageSize: 10, total: 0, variants: [],
+let state = { pageSize: 10, total: 0, variants: [],
               shown: 0, prevBand: 0, grouped: false, asked: [],
               bandLabels: null, busy: false, done: false, autoFrom: 0 };
 let bar;
@@ -18,6 +18,13 @@ let suggestSeq = 0;
    to lay out every row that arrives, so the cap is on how much table a
    search may build without being asked. */
 const AUTO_ROWS = 500;
+/* Rows per automatic continuation request. The operator's "Rows per batch"
+   sets how much table the FIRST answer paints, which is a readability
+   choice; it should not also decide how many round trips the silent
+   backfill takes. At the default 10 it took fifty of them to reach
+   AUTO_ROWS, one after another because batches must not interleave — and
+   every one of those waits is round-trip latency, not work. */
+const AUTO_BATCH = 100;
 /* Every redraw of the table is numbered and only the newest may write to it.
    A search's latency is wildly uneven — a warm term answers in milliseconds, a
    cold one waits on the transliteration service and a vocabulary scan — so two
@@ -56,13 +63,17 @@ function resultRow(r) {
   // display_text brackets each corrected word with the spelling it replaced
   // (जीशान (जिशान)). Matching runs on it too, so a bracketed original that a
   // variant happens to hit is highlighted like any other word on screen.
-  const txt = r.display_text || r.text;
+  const txt = String(r.display_text || r.text || "");
+  // Scanned ONCE. The sentence's highlight and the "Matched:" strip under it
+  // are two readings of the same spans, and a search carrying hundreds of
+  // spellings paid for that scan twice on every row of a 500-row table.
+  const ranges = matchRanges(txt, state.variants);
   return `
     <tr data-seg="${r.segment_id}">
       <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span></td>
       <td>
-        <div class="alert-text">${highlight(txt, state.variants)}</div>
-        ${matchedRow(txt, state.variants, r.language)}
+        <div class="alert-text">${markRanges(txt, ranges)}</div>
+        ${matchedRowFrom(wordsFromRanges(txt, ranges), r.language)}
       </td>
       <td><div class="cell-channel">
         ${chanLogo(r.channel_slug, r.channel_name)}
@@ -100,7 +111,6 @@ async function load() {
   body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Searching…</td></tr>`;
   // Every search starts the table over: batches only ever append to the
   // search that asked for them.
-  state.page = 1;
   state.shown = 0;
   state.prevBand = 0;
   state.done = false;
@@ -229,39 +239,45 @@ function bindRows() {
   });
 }
 
-/* Append the next batch. Never more than one in flight: batches are ordered
-   and appending them out of order would interleave the bands. */
-async function loadMore() {
+/* Append the next batch, starting where the table currently ends. Never more
+   than one in flight: batches are ordered and appending them out of order
+   would interleave the bands. */
+async function loadMore(size) {
   if (state.busy || state.done) return;
   const seq = loadSeq;
   state.busy = true;
   const btn = document.getElementById("load-more");
   if (btn) { btn.disabled = true; btn.textContent = "Loading…"; }
+  // The backfill LOOPS rather than recursing. Recursion had to hand `busy`
+  // over to the next call, and the outer frame's finally then cleared it
+  // while that call was still in flight — a window in which a second batch
+  // could start and interleave with the first. Here the flag is held from
+  // the first request to the last.
+  // The first request honours the size asked for — a click on "Load 10 more"
+  // delivers ten — and everything the loop pulls after that is a full batch.
+  let want = size || AUTO_BATCH;
   try {
-    const params = filterParams(bar.getState(),
-      { page: state.page + 1, page_size: state.pageSize });
-    const d = await apiGet(`/api/dash/search?${params}`);
-    if (seq !== loadSeq) return;       // the operator searched something else
-    state.page += 1;
-    state.shown += d.rows.length;
-    // A short batch is the end of what can be paged to, and it is the only
-    // end marker worth trusting. The count is of everything that MATCHED,
-    // while the server keeps an ordered slice of it — on a result set of
-    // millions the rows run out first, and without this the footer would go
-    // on offering more and delivering nothing.
-    if (d.rows.length < state.pageSize) state.done = true;
-    // A row count can shrink under a running ingest; trust the newest.
-    state.total = d.total;
-    document.getElementById("search-body")
-      .insertAdjacentHTML("beforeend", renderRows(d.rows, false));
-    bindRows();
-    fillMatchedWords("#search-body");
-    renderFoot();
-    if (!state.done && state.shown - state.autoFrom < AUTO_ROWS) {
-      state.busy = false;
-      loadMore();
-      return;
-    }
+    do {
+      const params = filterParams(bar.getState(),
+        { offset: state.shown, page_size: want });
+      const d = await apiGet(`/api/dash/search?${params}`);
+      if (seq !== loadSeq) return;     // the operator searched something else
+      state.shown += d.rows.length;
+      // A short batch is the end of what can be paged to, and it is the only
+      // end marker worth trusting. The count is of everything that MATCHED,
+      // while the server keeps an ordered slice of it — on a result set of
+      // millions the rows run out first, and without this the footer would go
+      // on offering more and delivering nothing.
+      if (d.rows.length < want) state.done = true;
+      // A row count can shrink under a running ingest; trust the newest.
+      state.total = d.total;
+      document.getElementById("search-body")
+        .insertAdjacentHTML("beforeend", renderRows(d.rows, false));
+      bindRows();
+      fillMatchedWords("#search-body");
+      renderFoot();
+      want = AUTO_BATCH;
+    } while (!state.done && state.shown - state.autoFrom < AUTO_ROWS);
   } catch (e) {
     const el = document.getElementById("pager");
     if (seq === loadSeq && el) {
@@ -284,9 +300,10 @@ function renderFoot() {
       Math.min(left, state.pageSize)} more (${left} remaining)</button>`;
     pager.querySelector("#load-more").addEventListener("click", () => {
       // An explicit ask re-arms the automatic fetching for another AUTO_ROWS,
-      // so one click keeps going rather than buying a single batch.
+      // so one click keeps going rather than buying a single batch. The click
+      // itself buys exactly the batch it offered.
       state.autoFrom = state.shown;
-      loadMore();
+      loadMore(state.pageSize);
     });
   } else {
     pager.innerHTML = "";
@@ -301,9 +318,16 @@ document.addEventListener("DOMContentLoaded", () => {
     // "optional": a search hit need not be an alert at all, so severity
     // starts unset and only narrows once picked.
     searchChips: "Search transcripts…", severity: "optional",
-    onChange: () => { state.page = 1; load(); },
+    onChange: load,
   });
   document.getElementById("page-size").addEventListener("change", e => {
     state.pageSize = parseInt(e.target.value, 10); load();
   });
+  rememberControl("page-size", v => { state.pageSize = parseInt(v, 10); });
+  // This page had no initial load — with an empty bar there is nothing to
+  // search, so the first request only ever came from a keystroke. A restored
+  // chip is a search nobody typed, so the results have to be asked for. With
+  // nothing restored load() just paints the same "type a word" empty state
+  // the markup already carries.
+  load();
 });

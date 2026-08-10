@@ -122,6 +122,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("page-size").addEventListener("change", e => {
     state.pageSize = parseInt(e.target.value, 10); state.page = 1; load();
   });
+  // Restored BEFORE the first load below, so the control and the table agree
+  // on the first paint rather than after a second request.
+  rememberControl("sort-select", v => { state.sort = v; });
+  rememberControl("page-size", v => { state.pageSize = parseInt(v, 10); });
   document.getElementById("btn-export").addEventListener("click", () => {
     const params = filterParams(bar.getState(), { sort: state.sort });
     window.open(`/api/dash/alerts/export.csv?${params}`, "_blank");

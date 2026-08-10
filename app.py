@@ -22,6 +22,7 @@ from utils import select_recording_files
 import db as dash_db
 import governor
 import ingest
+import dashboard
 from dashboard import bp as dashboard_bp
 
 # --- Config ---
@@ -44,6 +45,7 @@ DB_PATH          = os.environ.get("TRANSCRIPTION_DB_PATH",   "./transcriptions.d
 
 app = Flask(__name__)
 app.register_blueprint(dashboard_bp)
+dashboard.init_app(app)
 
 # --- Global State ---
 worker_pool:          Optional[mp.Pool] = None

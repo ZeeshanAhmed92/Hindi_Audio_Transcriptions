@@ -21,6 +21,8 @@
       <a href="/transcripts" class="{{ 'active' if active_page == 'transcripts' }}">Transcripts</a>
       <a href="/search" class="{{ 'active' if active_page == 'search' }}">Search</a>
       <a href="/alerts" class="{{ 'active' if active_page == 'alerts' }}">Alerts</a>
+      <!-- Next to Alerts, because keywords are what raises them. -->
+      <a href="/keywords" class="{{ 'active' if active_page == 'keywords' }}">Keywords</a>
       <a href="/queue" class="{{ 'active' if active_page == 'queue' }}">Queue</a>
       <a href="/reports" class="{{ 'active' if active_page == 'reports' }}">Reports</a>
       <a href="/wordbank" class="{{ 'active' if active_page == 'wordbank' }}">Word Bank</a>
@@ -33,6 +35,15 @@
   </main>
 
   <div id="toast-wrap"></div>
+  <!-- The two player libraries are 632 KB and are loaded on demand by
+       player.js, not with the page. Their URLs are minted here so they carry
+       the same ?v= cache-busting token every other static asset does. -->
+  <script>
+    window.VENDOR_URLS = {
+      hls: "{{ url_for('static', filename='vendor/hls.min.js') }}",
+      mpegts: "{{ url_for('static', filename='vendor/mpegts.min.js') }}",
+    };
+  </script>
   <script src="{{ url_for('static', filename='js/api.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

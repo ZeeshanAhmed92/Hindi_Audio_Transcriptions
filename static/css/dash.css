@@ -34,6 +34,21 @@
   --lime-dim:      rgba(34, 211, 238, .16);
   --lime-ink:      #04202b;
 
+  /* ---- Gold — the SEARCH accent, and only that: the marked words inside a
+     result, the "Matched:" readings under it, and the roman gloss beside a
+     native spelling on Reports and the Word Bank. One hue for "this is the
+     thing you searched for, and here is how it reads in English", so the eye
+     can find every one of them on a page without reading a word.
+
+     Deliberately clear of the two neighbours it could be confused with: the
+     cyan accent means live/CTA/active-state, and amber (--med) means medium
+     severity. Gold sits above amber in lightness and carries no background on
+     the smaller glosses, so a row full of readings never reads as a row full
+     of warnings. ---- */
+  --gold:          #ffc94d;
+  --gold-dim:      rgba(255, 201, 77, .15);
+  --gold-line:     rgba(255, 201, 77, .42);
+
   /* ---- Brand: indigo-violet — reserved for ONE surface
      (preview panel frame / brand mark). ---- */
   --indigo-deep:     #3b2a8c;
@@ -322,32 +337,129 @@ button { font-family: inherit; }
 .dd-empty { padding: 9px; font-size: 12.5px; }
 .dd-sep { border-top: 1px solid var(--border); margin: 5px 0; }
 
-/* Datetime range popover */
+/* A menu or popover is absolutely positioned inside its .dd, but .card carries
+   a backdrop-filter and so is its own stacking context — which CONFINES the
+   menu to the card whatever its z-index, and let the next card down the page
+   paint straight over the Reports channel picker. The card holding an open
+   menu is raised instead; nothing else can lift a descendant out. Stays under
+   the sticky nav (z-index 50), which should still cover the page. */
+.dd-host { position: relative; z-index: 40; }
+
+/* ---------------- Date range popover (two-month calendar) ---------------- */
 .dt-pop {
   position: absolute; top: calc(100% + 6px); left: 0; z-index: 60;
   background: var(--surface-2); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm); padding: 13px;
+  border-radius: var(--radius); padding: 0; overflow: hidden;
   visibility: hidden; opacity: 0; transform: translateY(-4px); pointer-events: none;
-  box-shadow: 0 16px 36px rgba(0,0,0,.6);
+  box-shadow: 0 22px 48px rgba(0,0,0,.66);
   transition: opacity .15s var(--ease), transform .15s var(--ease), visibility .15s;
+  cursor: default;
 }
+/* Opened by a control near the right edge of the window, where a 620px panel
+   would otherwise run off the page. */
+.dt-pop.flip-right { left: auto; right: 0; }
 .dd.open .dt-pop { visibility: visible; opacity: 1; transform: translateY(0); pointer-events: auto; }
-.dt-pop label { display: block; font-size: 11px; color: var(--muted); margin: 7px 0 4px; }
-/* Date and time are separate controls: a date picker and an hour dropdown,
-   rather than one datetime-local whose four sub-fields have to be typed or
-   arrowed through. The date box is given the wider share of the row. */
-.dt-pop .dt-row { display: flex; gap: 6px; align-items: center; }
-.dt-pop .dt-row input[type="date"] { flex: 1 1 auto; min-width: 132px; }
-.dt-pop .dt-row select { flex: 0 0 auto; min-width: 116px; }
-.dt-pop input[type="date"], .dt-pop select {
+
+.dtp { display: flex; align-items: stretch; }
+/* Named ranges answer most of the question in one click; the calendar is for
+   the rest. Down the side, so the panel reads left-to-right as coarse then
+   fine, and so the month grids keep a fixed width whatever the preset list. */
+.dtp-presets {
+  display: flex; flex-direction: column; gap: 2px; flex: 0 0 132px;
+  padding: 12px 8px; border-right: 1px solid var(--border);
+  background: rgba(0,0,0,.16);
+}
+.dtp-preset {
+  text-align: left; background: none; border: 0; border-radius: 6px;
+  color: var(--muted); font-family: inherit; font-size: 12.5px;
+  padding: 7px 10px; cursor: pointer; white-space: nowrap;
+  transition: background .12s var(--ease), color .12s var(--ease);
+}
+.dtp-preset:hover { background: var(--surface-3); color: var(--text); }
+.dtp-preset.active { background: var(--lime); color: var(--lime-ink); font-weight: 700; }
+
+.dtp-main { display: flex; flex-direction: column; min-width: 0; }
+.dtp-cals { display: flex; gap: 22px; padding: 12px 14px 4px; }
+.dtp-cal { width: 218px; }
+.dtp-cal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; margin-bottom: 8px; min-height: 26px;
+}
+.dtp-month { font-size: 13px; font-weight: 700; color: var(--text); flex: 1; text-align: center; }
+.dtp-nav {
+  flex: 0 0 26px; height: 26px; border-radius: 6px; cursor: pointer;
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+  color: var(--muted); font-size: 15px; line-height: 1;
+  transition: color .12s, border-color .12s;
+}
+.dtp-nav:hover { color: var(--text); border-color: var(--lime); }
+/* The forward arrow on the FIRST month is the single-month layout's only way
+   forward; with both months on screen the one on the second month serves. */
+.dtp-next-solo { display: none; }
+/* Seven equal columns, so the weekday header sits exactly over its column. */
+.dtp-dow, .dtp-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.dtp-dow span {
+  text-align: center; font-size: 10.5px; font-weight: 700; color: var(--faint);
+  padding-bottom: 5px;
+}
+.dtp-day {
+  height: 28px; border: 0; background: none; cursor: pointer;
+  color: var(--text); font-family: inherit; font-size: 12px;
+  border-radius: 0; position: relative;
+  transition: background .1s var(--ease), color .1s var(--ease);
+}
+.dtp-day:hover { background: var(--surface-3); }
+/* Days of the neighbouring month are shown rather than blanked — the grid
+   keeps its shape and a range crossing a month boundary stays continuous —
+   but they recede, and clicking one is still a valid pick. */
+.dtp-day.out { color: var(--faint); }
+.dtp-day.today { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+/* The whole span between the two ends is shaded, which is the point of a
+   range calendar: the selection is one continuous band, not two dates the
+   reader has to hold in their head. */
+.dtp-day.in-range { background: var(--lime-dim); color: var(--text); }
+.dtp-day.edge {
+  background: var(--lime); color: var(--lime-ink); font-weight: 800;
+}
+.dtp-day.edge-from { border-radius: 6px 0 0 6px; }
+.dtp-day.edge-to { border-radius: 0 6px 6px 0; }
+.dtp-day.edge-from.edge-to { border-radius: 6px; }
+
+.dtp-times {
+  display: flex; flex-wrap: wrap; gap: 10px 22px;
+  padding: 10px 14px; border-top: 1px solid var(--border); margin-top: 8px;
+}
+.dtp-time { display: flex; align-items: center; gap: 5px; }
+.dtp-time-label {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  width: 34px; flex: 0 0 34px;
+}
+.dtp-colon { color: var(--faint); font-weight: 700; }
+.dtp-time select {
   background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong);
-  border-radius: 6px; padding: 6px 9px; font-family: inherit; font-size: 12.5px;
-  color-scheme: dark; transition: border-color .15s; cursor: pointer;
+  border-radius: 6px; padding: 5px 6px; font-family: inherit; font-size: 12.5px;
+  color-scheme: dark; cursor: pointer; transition: border-color .15s;
 }
-.dt-pop input[type="date"]:focus, .dt-pop select:focus {
-  outline: none; border-color: var(--lime);
+.dtp-time select:focus { outline: none; border-color: var(--lime); }
+.dtp-foot {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-top: 1px solid var(--border);
+  background: rgba(0,0,0,.16);
 }
-.dt-pop .dt-actions { display: flex; gap: 8px; margin-top: 11px; justify-content: flex-end; }
+.dtp-summary { flex: 1; font-size: 12px; min-width: 0; }
+
+/* Narrow windows (and the Queue/Reports forms inside them) get one month and
+   the presets across the top — 620px of popover does not fit beside a filter
+   bar that has already wrapped. */
+@media (max-width: 760px) {
+  .dtp { flex-direction: column; }
+  .dtp-presets {
+    flex: 0 0 auto; flex-direction: row; flex-wrap: wrap;
+    border-right: 0; border-bottom: 1px solid var(--border);
+  }
+  .dtp-cal[data-side="1"] { display: none; }
+  .dtp-next-solo { display: block; }
+}
 
 /* ---------------- Cards / split layout ---------------- */
 .card {
@@ -414,10 +526,17 @@ button { font-family: inherit; }
    so a date that steps backwards there reads as a new group and not a bug. */
 .tbl tbody tr.band-sep { cursor: default; background: rgba(255,255,255,.02); }
 .tbl tbody tr.band-sep:hover { background: rgba(255,255,255,.02); }
+/* Gold, like the marks and readings it is announcing: this line says the
+   rows under it matched a LOOSER spelling than the one typed, which is the
+   same subject as every other gold thing on the page. Muted grey read as
+   furniture and got skipped, so a date stepping backwards at the seam still
+   looked like a bug. */
 .tbl tbody tr.band-sep td {
-  padding: 7px 14px; color: var(--muted); font-size: 11px;
+  padding: 8px 14px; color: var(--gold); font-size: 11px;
   font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
   white-space: normal;
+  background: var(--gold-dim);
+  box-shadow: inset 3px 0 0 var(--gold);
 }
 
 .cell-time { color: var(--text); font-weight: 700; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -442,8 +561,8 @@ button { font-family: inherit; }
 }
 .alert-text mark, .preview-transcript mark, .tr-row-text mark,
 .alert-corrected mark {
-  background: var(--lime-dim); color: var(--lime);
-  border: 1px solid rgba(228,255,138,.4); border-radius: 4px;
+  background: var(--gold-dim); color: var(--gold);
+  border: 1px solid var(--gold-line); border-radius: 4px;
   padding: 0 4px; font-weight: 600;
 }
 /* the ByT5-corrected copy of the transcript, shown when a match came from it */
@@ -456,7 +575,7 @@ button { font-family: inherit; }
   text-transform: uppercase; color: #7fb4ff; margin-right: 6px;
 }
 /* "Matched: modi, congress" — the roman reading of the words that actually
-   matched. Wears the same accent as the <mark> in the sentence above it, so
+   matched. Wears the same gold as the <mark> in the sentence above it, so
    the two read as the same fact stated twice: where, then what. */
 .matched-row {
   display: flex; flex-wrap: wrap; align-items: baseline;
@@ -468,8 +587,8 @@ button { font-family: inherit; }
 }
 .matched-list { display: inline-flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 .matched-word {
-  color: var(--lime); background: var(--lime-dim);
-  border: 1px solid rgba(34, 211, 238, .32); border-radius: 999px;
+  color: var(--gold); background: var(--gold-dim);
+  border: 1px solid var(--gold-line); border-radius: 999px;
   padding: 1px 9px; font-size: 11.5px; font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -491,12 +610,15 @@ button { font-family: inherit; }
    nothing here may reserve space or the row would jump. */
 .kw-row .kw-tag .kw-roman {
   margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--border);
-  color: var(--lime); font-weight: 500; opacity: .85;
+  color: var(--gold); font-weight: 500; opacity: .9;
 }
-/* Same gloss in a table cell (Reports: under each wrong/right word) and
-   inline in a group header. :empty keeps an unanswered slot from adding a
-   blank line under every word. */
-.roman-hint { margin-top: 2px; font-size: 10.5px; color: var(--lime); opacity: .8; }
+/* Same gloss in a table cell (Reports and the Word Bank: under each
+   wrong/right word) and inline in a group header. :empty keeps an unanswered
+   slot from adding a blank line under every word. */
+.roman-hint {
+  margin-top: 2px; font-size: 10.5px; color: var(--gold);
+  opacity: .9; font-weight: 600;
+}
 .roman-hint:empty { display: none; }
 .roman-hint.inline { margin: 0 4px 0 2px; font-size: 11px; }
 
@@ -695,7 +817,14 @@ button { font-family: inherit; }
 }
 .input:focus { outline: none; border-color: var(--lime); }
 
-.switch { position: relative; display: inline-block; width: 36px; height: 20px; flex: 0 0 36px; }
+/* flex-basis is the MAIN axis, and .form-field is a COLUMN — so `flex: 0 0
+   36px` was setting the height, and the Whole-word toggle in the add form
+   rendered 36x36: a rounded square, not a switch. `auto` keeps the explicit
+   36x20 in a row, a column and a table cell alike. */
+.switch {
+  position: relative; display: inline-block; width: 36px; height: 20px;
+  flex: 0 0 auto; align-self: flex-start;
+}
 .switch input { opacity: 0; width: 0; height: 0; }
 .switch .track {
   position: absolute; inset: 0; border-radius: 10px; background: var(--surface-3);
@@ -705,8 +834,12 @@ button { font-family: inherit; }
   content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%;
   background: var(--muted); top: 2px; left: 2px; transition: transform .15s var(--ease), background .15s var(--ease);
 }
-.switch input:checked + .track { background: var(--lime-dim); border-color: var(--lime); }
-.switch input:checked + .track::before { transform: translateX(16px); background: var(--lime); }
+/* ON is gold, everywhere a switch appears — channel transcription, keyword
+   enabled, whole-word matching. One colour for "this is switched on", read
+   the same way down a column of 168 channels without reading the labels. */
+.switch input:checked + .track { background: var(--gold-dim); border-color: var(--gold); }
+.switch input:checked + .track::before { transform: translateX(16px); background: var(--gold); }
+.switch input:focus-visible + .track { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .variant-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .variant-chip {
@@ -729,11 +862,56 @@ button { font-family: inherit; }
   color: var(--muted); border: 1px solid var(--border-strong); border-radius: 4px;
   padding: 1px 5px; margin-left: 7px; vertical-align: 1px; white-space: nowrap;
 }
+/* Whole-word matching wears the same switch as every other on/off in the
+   product. It was a bare browser checkbox — a grey square that neither
+   matched the switch six pixels above it in the add form nor read as "on"
+   at a glance. */
 .ww-toggle {
-  display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted);
-  margin: 2px 0 8px; cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted);
+  margin: 2px 0 10px; cursor: pointer; user-select: none;
 }
+.ww-toggle .switch { align-self: center; }
+/* The label goes bright when the rule is actually in force, so a scan of the
+   panel says which keywords are whole-word without reading the switch. */
+.ww-toggle:has(input:checked) { color: var(--text); }
 .lang-label { font-size: 10.5px; color: var(--faint); font-weight: 700; margin: 6px 0 3px; text-transform: uppercase; letter-spacing: .6px; }
+
+/* ---- Keyword panel: header, and the other-languages toggle ----
+   The panel is tall — sub-keywords, a corpus scan and up to nineteen
+   languages of chips — so it carries its own close control. The link that
+   opened it sits in the row above and scrolls out of reach the moment the
+   panel is worth reading. */
+.kwp-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 2px 0 9px;
+}
+.kwp-title { font-size: 12px; color: var(--muted); }
+.kwp-title b { color: var(--text); }
+
+/* A chevron that turns when its section opens — on the "N variants" link and
+   on the other-languages button, so both say which way they will go. */
+.kw-expand { display: inline-flex; align-items: center; gap: 5px; }
+.kw-expand .chev, .lang-toggle .chev {
+  font-size: 9px; color: var(--faint); transition: transform .15s var(--ease);
+}
+.kw-expand.open .chev, .lang-toggle.open .chev { transform: rotate(180deg); }
+
+/* Opening a keyword shows ONE language. The rest are here, behind a control
+   of their own: nineteen sections of chips is not a panel anyone reads, and
+   it buried everything under it. */
+.lang-toggle {
+  display: inline-flex; align-items: center; gap: 7px; margin: 9px 0 2px;
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+  border-radius: 999px; padding: 4px 12px; cursor: pointer;
+  font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  transition: color .15s var(--ease), border-color .15s var(--ease);
+}
+.lang-toggle:hover { color: var(--text); border-color: var(--lime); }
+.lang-toggle .faint { font-weight: 400; }
+.other-langs {
+  border-left: 2px solid var(--border-strong);
+  padding-left: 11px; margin: 4px 0 2px;
+}
 .section-label {
   font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase;
   letter-spacing: .7px; margin: 12px 0 5px; padding-top: 9px; border-top: 1px solid var(--border);
@@ -785,6 +963,13 @@ button { font-family: inherit; }
   display: inline-block; background: rgba(255,255,255,.06); color: var(--text);
   border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px; font-size: 11px; font-weight: 600;
 }
+/* How a channel is captured, tagged on its source URL. Two feeds behave
+   differently enough to be worth telling apart at a glance — a multicast
+   stream off the dish, and a YouTube live page — so each gets its own hue,
+   neither of which is a severity or the search gold. */
+.tag.src-udp     { color: #7dd3fc; border-color: rgba(125,211,252,.4); background: rgba(125,211,252,.1); }
+.tag.src-youtube { color: #f87171; border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.1); }
+.tag.src-other   { color: var(--muted); }
 
 /* Toast */
 #toast-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
