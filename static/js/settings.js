@@ -97,7 +97,7 @@ const SEV_LABEL = s => s[0].toUpperCase() + s.slice(1);
 const suggestOpen = new Set();
 
 /* Per-language variant chips + add-spelling input for one keyword (root or
-   related term); data-kid routes chip actions to the right keyword. */
+   sub-keyword); data-kid routes chip actions to the right keyword. */
 function variantSection(k) {
   // Only languages that actually produced a spelling. With 22 installed,
   // rendering every one would bury the 16 real sections under empty ones —
@@ -120,7 +120,7 @@ function variantSection(k) {
 function keywordRow(k) {
   const created = (k.created_at || "").slice(0, 16);
   const children = k.children || [];
-  const countLabel = `${k.variant_count} variants${children.length ? ` · ${children.length} related` : ""}`;
+  const countLabel = `${k.variant_count} variants${children.length ? ` · ${children.length} sub` : ""}`;
   return `
     <tr data-id="${k.id}">
       <td><strong>${esc(k.keyword)}</strong>${k.whole_word ? `<span class="ww-tag" title="Matches only as a whole word">whole word</span>` : ""}</td>
@@ -146,19 +146,19 @@ function keywordRow(k) {
           Whole word only (suffix forms like मोदीजी stop matching)
         </label>
         ${variantSection(k)}
-        <div class="related-terms">
-          <div class="section-label" title="Alternate romanizations (rupaye for rupai) — each gets its own transliterations; alerts count under this keyword">Related terms</div>
+        <div class="sub-keywords">
+          <div class="section-label" title="Alternate romanizations (rupaye for rupai) — each gets its own transliterations; alerts count under this keyword">Sub-keywords</div>
           ${children.map(c => `
-            <div class="related-term" data-kid="${c.id}">
-              <div class="related-head">
+            <div class="sub-keyword" data-kid="${c.id}">
+              <div class="subkw-head">
                 <strong>${esc(c.keyword)}</strong>
                 <span class="muted">${c.variant_count} variants</span>
-                <button class="btn danger-ghost rel-del" style="padding:2px 8px;">Remove</button>
+                <button class="btn danger-ghost subkw-del" style="padding:2px 8px;">Remove</button>
               </div>
               ${variantSection(c)}
             </div>`).join("")}
-          <input class="input chip-add-input rel-add-input" placeholder="+ add related term (e.g. rupaye for rupai)"
-                 title="A different romanization of the same word — transliterated into all four languages; its alerts show under this keyword">
+          <input class="input chip-add-input subkw-add-input" placeholder="+ add sub-keyword (e.g. rupaye for rupai)"
+                 title="A different romanization of the same word — transliterated into every language the archive holds; its alerts show under this keyword">
         </div>
         <div class="kw-suggest" data-kid="${k.id}">
           <button class="btn kw-suggest-btn" title="Fuzzy-search all transcripts for spellings close to this group's variants">Find corpus spellings</button>
@@ -240,13 +240,13 @@ function bindKeywordRows(body) {
           severity: tr.querySelector(".kw-sev").value,
           enabled: tr.querySelector(".kw-enabled").checked,
         });
-        toast("Keyword updated (related terms follow)", "ok");
+        toast("Keyword updated (sub-keywords follow)", "ok");
       } catch (e) { toast(`Update failed: ${e.message}`, "error"); }
     };
     tr.querySelector(".kw-sev").addEventListener("change", save);
     tr.querySelector(".kw-enabled").addEventListener("change", save);
     tr.querySelector(".kw-del").addEventListener("click", async () => {
-      if (!confirm("Delete this keyword, its related terms and all of their alerts?")) return;
+      if (!confirm("Delete this keyword, its sub-keywords and all of their alerts?")) return;
       try {
         await apiDelete(`/api/dash/keywords/${id}`);
         toast("Keyword deleted", "ok");
@@ -288,17 +288,17 @@ function bindKeywordRows(body) {
       } catch (err) { toast(`Add failed: ${err.message}`, "error"); }
     }));
 
-    /* Related terms */
-    vrow.querySelectorAll(".rel-del").forEach(b => b.addEventListener("click", async () => {
-      const child = b.closest(".related-term");
-      if (!confirm("Remove this related term and its alerts?")) return;
+    /* Sub-keywords */
+    vrow.querySelectorAll(".subkw-del").forEach(b => b.addEventListener("click", async () => {
+      const child = b.closest(".sub-keyword");
+      if (!confirm("Remove this sub-keyword and its alerts?")) return;
       try {
         await apiDelete(`/api/dash/keywords/${child.dataset.kid}`);
-        toast("Related term removed", "ok");
+        toast("Sub-keyword removed", "ok");
         loadKeywords();
       } catch (e) { toast(`Remove failed: ${e.message}`, "error"); }
     }));
-    const relAdd = vrow.querySelector(".rel-add-input");
+    const relAdd = vrow.querySelector(".subkw-add-input");
     relAdd.addEventListener("keydown", async e => {
       if (e.key !== "Enter") return;
       const keyword = relAdd.value.trim();
@@ -306,7 +306,7 @@ function bindKeywordRows(body) {
       relAdd.disabled = true;
       try {
         const res = await apiPost("/api/dash/keywords", { keyword, parent_id: parseInt(id, 10) });
-        toast(`Added related term “${keyword}” — ${res.variant_count} variants (${res.translit_source})`, "ok");
+        toast(`Added sub-keyword “${keyword}” — ${res.variant_count} variants (${res.translit_source})`, "ok");
         loadKeywords(id);
       } catch (err) { toast(`Add failed: ${err.message}`, "error"); }
       finally { relAdd.disabled = false; }

@@ -168,8 +168,14 @@ function makeFilterBar(container, cfg) {
     const el = document.createElement("div");
     group("Keywords", el);
     dds.keywords = makeDropdown(el, { allLabel: "All Keywords", items: [], onChange: fire });
+    // A root id stands for its whole group on both pages that use this, so the
+    // count says how many sub-keywords ride along with the pick.
     apiGet("/api/dash/keywords").then(kws =>
-      dds.keywords.setItems(kws.map(k => ({ value: k.id, label: k.keyword })))
+      dds.keywords.setItems(kws.map(k => ({
+        value: k.id,
+        label: k.children && k.children.length
+          ? `${k.keyword} (+${k.children.length})` : k.keyword,
+      })))
     ).catch(() => {});
   }
   if (cfg.channels) {
@@ -221,8 +227,11 @@ function makeFilterBar(container, cfg) {
     const box = el.querySelector(".term-chips");
     el.querySelector(".filter-control").addEventListener("click", () => inp.focus());
     const renderChips = () => {
+      // title carries the full text: a chip may now be a boolean expression
+      // long enough to be ellipsized.
       box.innerHTML = state.terms.map((t, i) =>
-        `<span class="term-chip">${esc(t)}<span class="chip-x" data-i="${i}">&#10005;</span></span>`).join("");
+        `<span class="term-chip" title="${esc(t)}"><span class="chip-text">${esc(t)}</span
+         ><span class="chip-x" data-i="${i}">&#10005;</span></span>`).join("");
       box.querySelectorAll(".chip-x").forEach(x =>
         x.addEventListener("click", e => {
           e.stopPropagation();

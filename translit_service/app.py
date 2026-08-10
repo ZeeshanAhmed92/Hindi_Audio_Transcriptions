@@ -450,6 +450,33 @@ def romanize():
     return jsonify({"roman": out, "lang": code, "min_score": min_score})
 
 
+@app.route("/letters")
+def letters():
+    """{letter: [name in this script, ...]} — the table used to spell and to
+    read initialisms.
+
+    Published because SPELLING an acronym is a cross-product and READING one
+    is not. A four-letter acronym has more plausible spellings than any
+    variant list can carry, and the corpus writes exactly one of them —
+    Odia NHAI is on air as ଏନ୍ଏଚ୍ଏଆଇ, a combination no capped generator
+    reaches. Given this table the caller can walk its own vocabulary and find
+    that word by reading it back, which is exact and costs no model call.
+    """
+    lang = (request.args.get("lang") or "").strip().lower()
+    code = next((c for c, l in LANGS.items() if l == lang), None)
+    if not code:
+        return jsonify({"error": f"unknown language `{lang}`"}), 400
+    if has_letter_names(lang):
+        return jsonify({"letters": LETTER_NAMES[lang], "lang": lang,
+                        "source": "table"})
+    try:
+        engine = get_engine()
+    except RuntimeError as e:
+        return jsonify({"error": f"engine unavailable: {e}"}), 503
+    return jsonify({"letters": _derived_letter_names(engine, lang, code),
+                    "lang": lang, "source": "derived"})
+
+
 @app.route("/transliterate")
 def transliterate():
     # Case is significant: ALL-CAPS tokens are initialisms (PM -> पीएम/पी एम);

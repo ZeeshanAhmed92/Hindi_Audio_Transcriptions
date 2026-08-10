@@ -82,8 +82,9 @@ def replace_word(text, wrong, correct):
 # prose — the LLM review — has to strip the markers back out first.
 MARKER_FMT = "{correct} ({wrong})"
 
-# Cannot occur in ASR text, so it is safe as a masking sentinel.
+# Cannot occur in ASR text, so they are safe as masking sentinels.
 _MASK = "\x00"
+_MASK2 = "\x01"
 
 
 def marker(wrong, correct):
@@ -98,13 +99,21 @@ def replace_word_keeping(text, wrong, correct):
     (जीशान (जीशान (जिशान))). It has to be masked rather than skipped —
     `wrong` sits between '(' and ')', neither of which is a word character,
     so it is a perfectly good whole-word match otherwise.
+
+    `(wrong)` is masked on its own as well, whatever precedes it: a marker
+    written when the pair's correct_word was spelled differently (the PATCH
+    endpoint and a re-approved finding both rewrite correct_word in place)
+    would otherwise be re-bracketed — महिंद्रा (महिन्द्रा (महेंद्र)).
+    Parentheses only ever enter segment text through markers, the same
+    premise corrections.annotate rests on.
     """
     if not text or not wrong or wrong == correct:
         return text, 0
     mark = marker(wrong, correct)
     masked = text.replace(mark, _MASK)
+    masked = masked.replace(f"({wrong})", _MASK2)
     out, n = replace_word(masked, wrong, mark)
-    return out.replace(_MASK, mark), n
+    return out.replace(_MASK2, f"({wrong})").replace(_MASK, mark), n
 
 
 def strip_markers(text, pairs):

@@ -47,7 +47,7 @@ function render() {
   $("bank-count").textContent = total
     ? `${rows.length === total ? total : `${rows.length} of ${total}`} pair${total === 1 ? "" : "s"}`
     : "";
-  $("strip-count").textContent = `${rows.length} PAIRS`;
+  $("strip-count").textContent = `${rows.length} pairs`;
   $("bank-body").innerHTML = rows.length ? rows.map(bankRow).join("")
     : total
       ? `<tr><td colspan="7" class="tbl-empty">No pair matches this filter.</td></tr>`

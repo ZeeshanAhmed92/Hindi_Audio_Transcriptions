@@ -275,7 +275,7 @@ async function loadFindings() {
   }
   state.total = d.total;
   $("findings-count").textContent = `${d.total} finding${d.total === 1 ? "" : "s"}`;
-  $("strip-count").textContent = `${d.total} FINDINGS`;
+  $("strip-count").textContent = `${d.total} findings`;
 
   if (!d.rows.length) {
     body.innerHTML = `<tr><td colspan="7" class="tbl-empty">

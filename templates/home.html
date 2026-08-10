@@ -1,0 +1,128 @@
+{% extends "layout.html" %}
+{% block title %}Overview · Monitoring{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="page-title">
+    <h1>Overview</h1>
+    <span class="count">Broadcast monitoring across every channel we listen to</span>
+  </div>
+  <div class="page-actions">
+    <span class="ov-stamp" id="ov-stamp">Loading…</span>
+    <button class="btn ghost icon-only" id="ov-refresh" title="Refresh now">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    </button>
+    <a class="btn primary" href="/search">Search the archive</a>
+  </div>
+</div>
+
+<!-- Anything standing between the pipeline and the air: a dead recorder, a
+     throttled GPU, an unconfigured review model. Empty on a healthy day. -->
+<div class="ov-notices" id="ov-notices"></div>
+
+<!-- ============ The headline numbers ============ -->
+<section class="ov-kpis" id="ov-kpis"></section>
+
+<!-- ============ 14-day trend ============ -->
+<section class="card ov-section">
+  <div class="card-strip">
+    <span class="strip-title">Last 14 days</span>
+    <div class="strip-tools">
+      <div class="view-toggle" id="trend-view">
+        <button data-view="chart" class="active">Chart</button>
+        <button data-view="table">Table</button>
+      </div>
+    </div>
+  </div>
+  <div class="ov-charts" id="ov-charts">
+    <figure class="chart-fig">
+      <div class="chart-head">
+        <figcaption class="chart-title">Broadcast hours transcribed</figcaption>
+        <span class="chart-total" id="hours-total"></span>
+      </div>
+      <div class="chart-caption">Finished audio, by air date</div>
+      <div class="chart-wrap" id="chart-hours"></div>
+    </figure>
+    <figure class="chart-fig">
+      <div class="chart-head">
+        <figcaption class="chart-title">Alerts raised</figcaption>
+        <span class="chart-total" id="alerts-total"></span>
+      </div>
+      <div class="chart-caption">Segments matching a watched keyword</div>
+      <div class="chart-wrap" id="chart-alerts"></div>
+    </figure>
+  </div>
+  <!-- The table twin. Every value in the charts above is reachable here, so
+       nothing is gated behind a hover. -->
+  <div class="hidden" id="trend-table"></div>
+</section>
+
+<!-- ============ Channels ============ -->
+<section class="card ov-section">
+  <div class="card-strip">
+    <span class="strip-title" id="chan-strip">Channels being transcribed</span>
+    <div class="strip-tools">
+      <span class="muted" id="chan-note"></span>
+      <a href="/settings" class="link-cta">Manage →</a>
+    </div>
+  </div>
+  <div class="chan-scroll">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width:28%">Channel</th>
+          <th style="width:10%">Status</th>
+          <th style="width:11%">Last 24 h</th>
+          <th style="width:11%">Total hours</th>
+          <th style="width:10%">Language</th>
+          <th style="width:12%">Alerts · 7 d</th>
+          <th style="width:18%">Latest transcript</th>
+        </tr>
+      </thead>
+      <tbody id="chan-body">
+        <tr><td colspan="7" class="tbl-empty">Loading…</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- The list scrolls, so say how long it is: a row clipped by the scroller
+       otherwise looks like the table simply ends there. -->
+  <div class="card-foot">
+    <span id="chan-foot"></span>
+    <a href="/transcripts" class="link-cta">Browse transcripts →</a>
+  </div>
+</section>
+
+<!-- ============ The two job queues ============ -->
+<div class="ov-cols">
+  <section class="card">
+    <div class="card-strip">
+      <span class="strip-title">Transcription queue</span>
+      <div class="strip-tools"><span class="muted" id="queue-note"></span></div>
+    </div>
+    <div class="job-list" id="queue-body">
+      <div class="tbl-empty">Loading…</div>
+    </div>
+    <div class="card-foot">
+      <span id="queue-foot"></span>
+      <a href="/queue" class="link-cta">Queue a transcription →</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-strip">
+      <span class="strip-title">Name review jobs</span>
+      <div class="strip-tools"><span class="muted" id="review-note"></span></div>
+    </div>
+    <div class="job-list" id="review-body">
+      <div class="tbl-empty">Loading…</div>
+    </div>
+    <div class="card-foot">
+      <span id="review-foot"></span>
+      <a href="/reports" class="link-cta">Review findings →</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}

@@ -31,6 +31,7 @@ Scale: ~22k distinct Hindi tokens, so a rapidfuzz pass over the whole vocab
 runs in tens of ms; the phon index rides suggest's vocab cache and its
 (COUNT, MAX(id)) staleness stamp.
 """
+import bisect
 import itertools
 import os
 import threading
@@ -66,13 +67,17 @@ _index_stamp = None
 
 
 def _phon_data(language):
-    """(phon_map, words, phon_words) for one language.
+    """(phon_map, words, phon_words, sorted_words) for one language.
 
     phon_map is {phon(word): [word, ...]} best-attested first; words and
-    phon_words are positionally-aligned lists for rapidfuzz. Both are built
-    once per vocab generation — phon() over ~79k tokens costs ~1s, which is
-    fine as a cache fill and far too slow per candidate lookup (the
-    compound-split path alone probes it once per split position).
+    phon_words are positionally-aligned lists for rapidfuzz. sorted_words is
+    the same vocabulary in lexicographic order, which turns the prefix scan
+    inflected_forms needs into a bisect.
+
+    All built once per vocab generation — phon() over the vocabulary costs
+    around a second, which is fine as a cache fill and far too slow per
+    candidate lookup (the compound-split path alone probes it once per split
+    position).
     """
     global _index, _index_stamp
     stamp = suggest.vocab_stamp()
@@ -87,14 +92,14 @@ def _phon_data(language):
             phon_map = {}
             for word, pw in zip(words, phon_words):
                 phon_map.setdefault(pw, []).append(word)
-            data = (phon_map, words, phon_words)
+            data = (phon_map, words, phon_words, sorted(vocab))
             _index[language] = data
         return data
 
 
 def _token_phonetic(token, language):
     """Corpus spellings phon-equal to one token (excluding the token itself)."""
-    phon_map, _, _ = _phon_data(language)
+    phon_map, _, _, _ = _phon_data(language)
     return [w for w in phon_map.get(matcher.phon(token), []) if w != token]
 
 
@@ -107,7 +112,7 @@ def _token_fuzzy(token, language, min_score):
     vocab = suggest.vocab_for(language)
     if not vocab:
         return []
-    _, words, phon_words = _phon_data(language)
+    _, words, phon_words, _ = _phon_data(language)
     anchor = matcher.phon(token)
     scored = {}
 
@@ -270,12 +275,23 @@ def inflected_forms(term, language):
     if not language or not term:
         return []
     vocab = suggest.vocab_for(language)
+    if not vocab:
+        return []
+    # Bisect, not a scan. This is called once per candidate spelling and a
+    # search resolves 150-400 of them, so a full pass over the vocabulary here
+    # is a full pass per spelling: measured at 163k Hindi words that was ~0.03 s
+    # each and ~0.9 s per search, and it grows with the vocabulary forever. The
+    # sorted list rides the same per-generation cache as the phon index.
+    _pm, _w, _pw, sorted_words = _phon_data(language)
     out = []
-    for word in vocab:
-        if len(word) <= len(term) or not word.startswith(term):
-            continue
+    i = bisect.bisect_right(sorted_words, term)
+    while i < len(sorted_words):
+        word = sorted_words[i]
+        if not word.startswith(term):
+            break
+        i += 1
         ext = word[len(term):]
-        if all(unicodedata.category(ch)[0] == "M" for ch in ext):
+        if ext and all(unicodedata.category(ch)[0] == "M" for ch in ext):
             out.append(word)
     # Best-attested first, so a cap upstream keeps the useful ones.
     return sorted(out, key=lambda w: (-vocab[w], w))

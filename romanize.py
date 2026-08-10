@@ -16,6 +16,7 @@ indic_transliteration, which is a MECHANICAL letter-for-letter reading, not a
 spelling — कांग्रेस comes back "kangres". It keeps the page useful, and
 callers can tell the two apart by the returned source.
 """
+import concurrent.futures as cf
 import os
 import re
 import threading
@@ -25,6 +26,7 @@ import requests
 from indic_transliteration import sanscript
 
 import languages
+import translit_cache
 import transliterate
 
 SERVICE_URL = os.environ.get("TRANSLIT_SERVICE_URL", "http://127.0.0.1:5004").rstrip("/")
@@ -49,8 +51,25 @@ MIN_SCORE = float(os.environ.get("ROMANIZE_MIN_SCORE", "90"))
 # first-call model load (~20 s).
 TIMEOUT = float(os.environ.get("ROMANIZE_TIMEOUT", "120"))
 
-_cache = {}          # (word, code) -> [roman, ...]
+# Language groups read at once. The service is one process holding one model,
+# so this overlaps the request latency rather than the model's own work — which
+# is still most of the win, and going wider only queues inside fairseq.
+MAX_PARALLEL = int(os.environ.get("ROMANIZE_PARALLEL", "4"))
+
+_cache = {}          # (word, code, topk, min_score) -> [roman, ...]
 _cache_lock = threading.Lock()
+
+
+def _params(topk):
+    """Everything besides the word that changes its reading.
+
+    Both halves matter and both must be in the key: the service's own cache is
+    keyed (tok, code, topk, min_score), so a cache of ours that ignored either
+    would answer a different question than the one asked. `:g` normalises 90
+    and 90.0 to one string so a float default cannot split the cache in two.
+    """
+    return (f"v{translit_cache.SCHEMA_VERSION}:topk={int(topk)}"
+            f":min={float(MIN_SCORE):g}")
 
 # Scripts whose written form carries an inherent 'a' that the modern language
 # does NOT pronounce at the end of a word: सरकार is sarkar, never "sarkara".
@@ -140,6 +159,7 @@ def roman_map(words, language=None, topk=None):
     already cached, already roman, or in a script nothing can read.
     """
     topk = topk or TOPK
+    params = _params(topk)
     out, pending, codes = {}, [], {}
     for w in dict.fromkeys(words or []):
         w = (w or "").strip()
@@ -154,7 +174,7 @@ def roman_map(words, language=None, topk=None):
             continue
         codes[w] = code
         with _cache_lock:
-            hit = _cache.get((w, code))
+            hit = _cache.get((w, code, topk, MIN_SCORE))
         if hit is None:
             pending.append(w)
         else:
@@ -168,15 +188,51 @@ def roman_map(words, language=None, topk=None):
     by_code = {}
     for w in pending:
         by_code.setdefault(codes[w], []).append(w)
+
+    # The durable layer first, one statement per group. Keyed on corpus words
+    # rather than on queries, so a reading fetched for "sarkar" is already
+    # there for "sarkaar", "sarkari", and every later search reaching the same
+    # spelling.
+    todo = {}
     for code, group in by_code.items():
-        got = _service_romanize(group, code, topk)
+        stored = translit_cache.get_many("roman", group, code, params)
+        if stored:
+            with _cache_lock:
+                for w, forms in stored.items():
+                    _cache[(w, code, topk, MIN_SCORE)] = forms
+            out.update(stored)
+        rest = [w for w in group if w not in stored]
+        if rest:
+            todo[code] = rest
+    if not todo:
+        return out, source
+
+    def _fetch(item):
+        code, group = item
+        return code, group, _service_romanize(group, code, topk)
+
+    # Concurrently, because these are independent HTTP calls to one service and
+    # the caller is a person watching a table. A term whose spellings span five
+    # scripts used to pay five round trips end to end; now it pays the slowest
+    # one. Bounded so a mixed page cannot open nineteen sockets at once.
+    if len(todo) > 1:
+        with cf.ThreadPoolExecutor(max_workers=min(len(todo), MAX_PARALLEL)) as ex:
+            results = list(ex.map(_fetch, todo.items()))
+    else:
+        results = [_fetch(next(iter(todo.items())))]
+
+    for code, group, got in results:
         if got is None:
             source = "rule-based"
             got = {w: _rule_based(w, language) for w in group}
         else:
             with _cache_lock:
                 for w, forms in got.items():
-                    _cache[(w, code)] = forms
+                    _cache[(w, code, topk, MIN_SCORE)] = forms
+            # An empty list IS an answer: the service replied and no reading
+            # cleared MIN_SCORE. Storing it is the whole point — otherwise
+            # every word the model cannot read is re-queried forever.
+            translit_cache.put_many("roman", got, code, params)
         out.update(got)
     return out, source
 

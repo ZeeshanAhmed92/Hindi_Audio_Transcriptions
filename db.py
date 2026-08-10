@@ -254,6 +254,39 @@ CREATE INDEX IF NOT EXISTS idx_findings_air    ON name_findings(air_time);
 CREATE INDEX IF NOT EXISTS idx_findings_pair   ON name_findings(wrong_word, correct_word);
 CREATE INDEX IF NOT EXISTS idx_findings_job    ON name_findings(job_id);
 
+-- Answers from the IndicXlit service, kept across restarts.
+--
+-- Both directions cost a beam search on a model this process does not host:
+-- ~1.6 s to spell an English term in nine scripts, ~0.2 s per word to read a
+-- native word back. They were cached in per-process dicts, so every dashboard
+-- restart re-paid them in full, and the service itself caches only the reverse
+-- direction. A search is the only thing in the app a human waits on, so the
+-- answers live here instead.
+--
+--   ckey    the EXACT string sent to the service. Case-sensitive on purpose:
+--           an ALL-CAPS token is read as an initialism (NDF -> एनडीएफ) and a
+--           lowercase one as a word, and both are correct answers to different
+--           questions. Folding the key would merge them into one wrong one.
+--   lang    '' for 'xlit' (one answer covers every language); the IndicXlit
+--           source code for 'roman'.
+--   params  everything outside the key that changes the answer — topk, the
+--           verification floor, and a schema version. A row is never wrong,
+--           only unreachable, when a setting moves.
+--   payload the RAW service response as JSON. Deliberately not the
+--           post-processed variant list: pruning/stemming/conjunct-drop are
+--           CODE, and caching their output would serve stale spellings after
+--           every edit to those rules.
+CREATE TABLE IF NOT EXISTS translit_cache (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind       TEXT NOT NULL,
+  ckey       TEXT NOT NULL,
+  lang       TEXT NOT NULL DEFAULT '',
+  params     TEXT NOT NULL,
+  payload    TEXT NOT NULL,
+  created_at TEXT,
+  UNIQUE(kind, ckey, lang, params)
+);
+
 -- Approved wrong->right pairs, replayed against every new transcript for free
 -- so the paid model is never asked the same question twice.
 CREATE TABLE IF NOT EXISTS word_bank (
@@ -355,7 +388,7 @@ def init_dashboard_db():
              "ALTER TABLE keywords ADD COLUMN whole_word INTEGER NOT NULL DEFAULT 0"),
             ("keyword_variants", "custom",
              "ALTER TABLE keyword_variants ADD COLUMN custom INTEGER NOT NULL DEFAULT 0"),
-            # NULL parent = root keyword; children are "related terms" that
+            # NULL parent = root keyword; children are "sub-keywords" that
             # inherit severity/enabled/whole_word and roll up in the UI.
             ("keywords", "parent_id",
              "ALTER TABLE keywords ADD COLUMN parent_id INTEGER "
@@ -391,6 +424,14 @@ def init_dashboard_db():
         # the column would not exist yet and the whole script would fail.
         con.execute("CREATE INDEX IF NOT EXISTS idx_slots_dispatch "
                     "ON slots(status, priority DESC, air_time)")
+        # Sub-keyword lookups walk parent_id (every keyword-group filter on
+        # Alerts and Search), and deleting a keyword or one of its spellings
+        # deletes its alerts by keyword_id — which the UNIQUE(segment_id,
+        # keyword_id) autoindex cannot serve, keyword_id not being its prefix.
+        con.execute("CREATE INDEX IF NOT EXISTS idx_keywords_parent "
+                    "ON keywords(parent_id)")
+        con.execute("CREATE INDEX IF NOT EXISTS idx_alerts_keyword "
+                    "ON alerts(keyword_id)")
         con.commit()
     finally:
         con.close()

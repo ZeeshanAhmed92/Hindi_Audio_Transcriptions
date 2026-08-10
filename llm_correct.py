@@ -52,6 +52,7 @@ import requests
 from rapidfuzz import fuzz
 
 import correct
+import db
 import languages
 import matcher
 import suggest
@@ -257,12 +258,14 @@ Rules:
 - Do NOT translate.
 - Do NOT fix grammar.
 - Do NOT fix punctuation.
-- Do NOT change spacing.
 - Do NOT add words.
 - Do NOT remove words.
 - Do NOT "improve" the spelling of ordinary English or technical words.
 - Change ONLY a misspelled PROPER NOUN.
-- Every replacement MUST contain exactly the same number of words as the original.
+- Keep the same number of words, with ONE exception: where the transcript has
+  split a single name into pieces, or run two names together, respace THAT
+  NAME and nothing else — "ज्योतिर आदित्य" -> "ज्योतिरादित्य". Report the whole
+  name on both sides of the correction, not the fragments.
 - Preserve the original script.
 - Never transliterate between scripts.
 - A corrected name stays written in {where}, exactly as news anchors pronounce it — never converted to another script.
@@ -671,6 +674,62 @@ def _edit_key(word):
                    if not unicodedata.category(ch).startswith("P")).lower()
 
 
+def _type_key(word):
+    """_edit_key without the spaces, for lining up an edit whose two sides do
+    not agree on where the word breaks are.
+
+    The whole point of admitting a split or merged name is that the model and
+    the diff see a different number of words in it: the model quotes
+    "ज्योतिर आदित्य" and the diff hands back the single token it became. Both
+    sides key to the same string once the space is gone, which is what keeps
+    the pair's type label — and without a label a pair is dropped as an edit
+    the model never owned up to.
+    """
+    return _edit_key(word).replace(" ", "")
+
+
+# Words either side of a single pair may span. A split name is two words for
+# one, a merged one is one for two; beyond that the "pair" is a rewritten
+# phrase, which is not a spelling fix whatever the model calls it.
+MAX_WORDS_PER_SIDE = int(os.environ.get("LLM_MAX_WORDS_PER_SIDE", "3"))
+
+
+def _opcode_pairs(original, corrected):
+    """Word-level (wrong, right) records, or None if the edit is not a
+    substitution.
+
+    correct.diff_words pads a replace opcode out word by word, which is right
+    for ByT5's copy of the text and wrong here: a name the ASR split across
+    two tokens diffs as two-words-for-one, and padding it produced a pair with
+    an empty side that _pairs_for then threw the whole segment away for. The
+    "jyotir aditya" -> "jyotiraditya" case — the one class of name error that
+    a same-word-count rule can never express — was structurally unreportable.
+
+    Each replace opcode becomes ONE record spanning both sides, so the pair
+    carries the whole name. Inserts and deletes still reject the segment: a
+    word appearing or vanishing is not a spelling fix, and that guard is what
+    stops a "correction" from rewriting the sentence.
+    """
+    o_words, c_words = original.split(), corrected.split()
+    if o_words == c_words:
+        return []
+    starts = correct._char_starts(o_words, original)
+    out = []
+    sm = difflib.SequenceMatcher(a=o_words, b=c_words, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            continue
+        if tag != "replace":
+            return None
+        if i2 - i1 > MAX_WORDS_PER_SIDE or j2 - j1 > MAX_WORDS_PER_SIDE:
+            return None
+        out.append({"word_index": i1,
+                    "char_start": starts[i1] if i1 < len(starts) else None,
+                    "original_word": " ".join(o_words[i1:i2]),
+                    "corrected_word": " ".join(c_words[j1:j2])})
+    return out
+
+
 def _is_real_word(word, language):
     """Is this a word the corpus uses freely, rather than an ASR garble?
 
@@ -702,11 +761,38 @@ def _is_real_word(word, language):
         seen = suggest.vocab_for(language).get(word, 0)
         if not seen:
             return False
+        seen -= _corrected_segments(word, language)
+        if seen <= 0:
+            return False
         total = suggest.lang_segments().get(language, 0)
         return seen >= max(REAL_WORD_MIN_SEGMENTS,
                            round(total * REAL_WORD_RATE))
     except Exception:
         return False       # vocab unavailable: fall back to trusting the model
+
+
+def _corrected_segments(word, language):
+    """Segments that contain this word only because it was already corrected.
+
+    The guard reads the corpus, and applying a correction WRITES to it: the
+    replaced spelling stays in the text inside brackets — दिपके (दीपके) — and
+    the vocabulary counts it like any other word, because the tokenizer treats
+    brackets as separators. So every fix made the misspelling look more like a
+    real word, and past a hundred segments it became permanently unreportable.
+    दीपके sits inside 169 markers today, which is more than the Hindi
+    threshold on its own.
+
+    Only findings already APPLIED are subtracted — a pending one has not been
+    written to any segment, so nothing of it is in the count.
+    """
+    try:
+        row = db.query(
+            "SELECT COUNT(DISTINCT segment_id) AS n FROM name_findings "
+            "WHERE status='applied' AND language=? AND wrong_word=?",
+            [language, word], one=True)
+        return row["n"] if row else 0
+    except Exception:
+        return 0
 
 
 def _pairs_for(original, corrected, declared, language=None):
@@ -720,7 +806,9 @@ def _pairs_for(original, corrected, declared, language=None):
 
     Each rejection covers a distinct way a "correction" goes wrong:
       - similarity: the sentence was rewritten rather than spot-fixed;
-      - word count: words were added or dropped, so it isn't a substitution;
+      - inserted or deleted words: something other than a substitution — a
+        name may be respaced (two words for one), but nothing may appear or
+        vanish;
       - empty side of a pair: an insertion/deletion smuggled in by difflib;
       - too many pairs: a plausible-looking rewrite that passed the first two;
       - undeclared or out-of-scope pair: an edit the model made without
@@ -739,14 +827,14 @@ def _pairs_for(original, corrected, declared, language=None):
         return []
     if difflib.SequenceMatcher(None, original, corrected).ratio() < MIN_SIMILARITY:
         return []
-    if len(original.split()) != len(corrected.split()):
-        return []
-    recs = correct.diff_words(original, corrected)
+    recs = _opcode_pairs(original, corrected)
     if not recs or len(recs) > MAX_PAIRS_PER_SEGMENT:
         return []
-    # Type label keyed by BOTH sides of each reported edit: the corrected
-    # token is the natural key, but a model that quotes the wrong word
-    # accurately and the right word loosely still identifies its own edit.
+    # Type label keyed by BOTH sides of each reported edit, and under both
+    # keys: the corrected token is the natural key, a model that quotes the
+    # wrong word accurately and the right word loosely still identifies its
+    # own edit, and the spaceless key is what lets the two sides agree when
+    # the edit is exactly a disagreement about where the space goes.
     types = {}
     for e in declared or []:
         if not isinstance(e, dict):
@@ -754,15 +842,17 @@ def _pairs_for(original, corrected, declared, language=None):
         t = e.get("type")
         t = t if t in ENTITY_TYPES else None
         for side in ("right_word", "wrong_word"):
-            key = _edit_key(e.get(side))
-            if key and types.get(key) is None:
-                types[key] = t
+            for key in (_edit_key(e.get(side)), _type_key(e.get(side))):
+                if key and types.get(key) is None:
+                    types[key] = t
     out = []
     for r in recs:
         wrong, right = r["original_word"], r["corrected_word"]
         if not wrong or not right:
             return []
-        entity = types.get(_edit_key(right)) or types.get(_edit_key(wrong))
+        entity = next((types[k] for k in (_edit_key(right), _type_key(right),
+                                          _edit_key(wrong), _type_key(wrong))
+                       if types.get(k) in ENTITY_TYPES), None)
         if entity not in ENTITY_TYPES:
             continue
         if fuzz.ratio(matcher.phon(wrong),

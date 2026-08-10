@@ -1,31 +1,38 @@
 /* ============================================================
-   Monitoring dashboard theme — editorial broadcast-intelligence
-   system. Near-black base, hairline rules instead of boxed cards,
-   lime reserved for live/CTA/active-state, indigo-violet reserved
+   Monitoring dashboard theme — broadcast-intelligence system.
+   Deep-navy base lit by two soft gradients, glass cards over it,
+   cyan reserved for live/CTA/active-state, indigo-violet reserved
    for the preview panel surface. Severity stays functional
    amber/red/green, never competing with the brand accent.
    ============================================================ */
 
 :root {
-  /* ---- Base (near-black, not gray-black) ---- */
-  --bg:            #0a0a0a;
-  --surface:       #0d0d0d;
-  --surface-2:     #131313;
-  --surface-3:     #1a1a1a;
+  /* ---- Base: deep navy, and translucent surfaces so cards read as glass
+     over the lit background rather than as flat panels ---- */
+  --bg:            #060c17;
+  --surface:       rgba(17, 29, 50, .72);
+  --surface-2:     rgba(26, 42, 68, .85);
+  --surface-3:     #1d3050;
+  /* Opaque twin of --surface, for anything that FLOATS over page content —
+     menus, popovers, sticky headers. A translucent panel there lets the rows
+     underneath read straight through it. */
+  --surface-solid: #121e33;
 
-  /* Hairline rules — separation via whitespace + 1px lines, not boxes */
-  --border:        rgba(255,255,255,.09);
-  --border-strong: rgba(255,255,255,.18);
+  /* Hairline rules — light catching a glass edge, so bluish, not gray */
+  --border:        rgba(125, 178, 255, .13);
+  --border-strong: rgba(125, 178, 255, .26);
 
-  --text:          #f5f5f0;
-  --muted:         #8a8a8a;
-  --faint:         #5a5a5a;
+  --text:          #e9f1fc;
+  --muted:         #93a7c4;
+  --faint:         #67799a;
 
-  /* ---- Brand: lime — reserved for live indicator, primary CTA,
-     active tab/nav state, and section labels. Never a wash. ---- */
-  --lime:          #e4ff8a;
-  --lime-dim:      rgba(228,255,138,.14);
-  --lime-ink:      #171d08;
+  /* ---- Brand: cyan — reserved for live indicator, primary CTA,
+     active tab/nav state, and section labels. Never a wash.
+     (Named --lime for continuity: every rule already points at these
+     tokens, so the hue moved without touching a single call site.) ---- */
+  --lime:          #22d3ee;
+  --lime-dim:      rgba(34, 211, 238, .16);
+  --lime-ink:      #04202b;
 
   /* ---- Brand: indigo-violet — reserved for ONE surface
      (preview panel frame / brand mark). ---- */
@@ -43,6 +50,18 @@
   --low-bg:        rgba(34,197,94,.12);
   --danger:        #ef4444;
 
+  /* ---- Chart marks. Neither brand accent can carry data: cyan means
+     live/CTA and indigo means the preview surface, so an accent bar would
+     read as "this day is selected". These two are the data hues, and they are
+     the validated pair — on the #121e33 card surface they clear the OKLCH
+     lightness band, the chroma floor, 3:1 contrast, and separate at ΔE 15.6
+     under deuteranopia (24.0 normal). Re-run scripts/validate_palette.js
+     before changing either, and note the surface is an input to that check.
+     ---- */
+  --viz-1:       #0ea5b9;             /* volume — hours transcribed */
+  --viz-1-track: rgba(14, 165, 185, .18);
+  --viz-2:       #8b5cf6;             /* alerts raised */
+
   /* ---- Per-channel identity palette (blue/violet/pink/cyan family —
      never overlapping severity or brand hues) ---- */
   --chan-0: #4cc9f0;
@@ -54,8 +73,8 @@
   --chan-6: #5b8def;
   --chan-7: #b388ff;
 
-  --radius:        10px;
-  --radius-sm:     7px;
+  --radius:        14px;
+  --radius-sm:     10px;
   --ease: cubic-bezier(.2,.7,.3,1);
   --font: "Inter", -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
           "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada",
@@ -100,25 +119,57 @@ button { font-family: inherit; }
 
 /* ---------------- Top navigation ---------------- */
 .topnav {
-  display: flex; align-items: center; gap: 26px;
-  padding: 0 22px; height: 54px;
+  display: flex; align-items: center; gap: 22px;
+  padding: 0 22px; height: 116px;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
   position: sticky; top: 0; z-index: 50;
 }
-.brand { display: flex; align-items: center; gap: 10px; margin-right: 10px; }
+/* Brand lockup: the globe is the artwork, the wordmark is LIVE TEXT.
+   In the supplied logo the "MONITORING" line is only 3.3% of the artwork's
+   height — at any bar-sized rendering it lands under 4px and turns to mush,
+   and it would need a 270px-tall logo to clear 9px. As type it is crisp at
+   any size. Colours below are sampled from the artwork itself so the two
+   halves of the lockup still read as one thing.
+   The globe keeps its own dark-navy field (its shadowed limb and the backdrop
+   share a luminance, so it cannot be keyed to transparency) and is therefore
+   presented as a rounded tile. */
+.brand {
+  display: flex; align-items: center; gap: 15px;
+  margin-right: 4px; padding-right: 24px;
+  border-right: 1px solid var(--border);
+}
+.brand:hover { text-decoration: none; }
 .brand-mark {
-  width: 28px; height: 28px; border-radius: 8px;
-  background: var(--indigo-gradient);
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 800; font-size: 14px; color: #fff;
+  display: block; height: 92px; width: auto; border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07),
+              0 10px 26px -14px rgba(0, 0, 0, .9);
 }
-.brand-name { font-weight: 700; font-size: 14.5px; letter-spacing: .2px; }
-.brand-name small {
-  display: block; font-size: 8.5px; font-weight: 700;
-  letter-spacing: 2.4px; color: var(--lime); margin-top: -2px;
+/* Column, stretched: the tagline's flanking rules fill whatever the wordmark
+   above them leaves over, so the two lines stay the same width. */
+.brand-name { display: flex; flex-direction: column; align-items: stretch; }
+.brand-word {
+  font-size: 30px; font-weight: 800; letter-spacing: -.03em;
+  line-height: 1; color: #fff; white-space: nowrap;
 }
-.nav-links { display: flex; gap: 4px; flex: 1; height: 100%; }
+.brand-word em {
+  font-style: normal;
+  background: linear-gradient(95deg, #06f5ff 0%, #3ac2fd 42%, #b48ffb 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand-tag {
+  display: flex; align-items: center; gap: 9px; margin-top: 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: .4em;
+  text-transform: uppercase; color: #fff; white-space: nowrap;
+}
+.brand-tag::before, .brand-tag::after {
+  content: ""; height: 2px; flex: 1 1 auto; min-width: 16px; border-radius: 2px;
+}
+.brand-tag::before { background: linear-gradient(90deg, transparent, #03f1ff); }
+.brand-tag::after  { background: linear-gradient(90deg, #a948ff, transparent); }
+/* Fixed height, centred in the tall bar, so the active underline sits just
+   under its tab instead of stranded at the bottom edge of the masthead. */
+.nav-links { display: flex; gap: 4px; flex: 1; height: 40px; align-self: center; }
 .nav-links a {
   display: flex; align-items: center; padding: 0 13px; height: 100%;
   color: var(--muted); font-weight: 500; font-size: 13px;
@@ -127,17 +178,33 @@ button { font-family: inherit; }
 }
 .nav-links a:hover { color: var(--text); text-decoration: none; }
 .nav-links a.active { color: var(--text); border-bottom-color: var(--lime); }
+/* Below ~900px the eight tabs no longer fit. They scroll inside the bar rather
+   than widening the document — a body that scrolls sideways drags every page
+   with it, and the offender is never the page you are looking at. */
+@media (max-width: 900px) {
+  .topnav { gap: 14px; padding: 0 14px; height: 88px; }
+  .brand { padding-right: 14px; gap: 11px; }
+  .brand-mark { height: 66px; border-radius: 12px; }
+  .brand-word { font-size: 22px; }
+  .brand-tag { font-size: 9px; letter-spacing: .3em; margin-top: 6px; }
+  .nav-links { overflow-x: auto; scrollbar-width: none; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { padding: 0 10px; }
+}
 
 /* ---------------- Page frame ---------------- */
 .page { padding: 16px 22px 30px; max-width: 1720px; margin: 0 auto; }
 .page-head {
-  display: flex; align-items: flex-end; justify-content: space-between;
+  display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 18px;
 }
-.page-title { display: flex; align-items: baseline; gap: 14px; }
+.page-title { display: flex; align-items: baseline; gap: 12px; }
+/* Page names rank UNDER the company wordmark in the bar above, so they stay
+   compact and in sentence case — every template already writes its own
+   capitalisation, which an uppercase transform was throwing away. */
 .page-title h1 {
-  font-size: clamp(28px, 3.4vw, 44px); font-weight: 800;
-  letter-spacing: -.03em; line-height: 1; text-transform: uppercase;
+  font-size: 22px; font-weight: 800;
+  letter-spacing: -.02em; line-height: 1.2;
 }
 .page-title .count { color: var(--muted); font-size: 12.5px; }
 .page-actions { display: flex; align-items: center; gap: 9px; }
@@ -289,7 +356,14 @@ button { font-family: inherit; }
 }
 .split { display: flex; gap: 14px; align-items: flex-start; }
 .split-main { flex: 1 1 63%; min-width: 0; }
-.split-side { flex: 0 0 35%; min-width: 340px; position: sticky; top: 68px; overflow: hidden; }
+/* top = topnav height (116px) + breathing room; keep in step with .topnav */
+.split-side { flex: 0 0 35%; min-width: 340px; position: sticky; top: 130px; overflow: hidden; }
+/* Alerts / Search / Reports: the preview panel drops under the list rather
+   than shrinking below its own minimum. */
+@media (max-width: 1200px) {
+  .split { flex-direction: column; }
+  .split-side { position: static; min-width: 0; width: 100%; flex: 1 1 auto; }
+}
 
 .card-strip {
   display: flex; align-items: center; justify-content: space-between;
@@ -381,6 +455,25 @@ button { font-family: inherit; }
   font-size: 10px; font-weight: 700; letter-spacing: .04em;
   text-transform: uppercase; color: #7fb4ff; margin-right: 6px;
 }
+/* "Matched: modi, congress" — the roman reading of the words that actually
+   matched. Wears the same accent as the <mark> in the sentence above it, so
+   the two read as the same fact stated twice: where, then what. */
+.matched-row {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 7px; margin-top: 7px;
+}
+.matched-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--faint); flex: 0 0 auto;
+}
+.matched-list { display: inline-flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.matched-word {
+  color: var(--lime); background: var(--lime-dim);
+  border: 1px solid rgba(34, 211, 238, .32); border-radius: 999px;
+  padding: 1px 9px; font-size: 11.5px; font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .kw-row { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
 .kw-row .kw-tag {
   display: inline-block; background: rgba(255,255,255,.05); color: var(--text);
@@ -445,6 +538,11 @@ button { font-family: inherit; }
 }
 .pill.st-new    { color: var(--text); background: rgba(255,255,255,.08); }
 .pill.st-viewed { color: var(--low); background: var(--low-bg); }
+/* Job lifecycle: done / failed / stopped. Without these a job status renders
+   as bare text next to its neighbours' pills. */
+.pill.sev-high  { color: var(--high); background: var(--high-bg); }
+.pill.sev-low   { color: var(--low);  background: var(--low-bg); }
+.pill.st-off    { color: var(--faint); background: rgba(255,255,255,.05); }
 .pill-sub { display: block; color: var(--faint); font-size: 10.5px; margin-top: 4px; }
 
 .cell-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -640,13 +738,13 @@ button { font-family: inherit; }
   font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase;
   letter-spacing: .7px; margin: 12px 0 5px; padding-top: 9px; border-top: 1px solid var(--border);
 }
-.related-terms .rel-add-input { width: 240px; margin-top: 7px; }
-.related-term {
+.sub-keywords .subkw-add-input { width: 240px; margin-top: 7px; }
+.sub-keyword {
   border: 1px solid var(--border); border-radius: 8px;
   padding: 7px 10px 9px; margin: 6px 0;
 }
-.related-head { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
-.related-head .rel-del { margin-left: auto; }
+.subkw-head { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+.subkw-head .subkw-del { margin-left: auto; }
 
 /* Corpus-suggestion chips (settings panel + search strip) */
 .kw-suggest { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border); }
@@ -672,6 +770,12 @@ button { font-family: inherit; }
   border-radius: 6px; padding: 1px 3px 1px 7px; font-size: 12px;
   display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
 }
+/* A chip now holds a whole boolean expression, which can be long. Cap it and
+   ellipsize rather than letting one chip stretch the filter bar; the full text
+   is on the title attribute. */
+.term-chip > span:first-child, .term-chip { max-width: 340px; }
+.term-chip { overflow: hidden; }
+.term-chip .chip-text { overflow: hidden; text-overflow: ellipsis; }
 .term-chip .chip-x {
   cursor: pointer; color: var(--faint); font-size: 11px;
   padding: 0 3px; border-radius: 4px;
@@ -710,6 +814,14 @@ button { font-family: inherit; }
 /* Misc */
 .muted { color: var(--muted); }
 .faint { color: var(--faint); }
+/* Overrides .faint on the same element: a search running on rule-based
+   spellings looks exactly like a word the archive does not contain, so the
+   one line that says otherwise must not be the faintest thing on the page. */
+.faint.warn, .warn { color: var(--med); font-weight: 600; }
+.link-btn {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: inherit; font: inherit; text-decoration: underline;
+}
 .mono { font-variant-numeric: tabular-nums; }
 .hidden { display: none !important; }
 
@@ -725,9 +837,11 @@ button { font-family: inherit; }
 .tr-group-head .chan-logo-wrap { flex: 0 0 42px; }
 .tr-group-head .chan-logo { width: 42px; height: 42px; border-radius: 9px; }
 .tr-group-head .chan-dot { width: 12px; height: 12px; flex: 0 0 12px; border-width: 2px; }
+/* Sentence case, like every other heading: these are channel names, and
+   upper-casing them threw away the capitalisation they are stored with. */
 .tr-group-title {
-  font-size: clamp(18px, 2vw, 26px); font-weight: 800; letter-spacing: -.02em;
-  text-transform: uppercase; line-height: 1;
+  font-size: clamp(17px, 1.7vw, 22px); font-weight: 800; letter-spacing: -.02em;
+  line-height: 1.1;
 }
 .tr-group-meta { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .3px; }
 
@@ -754,7 +868,259 @@ button { font-family: inherit; }
 }
 .tr-row-dur { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
 
+
+/* ============================================================
+   Surfaces, chrome and shared components under the navy theme
+   ============================================================ */
+
+body {
+  /* Two soft lights behind everything, fixed so the page slides under them. */
+  background:
+    radial-gradient(1100px 560px at 10% -12%, rgba(56, 189, 248, .11), transparent 62%),
+    radial-gradient(900px 520px at 92% -6%, rgba(139, 92, 246, .12), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Anything that floats over page content needs the opaque surface — a
+   translucent menu lets the rows beneath it read through and the two sets of
+   text interleave. */
+.dd-menu, .dt-pop { background: var(--surface-solid); }
+::-webkit-scrollbar-thumb { background: #24395c; }
+
+.topnav {
+  background: rgba(8, 15, 28, .82);
+  backdrop-filter: blur(14px);
+  border-bottom-color: var(--border);
+}
+
+/* Glass: a top-lit gradient over a translucent fill, a hairline edge, and a
+   long soft shadow to lift it off the background. */
+.card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012)),
+    var(--surface);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .06),
+    0 20px 44px -28px rgba(0, 0, 0, .95);
+}
+
+/* Card and page headings drop the uppercase tracking for sentence case — the
+   reference reads as a product, and SHOUTING LABELS read as a control panel. */
+.card-strip { border-bottom-color: var(--border); padding: 14px 18px; }
+.card-strip .strip-title {
+  color: var(--text); text-transform: none; letter-spacing: -.01em;
+  font-size: 14px; font-weight: 700;
+}
+.page-head { margin-bottom: 16px; }
+.tbl thead th {
+  background: rgba(255, 255, 255, .022);
+  border-bottom-color: var(--border);
+}
+.tbl tbody td { border-bottom-color: var(--border); }
+.tbl tbody tr:hover { background: rgba(125, 178, 255, .05); }
+.pill,
+.badge,
+.lang-tag { border-radius: 999px; }
+.btn { border-radius: 999px; }
+.btn.primary {
+  background: linear-gradient(135deg, #22d3ee, #8b5cf6);
+  border-color: transparent; color: #07121f;
+}
+.btn.primary:hover { filter: brightness(1.08); }
+
+/* Segmented control — one pill track, the active segment lit. */
+.view-toggle {
+  border: 1px solid var(--border); border-radius: 999px;
+  background: rgba(255, 255, 255, .04); padding: 2px; gap: 2px;
+}
+.view-toggle button {
+  background: transparent; border-radius: 999px; padding: 4px 14px;
+  font-size: 11.5px; font-weight: 600;
+}
+.view-toggle button.active {
+  background: rgba(34, 211, 238, .16); color: #67e8f9;
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .3);
+}
+
+.ov-stamp { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.ov-section { margin-bottom: 16px; }
+
+/* Refetch holds the previous render at reduced opacity rather than blanking
+   to a skeleton — the numbers stay readable and nothing reflows. */
+.ov-loading { opacity: .45; transition: opacity .2s var(--ease); }
+
+/* ---- notices (recorder down, throttled, unconfigured model) ---- */
+.ov-notices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.ov-notices:empty { display: none; }
+.ov-notice {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: linear-gradient(90deg, rgba(245, 166, 35, .10), rgba(245, 166, 35, 0) 42%),
+              var(--surface);
+  border: 1px solid var(--border); border-left: 2px solid var(--med);
+  border-radius: var(--radius-sm); padding: 11px 15px; font-size: 12.5px;
+  animation: fade-up .25s var(--ease);
+}
+.ov-notice.bad {
+  border-left-color: var(--high);
+  background: linear-gradient(90deg, rgba(239, 68, 68, .12), rgba(239, 68, 68, 0) 42%),
+              var(--surface);
+}
+.ov-notice .n-icon { flex: 0 0 auto; line-height: 1.3; }
+
+/* ---- KPI cards ---- */
+.ov-kpis {
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  gap: 14px; margin-bottom: 16px;
+}
+.kpi-card {
+  position: relative; overflow: hidden; padding: 15px 16px 14px;
+  min-width: 0; animation: fade-up .3s var(--ease) backwards;
+}
+/* The accent belongs to the metric, so each card carries its own --accent and
+   every tinted piece inside reads from it. */
+.kpi-card::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: .55;
+}
+.kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.kpi-icon {
+  width: 38px; height: 38px; border-radius: 11px; flex: 0 0 38px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  /* Hairline ring only — no cast glow under the tile. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.kpi-spark { flex: 0 1 auto; min-width: 0; opacity: .95; }
+.kpi-spark svg { display: block; }
+.kpi-foot {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 10px; margin-top: 16px;
+}
+.kpi-label {
+  font-size: 11.5px; font-weight: 600; color: var(--muted);
+  letter-spacing: .01em; min-width: 0;
+}
+/* Proportional figures: tabular-nums makes a number this large read loose. */
+.kpi-value {
+  font-size: 26px; font-weight: 800; letter-spacing: -.025em;
+  line-height: 1; white-space: nowrap;
+}
+.kpi-card.lead .kpi-value { font-size: 30px; }
+.kpi-value .unit { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+.kpi-sub {
+  font-size: 11px; color: var(--faint); margin-top: 9px;
+  padding-top: 9px; border-top: 1px solid var(--border); line-height: 1.5;
+}
+.kpi-sub .bad { color: var(--high); font-weight: 600; }
+.kpi-sub a.kpi-cta { color: #67e8f9; font-weight: 700; }
+
+/* ---- charts ---- */
+.ov-charts { display: grid; grid-template-columns: 1fr 1fr; }
+.chart-fig { padding: 18px 20px 14px; border-left: 1px solid var(--border); min-width: 0; }
+.ov-charts > .chart-fig:first-child { border-left: 0; }
+.chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.chart-title { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
+.chart-caption { font-size: 11.5px; color: var(--muted); margin: 2px 0 12px; }
+.chart-total { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-wrap { position: relative; }
+.chart-wrap svg { display: block; width: 100%; }
+.chart-wrap .band { outline: none; }
+.band-ring { opacity: 0; fill: rgba(125, 178, 255, .07); transition: opacity .12s; }
+.chart-wrap .band:hover .band-ring,
+.chart-wrap .band:focus-visible .band-ring { opacity: 1; }
+.chart-empty { padding: 42px 0; text-align: center; color: var(--faint); font-size: 12.5px; }
+
+.chart-tip {
+  position: absolute; z-index: 30; pointer-events: none;
+  background: rgba(13, 24, 42, .96); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); padding: 9px 12px; font-size: 12px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .7); white-space: nowrap;
+  opacity: 0; transform: translate(-50%, -100%); transition: opacity .12s var(--ease);
+}
+.chart-tip.on { opacity: 1; }
+.chart-tip .t-date { font-weight: 700; margin-bottom: 4px; }
+.chart-tip .t-row { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart-tip .t-row b { color: var(--text); font-weight: 700; }
+.chart-tip .t-partial { color: var(--med); font-size: 11px; margin-top: 3px; }
+
+/* ---- job cards ---- */
+.ov-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+.job-list { padding: 4px 0; }
+.job-row {
+  display: grid; grid-template-columns: 1fr 190px 90px; gap: 14px;
+  align-items: center; padding: 13px 18px; border-top: 1px solid var(--border);
+  transition: background .12s var(--ease);
+}
+.job-list > .job-row:first-child { border-top: 0; }
+.job-row:hover { background: rgba(125, 178, 255, .045); }
+.job-name { font-weight: 600; font-size: 12.5px; overflow-wrap: anywhere; }
+.job-sub { color: var(--faint); font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.job-right { text-align: right; }
+
+/* Meter: the track is a lighter step of the fill's OWN hue, so state reads
+   across the whole bar — including a failed job whose fill is 0% wide. */
+.meter { height: 6px; border-radius: 999px; background: var(--viz-1-track); overflow: hidden; }
+.meter > i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--viz-1), #22d3ee);
+  transition: width .3s var(--ease);
+}
+.meter.done { background: rgba(34, 197, 94, .18); }
+.meter.done > i { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.meter.bad  { background: rgba(239, 68, 68, .2); }
+.meter.bad  > i { background: var(--high); box-shadow: none; }
+.meter.idle { background: rgba(255, 255, 255, .07); }
+.meter.idle > i { background: var(--faint); box-shadow: none; }
+
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--muted);
+}
+
+/* ---- channels ---- */
+/* Seven columns need room; below that the table scrolls inside its own card
+   instead of widening the page. */
+.chan-scroll { max-height: 456px; overflow: auto; }
+.chan-scroll .tbl { min-width: 680px; }
+/* The header pins while rows scroll under it. Two things are needed to stop
+   the rows reading through it: an OPAQUE fill (the theme's 2%-white table
+   header is see-through), and border-collapse:separate — with collapsed
+   borders a sticky th paints below the table's border layer and the row
+   underneath ghosts into the header text. */
+.chan-scroll .tbl { border-collapse: separate; border-spacing: 0; }
+.chan-scroll .tbl thead th { position: sticky; top: 0; z-index: 2; }
+.chan-scroll .tbl thead th { background: #121e33; }
+.lang-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--muted); border: 1px solid var(--border); padding: 2px 9px;
+}
+.state-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--faint); margin-right: 6px; vertical-align: 1px;
+}
+
+@media (max-width: 1500px) {
+  .ov-kpis { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 1200px) {
-  .split { flex-direction: column; }
-  .split-side { position: static; min-width: 0; width: 100%; flex: 1 1 auto; }
+  .ov-charts { grid-template-columns: 1fr; }
+  .ov-charts > .chart-fig + .chart-fig { border-left: 0; border-top: 1px solid var(--border); }
+  .ov-cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .ov-kpis { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 780px) {
+  /* Name and status keep the top line; the meter drops to a full-width second
+     row rather than squeezing into a column too narrow to read. */
+  .job-row { grid-template-columns: 1fr auto; }
+  .job-row > :first-child { grid-column: 1; grid-row: 1; }
+  .job-row > .job-right   { grid-column: 2; grid-row: 1; }
+  .job-row > .job-meter   { grid-column: 1 / -1; grid-row: 2; }
 }

@@ -8,11 +8,16 @@
 </head>
 <body>
   <nav class="topnav">
-    <div class="brand">
-      <div class="brand-mark">M</div>
-      <div class="brand-name">MediaPlanet<small>MONITORING</small></div>
-    </div>
+    <a class="brand" href="/" aria-label="MediaPlanet Monitoring — overview">
+      <img class="brand-mark" alt=""
+           src="{{ url_for('static', filename='img/mediaplanet-mark.png') }}">
+      <span class="brand-name">
+        <span class="brand-word">Media<em>Planet</em></span>
+        <span class="brand-tag">Monitoring</span>
+      </span>
+    </a>
     <div class="nav-links">
+      <a href="/" class="{{ 'active' if active_page == 'home' }}">Overview</a>
       <a href="/transcripts" class="{{ 'active' if active_page == 'transcripts' }}">Transcripts</a>
       <a href="/search" class="{{ 'active' if active_page == 'search' }}">Search</a>
       <a href="/alerts" class="{{ 'active' if active_page == 'alerts' }}">Alerts</a>

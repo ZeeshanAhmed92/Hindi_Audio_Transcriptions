@@ -36,6 +36,7 @@ function alertRow(r) {
       <td>
         <div class="alert-text">${highlight(txt, r.variants)}</div>
         ${showCorr ? `<div class="alert-corrected"><span class="corr-label">✎ corrected</span> ${highlight(corr, r.variants)}</div>` : ""}
+        ${matchedRow([txt, showCorr ? corr : null], r.variants, r.language)}
         <div class="kw-row">Keywords:
           ${kws.map(kwTag).join(", ")}
         </div>
@@ -64,12 +65,15 @@ async function load() {
     const d = await apiGet(`/api/dash/alerts?${params}`);
     state.total = d.total;
     document.getElementById("alerts-count").textContent = `${d.total} alerts found`;
-    document.getElementById("strip-count").textContent = `${d.total} ALERTS`;
+    document.getElementById("strip-count").textContent = `${d.total} alerts`;
     if (!d.rows.length) {
       body.innerHTML = `<tr><td colspan="7" class="tbl-empty">No alerts match the current filters.</td></tr>`;
     } else {
       body.innerHTML = d.rows.map(alertRow).join("");
       bindRows(d.rows);
+      // Not awaited: the roman readings arrive after the rows are already on
+      // screen, so a slow reading model never delays the alerts themselves.
+      fillMatchedWords("#alerts-body");
     }
     renderPager(document.getElementById("pager"), {
       page: state.page, total: d.total, pageSize: state.pageSize,
@@ -108,7 +112,8 @@ function bindRows(rows) {
 document.addEventListener("DOMContentLoaded", () => {
   bar = makeFilterBar(document.getElementById("filterbar"), {
     dateRange: true, keywords: true, channels: true, programs: true,
-    searchBox: "Search alerts…", severity: true, status: true,
+    searchBox: 'Search alerts — modi and bjp, "phrase"',
+    severity: true, status: true,
     onChange: () => { state.page = 1; load(); },
   });
 
@@ -123,10 +128,28 @@ document.addEventListener("DOMContentLoaded", () => {
     window.open(`/api/dash/alerts/export.csv?${params}`, "_blank");
   });
   document.getElementById("btn-mark-all").addEventListener("click", async () => {
+    // Confirm FIRST, naming the number and saying plainly when nothing narrows
+    // it. This button used to fire on a single unguarded click, and with an
+    // empty filter bar that is the whole archive: it took all 7,900 alerts on
+    // 10 Aug because a double-click landed on it with no filter set.
+    const st = bar.getState();
+    const narrowed = Boolean(
+      st.q || st.from || st.to ||
+      (st.keywords || []).length || (st.channels || []).length ||
+      (st.severities || []).length || (st.statuses || []).length);
+    const n = (state.total || 0).toLocaleString();
+    if (!window.confirm(narrowed
+        ? `Mark ${n} alert(s) matching the current filters as read?`
+        : `No filters are set — this marks ALL ${n} alerts in the archive as `
+          + `read, not just the ones on screen.\n\nContinue?`)) return;
     try {
       const params = filterParams(bar.getState());
-      await apiPost(`/api/dash/alerts/mark_all_read?${params}`);
-      toast("All matching alerts marked as read", "ok");
+      const r = await apiPost(`/api/dash/alerts/mark_all_read?${params}`);
+      // Say how many. A bulk status change that touched more than the operator
+      // was looking at should be visible the moment it happens.
+      toast(r && typeof r.updated === "number"
+        ? `Marked ${r.updated} alert${r.updated === 1 ? "" : "s"} as read`
+        : "All matching alerts marked as read", "ok");
       load();
     } catch (e) { toast(`Failed: ${e.message}`, "error"); }
   });

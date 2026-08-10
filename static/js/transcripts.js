@@ -113,7 +113,7 @@ async function load() {
     const [d] = await Promise.all([apiGet(`/api/dash/transcripts?${params}`), refreshLiveMap()]);
     state.total = d.total;
     document.getElementById("tr-count").textContent = `${d.total} segments`;
-    document.getElementById("strip-count").textContent = `${d.total} SEGMENTS`;
+    document.getElementById("strip-count").textContent = `${d.total} segments`;
     renderFeed(d.rows);
     renderPager(document.getElementById("pager"), {
       page: state.page, total: d.total, pageSize: state.pageSize,

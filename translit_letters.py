@@ -18,13 +18,31 @@ Shared by translit_service/app.py (primary path) and transliterate.py
 import itertools
 
 LETTER_NAMES = {
+    # The Hindi alternates are the ones the archive itself writes, measured
+    # rather than guessed: each was found inside a run of tokens spelling an
+    # acronym the corpus also writes closed up, with every OTHER position an
+    # exact letter name, so the letter it stands for is read off the acronym
+    # and not from a resemblance. All five are the same phenomenon — the ASR
+    # drops or shortens the vowel of the letter's name — and all five were
+    # unreachable before, most visibly BJP: बी ज पी is 489 segments, twice
+    # what the generated बी जे पी reaches.
+    #
+    #   व  1417 runs across 7 acronyms (NDTV, CTV)     ज  498 across 2 (BJP, CJP)
+    #   इ   259 runs across 18 acronyms (BSE, EMI)     पि  88 across 8 (POK)
+    #   यु   57 runs across 9 acronyms (NSUI, UBT)
+    #
+    # इ is also how I is written in ~35 runs (IRGC), and is deliberately NOT
+    # added for it: one spelling standing for two letters makes the reverse
+    # walk in acronym_index ambiguous, and it would cost more in misread
+    # corpus words than the 35 runs are worth.
     "hindi": {
-        "a": ["ए"], "b": ["बी"], "c": ["सी"], "d": ["डी"], "e": ["ई"],
-        "f": ["एफ"], "g": ["जी"], "h": ["एच"], "i": ["आई"], "j": ["जे"],
+        "a": ["ए"], "b": ["बी"], "c": ["सी"], "d": ["डी"], "e": ["ई", "इ"],
+        "f": ["एफ"], "g": ["जी"], "h": ["एच"], "i": ["आई"], "j": ["जे", "ज"],
         "k": ["के"], "l": ["एल"], "m": ["एम"], "n": ["एन"], "o": ["ओ"],
-        "p": ["पी"], "q": ["क्यू"], "r": ["आर"], "s": ["एस"], "t": ["टी"],
-        "u": ["यू"], "v": ["वी"], "w": ["डब्ल्यू"], "x": ["एक्स"],
-        "y": ["वाई"], "z": ["जेड"], "&": ["एंड"],
+        "p": ["पी", "पि"], "q": ["क्यू"], "r": ["आर"], "s": ["एस"],
+        "t": ["टी"], "u": ["यू", "यु"], "v": ["वी", "व"],
+        "w": ["डब्ल्यू"], "x": ["एक्स"], "y": ["वाई"], "z": ["जेड"],
+        "&": ["एंड"],
     },
     "kannada": {
         "a": ["ಎ", "ಏ"], "b": ["ಬಿ"], "c": ["ಸಿ"], "d": ["ಡಿ"], "e": ["ಇ"],
@@ -189,10 +207,39 @@ def has_letter_names(lang: str) -> bool:
     return lang in LETTER_NAMES
 
 
+# Caps on generated acronym spellings. Coverage combos (primary, each
+# single-letter alternate substitution, all-alternates) are built first, so
+# the caps only trim the exhaustive-product fill — for a 6-letter acronym
+# with 2 name spellings per letter the 8 coverage combos still fit. The old
+# code truncated the raw product at 8 with the LAST letter varying fastest,
+# so an acronym of 4+ letters never spelled its FIRST letter's alternate:
+# NHI reached Odia ଏନ୍ଏଚ୍ଏଆଇ (3 letters x 2 = exactly 8 combos, all kept)
+# while NHAI (16 combos, cut to 8) could not — a search for the exact word
+# on air found nothing.
+JOINED_CAP = 12
+SPACED_CAP = 3
+BASE_CAP = 14
+
+# Below this many letters, a CLOSED-UP spelling may not use a SINGLE-CHARACTER
+# alternate. Those are the short-vowel spellings (जे -> ज, ई -> इ), and run
+# together with one more name they stop being an initialism and start being an
+# ordinary word: EC would be written इसी, which is "isi" in 6496 segments, and
+# UJ would be यूज, which is "use". At three letters the coincidence does not
+# survive — बीजेपी is BJP and nothing else.
+#
+# Two things are deliberately exempt. The SPACED spelling, because the space is
+# what keeps it an initialism: टी व really is how the archive writes TV, in
+# 1265 segments, and it is no ordinary word. And any alternate longer than one
+# character — a derived table's alternates are whole letter names (Gujarati U
+# comes back as both ઉ and યુ), and યુપી is as much an initialism as ઉપી is.
+MIN_LETTERS_FOR_JOINED_ALTERNATE = 3
+
+
 def acronym_forms(token: str, lang: str, names=None) -> list:
     """['पीएम', 'पी एम', ...] — joined and spaced spellings across letter-name
     alternates (primary combination first), plus any fused colloquial forms.
-    Capped so alternate-rich acronyms don't flood the variant list.
+    Capped so alternate-rich acronyms don't flood the variant list, but every
+    letter's every alternate is guaranteed to appear in some combination.
 
     `names` supplies the {letter: [spelling, ...]} table for a language this
     module has none for — derived from LETTER_SPELLINGS by a caller that has a
@@ -207,14 +254,32 @@ def acronym_forms(token: str, lang: str, names=None) -> list:
         names = [table[ch] for ch in token.lower()]
     except KeyError:          # a letter the table has no name for
         return []
-    joined, spaced = [], []
+    primary = tuple(alts[0] for alts in names)
+    combos = [primary]
+    # One substitution per alternate, LAST position first (keeps the spaced
+    # list's historical primary + last-letter-alternate pair), then the
+    # all-alternates combination.
+    for i in reversed(range(len(names))):
+        for alt in names[i][1:]:
+            combos.append(primary[:i] + (alt,) + primary[i + 1:])
+    combos.append(tuple(alts[1] if len(alts) > 1 else alts[0]
+                        for alts in names))
     for combo in itertools.product(*names):
-        if len(joined) < 8:
-            joined.append("".join(combo))
-        if len(spaced) < 2:
-            spaced.append(" ".join(combo))
-        if len(joined) >= 8 and len(spaced) >= 2:
+        if len(combos) >= JOINED_CAP:
             break
-    base = list(dict.fromkeys(joined + spaced))[:10]
+        combos.append(combo)
+    joinable = len(names) >= MIN_LETTERS_FOR_JOINED_ALTERNATE
+
+    def collapses(combo):
+        return any(len(c) == 1 and c != alts[0]
+                   for c, alts in zip(combo, names))
+
+    joined, spaced = [], []
+    for combo in dict.fromkeys(combos):
+        if len(joined) < JOINED_CAP and (joinable or not collapses(combo)):
+            joined.append("".join(combo))
+        if len(spaced) < SPACED_CAP:
+            spaced.append(" ".join(combo))
+    base = list(dict.fromkeys(joined + spaced))[:BASE_CAP]
     fused = FUSED_FORMS.get(token, {}).get(lang, [])
     return list(dict.fromkeys(base + fused))

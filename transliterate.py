@@ -8,18 +8,33 @@ per script — degraded but functional).
 import itertools
 import os
 import threading
+import time
 import unicodedata
 
 import requests
 from indic_transliteration import sanscript
 
 import languages
+import translit_cache
 
 from translit_letters import (WORD_FORMS, acronym_forms, initialisms,
                               is_acronym, number_words)
 
 SERVICE_URL = os.environ.get("TRANSLIT_SERVICE_URL", "http://127.0.0.1:5004").rstrip("/")
 TOPK = int(os.environ.get("TRANSLIT_TOPK", "8"))
+
+# How long to stop calling the service after it fails to answer. Without this a
+# dead :5004 costs a full `requests` timeout PER UNCACHED TERM PER REQUEST, so
+# a search page that should degrade to rule-based spellings in milliseconds
+# instead hangs for a minute. One failure buys quiet for this long; the next
+# request after it tries again.
+DOWN_FOR_SEC = float(os.environ.get("TRANSLIT_DOWN_FOR_SEC", "30"))
+_down_until = 0.0
+
+# Everything outside the cache key that changes the answer. TOPK is read from
+# the environment at import, so raising it makes every lookup miss and refill
+# under a new params string rather than serving a silently narrower list.
+CACHE_PARAMS = f"v{translit_cache.SCHEMA_VERSION}:topk={TOPK}"
 
 # Scripts indic_transliteration can actually render for the RULE-BASED
 # fallback. Deliberately a subset of languages.LANGUAGES: sanscript has no
@@ -155,38 +170,63 @@ def _conjunct_drops(variants):
     return list(dict.fromkeys(out))
 
 
+def _postprocess(raw):
+    """The service's raw answer -> {lang: [variant, ...]}.
+
+    IndicXlit appends invisible ZWNJ/ZWJ after final consonants in Dravidian
+    scripts; ASR text never contains them, so they'd break exact substring
+    matching. Strip before storing. is_clean_script runs first so the
+    prune/stem/conjunct rules operate on spellable input only.
+
+    Iterate every transcribable language, NOT LANG_SCRIPTS: that map is only
+    the subset indic_transliteration can render for the offline fallback, and
+    using it here silently dropped Kashmiri, Urdu and Manipuri from the
+    service's answer — the keyword page showed 16 languages while IndicXlit
+    had returned 19.
+
+    Kept separate from the fetch because it runs on every CACHE READ too: what
+    is stored is the raw beam output, so an edit to these rules takes effect
+    immediately instead of waiting for a cache that no longer matches the code.
+    """
+    return {lang: _conjunct_drops(_expand_stems(_prune_prefixes(list(dict.fromkeys(
+                s for s in (_strip_joiners(v) for v in raw.get(lang, []))
+                if s and is_clean_script(s, lang))))))
+            for lang in SCRIPT_RANGES}
+
+
 def variants_for(keyword: str):
     """Returns ({lang: [variant, ...]}, source) where source is
     'indicxlit' or 'rule-based'."""
     # Case matters: ALL-CAPS tokens are initialisms (PM Modi -> पीएम मोदी),
     # so the raw keyword is sent and cached as typed.
+    global _down_until
     raw_kw = keyword.strip()
     key = raw_kw
     with _cache_lock:
         if key in _cache:
             return _cache[key]
 
-    try:
-        r = requests.get(f"{SERVICE_URL}/transliterate",
-                         params={"word": raw_kw, "topk": TOPK}, timeout=60)
-        r.raise_for_status()
-        raw = r.json()
-        # IndicXlit appends invisible ZWNJ/ZWJ after final consonants in
-        # Dravidian scripts; ASR text never contains them, so they'd break
-        # exact substring matching. Strip before storing.
-        # is_clean_script runs first so the prune/stem/conjunct rules operate
-        # on spellable input only — and so nothing unspellable is cached.
-        # Iterate every transcribable language, NOT LANG_SCRIPTS: that map is
-        # only the subset indic_transliteration can render for the offline
-        # fallback, and using it here silently dropped Kashmiri, Urdu and
-        # Manipuri from the service's answer — the keyword page showed 16
-        # languages while IndicXlit had returned 19.
-        result = {lang: _conjunct_drops(_expand_stems(_prune_prefixes(list(dict.fromkeys(
-                      s for s in (_strip_joiners(v) for v in raw.get(lang, []))
-                      if s and is_clean_script(s, lang))))))
-                  for lang in SCRIPT_RANGES}
-        source = "indicxlit"
-    except Exception:
+    # Second layer, and the one that survives a restart.
+    stored = translit_cache.get("xlit", raw_kw, "", CACHE_PARAMS)
+    if stored is not None:
+        result = _postprocess(stored)
+        with _cache_lock:
+            _cache[key] = (result, "indicxlit")
+        return result, "indicxlit"
+
+    raw = None
+    if time.monotonic() >= _down_until:
+        try:
+            r = requests.get(f"{SERVICE_URL}/transliterate",
+                             params={"word": raw_kw, "topk": TOPK}, timeout=60)
+            r.raise_for_status()
+            raw = r.json()
+        except Exception:
+            _down_until = time.monotonic() + DOWN_FOR_SEC
+
+    if raw is not None:
+        result, source = _postprocess(raw), "indicxlit"
+    else:
         # ITRANS is case-sensitive (T=retroflex ट, t=dental त), so the
         # fallback gets the keyword as typed, not lowercased.
         result = {lang: [v for v in vs if is_clean_script(v, lang)]
@@ -198,6 +238,7 @@ def variants_for(keyword: str):
     if source == "indicxlit":
         with _cache_lock:
             _cache[key] = (result, source)
+        translit_cache.put("xlit", raw_kw, "", CACHE_PARAMS, raw)
     return result, source
 
 

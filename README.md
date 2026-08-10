@@ -501,16 +501,64 @@ it is down, ingest simply skips correction and matches the original text.
   a real table keeps it; this is only ever the fallback. Before it, an acronym
   search returned nothing at all for the other eighteen languages and the
   service logged a KeyError per language per query.
-- **Search latency and how it scales.** Measured on 118,550 segments (337 h of
-  audio, 352 segments per audio-hour):
+- **Searching by saved keyword is the fast path**, and the code short-circuits
+  to prove it. Pick a keyword from the dropdown on Search and it searches the
+  keyword **together with its sub-keywords**, with the parent's own spellings
+  ranked above its sub-keywords'. `keyword_variants` was filled by
+  `transliterate.variants_for` when the keyword was created, so this asks the
+  transliteration service **nothing** — no beam, no readings, no fuzzy tier,
+  no per-spelling probes. Two FTS queries, whatever the keyword count.
+
+  Measured: **46 ms** for a group reaching 7,713 segments, against 4–8 s for a
+  word nobody has searched before. It also works with `:5004` down — the
+  cleanest demonstration that it touches neither service.
+
+  One deliberate divergence, because keyword variants are **not** run through
+  `_with_inflections` (that would scan the vocabulary once per spelling, and a
+  group carries hundreds): keyword-mode Search finds मोदी but not मोदीजी, while
+  Alerts, matching with `whole_word` off, finds both.
+
+- **Search latency and how it scales.** Measured on 375,288 segments:
 
   | | cost | scales with |
   |---|---|---|
   | FTS match | 5–16 ms | index — flat |
-  | filter + paginate (`json_each`) | 3 ms at 2.4k ids, 95 ms at 100k | matches |
-  | transliteration | ~1.2 s cold, 0 warm | nothing — cached per term |
-  | readings, for ranking | 0.6–2.8 s cold, 0 warm | spellings that matched |
-  | ~~vocabulary rebuild~~ | ~~9.3 s~~ → **0.6 s** | ~~corpus~~ → vocabulary |
+  | match + rank + filter + paginate | **all in SQL**, 0.05–0.5 s | matches |
+  | transliteration | 2.8–5.4 s **once ever**, then 0 | nothing — cached in SQLite |
+  | readings, for ranking | 0.7–1.4 s once ever, then 0 | languages ranked (capped at 2) |
+  | ~~inflected forms~~ | ~~0.9 s per search~~ → **0.02 s** | ~~variants × vocabulary~~ → bisect |
+  | ~~vocabulary rebuild~~ | ~~9.3 s~~ → 0.85 s | ~~corpus~~ → vocabulary |
+
+  **A term now costs the model once, ever.** `translit_cache` (SQLite) holds
+  both directions' raw answers, so a dashboard restart no longer re-pays 2.8 s
+  per term — previously the only cache was a per-process dict, and the service
+  caches the forward direction not at all. What is stored is the RAW service
+  response, not the post-processed variant list: pruning, stemming and
+  conjunct-drop are *code*, and caching their output would serve stale
+  spellings after every edit to those rules. The key is case-sensitive (`NDF`
+  and `ndf` are different questions with different correct answers) and the
+  params string carries topk and the verification floor, so changing a
+  threshold makes old rows unreachable rather than wrong.
+
+  Measured across a restart: **1.47 s → 0.0009 s** for the same readings.
+
+  A dead service used to cost a 60 s timeout **per uncached term per request**,
+  because the rule-based fallback is deliberately never cached. A 30 s circuit
+  breaker turns that into **6 ms**.
+
+  **Nothing but the page crosses into Python.** Matching, ranking, filtering,
+  ordering and paging happen in one statement: each `(band, fts_expression)`
+  pair becomes a `SELECT rowid, band FROM segments_fts WHERE MATCH`, UNION-ed
+  and reduced by `MIN(band)` per segment — the same best-band-wins rule, moved
+  to where the rows already are. Before this, every matching id was pulled into
+  a Python set and re-serialised as JSON: 365 KB for one broad query at 375k
+  segments, strictly linear, so at millions of rows it becomes megabytes built
+  per request per page plus a sort over the whole match set to show ten rows.
+
+  What remains on a first-ever search is **the model itself**: `/transliterate`
+  measured directly, with no dashboard involved, takes 2.8–5.4 s for one novel
+  term on a box also running GPU transcription. Everything after it is now
+  ~0.1–0.5 s. Warm, keyword and repeat searches are 0.05–0.5 s.
 
   The vocabulary was the whole problem. It counted tokens over every segment in
   Python (96% of the 9.3 s) and was invalidated by `(COUNT, MAX(id))` — so
@@ -563,6 +611,53 @@ it is down, ingest simply skips correction and matches the original text.
   backwards. With the service down nothing is ranked and the page falls back to
   newest-first.
 
+- **Boolean queries: `AND` / `OR` / `NOT`, parentheses, `"quoted phrases"`.**
+  Each Search chip is a full expression, and chips still OR together.
+
+  ```
+  Tech Mahindra                     one phrase — unchanged from before
+  Tech Mahindra OR "Tech M"         either
+  Tech Mahindra AND "CP Gurnani"    both, in the same segment
+  reliance NOT jio                  reliance, minus the segments about jio
+  ```
+
+  Three rules, each answering a real failure. **Adjacent words glue into one
+  phrase** — there is no implicit AND, so every search that worked before
+  returns exactly what it returned before (verified: variant lists and FTS
+  expressions are byte-identical for plain terms). **Operators must be
+  UPPERCASE**, because broadcast Hindi code-switches constantly and thousands
+  of segments contain the bare word "and"; `modi and sarkar` is a phrase.
+  **Parsing is lenient when reading**, because the filter bar submits half-typed
+  input on a 350 ms debounce — `tech AND` and `(modi OR` arrive as a matter of
+  routine and resolve to `tech` and `modi` rather than erroring.
+
+  `query_parse.py` is a hand-written recursive-descent parser holding no
+  database handle: leaf expansion is injected, so the grammar is testable
+  without a corpus. FTS5's `NOT` is a **binary infix** operator — `a AND NOT b`
+  and a bare `NOT b` are syntax errors on SQLite 3.31.1 — so `to_fts` pushes
+  every NOT down onto a leaf (De Morgan) and emits each AND as
+  `(positives) NOT (negatives)`. A branch that is nothing but exclusions is
+  **refused**, not silently widened: *a search must say what to find, not only
+  what to exclude.*
+
+  Spellings a NOT removed are reported in `excluded_variants` and kept OUT of
+  `variants`, or the page would highlight, tag and romanize the very word the
+  query asked to leave out.
+
+  **On Alerts** the free-text box was a raw `LIKE '%q%'` — no FTS, so `modi`
+  never reached मोदी, and `100%` matched everything. It now runs the same
+  parser through `a.segment_id IN (SELECT rowid FROM segments_fts WHERE
+  segments_fts MATCH ?)`. `IN`, not `EXISTS`: measured on this archive, EXISTS
+  builds a CORRELATED SCALAR SUBQUERY and re-runs the MATCH per alert row
+  (0.369 s), while IN evaluates it once as a LIST SUBQUERY and drives into
+  `sqlite_autoindex_alerts_1` (0.009 s). The keyword-name half stays, now with
+  `ESCAPE`.
+
+  **Mark-all-read parses strictly and returns 400** on any partial expression.
+  It shares `_alert_filters` with the list, so a lenient recovery that dropped
+  a NOT would let an operator see N alerts and mark rather more than N. It also
+  returns the row count, so the toast says how many.
+
 - **The results table is sequenced** (`loadSeq` in search.js) so a slow answer
   can never overwrite a newer one; before that, overlapping searches landed out
   of order and the page appeared to lose results at random until the operator
@@ -579,10 +674,10 @@ it is down, ingest simply skips correction and matches the original text.
   where it is correct: every row there has a severity.
 - Keyword entry practice (from the 30-keyword recall audit):
   - Names/loanwords with two plausible English spellings should be grouped:
-    add the second romanization as a **related term** under the keyword
-    (Settings → Keywords → expand → "+ add related term"; "rupai" scores 100%
+    add the second romanization as a **sub-keyword** under the keyword
+    (Settings → Keywords → expand → "+ add sub-keyword"; "rupai" scores 100%
     in Tamil but 0% in Hindi, where the convention is "rupaye"; likewise
-    Maken / Makan). Each related term gets its own transliterations; alerts
+    Maken / Makan). Each sub-keyword gets its own transliterations; alerts
     and filters roll up to the parent keyword.
   - After adding a keyword, click **Find corpus spellings** in the expanded
     row: it fuzzy-searches all transcripts for near-miss words the generator
@@ -601,7 +696,7 @@ it is down, ingest simply skips correction and matches the original text.
     Reserve Bank of India → आरबीआई).
   - A multi-word keyword only matches the full phrase. If broadcasts often
     say just one word of it ("क्रूड" alone for Crude Oil), add that word as a
-    related term — deliberately, since single words carry more noise.
+    sub-keyword — deliberately, since single words carry more noise.
   - Transliteration is not translation: "varsham" (rain) will never catch the
     native Hindi synonym बारिश — monitor concepts per language.
   - "Whole word" on a keyword stops prefix collisions ("part" without पार्टी)
