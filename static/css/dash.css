@@ -781,19 +781,6 @@ button { font-family: inherit; }
   padding: 0 3px; border-radius: 4px;
 }
 .term-chip .chip-x:hover { color: var(--high); background: var(--high-bg); }
-.suggest-strip {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  margin: -6px 0 14px; padding: 8px 12px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-}
-.suggest-strip.hidden { display: none; }
-.suggest-strip .suggest-label {
-  font-size: 10.5px; color: var(--faint); font-weight: 700;
-  text-transform: uppercase; letter-spacing: .6px; margin-right: 2px;
-}
-.suggest-strip .suggest-chip { cursor: pointer; }
-.suggest-strip .suggest-chip:hover { border-color: var(--lime-dim); color: var(--lime); }
-
 .tag {
   display: inline-block; background: rgba(255,255,255,.06); color: var(--text);
   border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px; font-size: 11px; font-weight: 600;

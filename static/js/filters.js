@@ -1,17 +1,17 @@
 /* Shared filter bar + pagination.
 
    makeFilterBar(container, {
-     dateRange: true, keywords: true, channels: true, programs: true,
+     dateRange: true, keywords: true, channels: true,
      searchBox: "Search alerts…", searchChips: "Search words…",
      severity: true, status: true,
      onChange: fn
    }) -> { getState(), addTerm(t) }
    State: {from, to, keywords[], channels[], severities[], statuses[], q, terms[]}
 
-   searchChips is the multi-term variant used by the Search page: Enter (or
-   a suggestion click via addTerm) turns the text into a removable chip and
-   results are the OR-union of all chips; text still being typed counts as a
-   provisional term so live search keeps working mid-word.
+   searchChips is the multi-term variant used by the Search page: Enter turns
+   the text into a removable chip and results are the OR-union of all chips;
+   text still being typed counts as a provisional term so live search keeps
+   working mid-word.
 */
 
 /* Date + time range as a single popover control.
@@ -186,13 +186,6 @@ function makeFilterBar(container, cfg) {
       dds.channels.setItems(r.channels.map(c => ({ value: c.slug, label: c.name })))
     ).catch(() => {});
   }
-  if (cfg.programs) {
-    const el = document.createElement("div");
-    el.innerHTML = `<div class="filter-control is-placeholder" style="opacity:.5;cursor:not-allowed;" title="No program metadata available">
-      <span>All Programs</span><span class="chev">&#9662;</span></div>`;
-    group("Programs", el);
-  }
-
   /* ---- Search box ---- */
   if (cfg.searchBox) {
     const el = document.createElement("div");

@@ -1,7 +1,6 @@
 /* Search page: on-demand keyword search across ALL transcripts.
    Multi-term OR search: each chip is a term (roman terms are transliterated,
-   native-script terms match as typed); a suggestion strip offers fuzzy-close
-   corpus words to add as extra chips. */
+   native-script terms match as typed). */
 
 let state = { page: 1, pageSize: 10, total: 0, variants: [],
               shown: 0, prevBand: 0, grouped: false, asked: [],
@@ -76,33 +75,6 @@ function resultRow(r) {
     </tr>`;
 }
 
-async function loadSuggestions(terms) {
-  const strip = document.getElementById("suggest-strip");
-  const seq = ++suggestSeq;
-  if (!terms.length) { strip.classList.add("hidden"); strip.innerHTML = ""; return; }
-  const p = new URLSearchParams();
-  terms.forEach(t => p.append("q", t));
-  try {
-    const d = await apiGet(`/api/dash/search/suggest?${p}`);
-    if (seq !== suggestSeq) return; // terms changed while fetching
-    if (!d.suggestions.length) { strip.classList.add("hidden"); strip.innerHTML = ""; return; }
-    // Chips arrive closest-first. The title carries the edit distance so a
-    // near-identical rare word (सीडीए for GDA, 1 segment) reads as a likely
-    // misrecognition rather than as the least important thing on the strip.
-    strip.innerHTML = `<span class="suggest-label">Also in transcripts:</span>` +
-      d.suggestions.map(s => `
-        <button class="suggest-chip" data-w="${esc(s.word)}"
-                title="Add to search — ${s.distance} character${s.distance === 1 ? "" : "s"} different, ${s.count} segment${s.count === 1 ? "" : "s"}">
-          ${esc(s.word)}<span class="s-count">${s.count}</span>
-        </button>`).join("");
-    strip.classList.remove("hidden");
-    strip.querySelectorAll(".suggest-chip").forEach(b =>
-      b.addEventListener("click", () => bar.addTerm(b.dataset.w)));
-  } catch (e) {
-    if (seq === suggestSeq) { strip.classList.add("hidden"); strip.innerHTML = ""; }
-  }
-}
-
 async function load() {
   const body = document.getElementById("search-body");
   const st = bar.getState();
@@ -123,7 +95,6 @@ async function load() {
     document.getElementById("variant-note").textContent = "";
     document.getElementById("pager").innerHTML = "";
     document.getElementById("range-label").textContent = "";
-    loadSuggestions([]);
     return;
   }
   body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Searching…</td></tr>`;
@@ -222,10 +193,6 @@ async function load() {
     // fill is the whole result set.
     if (state.shown < state.pageSize) state.done = true;
     renderFoot();
-    // The parsed positive words, not the raw chips: fuzzing "modi AND NOT
-    // sarkar" against the corpus asks the model to spell a sentence, and
-    // offering near-misses of an excluded word would be actively wrong.
-    loadSuggestions(d.terms ? d.terms.flatMap(t => t.leaves || [t.term]) : terms);
     if (!state.done) loadMore();
   } catch (e) {
     // A stale request's failure must not replace a newer request's results.
@@ -333,8 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
     dateRange: true, channels: true, keywords: true,
     // "optional": a search hit need not be an alert at all, so severity
     // starts unset and only narrows once picked.
-    searchChips: 'Search — modi and bjp · or · not · "phrase" · ( )',
-    severity: "optional",
+    searchChips: "Search transcripts…", severity: "optional",
     onChange: () => { state.page = 1; load(); },
   });
   document.getElementById("page-size").addEventListener("change", e => {

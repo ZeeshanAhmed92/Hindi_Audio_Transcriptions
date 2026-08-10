@@ -111,9 +111,8 @@ function bindRows(rows) {
 
 document.addEventListener("DOMContentLoaded", () => {
   bar = makeFilterBar(document.getElementById("filterbar"), {
-    dateRange: true, keywords: true, channels: true, programs: true,
-    searchBox: 'Search alerts — modi and bjp, "phrase"',
-    severity: true, status: true,
+    dateRange: true, keywords: true, channels: true,
+    searchBox: "Search alerts…", severity: true, status: true,
     onChange: () => { state.page = 1; load(); },
   });
 
