@@ -644,7 +644,19 @@ function makeFilterBar(container, cfg) {
     return true;
   }
 
+  /* The bar is pinned under the masthead, so whatever pins BELOW it — the
+     preview panel — has to know how tall it is, and that is not a constant: a
+     row of search-term chips wraps, the bar grows a second line, and a hardcoded
+     offset would either overlap the panel or leave a gap. Published as a custom
+     property and watched, so the CSS stays the one place the geometry lives. */
+  const publishHeight = () => document.documentElement.style.setProperty(
+    "--filterbar-h", `${Math.round(container.getBoundingClientRect().height)}px`);
+  publishHeight();
+  if (window.ResizeObserver) new ResizeObserver(publishHeight).observe(container);
+  else window.addEventListener("resize", publishHeight);
+
   const restored = restore();
+  publishHeight();   // restored chips can add a row before the first paint
   return {
     getState, restored,
     addTerm: chips.termChips ? chips.termChips.addTerm : undefined,

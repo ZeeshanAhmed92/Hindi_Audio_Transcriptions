@@ -8,24 +8,15 @@
   </div>
 </div>
 
-<!-- ============ Health strip ============ -->
+<!-- ============ New job ============
+     Headed exactly like the Jobs card below it: a card strip with a
+     strip-title, so the two headings on the page are one size and one
+     treatment. The form sits in a padded body under the strip. -->
 <section class="card" style="margin-bottom:14px;">
   <div class="card-strip">
-    <span class="strip-title">Engine</span>
-    <div class="strip-tools">
-      <span class="muted" id="health-updated"></span>
-    </div>
+    <span class="strip-title">New job</span>
   </div>
-  <div class="meta-grid" id="health-grid" style="padding:14px 16px;">
-    <div class="meta-item"><span class="faint">Loading…</span></div>
-  </div>
-  <div id="health-throttle" class="faint hidden"
-       style="padding:0 16px 12px; font-size:11.5px;"></div>
-</section>
-
-<!-- ============ New job ============ -->
-<section class="card" style="margin-bottom:14px; padding:16px;">
-  <div class="section-label" style="margin-bottom:10px;">NEW JOB</div>
+  <div style="padding:16px;">
 
   <!-- Channels and dates use the shared multi-select dropdown, the same
        control the filter bar uses elsewhere, instead of two scrolling boxes
@@ -77,6 +68,7 @@
   <div class="form-row" style="margin-top:14px; align-items:center;">
     <button class="btn primary" id="job-submit" disabled>Queue transcription</button>
     <span class="muted" id="job-preview">Select channels, dates and hours</span>
+  </div>
   </div>
 </section>
 

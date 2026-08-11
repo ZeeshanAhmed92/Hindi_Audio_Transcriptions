@@ -49,11 +49,17 @@ import suggest
 MIN_SCORE = float(os.environ.get("SEARCH_FUZZY_MIN_SCORE", "85"))
 
 # Per-token candidate spellings kept when recombining a multi-word term, and
-# the cap on the resulting phrase combinations. Deliberately small: phrase
-# variants are OR-ed into one FTS query, and low-ranked combinations are
-# mostly cross-products of unrelated words.
+# the cap on the resulting phrase combinations.
+#
+# Six, not three. The cap was set when _recombine ranked the raw cross-product,
+# where the extra combinations really were junk — but it now spends the budget
+# one word at a time (see there), and at three a two-word name could not even
+# afford one alternative for each of its words plus the best reading. Six
+# covers every single-word substitution of a two-token term with room left for
+# a double. The cost is one FTS phrase probe per variant, against the hundreds
+# a roman term already pays.
 PER_TOKEN_VARIANTS = 3
-MAX_PHRASE_VARIANTS = 3
+MAX_PHRASE_VARIANTS = 6
 
 # Tokens at or below this length get a distance-1 allowance regardless of
 # MIN_SCORE: 5 characters with one edit is 80%, so a flat percentage floor
@@ -115,16 +121,21 @@ def _token_fuzzy(token, language, min_score):
     _, words, phon_words, _ = _phon_data(language)
     anchor = matcher.phon(token)
     scored = {}
+    # The distance-1 waiver below belongs to the ACRONYM class and to nothing
+    # else, so it is spelled out here rather than being read off the distance
+    # alone: सीडीए for जीडीए is a real ASR confusion because C/G/D/P are
+    # near-identical as spoken letter names, and those tokens are short.
+    short = len(anchor) <= SHORT_TOKEN_LEN
 
     def admit(i, score):
         word = words[i]
-        # The first-character guard applies only ABOVE distance 1. A longer
-        # edit that also changes the opening consonant is almost always an
-        # unrelated word, but a single-character slip is precisely where ASR
-        # does change it — सीडीए for जीडीए, because C/G/D/P are near-identical
-        # as spoken letter names. suggest.py draws the line in the same place.
-        if (Levenshtein.distance(anchor, phon_words[i]) > 1
-                and word[:1] != token[:1]):
+        # Changing the opening consonant changes the word. The one exception
+        # is a short token one edit away — the acronym case above; at full
+        # word length a leading edit is not a slip, it is a different name.
+        # तरविंद्र -> रविंद्र is distance 1 and 93.3% similar and turns
+        # Tarvinder into Ravinder, which is what an unconditional waiver buys.
+        if word[:1] != token[:1] and not (
+                short and Levenshtein.distance(anchor, phon_words[i]) <= 1):
             return
         scored[word] = max(scored.get(word, 0.0), score)
 
@@ -180,13 +191,54 @@ def _token_best(token, language, min_score):
 
 
 def _recombine(per_token, limit):
-    """Top `limit` phrase combinations, ranked by their weakest token."""
-    combos = []
-    for combo in itertools.product(*per_token):
-        score = min(score for _, score in combo)
-        combos.append((score, " ".join(word for word, _ in combo)))
-    combos.sort(key=lambda t: -t[0])
-    return [phrase for _, phrase in combos[:limit]]
+    """`limit` phrase spellings, the best reading first.
+
+    ONE WORD AT A TIME, round-robin across the words, before any combination
+    that changes two of them. Ranking the raw cross-product by score instead
+    spends the entire budget on the token it was already sure of:
+
+        tarvinder singh -> तरवेंद्र सिंह, तरवेंद्र सिँह, तरवेंद्र सिंहा
+
+    three spellings of सिंह and one reading of the name, while तरवंदर सिंह —
+    which is how this corpus actually writes it, twice — scored 85.7 against
+    सिंह's 100 and came fourth, one place past the cap. Every token gets its
+    first alternative before any token gets its second, so the budget buys
+    coverage across the words rather than depth on one of them. Two words
+    being misspelled at once is also the rarer event, so it is ordered last
+    rather than excluded: the cross-product still fills whatever budget the
+    single substitutions leave.
+    """
+    per_token = [cands for cands in per_token if cands]
+    if not per_token:
+        return []
+    out, seen = [], set()
+
+    def add(phrase):
+        if phrase and phrase not in seen:
+            seen.add(phrase)
+            out.append(phrase)
+
+    best = [cands[0] for cands in per_token]
+    add(" ".join(word for word, _ in best))
+    depth = 1
+    while len(out) < limit and any(len(c) > depth for c in per_token):
+        for i, cands in enumerate(per_token):
+            if len(out) >= limit:
+                break
+            if len(cands) > depth:
+                combo = list(best)
+                combo[i] = cands[depth]
+                add(" ".join(word for word, _ in combo))
+        depth += 1
+    if len(out) < limit:
+        combos = [(min(s for _, s in c), " ".join(w for w, _ in c))
+                  for c in itertools.product(*per_token)]
+        combos.sort(key=lambda t: -t[0])
+        for _score, phrase in combos:
+            if len(out) >= limit:
+                break
+            add(phrase)
+    return out[:limit]
 
 
 def phonetic_variants(term, language):

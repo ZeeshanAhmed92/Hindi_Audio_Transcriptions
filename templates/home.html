@@ -22,6 +22,33 @@
 <!-- ============ The headline numbers ============ -->
 <section class="ov-kpis" id="ov-kpis"></section>
 
+<!-- ============ Top keywords in the current news window ============
+     The window is 18:00 on the previous date through midnight at the end of
+     today, so it is NOT a calendar day and the strip has to say so. -->
+<section class="card ov-section">
+  <div class="card-strip">
+    <span class="strip-title">Top keywords</span>
+    <div class="strip-tools"><span class="muted" id="viral-window"></span></div>
+  </div>
+  <!-- kw-board: these rows are a readout, not a link, so they drop the table's
+       clickable-row cursor. -->
+  <table class="tbl kw-board">
+    <thead>
+      <tr>
+        <th style="width:5%">#</th>
+        <th style="width:26%">Keyword</th>
+        <th style="width:29%" title="Segments the term was heard in. One 20-second chunk counts once, however many times it was said inside it — the same way every other alert figure on this page counts.">Mentions</th>
+        <th style="width:11%" title="How many different channels said it in this window. Forty mentions on one channel is one show; twelve across nine channels is the day's story.">Channels</th>
+        <th style="width:14%" title="Against the same elapsed hours of the previous window, so a part-finished day is compared like for like.">vs yesterday</th>
+        <th style="width:15%">Last heard</th>
+      </tr>
+    </thead>
+    <tbody id="viral-body">
+      <tr><td colspan="6" class="tbl-empty">Loading…</td></tr>
+    </tbody>
+  </table>
+</section>
+
 <!-- ============ 14-day trend ============ -->
 <section class="card ov-section">
   <div class="card-strip">

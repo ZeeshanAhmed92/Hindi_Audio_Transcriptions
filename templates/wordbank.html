@@ -11,29 +11,9 @@
   </div>
 </div>
 
-<section class="card" style="margin-bottom:14px; padding:16px;">
-  <div class="faint" style="font-size:11.5px; line-height:1.7;">
-    Every pair here was <b>approved by hand</b> on the Reports page — nothing
-    reaches this table on its own. Each one is then applied for free to every
-    newly transcribed slot, before keyword matching, so alerts see the
-    corrected name. The correction is written into the transcript keeping the
-    spelling it replaced — <span class="mono">जीशान (जिशान)</span> — so it never
-    reads as a mistranscription <b>and both spellings stay searchable</b>:
-    whichever one you remember hearing finds the segment.
-    <br><br>
-    <b>On new</b> counts replacements made as transcripts arrived;
-    <b>On past</b> counts those made by <b>Apply to past</b>, which sweeps the
-    pair through transcripts already in the archive — one-off, safe to repeat
-    (a segment already corrected is skipped), and needed only for a pair
-    approved after the broadcasts it should have fixed. <b>Disable</b> stops a
-    pair applying to future transcripts without deleting it, and neither it nor
-    <b>Remove</b> puts back a transcript already corrected.
-  </div>
-</section>
-
 <section class="card">
   <div class="card-strip">
-    <span class="strip-title" id="strip-count">Pairs</span>
+    <span class="strip-title">Pairs</span>
     <div class="strip-tools">
       <input class="input" id="bank-search" type="text" placeholder="Find a pair…"
              autocomplete="off" spellcheck="false"
@@ -52,8 +32,10 @@
         <th style="width:18%">Correct</th>
         <th style="width:10%">Language</th>
         <th style="width:9%">Type</th>
-        <th style="width:9%">On new</th>
-        <th style="width:9%">On past</th>
+        <!-- The two counts are the only cryptic thing left now the explanatory
+             block is gone, so what they count rides on the header. -->
+        <th style="width:9%" title="Replacements made as new transcripts arrived, before keyword matching — so alerts saw the corrected name">On new</th>
+        <th style="width:9%" title="Replacements made by Apply to past, sweeping the pair through transcripts already in the archive">On past</th>
         <th>Actions</th>
       </tr>
     </thead>

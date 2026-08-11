@@ -36,7 +36,11 @@ function bankRow(r) {
         <button class="btn ghost bank-toggle" data-id="${r.id}" data-enabled="${r.enabled}"
                 title="${r.enabled ? "Stop applying to new transcripts" : "Resume applying"}">
           ${r.enabled ? "Disable" : "Enable"}</button>
-        <button class="btn ghost bank-del" data-id="${r.id}">Remove</button>
+        <!-- Worth saying on the control itself: neither Remove nor Disable puts
+             back a transcript this pair has already corrected. -->
+        <button class="btn ghost bank-del" data-id="${r.id}"
+                title="Delete this pair. Transcripts it already corrected stay corrected.">
+          Remove</button>
       </td>
     </tr>`;
 }
@@ -47,7 +51,6 @@ function render() {
   $("bank-count").textContent = total
     ? `${rows.length === total ? total : `${rows.length} of ${total}`} pair${total === 1 ? "" : "s"}`
     : "";
-  $("strip-count").textContent = `${rows.length} pairs`;
   $("bank-body").innerHTML = rows.length ? rows.map(bankRow).join("")
     : total
       ? `<tr><td colspan="7" class="tbl-empty">No pair matches this filter.</td></tr>`

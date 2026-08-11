@@ -76,7 +76,13 @@ function resultRow(r) {
   // Scanned ONCE. The sentence's highlight and the "Matched:" strip under it
   // are two readings of the same spans, and a search carrying hundreds of
   // spellings paid for that scan twice on every row of a 500-row table.
-  const ranges = matchRanges(txt, state.variants);
+  // `apart` means the row was reached by proximity rather than by the phrase
+  // (see matchRangesLoose): the words are here, not next to each other, and
+  // the highlight is of the words. Left unsaid it looks like a false positive.
+  const { ranges, apart } = matchRangesLoose(txt, state.variants);
+  const apartTag = apart
+    ? `<span class="apart-tag" title="These words appear in this segment but not next to each other — the loosest way a search matches.">words found apart</span>`
+    : "";
   // What this row stands in for. A continuous mention is one row now, and the
   // count is how the operator knows it was a run and not a single utterance —
   // folded rows are summarised, never hidden.
@@ -88,7 +94,7 @@ function resultRow(r) {
     <tr data-seg="${r.segment_id}">
       <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span>${fold}</td>
       <td>
-        <div class="alert-text">${markRanges(txt, ranges)}</div>
+        <div class="alert-text">${markRanges(txt, ranges)}${apartTag}</div>
         ${matchedRowFrom(wordsFromRanges(txt, ranges), r.language)}
       </td>
       <td><div class="cell-channel">
@@ -163,6 +169,16 @@ async function load() {
     if (fuzzy.length) {
       note += `  ·  no exact match for ${fuzzy.map(t =>
         `“${t.term}” → ${t.fuzzy_variants.join(", ")} (${t.match_score}% similar)`
+      ).join("; ")}`;
+    }
+    // Spellings searched IN ADDITION to an exact hit. A different sentence
+    // from the one above it: nothing failed, the archive simply also spells
+    // the word another way, and those rows sit below under "Distant
+    // spellings". Without this the extra rows look like the search drifting.
+    const also = (d.terms || []).filter(t => (t.also_fuzzy || []).length);
+    if (also.length) {
+      note += `  ·  also searching ${also.map(t =>
+        `${t.also_fuzzy.join(", ")} (${t.also_score}% similar to “${t.term}”)`
       ).join("; ")}`;
     }
     // Say what a NOT removed. Without this the operator has no way to tell an

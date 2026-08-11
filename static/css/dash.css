@@ -1,30 +1,49 @@
 /* ============================================================
    Monitoring dashboard theme — broadcast-intelligence system.
-   Deep-navy base lit by two soft gradients, glass cards over it,
+   Neutral-grey base lit by two soft gradients, glass cards over it,
    cyan reserved for live/CTA/active-state, indigo-violet reserved
    for the preview panel surface. Severity stays functional
    amber/red/green, never competing with the brand accent.
+
+   Readability rules the palette: operators read small Devanagari and
+   uppercase labels on this page all day. The base is a mid-dark GREY rather
+   than a near-black navy — near-black behind near-white type halates and the
+   thin strokes of Devanagari smear — and every step of the text scale clears
+   4.5:1 on the card surface, secondary text included.
    ============================================================ */
 
 :root {
-  /* ---- Base: deep navy, and translucent surfaces so cards read as glass
-     over the lit background rather than as flat panels ---- */
-  --bg:            #060c17;
-  --surface:       rgba(17, 29, 50, .72);
-  --surface-2:     rgba(26, 42, 68, .85);
-  --surface-3:     #1d3050;
+  /* ---- Base: neutral grey, and translucent surfaces so cards read as glass
+     over the lit background rather than as flat panels. Each surface is one
+     clear step lighter than the one under it, so a control reads as a control
+     without needing its border to do the work. ---- */
+  --bg:            #212429;
+  --surface:       rgba(51, 57, 65, .72);   /* effective ≈ #2e333a */
+  --surface-2:     rgba(64, 70, 81, .85);   /* effective ≈ #3b414b */
+  --surface-3:     #4d5460;
   /* Opaque twin of --surface, for anything that FLOATS over page content —
      menus, popovers, sticky headers. A translucent panel there lets the rows
      underneath read straight through it. */
-  --surface-solid: #121e33;
+  --surface-solid: #2f343c;
 
-  /* Hairline rules — light catching a glass edge, so bluish, not gray */
-  --border:        rgba(125, 178, 255, .13);
-  --border-strong: rgba(125, 178, 255, .26);
+  /* Hairline rules — light catching a glass edge, so neutral white at low
+     alpha, matching the grey it sits on rather than tinting it blue. */
+  --border:        rgba(232, 238, 246, .14);
+  --border-strong: rgba(232, 238, 246, .30);
+  /* Hover edge: a control being pointed at brightens its rule instead of
+     changing its fill, so the row under it does not shift in tone. */
+  --border-bright: rgba(232, 238, 246, .46);
 
-  --text:          #e9f1fc;
-  --muted:         #93a7c4;
-  --faint:         #67799a;
+  /* Three steps, all of which clear 4.5:1 on --surface (≈8:1, 8:1, 5.5:1) —
+     hierarchy comes from size and weight, not from fading text out. */
+  --text:          #f4f7fa;
+  --muted:         #c2cbd8;
+  --faint:         #9ba6b5;
+  /* Headings sit one step ABOVE body text: pure white. Page titles, card
+     header strips, table column heads, field labels and section labels — the
+     furniture that says what you are looking at — so a heading is never the
+     same weight of white as the rows under it. */
+  --head:          #ffffff;
 
   /* ---- Brand: cyan — reserved for live indicator, primary CTA,
      active tab/nav state, and section labels. Never a wash.
@@ -62,8 +81,14 @@
   --indigo-gradient: linear-gradient(135deg, var(--indigo-deep), var(--indigo-bright));
 
   /* ---- Functional severity — amber / red / green, always distinct
-     from the brand accents. ---- */
-  --high:          #ef4444;
+     from the brand accents. Red is two steps lighter than the fill it labels
+     (#ef4444, still the tint and border colour below): on the lighter grey
+     surface the darker red fell under 4.5:1 as badge text, and severity is
+     the token that gets to own red. Note it now matches .tag.src-youtube
+     exactly — the only red left that clears contrast on this surface. Safe
+     only because that tag exists on Settings alone, which has no severity;
+     if a source tag ever lands on an alert row, move the TAG, not this. ---- */
+  --high:          #f87171;
   --high-bg:       rgba(239,68,68,.12);
   --med:           #f5a623;
   --med-bg:        rgba(245,166,35,.12);
@@ -74,11 +99,11 @@
   /* ---- Chart marks. Neither brand accent can carry data: cyan means
      live/CTA and indigo means the preview surface, so an accent bar would
      read as "this day is selected". These two are the data hues, and they are
-     the validated pair — on the #121e33 card surface they clear the OKLCH
-     lightness band, the chroma floor, 3:1 contrast, and separate at ΔE 15.6
-     under deuteranopia (24.0 normal). Re-run scripts/validate_palette.js
-     before changing either, and note the surface is an input to that check.
-     ---- */
+     the validated pair — they clear the OKLCH lightness band, the chroma
+     floor, 3:1 contrast, and separate at ΔE 15.6 under deuteranopia (24.0
+     normal). The surface is an input to that check: it is now the grey
+     #2e333a, against which the pair holds 4.6:1 and 3.2:1. Re-validate
+     before changing either, or the surface. ---- */
   --viz-1:       #0ea5b9;             /* volume — hours transcribed */
   --viz-1-track: rgba(14, 165, 185, .18);
   --viz-2:       #8b5cf6;             /* alerts raised */
@@ -94,6 +119,15 @@
   --chan-6: #5b8def;
   --chan-7: #b388ff;
 
+  /* ---- Sticky geometry. Three things pin to the top of the window — the
+     masthead, the filter bar under it, and the preview panel beside the list —
+     and each has to know how tall the ones above it are. --filterbar-h is
+     published by makeFilterBar() (it changes: chips wrap, the bar grows a
+     second row), and falls back to 0 on the pages that have no filter bar. ---- */
+  --nav-h:         116px;
+  --filterbar-h:   0px;
+  --below-filters: calc(var(--nav-h) + var(--filterbar-h) + 14px);
+
   --radius:        14px;
   --radius-sm:     10px;
   --ease: cubic-bezier(.2,.7,.3,1);
@@ -103,13 +137,20 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; }
+/* body is min-height, NOT height: a sticky child is contained by its parent's
+   box, and `height: 100%` made that box exactly one viewport tall — so the
+   masthead stopped sticking about 880px down and scrolled away, taking the
+   filter bar's 116px offset with it and leaving rows sliding through the gap
+   above it. min-height lets the box grow with the document, which is what
+   every sticky offset on the page is measured against. */
+html { height: 100%; }
+body { min-height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 13.5px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 a { color: var(--text); text-decoration: none; }
@@ -117,7 +158,7 @@ a:hover { text-decoration: underline; }
 a.link-cta { color: var(--lime); font-weight: 600; }
 button { font-family: inherit; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #262626; border-radius: 6px; }
+::-webkit-scrollbar-thumb { background: #4a515c; border-radius: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::selection { background: var(--lime-dim); color: var(--text); }
 
@@ -161,10 +202,11 @@ button { font-family: inherit; }
   border-right: 1px solid var(--border);
 }
 .brand:hover { text-decoration: none; }
+/* Hairline ring only — the tile keeps its lit edge and drops the cast shadow,
+   like every other panel on the page. */
 .brand-mark {
   display: block; height: 92px; width: auto; border-radius: 16px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07),
-              0 10px 26px -14px rgba(0, 0, 0, .9);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
 }
 /* Column, stretched: the tagline's flanking rules fill whatever the wordmark
    above them leaves over, so the two lines stay the same width. */
@@ -190,26 +232,50 @@ button { font-family: inherit; }
 .brand-tag::after  { background: linear-gradient(90deg, #a948ff, transparent); }
 /* Fixed height, centred in the tall bar, so the active underline sits just
    under its tab instead of stranded at the bottom edge of the masthead. */
-.nav-links { display: flex; gap: 4px; flex: 1; height: 40px; align-self: center; }
+/* min-width:0 is what lets this flex item shrink below its content width. A
+   flex item's automatic minimum size is its CONTENT, so without it the tab row
+   simply pushed the bar wider than the window and the overflow rule below could
+   never engage. */
+.nav-links {
+  display: flex; gap: 4px; flex: 1; min-width: 0; height: 40px; align-self: center;
+}
+/* As large as the window can carry. The nine tab names read as fine print
+   beside a 23px page heading, but they cannot simply BE 23px: measured, the
+   nine of them need 1259px at that size and the brand lockup beside them costs
+   a fixed 432px, so a 1691px bar — wider than a 1440px laptop, where the tabs
+   would start scrolling sideways to reach Settings.
+   So it scales: 18px on a 1920 screen (1475px of bar, comfortable), ~15px at
+   1440, and never below the 13.5px it has always been, so no narrow window is
+   worse off than before. */
 .nav-links a {
   display: flex; align-items: center; padding: 0 13px; height: 100%;
-  color: var(--muted); font-weight: 500; font-size: 13px;
+  color: var(--muted); font-weight: 600; font-size: clamp(13.5px, 1.05vw, 18px);
   border-bottom: 2px solid transparent; text-decoration: none;
   transition: color .15s var(--ease), border-color .15s var(--ease);
 }
 .nav-links a:hover { color: var(--text); text-decoration: none; }
-.nav-links a.active { color: var(--text); border-bottom-color: var(--lime); }
-/* Below ~900px the eight tabs no longer fit. They scroll inside the bar rather
-   than widening the document — a body that scrolls sideways drags every page
-   with it, and the offender is never the page you are looking at. */
+/* The tab you are on: full-strength text over the muted rest of the bar, not
+   just an underline — the underline alone is 2px of cyan to find. */
+.nav-links a.active { color: var(--text); font-weight: 700; border-bottom-color: var(--lime); }
+/* The tabs stop fitting at about 1280px, not at 900px: measured, the NINE of
+   them need 849px at the floor size and the brand lockup beside them costs a
+   fixed 432px. The 900px figure dates from when there were eight and the bar
+   was shorter, so every window between 900 and 1280 was pushing the DOCUMENT
+   sideways — the exact failure this rule exists to prevent, and the worst kind,
+   because a body that scrolls sideways drags every page with it and the
+   offender is never the page you are looking at.
+   The bar scrolls from 1300px down; the masthead only shrinks below 900. */
+@media (max-width: 1300px) {
+  .nav-links { overflow-x: auto; scrollbar-width: none; }
+  .nav-links::-webkit-scrollbar { display: none; }
+}
 @media (max-width: 900px) {
+  :root { --nav-h: 88px; }
   .topnav { gap: 14px; padding: 0 14px; height: 88px; }
   .brand { padding-right: 14px; gap: 11px; }
   .brand-mark { height: 66px; border-radius: 12px; }
   .brand-word { font-size: 22px; }
   .brand-tag { font-size: 9px; letter-spacing: .3em; margin-top: 6px; }
-  .nav-links { overflow-x: auto; scrollbar-width: none; }
-  .nav-links::-webkit-scrollbar { display: none; }
   .nav-links a { padding: 0 10px; }
 }
 
@@ -224,10 +290,11 @@ button { font-family: inherit; }
    compact and in sentence case — every template already writes its own
    capitalisation, which an uppercase transform was throwing away. */
 .page-title h1 {
-  font-size: 22px; font-weight: 800;
+  color: var(--head);
+  font-size: 23px; font-weight: 800;
   letter-spacing: -.02em; line-height: 1.2;
 }
-.page-title .count { color: var(--muted); font-size: 12.5px; }
+.page-title .count { color: var(--muted); font-size: 13px; font-weight: 600; }
 .page-actions { display: flex; align-items: center; gap: 9px; }
 
 /* ---------------- Buttons ---------------- */
@@ -240,11 +307,13 @@ button { font-family: inherit; }
               color .15s var(--ease), transform .08s var(--ease);
   white-space: nowrap;
 }
-.btn:hover { background: var(--surface-3); border-color: #333; }
+.btn:hover { background: var(--surface-3); border-color: var(--border-bright); }
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
 .btn.primary { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); font-weight: 700; }
-.btn.primary:hover { background: #eeffab; border-color: #eeffab; }
+/* Hover lives with the gradient further down (filter: brightness) — a fill
+   declared here would win on specificity and repaint it, which is how every
+   primary button on the product went pale lime-green under the pointer. */
 .btn.ghost { background: transparent; border-color: var(--border-strong); color: var(--muted); }
 .btn.ghost:hover:not(:disabled) { color: var(--text); border-color: var(--text); background: rgba(255,255,255,.03); }
 .btn.danger-ghost { color: var(--high); }
@@ -258,32 +327,48 @@ button { font-family: inherit; }
 .kebab:hover { background: var(--surface-2); color: var(--text); }
 
 /* ---------------- Filter bar ---------------- */
+/* The strip that says what the page below is showing, so it is lit like a
+   header rather than sunk into the page: top-lit glass, a brighter rule, and
+   labels at full text strength. It was a 10.5px grey label over a translucent
+   panel — the two things an operator checks first were the two faintest
+   things on the page. */
+/* It PINS under the masthead: which slice of the archive you are looking at has
+   to stay on screen and stay changeable while you read down a long result set —
+   scrolling back to the top to move a date, then scrolling down again to find
+   your place, is the whole cost of not pinning it.
+   The fill is --surface-solid, not the translucent --surface every other panel
+   uses: rows travelling underneath a glass bar read straight through it. */
 .filterbar {
+  position: sticky; top: var(--nav-h); z-index: 45;
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015)),
+    var(--surface-solid);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 13px 16px; margin-bottom: 14px;
 }
 .filter-group { display: flex; flex-direction: column; gap: 5px; }
 .filter-label {
-  font-size: 10.5px; font-weight: 600; letter-spacing: .4px;
-  color: var(--muted); text-transform: none;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .2px;
+  color: var(--head); text-transform: none;
 }
 .filter-control {
   display: flex; align-items: center; gap: 7px;
   background: var(--surface-2); border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm); padding: 6px 11px;
-  font-size: 12.5px; color: var(--text); cursor: pointer; min-height: 33px;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  cursor: pointer; min-height: 34px;
   white-space: nowrap; transition: border-color .15s var(--ease), background .15s var(--ease);
 }
-.filter-control:hover { border-color: #333; }
-.filter-control .chev { color: var(--faint); font-size: 9px; margin-left: 3px; transition: transform .15s var(--ease); }
+.filter-control:hover { border-color: var(--border-bright); }
+.filter-control .chev { color: var(--muted); font-size: 9px; margin-left: 3px; transition: transform .15s var(--ease); }
 .dd.open .filter-control .chev { transform: rotate(180deg); }
-.filter-control.is-placeholder { color: var(--muted); }
+.filter-control.is-placeholder { color: var(--muted); font-weight: 500; }
 .filter-control input[type="search"], .filter-control input[type="text"] {
   background: transparent; border: 0; outline: 0; color: var(--text);
-  font-family: inherit; font-size: 12.5px; width: 170px;
+  font-family: inherit; font-size: 13px; font-weight: 600; width: 170px;
 }
-.filter-control input::placeholder { color: var(--faint); }
+.filter-control input::placeholder { color: var(--muted); font-weight: 500; }
 .chip-row { display: flex; align-items: center; gap: 6px; min-height: 33px; flex-wrap: wrap; }
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
@@ -301,11 +386,13 @@ button { font-family: inherit; }
 .chip.st-new     { color: var(--text);   background: rgba(255,255,255,.06); border-color: var(--border-strong); }
 .chip.st-viewed  { color: var(--low);    background: var(--low-bg);    border-color: rgba(34,197,94,.4); }
 .clear-filters {
-  margin-left: auto; align-self: center; color: var(--muted);
-  font-size: 12.5px; font-weight: 600; background: none; border: 0; cursor: pointer;
+  margin-left: auto; align-self: center; color: var(--text);
+  font-size: 13px; font-weight: 700; background: none; border: 0; cursor: pointer;
   transition: color .15s;
 }
-.clear-filters:hover { color: var(--text); }
+/* Base is already full-strength text, so hover takes the CTA accent — this is
+   a control, and it has to answer the pointer with something. */
+.clear-filters:hover { color: var(--lime); }
 
 /* Dropdown (multi-select) */
 .dd { position: relative; }
@@ -331,16 +418,16 @@ button { font-family: inherit; }
 .dd-search:focus-within { border-color: var(--lime-dim); color: var(--text); }
 .dd-search input {
   flex: 1; min-width: 0; background: none; border: 0; outline: none;
-  color: var(--text); font-size: 12.5px; font-family: inherit;
+  color: var(--text); font-size: 13px; font-family: inherit;
 }
-.dd-search input::placeholder { color: var(--faint); }
+.dd-search input::placeholder { color: var(--muted); }
 .dd-item {
   display: flex; align-items: center; gap: 9px; padding: 7px 9px;
-  border-radius: 6px; cursor: pointer; font-size: 12.5px; transition: background .1s;
+  border-radius: 6px; cursor: pointer; font-size: 13px; transition: background .1s;
 }
 .dd-item:hover { background: var(--surface-3); }
 .dd-item input { accent-color: var(--lime); }
-.dd-empty { padding: 9px; font-size: 12.5px; }
+.dd-empty { padding: 9px; font-size: 13px; }
 .dd-sep { border-top: 1px solid var(--border); margin: 5px 0; }
 
 /* A menu or popover is absolutely positioned inside its .dd, but .card carries
@@ -377,7 +464,7 @@ button { font-family: inherit; }
 }
 .dtp-preset {
   text-align: left; background: none; border: 0; border-radius: 6px;
-  color: var(--muted); font-family: inherit; font-size: 12.5px;
+  color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600;
   padding: 7px 10px; cursor: pointer; white-space: nowrap;
   transition: background .12s var(--ease), color .12s var(--ease);
 }
@@ -405,12 +492,12 @@ button { font-family: inherit; }
 /* Seven equal columns, so the weekday header sits exactly over its column. */
 .dtp-dow, .dtp-days { display: grid; grid-template-columns: repeat(7, 1fr); }
 .dtp-dow span {
-  text-align: center; font-size: 10.5px; font-weight: 700; color: var(--faint);
+  text-align: center; font-size: 11px; font-weight: 700; color: var(--muted);
   padding-bottom: 5px;
 }
 .dtp-day {
   height: 28px; border: 0; background: none; cursor: pointer;
-  color: var(--text); font-family: inherit; font-size: 12px;
+  color: var(--text); font-family: inherit; font-size: 12.5px;
   border-radius: 0; position: relative;
   transition: background .1s var(--ease), color .1s var(--ease);
 }
@@ -437,13 +524,13 @@ button { font-family: inherit; }
 }
 .dtp-time { display: flex; align-items: center; gap: 5px; }
 .dtp-time-label {
-  font-size: 11px; font-weight: 700; color: var(--muted);
+  font-size: 11.5px; font-weight: 700; color: var(--text);
   width: 34px; flex: 0 0 34px;
 }
-.dtp-colon { color: var(--faint); font-weight: 700; }
+.dtp-colon { color: var(--muted); font-weight: 700; }
 .dtp-time select {
   background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong);
-  border-radius: 6px; padding: 5px 6px; font-family: inherit; font-size: 12.5px;
+  border-radius: 6px; padding: 5px 6px; font-family: inherit; font-size: 13px;
   color-scheme: dark; cursor: pointer; transition: border-color .15s;
 }
 .dtp-time select:focus { outline: none; border-color: var(--lime); }
@@ -474,13 +561,54 @@ button { font-family: inherit; }
 }
 .split { display: flex; gap: 14px; align-items: flex-start; }
 .split-main { flex: 1 1 63%; min-width: 0; }
-/* top = topnav height (116px) + breathing room; keep in step with .topnav */
-.split-side { flex: 0 0 35%; min-width: 340px; position: sticky; top: 130px; overflow: hidden; }
+/* The preview panel pins below the masthead AND the sticky filter bar, and is
+   ITS OWN SCROLL REGION rather than a tall block inside the page: with a video,
+   a meta grid and a transcript in it, it runs past the bottom of the window,
+   and as part of the page the only way to reach its foot was to scroll the
+   RESULTS list to the end — the panel's bottom arriving as a side effect of
+   running out of rows. Capped to the visible space and scrolled internally, so
+   the list and the panel move independently. */
+.split-side {
+  flex: 0 0 35%; min-width: 340px;
+  position: sticky; top: var(--below-filters);
+  max-height: calc(100vh - var(--below-filters) - 18px);
+  display: flex; flex-direction: column;
+  overflow: hidden;   /* also what clips the indigo header to the card radius */
+}
+/* The header stays put; everything below it scrolls under it. min-height:0 is
+   what lets a flex child actually scroll instead of growing to fit. */
+.split-side > .card-strip { flex: 0 0 auto; }
+.split-side > .preview-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* The panel's scrollbar is drawn on a visible track, wider than the page's,
+   and the gutter is reserved whether or not it is currently needed: a scroll
+   region inside a card has no other way of saying that there is more below,
+   and an overlay scrollbar that only appears once the pointer is already
+   inside it cannot. */
+.split-side > .preview-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;   /* not `thin`: 6px of Firefox hairline is the thing
+                              being complained about, not a design */
+  scrollbar-color: #7b8492 rgba(0, 0, 0, .28);
+}
+.split-side > .preview-scroll::-webkit-scrollbar { width: 12px; }
+.split-side > .preview-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, .28); border-radius: 7px;
+}
+.split-side > .preview-scroll::-webkit-scrollbar-thumb {
+  background: #7b8492; border-radius: 7px;
+  border: 3px solid transparent; background-clip: content-box;
+}
+.split-side > .preview-scroll::-webkit-scrollbar-thumb:hover { background: #9aa3b1; }
 /* Alerts / Search / Reports: the preview panel drops under the list rather
-   than shrinking below its own minimum. */
+   than shrinking below its own minimum. Stacked, the page scroll IS the
+   panel's scroll, so it gives its height cap and inner scroller back. */
 @media (max-width: 1200px) {
   .split { flex-direction: column; }
-  .split-side { position: static; min-width: 0; width: 100%; flex: 1 1 auto; }
+  .split-side {
+    position: static; min-width: 0; width: 100%; flex: 1 1 auto;
+    max-height: none;
+  }
+  .split-side > .preview-scroll { overflow-y: visible; }
 }
 
 .card-strip {
@@ -530,7 +658,9 @@ button { font-family: inherit; }
 }
 .tbl tbody tr { cursor: pointer; transition: background .12s var(--ease), box-shadow .12s var(--ease); }
 .tbl tbody tr:hover { background: rgba(255,255,255,.025); }
-.tbl tbody tr.selected { background: rgba(255,255,255,.035); box-shadow: inset 3px 0 0 var(--lime); }
+/* Selected has to beat hover, or the row you picked looks less picked than the
+   one the pointer is passing over. */
+.tbl tbody tr.selected { background: rgba(255,255,255,.09); box-shadow: inset 3px 0 0 var(--lime); }
 .tbl tbody tr:last-child td { border-bottom: 0; }
 
 /* Search groups its results by how exactly the matched spelling reads as the
@@ -569,6 +699,19 @@ button { font-family: inherit; }
   font-variant-numeric: tabular-nums; cursor: help;
 }
 
+/* "words found apart" beside a search hit's text: every word of the spelling
+   is in this segment, none of them next to each other. Warmer than .fold-tag
+   because it is a caveat on the match rather than a note about the row —
+   without it a proximity hit shows a highlight the operator cannot connect to
+   what they typed. Inline, following the sentence it qualifies. */
+.apart-tag {
+  display: inline-block; margin-left: 6px; vertical-align: middle;
+  background: var(--med-bg); color: var(--med);
+  border: 1px solid rgba(245,166,35,.35); border-radius: 999px;
+  padding: 0 7px; font-size: 10.5px; font-weight: 700;
+  white-space: nowrap; cursor: help;
+}
+
 .badge {
   display: inline-block; border: 1px solid; border-radius: 6px;
   padding: 2.5px 9px; font-size: 11px; font-weight: 700;
@@ -578,8 +721,9 @@ button { font-family: inherit; }
 .badge.sev-medium { color: var(--med);  background: var(--med-bg);  border-color: rgba(245,166,35,.45); }
 .badge.sev-low    { color: var(--low);  background: var(--low-bg);  border-color: rgba(34,197,94,.45); }
 
+/* Same reading surface as .tr-row-text on the feed, and set the same way. */
 .alert-text {
-  font-size: 13.5px; line-height: 1.65; word-break: break-word;
+  font-size: 14.5px; line-height: 1.75; word-break: break-word;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden;  /* full text lives in the preview panel */
 }
@@ -591,7 +735,7 @@ button { font-family: inherit; }
 }
 /* the ByT5-corrected copy of the transcript, shown when a match came from it */
 .alert-corrected {
-  margin-top: 5px; font-size: 12.5px; line-height: 1.55;
+  margin-top: 5px; font-size: 13.5px; line-height: 1.65;
   color: var(--muted); word-break: break-word;
 }
 .alert-corrected .corr-label {
@@ -606,8 +750,8 @@ button { font-family: inherit; }
   gap: 7px; margin-top: 7px;
 }
 .matched-label {
-  font-size: 10px; font-weight: 700; letter-spacing: .06em;
-  text-transform: uppercase; color: var(--faint); flex: 0 0 auto;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted); flex: 0 0 auto;
 }
 .matched-list { display: inline-flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 .matched-word {
@@ -728,8 +872,8 @@ button { font-family: inherit; }
    read as the only part worth reading. */
 .tbl-foot {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 11px 16px; border-top: 1px solid var(--border);
-  font-size: 12px; color: var(--gold);
+  padding: 11px 16px; border-top: 1px solid var(--border-strong);
+  font-size: 12.5px; color: var(--gold);
 }
 /* Secondary text inside the strip stays in the family, one step back.
    NOT .muted: the footer borrows that class for "Could not load more: …",
@@ -768,8 +912,6 @@ button { font-family: inherit; }
   background: var(--indigo-gradient); border-bottom: none;
 }
 .preview-header .strip-title { color: #fff; }
-.preview-header .strip-tools a { color: rgba(255,255,255,.85); font-weight: 600; }
-.preview-header .strip-tools a:hover { color: #fff; }
 
 .preview-empty {
   padding: 60px 24px; text-align: center; color: var(--faint); font-size: 13px;
@@ -805,11 +947,32 @@ button { font-family: inherit; }
   padding: 14px 16px; animation: fade-up .25s var(--ease) .05s backwards;
 }
 .meta-item .meta-label {
-  font-size: 10px; color: var(--faint); font-weight: 700;
+  font-size: 10.5px; color: var(--muted); font-weight: 700;
   letter-spacing: .6px; text-transform: uppercase;
 }
-.meta-item .meta-value { font-size: 13px; font-weight: 700; margin-top: 2px; word-break: break-word; color: var(--text); }
+.meta-item .meta-value { font-size: 13.5px; font-weight: 700; margin-top: 2px; word-break: break-word; color: var(--text); }
 .meta-item .meta-value.muted { color: var(--muted); font-weight: 400; }
+/* A value too long for half the panel takes the whole row instead of wrapping
+   into a column two words wide. */
+.meta-item.wide { grid-column: 1 / -1; }
+
+/* "मोदी › मोदी जी" — the parent term, then the sub-keyword that actually
+   matched. The parent is the subject and stays at full strength; the sub is a
+   qualification of it, so it takes the search gold that every other "this is
+   the spelling that matched" on the product wears. One pair per line: two
+   pairs comma-joined read as four separate keywords. */
+.meta-value .kw-pair {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px;
+  margin-top: 3px; line-height: 1.4;
+}
+.meta-value .kw-pair:first-child { margin-top: 0; }
+.meta-value .kw-parent { color: var(--text); }
+.meta-value .kw-arrow { color: var(--faint); font-weight: 400; }
+.meta-value .kw-sub {
+  color: var(--gold); background: var(--gold-dim);
+  border: 1px solid var(--gold-line); border-radius: 999px;
+  padding: 0 8px; font-size: 12.5px; font-weight: 600;
+}
 .preview-actions {
   display: flex; gap: 8px; padding: 3px 16px 13px; flex-wrap: wrap;
 }
@@ -819,14 +982,17 @@ button { font-family: inherit; }
 }
 .preview-tabs button {
   background: none; border: 0; border-bottom: 2px solid transparent;
-  color: var(--muted); font-size: 10.5px; font-weight: 700; letter-spacing: .8px;
+  color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .8px;
   padding: 10px 10px; cursor: pointer; text-transform: uppercase;
   transition: color .15s var(--ease), border-color .15s var(--ease);
 }
 .preview-tabs button.active { color: var(--lime); border-bottom-color: var(--lime); }
+/* No height cap and no scroller of its own: the panel around it is the scroll
+   region now, and a scrollbar inside a scrollbar means the operator picks the
+   wrong one half the time. */
 .preview-transcript {
-  padding: 13px 16px; font-size: 13.5px; line-height: 1.8;
-  max-height: 220px; overflow-y: auto; word-break: break-word;
+  padding: 13px 16px; font-size: 14.5px; line-height: 1.85;
+  word-break: break-word;
   animation: fade-in .2s var(--ease);
 }
 
@@ -834,14 +1000,29 @@ button { font-family: inherit; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
 .tabs button {
   background: none; border: 0; border-bottom: 2px solid transparent;
-  color: var(--muted); font-size: 13px; font-weight: 600;
+  color: var(--muted); font-size: 13.5px; font-weight: 600;
   padding: 10px 16px; cursor: pointer; transition: color .15s var(--ease), border-color .15s var(--ease);
 }
-.tabs button.active { color: var(--text); border-bottom-color: var(--lime); }
+.tabs button.active { color: var(--head); font-weight: 700; border-bottom-color: var(--lime); }
 
-.form-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+/* Fields STRETCH, so every field's label starts at the same y and the row's
+   headings read as one line — whatever height the controls under them turn out
+   to be. Bottom-aligning them instead tied each heading's position to its own
+   control: a chips box two pixels taller than the select beside it, or a 20px
+   switch against a 34px input, and the heading moved with it.
+   Anything in the row that is NOT a field — the submit button, a status note —
+   still sits on the controls' baseline. */
+.form-row { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; }
+.form-row > :not(.form-field) { align-self: flex-end; }
 .form-field { display: flex; flex-direction: column; gap: 5px; }
-.form-field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+/* A switch standing in for a control in a form row. The row is bottom-aligned,
+   so a field holding a 20px switch instead of a 34px input came out 13px
+   shorter — and its LABEL sat that far below the labels either side of it,
+   which is the whole reason a row of three headings didn't read as a row.
+   Same box as an input, switch centred in it. */
+.form-field > .switch-cell { display: flex; align-items: center; min-height: 34px; }
+.form-field > .switch-cell > .switch { align-self: center; }
+.form-field label { font-size: 11.5px; color: var(--head); font-weight: 700; }
 /* The filter-bar dropdown and date-range controls are reused inside the New
    Job / New Review forms. There the field stretches to the row instead of
    hugging its own text, so the chevron has to be pushed to the trailing edge
@@ -855,9 +1036,10 @@ button { font-family: inherit; }
 .input, select.input {
   background: var(--surface-2); color: var(--text);
   border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-  padding: 7px 11px; font-family: inherit; font-size: 12.5px; min-height: 33px;
+  padding: 7px 11px; font-family: inherit; font-size: 13px; min-height: 34px;
   transition: border-color .15s var(--ease);
 }
+.input::placeholder { color: var(--muted); }
 .input:focus { outline: none; border-color: var(--lime); }
 
 /* flex-basis is the MAIN axis, and .form-field is a COLUMN — so `flex: 0 0
@@ -900,6 +1082,40 @@ button { font-family: inherit; }
   min-height: 24px; padding: 2px 8px; font-size: 12px; width: 130px;
   border-style: dashed; background: transparent;
 }
+/* ---- Add a sub-keyword ----
+   The last row of the sub-keyword list, and built to read as one: same width,
+   same height, same radius, dashed instead of solid to say it is not filled in
+   yet. It used to be a 240px box whose "+ add sub-keyword (e.g. rupaye for…"
+   placeholder was cut off mid-word — so the widest thing in the panel was
+   telling the operator the least. */
+.subkw-add {
+  display: flex; align-items: center; gap: 11px; margin-top: 8px;
+  border: 1px dashed var(--border-bright); border-radius: 8px;
+  padding: 8px 11px;
+  transition: border-color .15s var(--ease), background .15s var(--ease);
+}
+.subkw-add:hover, .subkw-add:focus-within {
+  border-color: var(--lime); background: rgba(255, 255, 255, .035);
+}
+/* A real button, not a character in the placeholder: it is the obvious thing to
+   click in the row, so it does the add — and puts the cursor in the box when
+   there is nothing to add yet. */
+.subkw-add-plus {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  background: var(--lime-dim); border: 1px solid var(--lime); color: var(--lime);
+  font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s var(--ease), color .15s var(--ease), transform .08s var(--ease);
+}
+.subkw-add-plus:hover { background: var(--lime); color: var(--lime-ink); }
+.subkw-add-plus:active { transform: scale(.94); }
+.subkw-add-input {
+  flex: 1 1 auto; min-width: 0; padding: 0;
+  background: transparent; border: 0; outline: none;
+  color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 600;
+}
+.subkw-add-input::placeholder { color: var(--muted); font-weight: 500; }
+.subkw-add-input:disabled { opacity: .5; }
 .ww-tag {
   font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
   color: var(--muted); border: 1px solid var(--border-strong); border-radius: 4px;
@@ -917,7 +1133,7 @@ button { font-family: inherit; }
 /* The label goes bright when the rule is actually in force, so a scan of the
    panel says which keywords are whole-word without reading the switch. */
 .ww-toggle:has(input:checked) { color: var(--text); }
-.lang-label { font-size: 10.5px; color: var(--faint); font-weight: 700; margin: 6px 0 3px; text-transform: uppercase; letter-spacing: .6px; }
+.lang-label { font-size: 11px; color: var(--muted); font-weight: 700; margin: 6px 0 3px; text-transform: uppercase; letter-spacing: .6px; }
 
 /* ---- Keyword panel: header, and the other-languages toggle ----
    The panel is tall — sub-keywords, a corpus scan and up to nineteen
@@ -928,8 +1144,8 @@ button { font-family: inherit; }
   display: flex; align-items: center; justify-content: space-between;
   gap: 10px; margin: 2px 0 9px;
 }
-.kwp-title { font-size: 12px; color: var(--muted); }
-.kwp-title b { color: var(--text); }
+.kwp-title { font-size: 13px; color: var(--muted); }
+.kwp-title b { color: var(--head); }
 
 /* A chevron that turns when its section opens — on the "N variants" link and
    on the other-languages button, so both say which way they will go. */
@@ -956,13 +1172,15 @@ button { font-family: inherit; }
   padding-left: 11px; margin: 4px 0 2px;
 }
 .section-label {
-  font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase;
+  font-size: 11.5px; color: var(--head); font-weight: 800; text-transform: uppercase;
   letter-spacing: .7px; margin: 12px 0 5px; padding-top: 9px; border-top: 1px solid var(--border);
 }
-.sub-keywords .subkw-add-input { width: 240px; margin-top: 7px; }
+/* Existing sub-keyword rows. The add row below them (.subkw-add) matches this
+   box on purpose — same radius, same rhythm — so the list reads as a list with
+   an empty slot at the end. */
 .sub-keyword {
   border: 1px solid var(--border); border-radius: 8px;
-  padding: 7px 10px 9px; margin: 6px 0;
+  padding: 8px 11px; margin: 6px 0;
 }
 .subkw-head { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
 .subkw-head .subkw-del { margin-left: auto; }
@@ -985,6 +1203,12 @@ button { font-family: inherit; }
 
 /* Search page: term chips inside the search control + suggestion strip */
 .chips-control { flex-wrap: wrap; cursor: text; }
+/* The same control on Keywords, where it sits in a form field that stretches:
+   the typing area takes whatever the chips leave instead of the fixed 170px a
+   filter-bar control gets, and the chips stay left rather than being pushed
+   apart by the form field's space-between. */
+.form-field .chips-control { justify-content: flex-start; }
+.form-field .chips-control input { flex: 1 1 150px; min-width: 150px; width: auto; }
 .term-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .term-chip {
   background: var(--surface-2); border: 1px solid var(--border-strong);
@@ -1045,9 +1269,17 @@ button { font-family: inherit; }
 .tr-feed.loading { opacity: .35; }
 .tr-group { animation: fade-up .3s var(--ease) backwards; }
 .tr-group + .tr-group { border-top: 1px solid var(--border); }
+/* A channel's header band. The feed is one long column of alternating headers
+   and rows, so the header takes a lit surface of its own — otherwise a channel
+   name is just larger text somewhere in the scroll, and an operator paging
+   through 21,000 pages loses track of whose segment they are reading. */
 .tr-group-head {
   display: flex; align-items: center; gap: 13px; flex-wrap: wrap;
-  padding: 20px 16px 10px;
+  padding: 14px 16px 13px;
+  /* One step under the card's own header strip, which sits directly above the
+     first group: two identically-lit bands stacked read as one tall band. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012));
+  border-bottom: 1px solid var(--border-strong);
 }
 .tr-group-head .chan-logo-wrap { flex: 0 0 42px; }
 .tr-group-head .chan-logo { width: 42px; height: 42px; border-radius: 9px; }
@@ -1055,10 +1287,11 @@ button { font-family: inherit; }
 /* Sentence case, like every other heading: these are channel names, and
    upper-casing them threw away the capitalisation they are stored with. */
 .tr-group-title {
+  color: var(--head);
   font-size: clamp(17px, 1.7vw, 22px); font-weight: 800; letter-spacing: -.02em;
   line-height: 1.1;
 }
-.tr-group-meta { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .3px; }
+.tr-group-meta { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .3px; }
 
 .tr-row {
   display: flex; gap: 16px; align-items: flex-start;
@@ -1066,33 +1299,39 @@ button { font-family: inherit; }
   cursor: pointer; transition: background .12s var(--ease), box-shadow .12s var(--ease);
 }
 .tr-group-head + .tr-row { border-top: none; }
-.tr-row:hover { background: rgba(255,255,255,.025); }
-.tr-row.selected { background: rgba(255,255,255,.035); box-shadow: inset 3px 0 0 var(--lime); }
+.tr-row:hover { background: rgba(255,255,255,.05); }
+.tr-row.selected { background: rgba(255,255,255,.09); box-shadow: inset 3px 0 0 var(--lime); }
 .tr-row-time {
-  flex: 0 0 92px; font-weight: 700; font-size: 13px; color: var(--text);
+  flex: 0 0 92px; font-weight: 700; font-size: 13.5px; color: var(--text);
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.tr-row-time .tr-row-date { display: block; color: var(--muted); font-weight: 400; font-size: 10.5px; margin-top: 2px; }
+.tr-row-time .tr-row-date { display: block; color: var(--muted); font-weight: 500; font-size: 11px; margin-top: 2px; }
+/* The transcript itself — the one thing on the page that is actually READ, and
+   most of it is Devanagari, whose matras and half-forms are the first strokes
+   to go at a small size. Set a step up from UI text, with the leading to match. */
 .tr-row-text {
-  flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.65;
+  flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.75;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   word-break: break-word;
 }
 .tr-row-meta {
   flex: 0 0 96px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
 }
-.tr-row-dur { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+.tr-row-dur { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 
 
 /* ============================================================
-   Surfaces, chrome and shared components under the navy theme
+   Surfaces, chrome and shared components under the grey theme
    ============================================================ */
 
 body {
-  /* Two soft lights behind everything, fixed so the page slides under them. */
+  /* Two soft lights behind everything, fixed so the page slides under them.
+     Neutral white, not the cyan/violet pair they were: a coloured wash over a
+     grey base reads as a tinted background, and the two brand hues have jobs
+     of their own (live/CTA, and the preview surface). */
   background:
-    radial-gradient(1100px 560px at 10% -12%, rgba(56, 189, 248, .11), transparent 62%),
-    radial-gradient(900px 520px at 92% -6%, rgba(139, 92, 246, .12), transparent 60%),
+    radial-gradient(1100px 560px at 10% -12%, rgba(255, 255, 255, .055), transparent 62%),
+    radial-gradient(900px 520px at 92% -6%, rgba(255, 255, 255, .035), transparent 60%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -1101,41 +1340,63 @@ body {
    translucent menu lets the rows beneath it read through and the two sets of
    text interleave. */
 .dd-menu, .dt-pop { background: var(--surface-solid); }
-::-webkit-scrollbar-thumb { background: #24395c; }
+::-webkit-scrollbar-thumb { background: #565e6b; }
 
+/* The masthead sits ABOVE the page in the stack, so it is lighter than the
+   page — a bar darker than what it heads reads as a gap. */
 .topnav {
-  background: rgba(8, 15, 28, .82);
+  background: rgba(50, 56, 65, .9);
   backdrop-filter: blur(14px);
-  border-bottom-color: var(--border);
+  border-bottom: 1px solid var(--border-strong);
 }
 
-/* Glass: a top-lit gradient over a translucent fill, a hairline edge, and a
-   long soft shadow to lift it off the background. */
+/* Glass: a top-lit gradient over a translucent fill and a hairline edge.
+   NO drop shadow. A card is separated from the page by being a clear step
+   lighter than it (#2e333a on #212429) plus its own rule — a long black shadow
+   under every panel just laid a dark smudge along the top of whatever came
+   next. The one shadow left here is the 1px inset white line along the top
+   edge, which is a highlight, not a shadow: it is what makes the edge read as
+   lit rather than drawn. */
 .card {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012)),
     var(--surface);
   border-radius: var(--radius);
   backdrop-filter: blur(10px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .06),
-    0 20px 44px -28px rgba(0, 0, 0, .95);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
 }
 
 /* Card and page headings drop the uppercase tracking for sentence case — the
-   reference reads as a product, and SHOUTING LABELS read as a control panel. */
-.card-strip { border-bottom-color: var(--border); padding: 14px 18px; }
+   reference reads as a product, and SHOUTING LABELS read as a control panel.
+   A card's header is a LIT BAND, one step brighter than the card under it, so
+   the boundary between "what this list is" and the list itself is a change in
+   surface and not a hairline the eye has to hunt for.
+   :not(.preview-header) because this rule sits after the preview panel's own
+   header and would otherwise paint grey over its reserved indigo surface. */
+.card-strip:not(.preview-header) {
+  border-bottom-color: var(--border-strong); padding: 14px 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03));
+}
+.preview-header { padding: 14px 18px; }
+/* Only the header at the top of a card takes the card's rounded corners; a
+   strip further down is a mid-card band and must stay square. */
+.card > .card-strip:first-child { border-radius: var(--radius) var(--radius) 0 0; }
 .card-strip .strip-title {
-  color: var(--text); text-transform: none; letter-spacing: -.01em;
-  font-size: 14px; font-weight: 700;
+  color: var(--head); text-transform: none; letter-spacing: -.01em;
+  font-size: 15px; font-weight: 800;
 }
+.strip-tools { font-size: 12.5px; }
 .page-head { margin-bottom: 16px; }
+/* Column headings: the row that says what each column IS. They were 10.5px of
+   grey uppercase — the least legible type on a page of dense tables — and are
+   now full-strength text on a band that reads as a header. */
 .tbl thead th {
-  background: rgba(255, 255, 255, .022);
-  border-bottom-color: var(--border);
+  background: rgba(255, 255, 255, .055);
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--head); font-size: 11.5px; font-weight: 800; letter-spacing: .7px;
 }
-.tbl tbody td { border-bottom-color: var(--border); }
-.tbl tbody tr:hover { background: rgba(125, 178, 255, .05); }
+.tbl tbody td { border-bottom-color: var(--border); font-size: 13px; }
+.tbl tbody tr:hover { background: rgba(255, 255, 255, .055); }
 .pill,
 .badge,
 .lang-tag { border-radius: 999px; }
@@ -1160,7 +1421,7 @@ body {
   box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .3);
 }
 
-.ov-stamp { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.ov-stamp { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ov-section { margin-bottom: 16px; }
 
 /* Refetch holds the previous render at reduced opacity rather than blanking
@@ -1185,9 +1446,12 @@ body {
 }
 .ov-notice .n-icon { flex: 0 0 auto; line-height: 1.3; }
 
-/* ---- KPI cards ---- */
+/* ---- KPI cards ----
+   Four columns for the four tiles. It was six, for six tiles; left at six after
+   the two hours cards came out, the row would have filled two thirds of the
+   width and trailed off into empty grid. */
 .ov-kpis {
-  display: grid; grid-template-columns: repeat(6, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   gap: 14px; margin-bottom: 16px;
 }
 .kpi-card {
@@ -1216,43 +1480,72 @@ body {
   display: flex; align-items: flex-end; justify-content: space-between;
   gap: 10px; margin-top: 16px;
 }
+/* Every line in these tiles is at full strength — the metric's name, its
+   figure and the qualifier under it. There are four things on a tile and each
+   is worth reading, so the ranking between them is carried by SIZE and WEIGHT
+   (12.5px/700 label, 26px/800 figure, 12px/500 note) rather than by fading two
+   of the three down to grey. */
 .kpi-label {
-  font-size: 11.5px; font-weight: 600; color: var(--muted);
+  font-size: 12.5px; font-weight: 700; color: var(--head);
   letter-spacing: .01em; min-width: 0;
 }
 /* Proportional figures: tabular-nums makes a number this large read loose. */
 .kpi-value {
   font-size: 26px; font-weight: 800; letter-spacing: -.025em;
-  line-height: 1; white-space: nowrap;
+  line-height: 1; white-space: nowrap; color: var(--head);
 }
 .kpi-card.lead .kpi-value { font-size: 30px; }
-.kpi-value .unit { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+.kpi-value .unit { font-size: 13px; font-weight: 600; color: var(--text); margin-left: 3px; }
 .kpi-sub {
-  font-size: 11px; color: var(--faint); margin-top: 9px;
+  font-size: 12px; color: var(--text); font-weight: 500; margin-top: 9px;
   padding-top: 9px; border-top: 1px solid var(--border); line-height: 1.5;
 }
 .kpi-sub .bad { color: var(--high); font-weight: 600; }
 .kpi-sub a.kpi-cta { color: #67e8f9; font-weight: 700; }
+
+/* ---- top-keywords board ---- */
+/* A readout, not a list of links: no page can be deep-linked to one keyword and
+   one window yet, so the rows must not offer the pointer the rest of the tables
+   earn. */
+.kw-board tbody tr { cursor: default; }
+.kw-rank {
+  font-size: 15px; font-weight: 800; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The count and its bar on one line: the number is the fact, the bar is only
+   there so the shape of the day reads without adding up figures. */
+.kw-bar-row { display: flex; align-items: center; gap: 11px; }
+.kw-mentions {
+  flex: 0 0 52px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.kw-bar-row .meter { flex: 1 1 auto; min-width: 40px; }
+/* Direction is carried by the arrow and the weight, NOT by green/red: those two
+   are severity everywhere else here, and a term being said more often today is
+   not a severity. */
+.kw-rise { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.kw-rise.up { color: var(--text); font-weight: 700; }
+.kw-rise.down { color: var(--muted); }
+.kw-rise.flat { color: var(--faint); }
 
 /* ---- charts ---- */
 .ov-charts { display: grid; grid-template-columns: 1fr 1fr; }
 .chart-fig { padding: 18px 20px 14px; border-left: 1px solid var(--border); min-width: 0; }
 .ov-charts > .chart-fig:first-child { border-left: 0; }
 .chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.chart-title { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
-.chart-caption { font-size: 11.5px; color: var(--muted); margin: 2px 0 12px; }
-.chart-total { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-title { color: var(--head); font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
+.chart-caption { font-size: 12px; color: var(--muted); margin: 2px 0 12px; }
+.chart-total { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .chart-wrap { position: relative; }
 .chart-wrap svg { display: block; width: 100%; }
 .chart-wrap .band { outline: none; }
-.band-ring { opacity: 0; fill: rgba(125, 178, 255, .07); transition: opacity .12s; }
+.band-ring { opacity: 0; fill: rgba(255, 255, 255, .08); transition: opacity .12s; }
 .chart-wrap .band:hover .band-ring,
 .chart-wrap .band:focus-visible .band-ring { opacity: 1; }
 .chart-empty { padding: 42px 0; text-align: center; color: var(--faint); font-size: 12.5px; }
 
 .chart-tip {
   position: absolute; z-index: 30; pointer-events: none;
-  background: rgba(13, 24, 42, .96); border: 1px solid var(--border-strong);
+  background: rgba(47, 52, 60, .97); border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm); padding: 9px 12px; font-size: 12px;
   box-shadow: 0 16px 34px rgba(0, 0, 0, .7); white-space: nowrap;
   opacity: 0; transform: translate(-50%, -100%); transition: opacity .12s var(--ease);
@@ -1272,9 +1565,9 @@ body {
   transition: background .12s var(--ease);
 }
 .job-list > .job-row:first-child { border-top: 0; }
-.job-row:hover { background: rgba(125, 178, 255, .045); }
-.job-name { font-weight: 600; font-size: 12.5px; overflow-wrap: anywhere; }
-.job-sub { color: var(--faint); font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.job-row:hover { background: rgba(255, 255, 255, .05); }
+.job-name { font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+.job-sub { color: var(--muted); font-size: 11.5px; margin-top: 3px; font-variant-numeric: tabular-nums; }
 .job-right { text-align: right; }
 
 /* Meter: the track is a lighter step of the fill's OWN hue, so state reads
@@ -1295,7 +1588,7 @@ body {
 .card-foot {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px 18px; border-top: 1px solid var(--border);
-  font-size: 12px; color: var(--muted);
+  font-size: 12.5px; color: var(--muted);
 }
 
 /* ---- channels ---- */
@@ -1310,7 +1603,9 @@ body {
    underneath ghosts into the header text. */
 .chan-scroll .tbl { border-collapse: separate; border-spacing: 0; }
 .chan-scroll .tbl thead th { position: sticky; top: 0; z-index: 2; }
-.chan-scroll .tbl thead th { background: #121e33; }
+/* Opaque twin of the header band above (--surface plus the card's top-light
+   plus the header tint), since a sticky cell cannot be translucent. */
+.chan-scroll .tbl thead th { background: #3a4049; }
 .lang-tag {
   font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
   color: var(--muted); border: 1px solid var(--border); padding: 2px 9px;
@@ -1320,16 +1615,21 @@ body {
   background: var(--faint); margin-right: 6px; vertical-align: 1px;
 }
 
+/* Two-by-two rather than three-and-an-orphan: with four tiles, three columns
+   left one card alone on a second row. */
 @media (max-width: 1500px) {
-  .ov-kpis { grid-template-columns: repeat(3, 1fr); }
+  .ov-kpis { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 1200px) {
   .ov-charts { grid-template-columns: 1fr; }
   .ov-charts > .chart-fig + .chart-fig { border-left: 0; border-top: 1px solid var(--border); }
   .ov-cols { grid-template-columns: 1fr; }
 }
+/* One up: two of these tiles side by side at this width crams a 26px figure
+   and its sub-line into half a phone. (Two columns here would also be a no-op
+   now that the breakpoint above already sets two.) */
 @media (max-width: 860px) {
-  .ov-kpis { grid-template-columns: repeat(2, 1fr); }
+  .ov-kpis { grid-template-columns: 1fr; }
 }
 @media (max-width: 780px) {
   /* Name and status keep the top line; the meter drops to a full-width second

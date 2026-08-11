@@ -184,20 +184,51 @@ const Player = (() => {
     if (e.target.closest && e.target.closest(".play-btn, .f-play")) clearTimeout(warmTimer);
   });
 
-  function metaItem(label, value, muted) {
-    return `<div class="meta-item">
+  function metaItem(label, value, muted, wide) {
+    return `<div class="meta-item${wide ? " wide" : ""}">
       <div class="meta-label">${esc(label)}</div>
       <div class="meta-value ${muted ? "muted" : ""}">${value}</div>
     </div>`;
+  }
+
+  /* Parent/sub pairs for one segment, deduped: one term can match twice in a
+     segment and raise an alert each time, and the panel is a description of the
+     segment, not a count of its rows. Shared by the chips below and the text
+     export, so the two can never disagree about what matched. */
+  function kwPairList(kws) {
+    const seen = new Set();
+    const out = [];
+    (kws || []).forEach(k => {
+      if (!k.keyword) return;
+      const parent = k.parent_keyword || "";
+      const key = `${parent} ${k.keyword}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({ parent, keyword: k.keyword });
+    });
+    return out;
+  }
+
+  /* Both halves of every keyword match, parent and sub.
+     An alert fires on whichever keyword row matched, and that may be a
+     SUB-keyword — an alternate reading of its parent (rupaye under rupai). The
+     API used to collapse the pair to the parent's name, which answers "what is
+     this alert about" and hides "which spelling of it did the channel actually
+     say" — the second one being what tells a real hit from a keyword that
+     merely looks close. Both, so neither has to be guessed at. */
+  function kwPairs(kws) {
+    const out = kwPairList(kws).map(p => p.parent
+      ? `<span class="kw-pair"><span class="kw-parent">${esc(p.parent)}</span>` +
+        `<span class="kw-arrow">&rsaquo;</span>` +
+        `<span class="kw-sub">${esc(p.keyword)}</span></span>`
+      : `<span class="kw-pair"><span class="kw-parent">${esc(p.keyword)}</span></span>`);
+    return out.length ? out.join("") : `<span class="muted">—</span>`;
   }
 
   function renderMeta(d, variants) {
     const m = d.metadata || {};
     const air = fmtAir(m.air_time);
     const kws = (m.keywords || []);
-    const kwText = kws.length
-      ? kws.map(k => `${esc(k.keyword)}`).join(", ")
-      : "—";
     const sev = kws.length
       ? sevBadge(kws.reduce((a, k) => (SEV_ORDER[k.severity] > SEV_ORDER[a] ? k.severity : a), "low"))
       : `<span class="muted">—</span>`;
@@ -206,27 +237,35 @@ const Player = (() => {
       metaItem("Language", esc((m.language || "—").replace(/^./, c => c.toUpperCase()))),
       metaItem("Air Time", m.air_time ? `${air.dateStr} ${air.time12}` : "—"),
       metaItem("Duration", esc(fmtDur(m.duration_sec))),
-      metaItem("Keyword", kwText === "—" ? `<span class="muted">—</span>` : kwText),
       metaItem("Severity", sev),
-      metaItem("Capture", "Recording", true),
-      metaItem("Confidence", `<span class="muted">—</span>`, true),
-      metaItem("Source", m.source_url
-        ? `<a href="${esc(m.source_url)}" target="_blank" rel="noopener" style="font-size:11px;word-break:break-all;">${esc(m.source_ref || "recording")}</a>`
-        : esc(m.source_ref || "—"), true),
+      // Last and full-width: a parent › sub pair is the longest thing in the
+      // grid, and in Devanagari at that.
+      metaItem(kws.length > 1 ? "Keywords" : "Keyword", kwPairs(kws), false, true),
     ].join("");
 
     const hlVariants = variants && variants.length ? variants
       : kws.map(k => k.matched_variant).filter(Boolean);
-    $("preview-transcript").innerHTML = highlight(m.display_text || m.text || "", hlVariants) || `<span class="muted">No transcript text</span>`;
+    // Loose, for the same reason the results table is: a row opened from a
+    // proximity match would otherwise show its transcript with nothing marked
+    // in it, which is the one place the operator has come to look for WHY.
+    const ptxt = m.display_text || m.text || "";
+    $("preview-transcript").innerHTML =
+      markRanges(ptxt, matchRangesLoose(ptxt, hlVariants).ranges)
+      || `<span class="muted">No transcript text</span>`;
   }
 
+  /* The bar maps the playhead onto the chunk, and there are two sources to map
+     from: the recorder's hour-long MP4, where the chunk is a window inside it
+     and currentTime is absolute, and a clip built by Create Clip, which IS the
+     chunk and starts at zero. */
   function bindProgress() {
     const v = $("preview-video");
     v.ontimeupdate = () => {
       if (!current) return;
-      const { segStart, segEnd } = current;
-      const span = Math.max(1, segEnd - segStart);
-      const pct = Math.min(100, Math.max(0, ((v.currentTime - segStart) / span) * 100));
+      const { segStart, segEnd, clip } = current;
+      const span = Math.max(1, clip ? (v.duration || segEnd - segStart) : segEnd - segStart);
+      const pos = clip ? v.currentTime : v.currentTime - segStart;
+      const pct = Math.min(100, Math.max(0, (pos / span) * 100));
       $("preview-t-bar").style.width = `${pct}%`;
     };
   }
@@ -248,7 +287,10 @@ const Player = (() => {
       return;
     }
 
-    current = { segStart: d.seg_start || 0, segEnd: d.seg_end || 0, segmentId };
+    // meta is kept, not just rendered: the text export is built from it in the
+    // browser rather than asking the server for what the panel already has.
+    current = { segStart: d.seg_start || 0, segEnd: d.seg_end || 0, segmentId,
+                meta: d.metadata || {} };
     renderMeta(d, opts.variants);
     bindProgress();
 
@@ -260,12 +302,15 @@ const Player = (() => {
     $("preview-t-end").textContent = secToHms(endSecOfDay % 86400);
     $("preview-t-bar").style.width = "0%";
 
-    $("preview-open-player").href = d.recorder_base || "#";
-
     const exportBtn = $("preview-export");
     exportBtn.disabled = false;
-    exportBtn.textContent = "⇩ Export";
-    exportBtn.onclick = () => exportClip(segmentId, exportBtn);
+    exportBtn.textContent = "⇩ Export text";
+    exportBtn.onclick = () => exportText(exportBtn);
+
+    const clipBtn = $("preview-clip");
+    clipBtn.disabled = false;
+    clipBtn.textContent = "✂ Create Clip";
+    clipBtn.onclick = () => buildClip(segmentId, clipBtn);
 
     if (!d.video_url) {
       overlay(d.reason || "No video available for this slot");
@@ -285,28 +330,89 @@ const Player = (() => {
     }
   }
 
-  async function exportClip(segmentId, btn) {
+  /* ---- Export: this chunk as a text file ----
+     Built in the browser from the metadata the panel is already showing, so it
+     is instant and needs no endpoint. The transcript is the copy on screen
+     (word-bank annotations included), and the facts above it are what make an
+     exported line quotable later: which channel said it, and when. */
+  function exportText(btn) {
+    if (!current || !current.meta) { toast("Select a result first", "error"); return; }
+    const m = current.meta;
+    const air = fmtAir(m.air_time);
+    const kws = kwPairList(m.keywords).map(p =>
+      p.parent ? `${p.parent} > ${p.keyword}` : p.keyword);
+    const body = [
+      "Transcript export",
+      "",
+      `Channel    : ${m.channel || "—"}${m.channel_slug ? ` (${m.channel_slug})` : ""}`,
+      `Language   : ${(m.language || "—").replace(/^./, c => c.toUpperCase())}`,
+      `Air time   : ${m.air_time ? `${air.dateStr} ${air.time12}` : "—"}`,
+      `Duration   : ${fmtDur(m.duration_sec)}`,
+      `Keywords   : ${kws.length ? kws.join("; ") : "—"}`,
+      `Segment id : ${current.segmentId}`,
+      "",
+      (m.display_text || m.text || "(no transcript text)"),
+      "",
+    ].join("\n");
+
+    // A UTF-8 BOM: these files get handed on, and a Devanagari transcript
+    // opened in a Windows editor that guesses the encoding comes out as mojibake
+    // without it. Costs one character and nothing reads it as content.
+    const blob = new Blob(["﻿" + body], { type: "text/plain;charset=utf-8" });
+    // <channel>_<date>_<time>.txt — sorts by channel then chronologically, which
+    // is how a folder of these gets read.
+    const stamp = String(m.air_time || "").replace(/[^0-9]/g, "");
+    const name = [m.channel_slug || "segment",
+                  stamp.slice(0, 8) || "unknown",
+                  stamp.slice(8, 14) || String(current.segmentId)].join("_");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Revoked on the next turn of the loop: revoking synchronously can cancel
+    // the download in some browsers before it has read the blob.
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    toast(`Exported ${name}.txt`, "ok");
+  }
+
+  /* ---- Create Clip: trim the chunk out of the recording and play it here ----
+     The recorder builds an MP4 for exactly this chunk's window — the trim
+     points ARE the chunk's start and end (dashboard's /api/dash/export_clip
+     passes them straight through) — and the result replaces whatever is in the
+     panel's player, so the clip is checked where it was made rather than in a
+     download folder. The hour MP4 keeps playing while the build runs. */
+  async function buildClip(segmentId, btn) {
     btn.disabled = true;
-    btn.textContent = "Exporting… 0%";
+    btn.textContent = "Clipping… 0%";
     try {
       let job = await apiPost("/api/dash/export_clip", { segment_id: segmentId });
       const jid = job.job_id;
       while (true) {
-        if (job.state === "done" && (job.download_url || job.url)) {
-          window.open(job.download_url || job.url, "_blank");
+        const url = job.url || job.download_url;
+        if (job.state === "done" && url) {
+          // Another row may have taken the panel while this was building; its
+          // clip is not this segment's.
+          if (!current || current.segmentId !== segmentId) return;
+          destroyEngines();
+          current = { ...current, clip: true };
+          bindProgress();
+          $("preview-t-bar").style.width = "0%";
+          playMp4(url, 0);
+          toast("Clip ready — playing the trimmed chunk", "ok");
           break;
         }
-        if (job.state === "error") throw new Error(job.error || "export failed");
-        btn.textContent = `Exporting… ${Math.round((job.progress || 0) * 100)}%`;
+        if (job.state === "error") throw new Error(job.error || "clip build failed");
+        btn.textContent = `Clipping… ${Math.round((job.progress || 0) * 100)}%`;
         await new Promise(r => setTimeout(r, 1500));
         job = await apiGet(`/api/dash/export_status?job_id=${encodeURIComponent(jid)}`);
       }
-      toast("Clip exported", "ok");
     } catch (e) {
-      toast(`Export failed: ${e.message}`, "error");
+      toast(`Clip failed: ${e.message}`, "error");
     } finally {
       btn.disabled = false;
-      btn.textContent = "⇩ Export";
+      btn.textContent = "✂ Create Clip";
     }
   }
 

@@ -299,10 +299,9 @@ function renderNotices(d) {
 }
 
 /* Stroke icons, sized to the 38px tile. Kept inline rather than as a sprite —
-   there are six of them and they never change. */
+   there are four of them and they never change. (The hours and clock glyphs
+   went with the two hours tiles.) */
 const ICON = {
-  hours: `<path d="M3 12h2l2-7 4 14 3-9 2 4h5"/>`,
-  clock: `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>`,
   onair: `<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>`,
   bell: `<path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/>`,
   approve: `<path d="M20 6 9 17l-5-5"/>`,
@@ -340,19 +339,13 @@ function sparkline(values, color) {
 function renderKpis(d) {
   const c = d.coverage, ch = d.channels, al = d.alerts, rv = d.review;
   const daily = d.daily || [];
-  const hourSpark = sparkline(daily.map(x => x.hours), "var(--viz-1)");
   const alertSpark = sparkline(daily.map(x => x.alerts), "var(--viz-2)");
 
+  /* Four tiles. The two hours cards — total broadcast hours and the last 24 —
+     were removed: the hours are still on the page, per day in the chart below
+     and per channel in the table under that, which is where a number that
+     varies by channel and by day is actually read. */
   const cards = [
-    { icon: "hours", accent: "#22d3ee", label: "Broadcast hours", lead: true,
-      value: hoursText(c.hours), unit: "h", spark: hourSpark,
-      sub: c.first_air
-        ? `${c.slots_done.toLocaleString()} recordings · ${compact(c.segments)} segments ·
-           since ${esc(fmtAir(c.first_air).dateStr)}`
-        : "Nothing transcribed yet" },
-    { icon: "clock", accent: "#818cf8", label: "Last 24 hours",
-      value: hoursText(c.hours_24h), unit: "h",
-      sub: `${hoursText(c.hours_7d)} h over the last 7 days` },
     { icon: "onair", accent: "#34d399", label: "Channels on air",
       value: String(ch.on_air),
       sub: `${ch.monitored} monitored of ${ch.available} available` },
@@ -381,6 +374,65 @@ function renderKpis(d) {
       </div>
       <div class="kpi-sub">${k.sub}</div>
     </div>`).join("");
+}
+
+/* ---------------- top keywords ---------------- */
+
+/* One short line for the window the board covers. It is not a calendar day —
+   18:00 the previous date to midnight at the end of today — so it is spelled
+   out, and while it is still running the strip says how far it has counted.
+
+   24-hour clock, alone on this page: the window's own edges are 18:00 and
+   midnight, and "12:00:00 AM" for the far edge of a 30-hour span that also
+   contains a midnight is a puzzle rather than a label. */
+const stampDay = s => `${fmtAir(s).dateStr.replace(/\s+\d{4}$/, "")} ${s.slice(11, 16)}`;
+
+function windowLabel(w) {
+  const range = `${stampDay(w.from)} → ${stampDay(w.to)}`;
+  if (!w.elapsed_to || w.elapsed_to >= w.to) return range;
+  return `${range} · counted to ${w.elapsed_to.slice(11, 16)}`;
+}
+
+function renderTopKeywords(d) {
+  const w = d.top_keywords || {};
+  const rows = w.rows || [];
+  $("viral-window").textContent = w.from ? windowLabel(w) : "";
+  const body = $("viral-body");
+  if (!rows.length) {
+    body.innerHTML = `<tr><td colspan="6" class="tbl-empty">
+      No keyword has been heard yet in this window.</td></tr>`;
+    return;
+  }
+  // Bars are relative to the leader, not to the total: the question the board
+  // answers is "how does the rest of the day compare with the top story", and
+  // against a total of a few hundred every bar but the first would be a sliver.
+  const top = rows[0].mentions || 1;
+  body.innerHTML = rows.map((r, i) => {
+    // No red/green on the delta: green and red are severity everywhere else on
+    // this product, and a keyword being said more often is not a severity.
+    const rise = r.prev
+      ? (r.rise > 0
+          ? `<span class="kw-rise up">▲ ${r.rise.toLocaleString()}</span>`
+          : r.rise < 0
+            ? `<span class="kw-rise down">▼ ${Math.abs(r.rise).toLocaleString()}</span>`
+            : `<span class="kw-rise flat">no change</span>`)
+      : `<span class="kw-rise up">new today</span>`;
+    return `
+      <tr>
+        <td class="kw-rank">${i + 1}</td>
+        <td><strong>${esc(r.term)}</strong></td>
+        <td>
+          <div class="kw-bar-row">
+            <span class="kw-mentions">${r.mentions.toLocaleString()}</span>
+            <span class="meter"><i style="width:${
+              Math.max(2, Math.round((r.mentions / top) * 100))}%"></i></span>
+          </div>
+        </td>
+        <td class="mono">${r.channels}</td>
+        <td>${rise}</td>
+        <td class="mono muted">${r.latest ? esc(r.latest.slice(11, 16)) : "—"}</td>
+      </tr>`;
+  }).join("");
 }
 
 function renderChannels(d) {
@@ -541,6 +593,7 @@ async function load() {
 
   renderNotices(d);
   renderKpis(d);
+  renderTopKeywords(d);
   drawCharts();
   if (trendView === "table") drawTrendTable();
   renderChannels(d);

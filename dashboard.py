@@ -16,7 +16,7 @@ import re
 import threading
 import time
 from array import array
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, time as dtime
 
 from flask import (Blueprint, Response, abort, current_app, jsonify,
                    render_template, request, url_for)
@@ -359,7 +359,11 @@ def api_keyword_create():
 
     variants, translit_source = transliterate.variants_for(keyword)
 
-    whole_word = parent["whole_word"] if parent else (1 if data.get("whole_word") else 0)
+    # Whole-word matching is the DEFAULT, not an opt-in: a keyword is meant to
+    # be found as itself and not as half of a longer word, so an omitted flag
+    # means on. A sub-keyword takes its parent's setting either way. Sending
+    # whole_word=false explicitly still turns it off for that one keyword.
+    whole_word = parent["whole_word"] if parent else (1 if data.get("whole_word", True) else 0)
     if parent:
         severity = parent["severity"]
     enabled = parent["enabled"] if parent else 1
@@ -1026,6 +1030,13 @@ def _with_inflections(variants):
 # runs when nothing else matched at all.
 MAX_FUZZY_ANCHORS = 4
 
+# Whether a term that DID match exactly also gets its near spellings searched,
+# banded under the exact ones. On by default: this is a monitoring archive, a
+# missed mention is the expensive error, and the ASR spells the same name
+# several ways across a month. Set SEARCH_FUZZY_ALSO=0 to have an exact hit
+# stop the search where it used to.
+FUZZY_ALSO = os.environ.get("SEARCH_FUZZY_ALSO", "1") != "0"
+
 
 def _fuzzy_anchors(term, variants):
     """[(anchor, language)] to fuzz a term against the corpus vocabulary.
@@ -1477,12 +1488,31 @@ def _spelling_hits(variants):
     return matched, have
 
 
-def _term_band_exprs(term, variants):
-    """[(band, fts_expr)] for one typed term, from the roman round-trip."""
+def _term_band_exprs(term, variants, allow_near=True):
+    """[(band, fts_expr)] for one typed term, from the roman round-trip.
+
+    `allow_near=False` for tier-3 spellings. NEAR is a loosening applied to a
+    spelling the corpus is known to use; a fuzzy candidate is already a guess
+    at WHICH word was meant, and letting the two compound is how a search for
+    "tarvinder singh" reached a segment reading "सिंह है रविंद्र" — one edit
+    away from the name, two tokens apart, in the other order. A fuzzy phrase
+    has to be adjacent to count.
+    """
+    return _term_band_exprs_ex(term, variants, allow_near)[0]
+
+
+def _term_band_exprs_ex(term, variants, allow_near=True):
+    """(pairs, matched) — the same, plus WHICH spellings the corpus contained.
+
+    The caller needs the second half to decide where to look for further
+    spellings: the languages a term matched in are the languages its other
+    spellings will be in, and fuzzing the rest of the archive's scripts on the
+    strength of a Hindi hit is work with no possible result.
+    """
     matched, have = _spelling_hits(variants)
-    near = _near_exprs(variants, have)
+    near = _near_exprs(variants, have) if allow_near else []
     if not matched and not near:
-        return []
+        return [], matched
     bands = _variant_bands(term, matched) if matched else {}
     out = []
     for band in (BAND_EXACT, BAND_CLOSE, BAND_OTHER):
@@ -1496,7 +1526,7 @@ def _term_band_exprs(term, variants):
     # sentence, and a segment reached both ways keeps the better band anyway.
     if near:
         out.append((BAND_OTHER, tsquery.or_(near)))
-    return out
+    return out, matched
 
 
 def _boolean_band_exprs(plan):
@@ -1756,7 +1786,8 @@ def _resolve_term_uncached(t, min_score, key):
         # would be a lie about what went wrong.
         return {"info": {"term": t, "variants": [], "translit_source":
                          plan.source, "match_tier": "none", "match_score": 0.0,
-                         "fuzzy_variants": [], "leaves": [],
+                         "fuzzy_variants": [], "also_fuzzy": [],
+                         "also_score": 0.0, "leaves": [],
                          "error": plan.error},
                 "pairs": [], "excluded": [], "source": plan.source,
                 "error": plan.error}
@@ -1776,23 +1807,58 @@ def _resolve_term_uncached(t, min_score, key):
     anchor = plan.positive[0][0] if len(plan.positive) == 1 else t
     lang = suggest.script_lang(anchor)
     variants = plan.variants
-    pairs = _boolean_band_exprs(plan) if boolean \
-        else _term_band_exprs(anchor, variants)
+    matched = []
+    if boolean:
+        pairs = _boolean_band_exprs(plan)
+    else:
+        pairs, matched = _term_band_exprs_ex(anchor, variants)
     tier = ("exact" if search_resolve.attested(anchor, lang) else "phonetic") \
         if pairs else "none"
     score, fuzzy = (100.0 if pairs else 0.0), []
+    also, also_score = [], 0.0
     if not pairs and not boolean:
         for fanchor, alang in _fuzzy_anchors(anchor, variants):
             cands, cscore = search_resolve.fuzzy_variants(fanchor, alang, min_score)
-            hits = _term_band_exprs(fanchor, cands) if cands else []
+            hits = _term_band_exprs(fanchor, cands, allow_near=False) if cands else []
             if hits:
                 pairs, fuzzy, score, tier = hits, cands, cscore, "fuzzy"
+                variants = list(dict.fromkeys(variants + cands))
+                break
+    elif pairs and not boolean and FUZZY_ALSO:
+        # An exact hit is not proof that the corpus spells the word only that
+        # way. The ASR writes a name down several ways across a month of
+        # broadcast — तरविन्द्र once, तरवंदर twice — and the beam produced the
+        # first, so the search stopped there and the other two mentions were
+        # unreachable by any spelling the operator could type.
+        #
+        # So the near spellings are searched TOO, at the bottom band: what was
+        # typed still sorts first and the looser reading arrives under a
+        # "Distant spellings" heading, which is the order an operator asked
+        # for and the order the bands already express. Confined to the
+        # languages that actually matched — a Hindi hit says nothing about
+        # where to look in Tamil — which is what keeps this to one vocabulary
+        # scan (~35 ms, warm) rather than one per script in the archive.
+        langs = {sl for sl in (suggest.script_lang(v) for v in matched) if sl}
+        known = set(variants)
+        for fanchor, alang in _fuzzy_anchors(anchor, variants):
+            if alang not in langs:
+                continue
+            cands, cscore = search_resolve.fuzzy_variants(fanchor, alang, min_score)
+            cands = [c for c in cands if c not in known]
+            hits = _term_band_exprs(fanchor, cands, allow_near=False) if cands else []
+            if hits:
+                pairs = pairs + [(BAND_OTHER, expr) for _band, expr in hits]
+                also, also_score = cands, cscore
                 variants = list(dict.fromkeys(variants + cands))
                 break
 
     out = {"info": {"term": t, "variants": variants,
                     "translit_source": plan.source, "match_tier": tier,
                     "match_score": round(score, 1), "fuzzy_variants": fuzzy,
+                    # Spellings searched UNDER an exact hit, not instead of
+                    # one. Reported separately because the sentence the page
+                    # writes about them is a different sentence.
+                    "also_fuzzy": also, "also_score": round(also_score, 1),
                     # The positive leaf texts, so the suggestion strip fuzzes
                     # real words instead of the whole expression.
                     "leaves": [txt for txt, _vs in plan.positive]},
@@ -2143,7 +2209,13 @@ def api_play(segment_id):
         url = RECORDER_PUBLIC_URL + url
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
-    kws = db.query("""SELECT COALESCE(pk.keyword, k.keyword) AS keyword,
+    # keyword = the row that actually matched, which may be a sub-keyword;
+    # parent_keyword = the term it belongs under, NULL when the match was on a
+    # root. Both, because the preview panel names both — collapsing the pair to
+    # COALESCE(parent, keyword) threw away which reading of the term the channel
+    # said, and that is the half that tells a real hit from a near-miss.
+    kws = db.query("""SELECT k.keyword AS keyword,
+                             pk.keyword AS parent_keyword,
                              a.severity, a.matched_variant, a.match_type
                       FROM alerts a JOIN keywords k ON k.id = a.keyword_id
                       LEFT JOIN keywords pk ON pk.id = k.parent_id
@@ -2442,6 +2514,54 @@ def _recent_days(n):
             for d in (today - timedelta(days=i) for i in range(n - 1, -1, -1))]
 
 
+def _news_window(now):
+    """The board's "day": 18:00 on the previous date through midnight at the
+    END of today — 30 hours, so an evening's coverage and the following day's
+    reaction to it are read as one story.
+
+    Consecutive days therefore OVERLAP by six hours (tonight's 18:00-24:00 also
+    counts toward tomorrow's board). That is the operator's definition, chosen
+    deliberately: an evening broadcast belongs to the day it aired on and to the
+    day the story ran. Nothing downstream assumes the windows partition time.
+    """
+    day = now.date()
+    lo = datetime.combine(day - timedelta(days=1), dtime(18, 0))
+    hi = datetime.combine(day + timedelta(days=1), dtime(0, 0))
+    return lo, hi
+
+
+def _top_keywords(lo, hi, limit=10):
+    """Most-mentioned keywords in [lo, hi), as air time strings.
+
+    Counted in SEGMENTS, not alert rows: a keyword said three times in one
+    twenty-second chunk raised three alerts and is one moment on air, and every
+    other alert figure on this page counts the same way.
+
+    Rolled up to the PARENT keyword, because that is the unit alerts are filed
+    under — hbl, hcl and "hbl hcl" are three ways of hearing HFCL, and a board
+    that split them into three rows would rank the term below itself.
+
+    channels = how many different channels said it, which is the whole
+    difference between a story and a single long segment: forty mentions on one
+    channel is one show, twelve across nine channels is the day's story.
+    """
+    sql = """SELECT COALESCE(pk.keyword, k.keyword)  AS term,
+                    COUNT(DISTINCT a.segment_id)     AS mentions,
+                    COUNT(DISTINCT a.channel_slug)   AS channels,
+                    MAX(a.air_time)                  AS latest
+             FROM alerts a
+             JOIN keywords k ON k.id = a.keyword_id
+             LEFT JOIN keywords pk ON pk.id = k.parent_id
+             WHERE a.air_time >= %s AND a.air_time < %s
+             GROUP BY term
+             ORDER BY mentions DESC, channels DESC, term"""
+    # limit=None returns every term: the comparison window needs a count for
+    # whatever is on today's board, which may be nowhere near yesterday's top 10.
+    if limit:
+        return db.query(sql + " LIMIT %s", (lo, hi, limit))
+    return db.query(sql, (lo, hi))
+
+
 @bp.route("/api/dash/overview")
 def api_overview():
     """Everything the home page shows, in one request.
@@ -2553,6 +2673,28 @@ def api_overview():
     slot_counts = {r["status"]: r["c"] for r in db.query(
         "SELECT status, COUNT(*) AS c FROM slots GROUP BY status")}
 
+    # ---- top keywords in the current news window ----
+    win_lo, win_hi = _news_window(now)
+    # Today's window is only as far along as `now`, so yesterday's is read to
+    # the SAME point inside its own 30 hours. Comparing a part-finished window
+    # against a finished one would report every term as falling, all morning,
+    # every morning.
+    now_s = now.strftime(fmt)
+    top_now = _top_keywords(win_lo.strftime(fmt), now_s)
+    prev = {r["term"]: r["mentions"] for r in _top_keywords(
+        (win_lo - timedelta(days=1)).strftime(fmt),
+        (now - timedelta(days=1)).strftime(fmt), limit=None)}
+    top_keywords = [{
+        "term":     r["term"],
+        "mentions": r["mentions"],
+        "channels": r["channels"],
+        "latest":   r["latest"],
+        # prev is the same term over the same elapsed hours yesterday; rise is
+        # the change. A term absent yesterday has prev 0 and reads as new.
+        "prev":     prev.get(r["term"], 0),
+        "rise":     r["mentions"] - prev.get(r["term"], 0),
+    } for r in top_now]
+
     review_jobs = db.query(
         """SELECT job_id, label, language, status, provider, model,
                   segments_total, segments_done, findings_count, cost_usd,
@@ -2574,6 +2716,14 @@ def api_overview():
 
     return jsonify({
         "generated_at": db.now_iso(),
+        "top_keywords": {
+            # The window is part of the answer: a leaderboard without the hours
+            # it covers cannot be read, and this one is not a calendar day.
+            "from":       win_lo.strftime(fmt),
+            "to":         win_hi.strftime(fmt),
+            "elapsed_to": now_s,
+            "rows":       top_keywords,
+        },
         "coverage": {
             "hours":       round((cov.get("secs") or 0) / 3600.0, 1),
             "hours_24h":   round((cov.get("secs_24h") or 0) / 3600.0, 1),

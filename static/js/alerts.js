@@ -65,7 +65,6 @@ async function load() {
     const d = await apiGet(`/api/dash/alerts?${params}`);
     state.total = d.total;
     document.getElementById("alerts-count").textContent = `${d.total} alerts found`;
-    document.getElementById("strip-count").textContent = `${d.total} alerts`;
     if (!d.rows.length) {
       body.innerHTML = `<tr><td colspan="7" class="tbl-empty">No alerts match the current filters.</td></tr>`;
     } else {

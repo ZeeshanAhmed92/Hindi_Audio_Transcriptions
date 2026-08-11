@@ -1,16 +1,15 @@
 <div class="card split-side" id="preview-panel">
   <div class="card-strip preview-header">
     <span class="strip-title" id="preview-title">Alert preview</span>
-    <div class="strip-tools">
-      <a id="preview-open-player" href="#" target="_blank" rel="noopener">Open in Player &#8599;</a>
-    </div>
   </div>
 
   <div id="preview-empty" class="preview-empty">
     Select an alert to preview the broadcast segment here.
   </div>
 
-  <div id="preview-body" class="hidden">
+  <!-- preview-scroll: everything under the header is the panel's own scroll
+       region, so the panel can be read without scrolling the results list. -->
+  <div id="preview-body" class="hidden preview-scroll">
     <div class="preview-video-wrap">
       <video id="preview-video" controls playsinline></video>
       <div class="preview-overlay hidden" id="preview-overlay">
@@ -28,12 +27,14 @@
     <div class="meta-grid" id="preview-meta"></div>
 
     <div class="preview-actions">
-      <!-- Export is the one action actually wired to the recorder's clip-export
-           API, so it gets the primary lime treatment; Create Clip/Add to Story
-           remain non-functional placeholders. -->
-      <button class="btn primary" id="preview-export">&#8681; Export</button>
-      <button class="btn ghost" disabled title="Coming soon">&#9986; Create Clip</button>
-      <button class="btn ghost" disabled title="Coming soon">+ Add to Story</button>
+      <!-- Two actions, both real. Export writes THIS chunk to a .txt — its
+           transcript plus the facts identifying the broadcast it came from,
+           built in the browser from what the panel already holds, so it costs
+           no round trip. Create Clip asks the recorder for an MP4 trimmed to
+           the chunk (its start and end ARE the trim points) and plays the
+           result back in the panel above. -->
+      <button class="btn primary" id="preview-export" title="Save this chunk's transcript as a text file">&#8681; Export text</button>
+      <button class="btn ghost" id="preview-clip" title="Trim this chunk out of the recording and play it here">&#9986; Create Clip</button>
       <button class="kebab" title="More">&#8943;</button>
     </div>
 

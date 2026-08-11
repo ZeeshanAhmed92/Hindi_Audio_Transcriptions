@@ -28,57 +28,11 @@ const STATUS_CLASS = {
   cancelled: "st-viewed", error: "sev-high",
 };
 
-/* ---------- health strip ---------- */
-
-async function loadHealth() {
-  let s;
-  try { s = await apiGet("/api/dash/queue/stats"); }
-  catch { $("health-updated").textContent = "engine unreachable"; return; }
-
-  const g = s.governor || {}, r = s.resources || {};
-  const gpuPct = r.gpu_total_mib
-    ? Math.round(100 * (r.gpu_total_mib - r.gpu_free_mib) / r.gpu_total_mib) : null;
-
-  const cells = [
-    ["Workers busy", `${s.inflight} / ${g.target ?? s.target}`,
-      `ceiling ${g.ceiling ?? "?"} · ${Math.round((g.target_util ?? 0) * 100)}% target`],
-    ["Queued", s.backlog ?? 0,
-      (s.slots?.processing || 0) + " running · " + (s.slots?.error || 0) + " errored"],
-    ["GPU", gpuPct == null ? "—" : `${gpuPct}%`,
-      r.gpu_free_mib == null ? "" : `${(r.gpu_free_mib / 1024).toFixed(1)} GB free`],
-    ["Memory", r.mem_available_mib == null ? "—" : `${(r.mem_available_mib / 1024).toFixed(0)} GB`,
-      "available"],
-    ["CPU load", r.load_ratio == null ? "—" : `${Math.round(r.load_ratio * 100)}%`,
-      `${r.cpu_count ?? "?"} cores`],
-    ["Speed", s.mean_rtf ? `${s.mean_rtf}x` : "—", "recent realtime factor"],
-  ];
-
-  $("health-grid").innerHTML = cells.map(([k, v, sub]) => `
-    <div class="meta-item">
-      <span class="faint">${esc(k)}</span>
-      <div style="font-size:17px; font-weight:700; margin-top:2px;">${esc(String(v))}</div>
-      ${sub ? `<span class="faint" style="font-size:10.5px;">${esc(sub)}</span>` : ""}
-    </div>`).join("");
-
-  // A stalled recorder looks exactly like a hang from here — nothing in
-  // flight, no throttling — so say so explicitly and outrank the throttle
-  // notice, because it's the reason nothing is moving.
-  const t = $("health-throttle");
-  const rec = s.recorder || {};
-  if (rec.ok === false) {
-    t.classList.remove("hidden");
-    t.innerHTML = `⛔ <b>Recorder downloads are failing</b> — the queue is waiting, not stuck. ` +
-      `${s.backlog} slot(s) stay pending and keep their retries; work resumes automatically. ` +
-      `Down ${dur(rec.down_for_sec)}, ${rec.failed_attempts} attempt(s).` +
-      (rec.last_error ? `<br><span class="mono">${esc(rec.last_error)}</span>` : "");
-  } else if (g.throttle_reasons && g.throttle_reasons.length) {
-    t.classList.remove("hidden");
-    t.innerHTML = `⚠ Throttled to protect the machine — ${esc(g.throttle_reasons.join("; "))}`;
-  } else {
-    t.classList.add("hidden");
-  }
-  $("health-updated").textContent = new Date().toLocaleTimeString();
-}
+/* The Engine health strip was removed from this page with its card. The two
+   warnings it carried — recorder downloads failing, and the governor throttling
+   to protect the machine — are on the Overview's notices strip, which reads the
+   same governor and recorder status. /api/dash/queue/stats is now unused by the
+   dashboard; it is left in place as an API. */
 
 /* ---------- pickers ---------- */
 
@@ -422,7 +376,5 @@ async function loadLanguages() {
 
 loadLanguages();
 loadChannels();
-loadHealth();
 loadJobs();
-setInterval(loadHealth, 5000);
 setInterval(loadJobs, 5000);

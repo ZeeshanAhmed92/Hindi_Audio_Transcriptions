@@ -190,6 +190,53 @@ function matchedWords(text, variants) {
   return wordsFromRanges(src, matchRanges(src, variants));
 }
 
+/* ---- proximity matches ----
+   A multi-word spelling can be matched by the server without its words
+   touching: _near_exprs loosens "रविंद्र सिंह" to the two words within three
+   tokens of each other in EITHER order, and a segment reading "सिंह है
+   रविंद्र" is a hit. Everything above matches literally, so such a row used to
+   arrive with no <mark> anywhere and no matched words under it — a result with
+   nothing on it to explain why it is a result, which reads as a bug in the
+   search rather than as the loosest band doing its job.
+
+   The fallback marks the WORDS instead of the phrase, and the caller says so
+   on the row. Short words are left out for the same reason the server refuses
+   to build a NEAR on them (MIN_NEAR_TOKEN): "है" between two names is not
+   evidence of anything. */
+const MIN_LOOSE_TOKEN = 3;
+
+// Per variant LIST, not per row: the fallback runs on every row that the
+// phrase scan came up empty on, and splitting the same 603 spellings again for
+// each of 500 rows is the same waste the regex cache above exists to avoid.
+// Weak, so a finished search's tokens go with it.
+const _looseCache = new WeakMap();
+
+function looseTokens(variants) {
+  if (!variants) return [];
+  const hit = _looseCache.get(variants);
+  if (hit) return hit;
+  const out = new Set();
+  for (const v of variants) {
+    const toks = String(v || "").split(/\s+/).filter(Boolean);
+    if (toks.length < 2 || !toks.every(t => t.length >= MIN_LOOSE_TOKEN)) continue;
+    for (const t of toks) out.add(t);
+  }
+  const list = [...out];
+  _looseCache.set(variants, list);
+  return list;
+}
+
+/* {ranges, apart} — the phrase spans where the phrase is on the page, the word
+   spans where it is not. Strictly a fallback: a row that contains a spelling
+   verbatim highlights that spelling and reports apart=false, so the looser
+   reading can never displace an exact one. */
+function matchRangesLoose(src, variants) {
+  const ranges = matchRanges(src, variants);
+  if (ranges.length) return { ranges, apart: false };
+  const loose = matchRanges(src, looseTokens(variants));
+  return { ranges: loose, apart: loose.length > 0 };
+}
+
 /* ---- roman ("English") readings of native-script words ----
    Devanagari on screen is unreadable to an operator who works in English, so
    Search and Reports label the words they highlight with a roman spelling

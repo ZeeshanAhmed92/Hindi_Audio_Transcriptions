@@ -24,9 +24,15 @@ the alert as match_type:
 Boundary rules (tiers 1-2), measured against real broadcast data:
 - A match must start at a word boundary. Combining marks count as word
   characters (matras: डि|पार्टमेंट), so the check uses Unicode categories,
-  not str.isalpha(). The right side stays open by default so suffixed forms
-  keep matching (मोदीजी, बाजारों, Dravidian case endings); keywords flagged
-  whole_word close the right side too ("part" without catching पार्टी).
+  not str.isalpha(). Keywords flagged whole_word close the RIGHT side too
+  ("part" without catching पार्टी); without the flag the right side stays open
+  so suffixed forms keep matching (मोदीजी, बाजारों, Dravidian case endings).
+  Since 2026-08-11 whole_word is the DEFAULT on every new keyword and was
+  backfilled onto every existing one — the operator's rule is that a keyword is
+  matched as a whole and never as half of a longer word — so the open right
+  side is now the per-keyword exception rather than the norm. Recall of
+  inflected forms rides on that flag being off, which is why it is still a flag
+  and not a constant.
 - Variants of >=5 letters also match across spaces, because ASR splits
   compounds (दहशत गर्दी for दहशतगर्दी, வாட்ஸ் அப் for வாட்ஸ்அப்) and
   occasionally breaks a word mid-matra (ಕಂಪನ ಿಗೆ). When a match spans
