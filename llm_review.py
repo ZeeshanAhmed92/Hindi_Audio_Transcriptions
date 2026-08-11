@@ -79,22 +79,21 @@ def _candidate_sql(channels, dt_from, dt_to, language):
     alerts pages use — a segment's time is its slot's air time plus its
     offset, not the slot's hour.
     """
-    where = ["sl.language = ?",
+    where = ["sl.language = %s",
              "NOT EXISTS (SELECT 1 FROM llm_reviewed r WHERE r.segment_id = seg.id)"]
     params = [language]
     if channels:
-        where.append(f"sl.channel_slug IN ({','.join('?' * len(channels))})")
+        where.append(f"sl.channel_slug IN ({','.join(['%s'] * len(channels))})")
         params.extend(channels)
     sql = f"""SELECT seg.id, seg.text, seg.slot_id, sl.channel_slug, sl.language,
-                     datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT)
-                              || ' seconds') AS air_time
+                     to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') AS air_time
               FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
               WHERE {' AND '.join(where)}"""
     outer, oparams = [], []
     if dt_from:
-        outer.append("air_time >= ?"); oparams.append(dt_from)
+        outer.append("air_time >= %s"); oparams.append(dt_from)
     if dt_to:
-        outer.append("air_time <= ?"); oparams.append(dt_to)
+        outer.append("air_time <= %s"); oparams.append(dt_to)
     w = " AND ".join(outer) if outer else "1=1"
     return f"SELECT * FROM ({sql}) t WHERE {w} ORDER BY air_time, id", params + oparams
 
@@ -160,7 +159,7 @@ def create_job(channels, dt_from, dt_to, language="hindi", label=None):
         """INSERT INTO llm_review_jobs
              (job_id, label, language, spec, provider, model, status,
               segments_total, created_at)
-           VALUES (?,?,?,?,?,?,'queued',?,?)""",
+           VALUES (%s,%s,%s,%s,%s,%s,'queued',%s,%s)""",
         (job_id,
          label or f"{language} · {len(channels) or 'all'} channel(s) {dt_from}",
          language, json.dumps(spec),
@@ -168,19 +167,19 @@ def create_job(channels, dt_from, dt_to, language="hindi", label=None):
          # attributable to the model that actually produced it
          llm_correct.PROVIDER, llm_correct.MODEL, total, db.now_iso()))
     threading.Thread(target=_run_job, args=(job_id,), daemon=True).start()
-    return db.query("SELECT * FROM llm_review_jobs WHERE job_id=?",
+    return db.query("SELECT * FROM llm_review_jobs WHERE job_id=%s",
                     (job_id,), one=True), None
 
 
 def _status(job_id):
-    row = db.query("SELECT status FROM llm_review_jobs WHERE job_id=?",
+    row = db.query("SELECT status FROM llm_review_jobs WHERE job_id=%s",
                    (job_id,), one=True)
     return row["status"] if row else "cancelled"
 
 
 def _finish(job_id, status, error=None, tokens=(0, 0)):
-    db.execute("UPDATE llm_review_jobs SET status=?, error_msg=?, "
-               "finished_at=?, cost_usd=? WHERE job_id=?",
+    db.execute("UPDATE llm_review_jobs SET status=%s, error_msg=%s, "
+               "finished_at=%s, cost_usd=%s WHERE job_id=%s",
                (status, error, db.now_iso(),
                 llm_correct.cost_usd(tokens[0], tokens[1]), job_id))
 
@@ -190,14 +189,14 @@ def _run_job(job_id):
     with _run_lock:
         _running_job = job_id
     try:
-        job = db.query("SELECT * FROM llm_review_jobs WHERE job_id=?",
+        job = db.query("SELECT * FROM llm_review_jobs WHERE job_id=%s",
                        (job_id,), one=True)
         spec = json.loads(job["spec"])
         sql, params = _candidate_sql(spec.get("channels"), spec.get("from"),
                                      spec.get("to"), job["language"])
         segs = db.query(sql, params)
-        db.execute("UPDATE llm_review_jobs SET status='running', started_at=? "
-                   "WHERE job_id=?", (db.now_iso(), job_id))
+        db.execute("UPDATE llm_review_jobs SET status='running', started_at=%s "
+                   "WHERE job_id=%s", (db.now_iso(), job_id))
         _log(f"{job_id}: reviewing {len(segs)} segment(s) via "
              f"{job['provider']}/{job['model']}")
 
@@ -286,9 +285,9 @@ def _run_job(job_id):
                 tok_out += usage.get("output_tokens", 0)
                 findings += _store(job, batch, results)
                 done += len(batch)
-                db.execute("""UPDATE llm_review_jobs SET segments_done=?,
-                                findings_count=?, input_tokens=?, output_tokens=?
-                              WHERE job_id=?""",
+                db.execute("""UPDATE llm_review_jobs SET segments_done=%s,
+                                findings_count=%s, input_tokens=%s, output_tokens=%s
+                              WHERE job_id=%s""",
                            (done, findings, tok_in, tok_out, job_id))
         finally:
             # Drop everything still queued; requests already in flight are
@@ -325,20 +324,24 @@ def _store(job, batch, results):
         for seg in batch:
             for p in results.get(seg["id"], []):
                 cur = con.execute(
-                    """INSERT OR IGNORE INTO name_findings
+                    """INSERT INTO name_findings
                          (segment_id, slot_id, channel_slug, air_time, language,
                           word_index, char_start, wrong_word, correct_word,
                           entity_type, source, provider, model, job_id,
                           status, created_at)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,'llm',?,?,?,'pending',?)""",
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'llm',%s,%s,%s,'pending',%s)
+                           ON CONFLICT DO NOTHING""",
                     (seg["id"], seg["slot_id"], seg["channel_slug"],
                      seg["air_time"], seg["language"], p["word_index"],
                      p["char_start"], p["wrong_word"], p["correct_word"],
                      p["entity_type"], job["provider"], job["model"],
                      job["job_id"], now))
                 n += cur.rowcount
-            con.execute("INSERT OR REPLACE INTO llm_reviewed "
-                        "(segment_id, job_id, model, reviewed_at) VALUES (?,?,?,?)",
+            con.execute("INSERT INTO llm_reviewed "
+                        "(segment_id, job_id, model, reviewed_at) VALUES (%s,%s,%s,%s) "
+                        "ON CONFLICT (segment_id) DO UPDATE SET "
+                        "job_id=EXCLUDED.job_id, model=EXCLUDED.model, "
+                        "reviewed_at=EXCLUDED.reviewed_at",
                         (seg["id"], job["job_id"], job["model"], now))
         con.commit()
     finally:
@@ -347,14 +350,14 @@ def _store(job, batch, results):
 
 
 def cancel_job(job_id):
-    row = db.query("SELECT status FROM llm_review_jobs WHERE job_id=?",
+    row = db.query("SELECT status FROM llm_review_jobs WHERE job_id=%s",
                    (job_id,), one=True)
     if not row:
         return False, "not found"
     if row["status"] in TERMINAL:
         return False, f"job is already {row['status']}"
     # The runner re-reads status between batches; the in-flight call finishes.
-    db.execute("UPDATE llm_review_jobs SET status='cancelled' WHERE job_id=?",
+    db.execute("UPDATE llm_review_jobs SET status='cancelled' WHERE job_id=%s",
                (job_id,))
     return True, ""
 
@@ -375,7 +378,7 @@ def delete_job(job_id):
     re-running — but it is why this refuses to touch a job that is still
     alive, and why the page confirms before calling it.
     """
-    row = db.query("SELECT status FROM llm_review_jobs WHERE job_id=?",
+    row = db.query("SELECT status FROM llm_review_jobs WHERE job_id=%s",
                    (job_id,), one=True)
     if not row:
         return None, "not found"
@@ -383,13 +386,13 @@ def delete_job(job_id):
         return None, f"job is {row['status']} — cancel it before deleting"
     con = db.get_con()
     try:
-        dropped = con.execute("DELETE FROM name_findings WHERE job_id=? "
+        dropped = con.execute("DELETE FROM name_findings WHERE job_id=%s "
                               "AND status='pending'", (job_id,)).rowcount
-        kept = con.execute("SELECT COUNT(*) c FROM name_findings WHERE job_id=?",
+        kept = con.execute("SELECT COUNT(*) c FROM name_findings WHERE job_id=%s",
                            (job_id,)).fetchone()["c"]
-        reopened = con.execute("DELETE FROM llm_reviewed WHERE job_id=?",
+        reopened = con.execute("DELETE FROM llm_reviewed WHERE job_id=%s",
                                (job_id,)).rowcount
-        con.execute("DELETE FROM llm_review_jobs WHERE job_id=?", (job_id,))
+        con.execute("DELETE FROM llm_review_jobs WHERE job_id=%s", (job_id,))
         con.commit()
     finally:
         con.close()
@@ -410,7 +413,7 @@ def apply_finding(finding_id):
     when the word is no longer there as a whole word — which happens when an
     earlier approval already rewrote it, or the slot was re-transcribed.
     """
-    f = db.query("SELECT * FROM name_findings WHERE id=?", (finding_id,), one=True)
+    f = db.query("SELECT * FROM name_findings WHERE id=%s", (finding_id,), one=True)
     if not f:
         return None, "not found"
     if f["status"] != "pending":
@@ -418,11 +421,11 @@ def apply_finding(finding_id):
     now = db.now_iso()
     con = db.get_con()
     try:
-        seg = con.execute("SELECT text, corrected_text FROM segments WHERE id=?",
+        seg = con.execute("SELECT text, corrected_text FROM segments WHERE id=%s",
                           (f["segment_id"],)).fetchone()
         if not seg:
-            con.execute("UPDATE name_findings SET status='rejected', reviewed_at=? "
-                        "WHERE id=?", (now, finding_id))
+            con.execute("UPDATE name_findings SET status='rejected', reviewed_at=%s "
+                        "WHERE id=%s", (now, finding_id))
             con.commit()
             return {"applied": False, "reason": "segment no longer exists"}, None
         old = seg["text"]
@@ -433,18 +436,18 @@ def apply_finding(finding_id):
                                            seg["corrected_text"],
                                            f["wrong_word"], f["correct_word"])
         if not n:
-            con.execute("UPDATE name_findings SET status='rejected', reviewed_at=? "
-                        "WHERE id=?", (now, finding_id))
+            con.execute("UPDATE name_findings SET status='rejected', reviewed_at=%s "
+                        "WHERE id=%s", (now, finding_id))
             con.commit()
             return {"applied": False,
                     "reason": "word is no longer in this segment"}, None
-        con.execute("""UPDATE name_findings SET status='applied', original_text=?,
-                         reviewed_at=?, applied_at=? WHERE id=?""",
+        con.execute("""UPDATE name_findings SET status='applied', original_text=%s,
+                         reviewed_at=%s, applied_at=%s WHERE id=%s""",
                     (old, now, now, finding_id))
         con.execute(
             """INSERT INTO word_bank (language, wrong_word, correct_word,
                     entity_type, source_finding_id, created_at, updated_at)
-               VALUES (?,?,?,?,?,?,?)
+               VALUES (%s,%s,%s,%s,%s,%s,%s)
                ON CONFLICT(language, wrong_word) DO UPDATE SET
                     correct_word=excluded.correct_word,
                     entity_type=COALESCE(excluded.entity_type, entity_type),
@@ -464,8 +467,8 @@ def apply_finding(finding_id):
 
 
 def reject_finding(finding_id):
-    _, n = db.execute("UPDATE name_findings SET status='rejected', reviewed_at=? "
-                      "WHERE id=? AND status='pending'",
+    _, n = db.execute("UPDATE name_findings SET status='rejected', reviewed_at=%s "
+                      "WHERE id=%s AND status='pending'",
                       (db.now_iso(), finding_id))
     return (True, "") if n else (False, "not found or already reviewed")
 
@@ -478,7 +481,7 @@ def apply_pair(wrong, correct, language):
     """
     ids = [r["id"] for r in db.query(
         """SELECT id FROM name_findings WHERE status='pending'
-             AND wrong_word=? AND correct_word=? AND language=?
+             AND wrong_word=%s AND correct_word=%s AND language=%s
            ORDER BY id""", (wrong, correct, language))]
     applied = stale = 0
     for fid in ids:

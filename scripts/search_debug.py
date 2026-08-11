@@ -31,8 +31,8 @@ def hits(variant):
     fts = dashboard._fts_query([variant])
     if not fts:
         return 0
-    row = db.query("SELECT COUNT(*) AS n FROM segments_fts "
-                   "WHERE segments_fts MATCH ?", [fts], one=True)
+    row = db.query("SELECT COUNT(*) AS n FROM segments "
+                   "WHERE tsv @@ to_tsquery('hindi_fts', %s)", [fts], one=True)
     return row["n"] if row else 0
 
 

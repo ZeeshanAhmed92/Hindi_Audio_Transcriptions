@@ -56,7 +56,7 @@ def for_segments(segment_ids):
         rows = db.query(
             f"""SELECT segment_id, wrong_word, correct_word, status
                 FROM name_findings
-                WHERE segment_id IN ({','.join('?' * len(chunk))})""", chunk)
+                WHERE segment_id IN ({','.join(['%s'] * len(chunk))})""", chunk)
         for r in rows:
             if r["status"] != APPLIED or not r["wrong_word"] or not r["correct_word"]:
                 continue

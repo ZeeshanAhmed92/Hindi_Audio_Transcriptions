@@ -5,20 +5,18 @@ the legacy `jobs`/`transcriptions` tables that app.init_db() used to create —
 so there is one place that describes the database.
 
 SQLite was retired on 2026-08-11 after the corpus was verified copied
-row-for-row (498,591 segments, byte-identical text). What is left of it here
-is the *query dialect*: statements are still written with `?` placeholders and
-a few SQLite spellings, which pg_dialect.translate() rewrites on the way out.
-That module's docstring lists everything it touches.
+row-for-row (498,591 segments, byte-identical text), and the translation layer
+that briefly bridged the two went with it: the SQL is now native Postgres, so
+what you read in a query is what the server runs.
 """
 import contextlib
 import os
+import re
 import threading
 from datetime import datetime
 
 import psycopg2
 import psycopg2.extras
-
-import pg_dialect
 
 # Matches scripts/pg_setup.sh: a cluster owned by this unix user on 5433,
 # deliberately not the packaged system one on 5432. The real DSN, with the
@@ -82,6 +80,29 @@ class _NullCursor:
         return iter(())
 
 
+# Tables whose PK is a generated `id`. An INSERT into one of these gets
+# RETURNING id appended so execute() can report a lastrowid the way sqlite3's
+# cursor did — dashboard.add_keyword reads the new id straight back, and
+# ingest needs each segment's id to pair with its text. psycopg2's own
+# cursor.lastrowid is an OID and useless here.
+_ID_TABLES = {
+    "transcriptions", "keywords", "keyword_variants", "slots", "segments",
+    "segment_corrections", "alerts", "name_findings", "translit_cache",
+    "word_bank",
+}
+_INSERT_INTO = re.compile(r"\s*INSERT\s+INTO\s+(\w+)", re.IGNORECASE)
+
+
+def _with_returning_id(sql):
+    """The INSERT with RETURNING id appended, or None if it does not apply."""
+    m = _INSERT_INTO.match(sql)
+    if not m or m.group(1).lower() not in _ID_TABLES:
+        return None
+    if re.search(r"\bRETURNING\b", sql, re.IGNORECASE):
+        return None
+    return sql.rstrip().rstrip(";") + " RETURNING id"
+
+
 class _PgConnection:
     """sqlite3-Connection-shaped view of a psycopg2 connection."""
 
@@ -89,13 +110,7 @@ class _PgConnection:
         self._raw = raw
 
     def execute(self, sql, params=()):
-        # FTS5 index bookkeeping has no counterpart here: segments.tsv is a
-        # GENERATED column, so these statements are dropped rather than
-        # translated. See pg_dialect.is_fts_write.
-        if pg_dialect.is_fts_write(sql):
-            return _NullCursor()
-        sql, params = pg_dialect.translate(sql, params)
-        returning = pg_dialect.with_returning_id(sql)
+        returning = _with_returning_id(sql)
         cur = self._raw.cursor(cursor_factory=psycopg2.extras.DictCursor)
         cur.execute(returning or sql, params)
         if returning:
@@ -117,12 +132,9 @@ class _PgConnection:
         round trip per row, which on a few hundred cached spellings is the
         whole cost.
         """
-        if pg_dialect.is_fts_write(sql):
+        rows = list(seq_of_params or ())
+        if not rows:
             return _NullCursor()
-        seq = list(seq_of_params or ())
-        if not seq:
-            return _NullCursor()
-        sql, rows = pg_dialect.translate_many(sql, seq)
         cur = self._raw.cursor(cursor_factory=psycopg2.extras.DictCursor)
         psycopg2.extras.execute_batch(cur, sql, rows, page_size=500)
         return _PgCursor(cur, rows_only=True)
@@ -240,7 +252,7 @@ def purge_slot_segments(con, slot_id):
     without the purge, the re-insert hits ux_segments_slot_seg and the whole
     slot fails.
     """
-    cur = con.execute("DELETE FROM segments WHERE slot_id=?", (slot_id,))
+    cur = con.execute("DELETE FROM segments WHERE slot_id=%s", (slot_id,))
     return cur.rowcount
 
 

@@ -112,7 +112,7 @@ def _refresh_jobs_for_slot(slot_id):
     top-level import here would be circular."""
     try:
         import queue_jobs
-        for r in db.query("SELECT job_id FROM job_slots WHERE slot_id=?", (slot_id,)):
+        for r in db.query("SELECT job_id FROM job_slots WHERE slot_id=%s", (slot_id,)):
             queue_jobs.refresh_job_status(r["job_id"])
     except Exception:
         _log("job status refresh failed:\n" + traceback.format_exc())
@@ -146,7 +146,7 @@ def _sync_channels(sources):
         for s in sources:
             con.execute(
                 """INSERT INTO channel_config (slug, name, recorder_id, updated_at)
-                   VALUES (?,?,?,?)
+                   VALUES (%s,%s,%s,%s)
                    ON CONFLICT(slug) DO UPDATE SET
                      name = excluded.name, recorder_id = excluded.recorder_id""",
                 (s["record_folder_name"], s["name"], s["id"], db.now_iso()))
@@ -166,15 +166,16 @@ def upsert_slot(con, channel_slug, date_ymd, basename, air_time, language,
     Returns the slot id either way.
     """
     con.execute(
-        """INSERT OR IGNORE INTO slots
+        """INSERT INTO slots
              (channel_slug, date, basename, air_time, language,
               status, source_ref, duration_sec, updated_at, priority)
-           VALUES (?,?,?,?,?, 'pending', ?,?,?,?)""",
+           VALUES (%s,%s,%s,%s,%s, 'pending', %s,%s,%s,%s)
+               ON CONFLICT DO NOTHING""",
         (channel_slug, date_ymd, basename, air_time, language,
          source_ref or f"{channel_slug}/{date_ymd}/{basename}.ts",
          duration_sec, db.now_iso(), priority))
     row = con.execute(
-        "SELECT id FROM slots WHERE channel_slug=? AND date=? AND basename=?",
+        "SELECT id FROM slots WHERE channel_slug=%s AND date=%s AND basename=%s",
         (channel_slug, date_ymd, basename)).fetchone()
     return row["id"] if row else None
 
@@ -238,9 +239,9 @@ def _discovery_loop():
 
 def _mark(slot_id, status, error_msg=None, bump_attempts=False):
     db.execute(
-        f"""UPDATE slots SET status=?, error_msg=?,
-              attempts = attempts + {1 if bump_attempts else 0}, updated_at=?
-            WHERE id=?""",
+        f"""UPDATE slots SET status=%s, error_msg=%s,
+              attempts = attempts + {1 if bump_attempts else 0}, updated_at=%s
+            WHERE id=%s""",
         (status, error_msg, db.now_iso(), slot_id))
 
 
@@ -288,14 +289,14 @@ def _apply_corrections(inserted, language):
         for (seg_id, orig), corr in zip(inserted, corrected):
             if not corr or corr == orig:
                 continue
-            con.execute("UPDATE segments SET corrected_text=? WHERE id=?",
+            con.execute("UPDATE segments SET corrected_text=%s WHERE id=%s",
                         (corr, seg_id))
             for r in correct.diff_words(orig, corr):
                 con.execute(
                     """INSERT INTO segment_corrections
                          (segment_id, word_index, char_start,
                           original_word, corrected_word)
-                       VALUES (?,?,?,?,?)""",
+                       VALUES (%s,%s,%s,%s,%s)""",
                     (seg_id, r["word_index"], r["char_start"],
                      r["original_word"], r["corrected_word"]))
             n += 1
@@ -378,7 +379,7 @@ def _on_result(res):
             try:
                 row = con.execute(
                     "SELECT language, channel_slug, date, basename "
-                    "FROM slots WHERE id=?", (slot_id,)).fetchone()
+                    "FROM slots WHERE id=%s", (slot_id,)).fetchone()
                 language = row["language"] if row else None
                 label = (f"{row['channel_slug']}/{row['date']}/{row['basename']}"
                          if row else f"slot-{slot_id}")
@@ -388,16 +389,16 @@ def _on_result(res):
                         continue
                     cur = con.execute(
                         """INSERT INTO segments (slot_id, seg_index, start_sec, end_sec, text)
-                           VALUES (?,?,?,?,?)""",
+                           VALUES (%s,%s,%s,%s,%s)""",
                         (slot_id, i, seg["start"], seg["end"], text))
                     # No separate index write: segments.tsv is a GENERATED
                     # column, so the row IS the index entry.
                     inserted.append((cur.lastrowid, text))
                 con.execute(
                     """UPDATE slots SET status='done', error_msg=NULL,
-                         updated_at=?, finished_at=?, proc_sec=?, worker_pid=?,
-                         n_chunks=?, duration_sec=COALESCE(?, duration_sec)
-                       WHERE id=?""",
+                         updated_at=%s, finished_at=%s, proc_sec=%s, worker_pid=%s,
+                         n_chunks=%s, duration_sec=COALESCE(%s, duration_sec)
+                       WHERE id=%s""",
                     (db.now_iso(), db.now_iso(), res.get("proc_sec"),
                      res.get("worker_pid"), res.get("n_chunks"),
                      res.get("audio_sec"), slot_id))
@@ -450,7 +451,7 @@ def _retry_or_fail(slot_id, message, what="worker failed"):
     it still has attempts left; otherwise mark it terminally errored."""
     msg = message or what
     retryable = any(m in msg for m in _RETRYABLE_MARKERS)
-    row = db.query("SELECT attempts FROM slots WHERE id=?", (slot_id,), one=True)
+    row = db.query("SELECT attempts FROM slots WHERE id=%s", (slot_id,), one=True)
     attempt = ((row or {}).get("attempts") or 0) + 1
     if retryable and attempt < MAX_ATTEMPTS:
         _mark(slot_id, "pending", msg[:500], bump_attempts=True)
@@ -496,11 +497,11 @@ def _dispatch_once():
     params = [budget]
     lang_clause = ""
     if _inflight_lang is not None and inflight() > 0:
-        lang_clause = "AND language = ?"
+        lang_clause = "AND language = %s"
         params = [_inflight_lang, budget]
     pending = db.query(
         f"""SELECT * FROM slots WHERE status='pending' {lang_clause}
-            ORDER BY priority DESC, air_time LIMIT ?""", params)
+            ORDER BY priority DESC, air_time LIMIT %s""", params)
     if not pending and lang_clause:
         return  # other languages wait until the current ones drain
     for slot in pending:
@@ -611,9 +612,9 @@ def _fetch_and_submit(slot):
 
     db.execute(
         """UPDATE slots SET status='processing', error_msg=NULL,
-             updated_at=?, started_at=?, finished_at=NULL,
-             proc_sec=NULL, fetch_sec=?
-           WHERE id=?""",
+             updated_at=%s, started_at=%s, finished_at=NULL,
+             proc_sec=NULL, fetch_sec=%s
+           WHERE id=%s""",
         (db.now_iso(), db.now_iso(), fetch_sec, slot["id"]))
     task = {"slot_id": slot["id"], "local_path": local_path,
             "is_wav": is_wav, "language": slot["language"]}

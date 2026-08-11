@@ -36,6 +36,8 @@ showing rows and not when updating them.
 """
 import re
 
+import tsquery
+
 
 class QueryError(ValueError):
     """The expression parses but cannot be answered."""
@@ -314,22 +316,18 @@ def _push_not(node):
 
 
 def to_fts(node, expand):
-    """An expression tree -> one FTS5 MATCH string.
+    """An expression tree -> one tsquery string.
 
-    `expand(text)` returns the MATCH fragment for one leaf (typically an OR of
-    every spelling that leaf resolves to) or None/'' when the leaf matches
-    nothing. Every fragment is parenthesised here, so a caller's OR list cannot
-    re-associate against a surrounding AND.
+    `expand(text)` returns the tsquery fragment for one leaf (typically an OR
+    of every spelling that leaf resolves to) or None/'' when the leaf matches
+    nothing. Fragments are parenthesised by the tsquery helpers, so a caller's
+    OR list cannot re-associate against a surrounding AND.
 
-    FTS5's NOT is a BINARY infix operator: `a NOT b` is valid, `a AND NOT b`
-    and a bare `NOT b` are syntax errors. So each AND is emitted as
-    `(positives) NOT (negatives)`, and a branch that is nothing but exclusions
-    raises — a search has to say what to find, not only what to leave out, and
-    silently dropping the NOT would answer a different question confidently.
-
-    What the right-hand side may CONTAIN is not restricted, though: verified
-    against this index, `(a) NOT ((b) OR (c))` and `(a) NOT ((b) AND (c))` are
-    both accepted. So a negated group travels to that side whole.
+    A branch that is nothing but exclusions raises — a search has to say what
+    to find, not only what to leave out, and silently dropping the negation
+    would answer a different question confidently. tsquery's `!` is a unary
+    prefix and would accept a bare negation; the refusal is a product decision,
+    not a syntax limit.
     """
     node = _push_not(node)
     return _emit(node, expand)
@@ -345,11 +343,8 @@ def _emit(node, expand):
         raise QueryError("a search must say what to find, not only what to "
                          "exclude")
     if isinstance(node, Or):
-        parts = [_emit(k, expand) for k in node.kids]
-        parts = [p for p in parts if p]     # a branch matching nothing drops
-        if not parts:
-            return ""
-        return parts[0] if len(parts) == 1 else "(" + " OR ".join(parts) + ")"
+        # A branch matching nothing drops out rather than sinking the others.
+        return tsquery.or_(_emit(k, expand) for k in node.kids)
 
     pos, neg = [], []
     for k in node.kids:
@@ -367,8 +362,4 @@ def _emit(node, expand):
     if not pos:
         raise QueryError("a search must say what to find, not only what to "
                          "exclude")
-    out = pos[0] if len(pos) == 1 else "(" + " AND ".join(pos) + ")"
-    if neg:
-        rhs = neg[0] if len(neg) == 1 else "(" + " OR ".join(neg) + ")"
-        out = f"({out} NOT {rhs})"
-    return out
+    return tsquery.not_(tsquery.and_(pos), tsquery.or_(neg))

@@ -135,14 +135,14 @@ def replace_in_segment(con, seg_id, old_text, corrected_text, wrong, correct):
     new_text, n = replace_word_keeping(old_text, wrong, correct)
     if not n:
         return old_text, 0
-    con.execute("UPDATE segments SET text=? WHERE id=?", (new_text, seg_id))
+    con.execute("UPDATE segments SET text=%s WHERE id=%s", (new_text, seg_id))
     # The ByT5 copy is matched by the alerts pipeline too, so a name fixed in
     # one copy and not the other would still alert on the misspelling. Not
     # FTS-indexed, so a plain UPDATE is enough.
     if corrected_text:
         fixed, cn = replace_word_keeping(corrected_text, wrong, correct)
         if cn:
-            con.execute("UPDATE segments SET corrected_text=? WHERE id=?",
+            con.execute("UPDATE segments SET corrected_text=%s WHERE id=%s",
                         (fixed, seg_id))
     return new_text, n
 
@@ -157,11 +157,12 @@ def record_finding(con, seg, wrong, correct, source, entity_type=None,
     """
     now = db.now_iso()
     cur = con.execute(
-        """INSERT OR IGNORE INTO name_findings
+        """INSERT INTO name_findings
              (segment_id, slot_id, channel_slug, air_time, language,
               wrong_word, correct_word, entity_type, source, provider,
               status, original_text, created_at, reviewed_at, applied_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?,'applied',?,?,?,?)""",
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'applied',%s,%s,%s,%s)
+               ON CONFLICT DO NOTHING""",
         (seg["id"], seg["slot_id"], seg["channel_slug"], seg["air_time"],
          seg["language"], wrong, correct, entity_type, source, provider,
          original_text, now, now, now))
@@ -221,12 +222,11 @@ def apply_to_segments(inserted, language):
     if not pairs or not inserted:
         return 0
     ids = [int(i) for i, _ in inserted]
-    qs = ",".join("?" * len(ids))
+    qs = ",".join(["%s"] * len(ids))
     rows = db.query(
         f"""SELECT seg.id, seg.text, seg.corrected_text, seg.slot_id,
                    sl.channel_slug, sl.language,
-                   datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT)
-                            || ' seconds') AS air_time
+                   to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') AS air_time
             FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
             WHERE seg.id IN ({qs})""", ids)
     total, hit_ids = 0, {}
@@ -248,7 +248,7 @@ def apply_to_segments(inserted, language):
                 hit_ids[bank_id] = hit_ids.get(bank_id, 0) + n
         for bank_id, n in hit_ids.items():
             con.execute("UPDATE word_bank SET auto_applied_count = "
-                        "auto_applied_count + ? WHERE id=?", (n, bank_id))
+                        "auto_applied_count + %s WHERE id=%s", (n, bank_id))
         con.commit()
     finally:
         con.close()
@@ -278,7 +278,7 @@ def retro_apply(bank_id):
             return 0
         _retro_running.add(bank_id)
     try:
-        bank = db.query("SELECT * FROM word_bank WHERE id=?", (bank_id,), one=True)
+        bank = db.query("SELECT * FROM word_bank WHERE id=%s", (bank_id,), one=True)
         if not bank:
             return 0
         wrong, correct = bank["wrong_word"], bank["correct_word"]
@@ -287,11 +287,10 @@ def retro_apply(bank_id):
         # The real filter is replace_in_segment's whole-word rule.
         cands = db.query(
             """SELECT seg.id, seg.slot_id, sl.channel_slug, sl.language,
-                      datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT)
-                               || ' seconds') AS air_time
+                      to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') AS air_time
                FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
-               WHERE sl.language = ? AND seg.text LIKE '%' || ? || '%'""",
-            (bank["language"], wrong))
+               WHERE sl.language = %s AND seg.text ILIKE %s""",
+            (bank["language"], f"%{wrong}%"))
         total = 0
         con = db.get_con()
         try:
@@ -299,7 +298,7 @@ def retro_apply(bank_id):
                 # Re-read inside the loop: a redo job may have purged the slot
                 # since the candidate list was built.
                 row = con.execute("SELECT text, corrected_text FROM segments "
-                                  "WHERE id=?", (seg["id"],)).fetchone()
+                                  "WHERE id=%s", (seg["id"],)).fetchone()
                 if not row:
                     continue
                 old = row["text"]
@@ -315,7 +314,7 @@ def retro_apply(bank_id):
                     con.commit()   # keep write transactions short under WAL
             if total:
                 con.execute("UPDATE word_bank SET retro_applied_count = "
-                            "retro_applied_count + ?, updated_at=? WHERE id=?",
+                            "retro_applied_count + %s, updated_at=%s WHERE id=%s",
                             (total, db.now_iso(), bank_id))
             con.commit()
         finally:
@@ -361,7 +360,7 @@ def backfill_markers():
     try:
         for seg_id, pairs in segs.items():
             row = con.execute("SELECT text, corrected_text FROM segments "
-                              "WHERE id=?", (seg_id,)).fetchone()
+                              "WHERE id=%s", (seg_id,)).fetchone()
             if not row:
                 continue
             old, text = row["text"], row["text"]
@@ -380,7 +379,7 @@ def backfill_markers():
                     corrected = corrected.replace(_MASK, mark)
             if text == old:
                 continue
-            con.execute("UPDATE segments SET text=?, corrected_text=? WHERE id=?",
+            con.execute("UPDATE segments SET text=%s, corrected_text=%s WHERE id=%s",
                         (text, corrected, seg_id))
             done += 1
             if done % 200 == 0:

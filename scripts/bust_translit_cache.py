@@ -64,7 +64,7 @@ def main():
 
     con = db.get_con()
     try:
-        con.executemany("DELETE FROM translit_cache WHERE id=?",
+        con.executemany("DELETE FROM translit_cache WHERE id=%s",
                         [(r["id"],) for r in hits])
         con.commit()
     finally:

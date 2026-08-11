@@ -217,7 +217,7 @@ BOTH of these must be true before you change a word. Check them in order.
 TEST 1 — the word as written must be a GARBLE, not a word.
    Read the word you want to change, on its own. Is it an ordinary word of
    the language, or an ordinary English word, that makes sense where it
-   stands? Then it is NOT a mistake and you must leave it alone — even when
+   stands%s Then it is NOT a mistake and you must leave it alone — even when
    a company, product or person happens to sound like it. This is the most
    common way this task is failed:
 
@@ -788,7 +788,7 @@ def _corrected_segments(word, language):
     try:
         row = db.query(
             "SELECT COUNT(DISTINCT segment_id) AS n FROM name_findings "
-            "WHERE status='applied' AND language=? AND wrong_word=?",
+            "WHERE status='applied' AND language=%s AND wrong_word=%s",
             [language, word], one=True)
         return row["n"] if row else 0
     except Exception:

@@ -79,7 +79,7 @@ def init_db():
 def db_create_job(job_id: str, language: str, total_files: int):
     con = dash_db.get_con()
     con.execute(
-        "INSERT INTO jobs (job_id, status, language, total_files, completed_files, created_at) VALUES (?,?,?,?,0,?)",
+        "INSERT INTO jobs (job_id, status, language, total_files, completed_files, created_at) VALUES (%s,%s,%s,%s,0,%s)",
         (job_id, "queued", language, total_files, datetime.utcnow().isoformat())
     )
     con.commit()
@@ -90,11 +90,11 @@ def db_update_job_status(job_id: str, status: str, completed_files: int = None):
     con = dash_db.get_con()
     if completed_files is not None:
         con.execute(
-            "UPDATE jobs SET status=?, completed_files=? WHERE job_id=?",
+            "UPDATE jobs SET status=%s, completed_files=%s WHERE job_id=%s",
             (status, completed_files, job_id)
         )
     else:
-        con.execute("UPDATE jobs SET status=? WHERE job_id=?", (status, job_id))
+        con.execute("UPDATE jobs SET status=%s WHERE job_id=%s", (status, job_id))
     con.commit()
     con.close()
 
@@ -102,7 +102,7 @@ def db_update_job_status(job_id: str, status: str, completed_files: int = None):
 def db_update_total_files(job_id: str, total_files: int):
     """Used by /resume to correct total_files after counting already-done files."""
     con = dash_db.get_con()
-    con.execute("UPDATE jobs SET total_files=? WHERE job_id=?", (total_files, job_id))
+    con.execute("UPDATE jobs SET total_files=%s WHERE job_id=%s", (total_files, job_id))
     con.commit()
     con.close()
 
@@ -127,9 +127,10 @@ def db_save_transcription(job_id: str, channel: str, filename: str, date: str,
 
     con = dash_db.get_con()
     cur = con.execute(
-        """INSERT OR IGNORE INTO transcriptions
+        """INSERT INTO transcriptions
                (job_id, channel, filename, date, recorded_at, content, file_status, error_msg, saved_at)
-           VALUES (?,?,?,?,?,?,?,?,?)""",
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+               ON CONFLICT DO NOTHING""",
         (
             job_id, channel, filename, date, recorded_at,
             json.dumps(segments, ensure_ascii=False),
@@ -145,7 +146,7 @@ def db_save_transcription(job_id: str, channel: str, filename: str, date: str,
 
 def db_get_job(job_id: str) -> Optional[dict]:
     con = dash_db.get_con()
-    row = con.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+    row = con.execute("SELECT * FROM jobs WHERE job_id=%s", (job_id,)).fetchone()
     con.close()
     return dict(row) if row else None
 
@@ -157,7 +158,7 @@ def db_get_completed_files(job_id: str) -> set:
     """
     con  = dash_db.get_con()
     rows = con.execute(
-        "SELECT channel, filename, date FROM transcriptions WHERE job_id=?", (job_id,)
+        "SELECT channel, filename, date FROM transcriptions WHERE job_id=%s", (job_id,)
     ).fetchall()
     con.close()
     return {(r[0], r[1], r[2]) for r in rows}
@@ -166,7 +167,7 @@ def db_get_completed_files(job_id: str) -> set:
 def db_count_completed(job_id: str) -> int:
     con   = dash_db.get_con()
     count = con.execute(
-        "SELECT COUNT(*) FROM transcriptions WHERE job_id=?", (job_id,)
+        "SELECT COUNT(*) FROM transcriptions WHERE job_id=%s", (job_id,)
     ).fetchone()[0]
     con.close()
     return count
@@ -178,13 +179,13 @@ def db_get_transcriptions(job_id: str, page: int = 1, page_size: int = 100) -> d
     con    = dash_db.get_con()
 
     total = con.execute(
-        "SELECT COUNT(*) FROM transcriptions WHERE job_id=?", (job_id,)
+        "SELECT COUNT(*) FROM transcriptions WHERE job_id=%s", (job_id,)
     ).fetchone()[0]
 
     rows = con.execute(
         """SELECT channel, filename, date, recorded_at, content, file_status, error_msg, saved_at
-           FROM transcriptions WHERE job_id=? ORDER BY id
-           LIMIT ? OFFSET ?""",
+           FROM transcriptions WHERE job_id=%s ORDER BY id
+           LIMIT %s OFFSET %s""",
         (job_id, page_size, offset)
     ).fetchall()
     con.close()

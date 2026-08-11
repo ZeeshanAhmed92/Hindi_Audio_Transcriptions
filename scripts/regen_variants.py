@@ -41,28 +41,29 @@ def main():
             continue
 
         old = db.query("SELECT language, variant, custom FROM keyword_variants "
-                       "WHERE keyword_id=?", (kid,))
+                       "WHERE keyword_id=%s", (kid,))
         n_old = len(old)
         custom = [(r["language"], r["variant"]) for r in old if r["custom"]]
 
         con = db.get_con()
         try:
-            con.execute("DELETE FROM keyword_variants WHERE keyword_id=? AND custom=0", (kid,))
+            con.execute("DELETE FROM keyword_variants WHERE keyword_id=%s AND custom=0", (kid,))
             for lang, vlist in variants.items():
                 for v in vlist:
-                    con.execute("INSERT OR IGNORE INTO keyword_variants "
-                                "(keyword_id, language, variant, custom) VALUES (?,?,?,0)",
+                    con.execute("INSERT INTO keyword_variants "
+                                "(keyword_id, language, variant, custom) "
+                                "VALUES (%s,%s,%s,0) ON CONFLICT DO NOTHING",
                                 (kid, lang, v))
             # Alerts whose matched_variant no longer exists were produced by a
             # pruned junk variant (pre-deploy alerts always stored an exact
             # variant string, never a cross-space span).
             cur = con.execute(
-                """DELETE FROM alerts WHERE keyword_id=? AND matched_variant NOT IN
-                     (SELECT variant FROM keyword_variants WHERE keyword_id=?)""",
+                """DELETE FROM alerts WHERE keyword_id=%s AND matched_variant NOT IN
+                     (SELECT variant FROM keyword_variants WHERE keyword_id=%s)""",
                 (kid, kid))
             junk_alerts = cur.rowcount
             con.commit()
-            n_new = con.execute("SELECT COUNT(*) FROM keyword_variants WHERE keyword_id=?",
+            n_new = con.execute("SELECT COUNT(*) FROM keyword_variants WHERE keyword_id=%s",
                                 (kid,)).fetchone()[0]
         finally:
             con.close()

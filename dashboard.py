@@ -32,6 +32,7 @@ import llm_correct
 import llm_review
 import matcher
 import query_parse
+import tsquery
 import queue_jobs as qj
 import recorder_client as rec
 import romanize
@@ -169,7 +170,7 @@ def _sync_channel_cache(sources):
         for s in sources:
             con.execute(
                 """INSERT INTO channel_config (slug, name, recorder_id, updated_at)
-                   VALUES (?,?,?,?)
+                   VALUES (%s,%s,%s,%s)
                    ON CONFLICT(slug) DO UPDATE SET
                      name = excluded.name, recorder_id = excluded.recorder_id""",
                 (s["record_folder_name"], s["name"], s["id"], db.now_iso()))
@@ -247,7 +248,7 @@ def api_channels():
 @bp.route("/api/dash/channels/<slug>", methods=["POST"])
 def api_channel_update(slug):
     data = request.get_json() or {}
-    cur = db.query("SELECT * FROM channel_config WHERE slug=?", (slug,), one=True)
+    cur = db.query("SELECT * FROM channel_config WHERE slug=%s", (slug,), one=True)
     if not cur:
         return jsonify({"error": "unknown channel"}), 404
 
@@ -256,7 +257,7 @@ def api_channel_update(slug):
         return jsonify({"error": f"language must be one of {LANGUAGES}"}), 400
     enabled = 1 if data.get("enabled", cur["enabled"]) else 0
 
-    db.execute("UPDATE channel_config SET language=?, enabled=?, updated_at=? WHERE slug=?",
+    db.execute("UPDATE channel_config SET language=%s, enabled=%s, updated_at=%s WHERE slug=%s",
                (language, enabled, db.now_iso(), slug))
 
     wav_ok = None
@@ -284,7 +285,7 @@ def api_channel_logo(slug):
         if hit[1] is None:
             abort(404)
         return Response(hit[1], mimetype=hit[2])
-    c = db.query("SELECT recorder_id FROM channel_config WHERE slug=?", (slug,), one=True)
+    c = db.query("SELECT recorder_id FROM channel_config WHERE slug=%s", (slug,), one=True)
     got = rec.thumbnail(c["recorder_id"]) if c and c["recorder_id"] is not None else None
     if not got:
         _logo_cache[slug] = (time.time() + 300, None, None)
@@ -301,7 +302,7 @@ def _keyword_payload(rows):
     ids = [r["id"] for r in rows]
     variants = {}
     if ids:
-        ph = ",".join("?" * len(ids))
+        ph = ",".join(["%s"] * len(ids))
         for v in db.query(f"SELECT keyword_id, language, variant, custom FROM keyword_variants "
                           f"WHERE keyword_id IN ({ph}) ORDER BY language, id", ids):
             variants.setdefault(v["keyword_id"], {}).setdefault(v["language"], []).append(
@@ -342,7 +343,7 @@ def api_keyword_create():
         return jsonify({"error": "keyword required"}), 400
     if severity not in SEVERITIES:
         return jsonify({"error": f"severity must be one of {SEVERITIES}"}), 400
-    if db.query("SELECT id FROM keywords WHERE keyword=? COLLATE NOCASE", (keyword,), one=True):
+    if db.query("SELECT id FROM keywords WHERE keyword=%s", (keyword,), one=True):
         return jsonify({"error": "already exists as a keyword or sub-keyword"}), 409
 
     # A sub-keyword (rupaye under rupai) is a full keyword with its own
@@ -350,7 +351,7 @@ def api_keyword_create():
     parent_id = data.get("parent_id")
     parent = None
     if parent_id:
-        parent = db.query("SELECT * FROM keywords WHERE id=?", (parent_id,), one=True)
+        parent = db.query("SELECT * FROM keywords WHERE id=%s", (parent_id,), one=True)
         if not parent:
             return jsonify({"error": "parent keyword not found"}), 404
         if parent["parent_id"]:
@@ -364,14 +365,15 @@ def api_keyword_create():
     enabled = parent["enabled"] if parent else 1
     kid, _ = db.execute(
         "INSERT INTO keywords (keyword, severity, whole_word, enabled, parent_id, created_at) "
-        "VALUES (?,?,?,?,?,?)",
+        "VALUES (%s,%s,%s,%s,%s,%s)",
         (keyword, severity, whole_word, enabled, parent_id or None, db.now_iso()))
     con = db.get_con()
     try:
         for lang, vlist in variants.items():
             for v in vlist:
-                con.execute("INSERT OR IGNORE INTO keyword_variants (keyword_id, language, variant) "
-                            "VALUES (?,?,?)", (kid, lang, v))
+                con.execute("INSERT INTO keyword_variants (keyword_id, language, variant) "
+                            "VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
+                            (kid, lang, v))
         con.commit()
     finally:
         con.close()
@@ -380,14 +382,14 @@ def api_keyword_create():
     if enabled:
         threading.Thread(target=matcher.retro_match, args=(kid,), daemon=True).start()
 
-    row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
+    row = db.query("SELECT * FROM keywords WHERE id=%s", (kid,), one=True)
     return jsonify({**_keyword_payload([row])[0], "translit_source": translit_source}), 201
 
 
 @bp.route("/api/dash/keywords/<int:kid>", methods=["PATCH"])
 def api_keyword_update(kid):
     data = request.get_json() or {}
-    row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
+    row = db.query("SELECT * FROM keywords WHERE id=%s", (kid,), one=True)
     if not row:
         return jsonify({"error": "not found"}), 404
     if row["parent_id"]:
@@ -397,7 +399,7 @@ def api_keyword_update(kid):
         return jsonify({"error": f"severity must be one of {SEVERITIES}"}), 400
     enabled = 1 if data.get("enabled", row["enabled"]) else 0
     whole_word = 1 if data.get("whole_word", row["whole_word"]) else 0
-    db.execute("UPDATE keywords SET severity=?, enabled=?, whole_word=? WHERE id=? OR parent_id=?",
+    db.execute("UPDATE keywords SET severity=%s, enabled=%s, whole_word=%s WHERE id=%s OR parent_id=%s",
                (severity, enabled, whole_word, kid, kid))
     matcher.invalidate_cache()
     return jsonify({"ok": True})
@@ -405,7 +407,7 @@ def api_keyword_update(kid):
 
 @bp.route("/api/dash/keywords/<int:kid>", methods=["DELETE"])
 def api_keyword_delete(kid):
-    db.execute("DELETE FROM keywords WHERE id=?", (kid,))
+    db.execute("DELETE FROM keywords WHERE id=%s", (kid,))
     matcher.invalidate_cache()
     return jsonify({"ok": True})
 
@@ -425,14 +427,15 @@ def api_keyword_variant_add(kid):
     if not transliterate.is_clean_script(variant, language):
         return jsonify({"error": f"variant must be written in the {language} "
                                  f"script and start with a letter"}), 400
-    row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
+    row = db.query("SELECT * FROM keywords WHERE id=%s", (kid,), one=True)
     if not row:
         return jsonify({"error": "not found"}), 404
-    db.execute("INSERT OR IGNORE INTO keyword_variants (keyword_id, language, variant, custom) "
-               "VALUES (?,?,?,1)", (kid, language, variant))
+    db.execute("INSERT INTO keyword_variants (keyword_id, language, variant, custom) "
+               "VALUES (%s,%s,%s,1) ON CONFLICT DO NOTHING",
+               (kid, language, variant))
     matcher.invalidate_cache()
     threading.Thread(target=matcher.retro_match, args=(kid,), daemon=True).start()
-    row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
+    row = db.query("SELECT * FROM keywords WHERE id=%s", (kid,), one=True)
     return jsonify(_keyword_payload([row])[0]), 201
 
 
@@ -447,9 +450,9 @@ def api_keyword_variant_delete(kid):
     variant = (data.get("variant") or "").strip()
     if not language or not variant:
         return jsonify({"error": "language and variant required"}), 400
-    db.execute("DELETE FROM keyword_variants WHERE keyword_id=? AND language=? AND variant=?",
+    db.execute("DELETE FROM keyword_variants WHERE keyword_id=%s AND language=%s AND variant=%s",
                (kid, language, variant))
-    _, deleted = db.execute("DELETE FROM alerts WHERE keyword_id=? AND matched_variant=?",
+    _, deleted = db.execute("DELETE FROM alerts WHERE keyword_id=%s AND matched_variant=%s",
                             (kid, variant))
     matcher.invalidate_cache()
     return jsonify({"ok": True, "alerts_removed": deleted})
@@ -461,13 +464,13 @@ def api_keyword_suggestions(kid):
     covered by them — the ASR forms the beam never proposes (rupai ->
     रूपए/रुपये). Computed over the whole group (root + sub-keywords);
     accepting one goes through the normal POST /variants (custom=1)."""
-    row = db.query("SELECT * FROM keywords WHERE id=?", (kid,), one=True)
+    row = db.query("SELECT * FROM keywords WHERE id=%s", (kid,), one=True)
     if not row:
         return jsonify({"error": "not found"}), 404
     root_id = row["parent_id"] or row["id"]
     ids = [root_id] + [r["id"] for r in
-                       db.query("SELECT id FROM keywords WHERE parent_id=?", (root_id,))]
-    ph = ",".join("?" * len(ids))
+                       db.query("SELECT id FROM keywords WHERE parent_id=%s", (root_id,))]
+    ph = ",".join(["%s"] * len(ids))
     by_lang = {}
     for v in db.query(f"SELECT language, variant FROM keyword_variants "
                       f"WHERE keyword_id IN ({ph}) ORDER BY id", ids):
@@ -495,12 +498,12 @@ def _like_escape(s):
 # `NULL LIKE x` is NULL — harmless inside an OR, but under a NOT it turns the
 # whole row's verdict to NULL and silently drops every alert with no parent
 # keyword.
-_ALERT_LEAF_SQL = ("(a.segment_id IN (SELECT rowid FROM segments_fts "
-                   "WHERE segments_fts MATCH ?)"
-                   " OR k.keyword LIKE ? ESCAPE '\\'"
-                   " OR COALESCE(pk.keyword,'') LIKE ? ESCAPE '\\')")
-_ALERT_LEAF_NAME_ONLY = ("(k.keyword LIKE ? ESCAPE '\\'"
-                         " OR COALESCE(pk.keyword,'') LIKE ? ESCAPE '\\')")
+_ALERT_LEAF_SQL = ("(a.segment_id IN (SELECT id FROM segments "
+                   "WHERE tsv @@ to_tsquery('hindi_fts', %s))"
+                   " OR k.keyword ILIKE %s ESCAPE '\\'"
+                   " OR COALESCE(pk.keyword,'') ILIKE %s ESCAPE '\\')")
+_ALERT_LEAF_NAME_ONLY = ("(k.keyword ILIKE %s ESCAPE '\\'"
+                         " OR COALESCE(pk.keyword,'') ILIKE %s ESCAPE '\\')")
 
 
 def _alert_expr_sql(plan):
@@ -571,19 +574,19 @@ def _alert_filters(strict=False):
         return v if len(v) > 16 else v + ":00"
 
     if args.get("from"):
-        where.append("a.air_time >= ?"); params.append(_dt(args["from"]))
+        where.append("a.air_time >= %s"); params.append(_dt(args["from"]))
     if args.get("to"):
-        where.append("a.air_time <= ?"); params.append(_dt(args["to"]))
+        where.append("a.air_time <= %s"); params.append(_dt(args["to"]))
     for key, col in (("channels", "a.channel_slug"),
                      ("severities", "a.severity")):
         vals = [v for v in (args.get(key) or "").split(",") if v]
         if vals:
-            where.append(f"{col} IN ({','.join('?' * len(vals))})")
+            where.append(f"{col} IN ({','.join(['%s'] * len(vals))})")
             params.extend(vals)
     # Keyword filter selects groups: a root id also covers its sub-keywords.
     kws = [v for v in (args.get("keywords") or "").split(",") if v]
     if kws:
-        ph = ",".join("?" * len(kws))
+        ph = ",".join(["%s"] * len(kws))
         where.append(f"a.keyword_id IN (SELECT id FROM keywords "
                      f"WHERE id IN ({ph}) OR parent_id IN ({ph}))")
         params.extend(kws + kws)
@@ -632,7 +635,7 @@ def _grouped_segments(where, params, status, order, limit=None, offset=None):
               GROUP BY a.segment_id {having}
               ORDER BY air_time {order}"""
     if limit is not None:
-        sql += " LIMIT ? OFFSET ?"
+        sql += " LIMIT %s OFFSET %s"
         params = params + [limit, offset]
     return db.query(sql, params)
 
@@ -659,7 +662,7 @@ def api_alerts():
 
     rows = []
     if seg_ids:
-        ph = ",".join("?" * len(seg_ids))
+        ph = ",".join(["%s"] * len(seg_ids))
         rows = db.query(f"""
             SELECT a.id AS alert_id, a.segment_id, a.slot_id, a.keyword_id,
                    a.matched_variant, a.channel_slug, a.air_time, a.offset_sec,
@@ -714,7 +717,7 @@ def api_alerts_unread():
 
 @bp.route("/api/dash/alerts/segment/<int:segment_id>/viewed", methods=["POST"])
 def api_alert_viewed(segment_id):
-    db.execute("UPDATE alerts SET status='viewed' WHERE segment_id=?", (segment_id,))
+    db.execute("UPDATE alerts SET status='viewed' WHERE segment_id=%s", (segment_id,))
     return jsonify({"ok": True})
 
 
@@ -752,7 +755,7 @@ def api_alerts_csv():
                 "Transcript", "Corrected Transcript", "Match Source", "Status",
                 "Source"])
     if seg_ids:
-        ph = ",".join("?" * len(seg_ids))
+        ph = ",".join(["%s"] * len(seg_ids))
         rows = db.query(f"""
             SELECT a.segment_id, a.air_time, a.channel_slug, a.severity,
                    a.status, a.matched_variant, a.match_type, a.match_source,
@@ -798,26 +801,22 @@ def api_alerts_csv():
 
 
 def _fts_query(variants):
-    """OR of WHOLE-WORD phrases, e.g. '"मोदी" OR "modi"'.
+    """OR of WHOLE-WORD spellings, as one tsquery: "'मोदी' | 'modi'".
 
-    No trailing `*`: a search term matches a complete token or not at all.
-    The prefix form used to match any word STARTING with the term, which is
-    how a 3-character variant of "sis" pulled in 1712 segments of सिस्टम.
+    Whole word, never a prefix: a term matches a complete token or not at all.
+    The prefix form used to match any word STARTING with the term, which is how
+    a 3-character variant of "sis" pulled in 1712 segments of सिस्टम.
 
-    The cost is real and was measured: सरकार drops 7700 -> 7225 because
-    सरकारों and सरकारी are no longer reached, शेयर 1290 -> 1061. Inflected
-    forms are now separate searches. That is the deliberate trade — a search
-    that means what it says over one that quietly widens.
+    The cost is real and was measured: सरकार drops 7700 -> 7225 because सरकारों
+    and सरकारी are no longer reached, शेयर 1290 -> 1061. Inflected forms are
+    separate searches now. That is the deliberate trade — a search that means
+    what it says over one that quietly widens.
 
-    Matching is case-insensitive regardless: the FTS tokenizer is unicode61,
-    which folds case, so "kanodia" finds "Kanodia" without anything here.
+    Case and diacritics need nothing here: to_tsquery('hindi_fts', ...) runs
+    unaccent and simple over every lexeme, the same pair segments.tsv was built
+    with, so "kanodia" finds "Kanodia".
     """
-    terms = []
-    for v in variants:
-        v = v.replace('"', "").strip()
-        if v:
-            terms.append(f'"{v}"')
-    return " OR ".join(terms)
+    return tsquery.spellings(variants)
 
 
 def _roman_variant_map(term):
@@ -1056,7 +1055,8 @@ def _variant_hits(variant):
     """
     fts = _fts_query([variant])
     return bool(fts) and bool(db.query(
-        "SELECT rowid FROM segments_fts WHERE segments_fts MATCH ? LIMIT 1",
+        "SELECT id FROM segments WHERE tsv @@ to_tsquery('hindi_fts', %s) "
+        "LIMIT 1",
         [fts]))
 
 
@@ -1272,7 +1272,7 @@ def _keyword_group_variants(root_ids):
     ids = [str(i) for i in root_ids if str(i).strip()]
     if not ids:
         return {}
-    ph = ",".join("?" * len(ids))
+    ph = ",".join(["%s"] * len(ids))
     rows = db.query(
         f"""SELECT k.id, k.parent_id, k.keyword,
                    COALESCE(k.parent_id, k.id) AS root_id,
@@ -1326,7 +1326,8 @@ def _band_pairs_to_sql(pairs):
     to where the data already is.
     """
     parts = " UNION ALL ".join(
-        "SELECT rowid AS id, ? AS band FROM segments_fts WHERE segments_fts MATCH ?"
+        "SELECT id, %s AS band FROM segments "
+        "WHERE tsv @@ to_tsquery('hindi_fts', %s)"
         for _ in pairs)
     params = []
     for band, expr in pairs:
@@ -1373,13 +1374,11 @@ MIN_NEAR_TOKEN = 3
 
 
 def _near_query(variant):
-    'NEAR("ज्योतिरादित्य" "सिंधिया", 3) — the same words, not necessarily touching.'
-    toks = [t.replace('"', "").strip() for t in variant.split()]
-    toks = [t for t in toks if t]
+    """The same words, not necessarily touching — 'ज्योतिरादित्य' near 'सिंधिया'."""
+    toks = [t for t in variant.split() if t]
     if len(toks) < 2:
         return ""
-    quoted = " ".join('"%s"' % t for t in toks)
-    return f"NEAR({quoted}, {NEAR_GAP})"
+    return tsquery.near(toks, NEAR_GAP)
 
 
 def _near_exprs(variants):
@@ -1406,8 +1405,9 @@ def _near_exprs(variants):
         if not all(present.get(t) for t in v.split()):
             continue
         expr = _near_query(v)
-        if expr and db.query("SELECT rowid FROM segments_fts "
-                             "WHERE segments_fts MATCH ? LIMIT 1", [expr]):
+        if expr and db.query("SELECT id FROM segments "
+                             "WHERE tsv @@ to_tsquery('hindi_fts', %s) "
+                             "LIMIT 1", [expr]):
             out.append(expr)
         if len(out) >= MAX_NEAR_EXPRS:
             break
@@ -1432,7 +1432,7 @@ def _term_band_exprs(term, variants):
     # a stronger reason to show a row than their merely being in the same
     # sentence, and a segment reached both ways keeps the better band anyway.
     if near:
-        out.append((BAND_OTHER, " OR ".join(near)))
+        out.append((BAND_OTHER, tsquery.or_(near)))
     return out
 
 
@@ -1458,7 +1458,7 @@ def _boolean_band_exprs(plan):
     out = []
     for text, variants in plan.positive:
         for band, expr in _term_band_exprs(text, variants):
-            out.append((band, f"({expr}) AND ({plan.expr})"))
+            out.append((band, tsquery.and_([expr, plan.expr])))
     out.append((BAND_OTHER, plan.expr))
     return out
 
@@ -1580,17 +1580,21 @@ def _materialise(cte, cte_params, extra, params, collapse_sec=0):
     every segment that matched — the two differ only by what was folded, and
     both are exact whatever the size.
 
-    The air time is taken as an INTEGER from SQLite rather than parsed here:
+    The air time comes back as an INTEGER epoch rather than being parsed here:
     at a million matched rows, strptime in this loop costs more than the query.
+
+    EXTRACT straight off the timestamp, with no to_char() in between — the
+    other air-time expressions render text because they are compared against
+    TEXT columns or displayed, but this one is only ever sorted on.
     """
     sql = f"""{cte}
         SELECT m.id AS id, m.band AS band, sl.channel_slug AS ch,
-               CAST(strftime('%s', datetime(sl.air_time,
-                    '+' || CAST(seg.start_sec AS INT) || ' seconds'))
-                    AS INTEGER) AS ts
+               CAST(EXTRACT(EPOCH FROM ((sl.air_time)::timestamp
+                    + make_interval(secs => trunc((seg.start_sec)::numeric)::int)))
+                    AS BIGINT) AS ts
         FROM matched m
         JOIN segments seg ON seg.id = m.id
-        JOIN slots sl ON sl.id = seg.slot_id WHERE 1{extra}
+        JOIN slots sl ON sl.id = seg.slot_id WHERE TRUE{extra}
         ORDER BY m.band, ts DESC, seg.id DESC"""
     ids, bands = array("q"), array("b")
     folds = array("I")            # how many rows each kept row swallowed
@@ -1644,10 +1648,9 @@ def _rows_for(ids, bands, folds, offset, limit):
         SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.corrected_text,
                seg.start_sec, seg.end_sec, sl.channel_slug, sl.language,
                sl.source_ref,
-               datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT)
-                        || ' seconds') AS air_time
+               to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') AS air_time
         FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
-        WHERE seg.id IN ({','.join('?' * len(want))})""", list(want))
+        WHERE seg.id IN ({','.join(['%s'] * len(want))})""", list(want))
     by_id = {r["segment_id"]: r for r in rows}
     out = []
     for sid in want:
@@ -1824,19 +1827,19 @@ def api_search():
         return v if len(v) > 16 else v + ":00"
 
     if args.get("from"):
-        where.append("datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') >= ?")
+        where.append("to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') >= %s")
         params.append(_dt(args["from"]))
     if args.get("to"):
-        where.append("datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') <= ?")
+        where.append("to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') <= %s")
         params.append(_dt(args["to"]))
     chans = [v for v in (args.get("channels") or "").split(",") if v]
     if chans:
-        where.append(f"sl.channel_slug IN ({','.join('?' * len(chans))})")
+        where.append(f"sl.channel_slug IN ({','.join(['%s'] * len(chans))})")
         params.extend(chans)
     sevs = [v for v in (args.get("severities") or "").split(",") if v]
     if sevs:
         where.append(f"""EXISTS (SELECT 1 FROM alerts a WHERE a.segment_id = seg.id
-                          AND a.severity IN ({','.join('?' * len(sevs))}))""")
+                          AND a.severity IN ({','.join(['%s'] * len(sevs))}))""")
         params.extend(sevs)
     extra = (" AND " + " AND ".join(where)) if where else ""
 
@@ -1977,13 +1980,13 @@ def api_transcripts():
         return v if len(v) > 16 else v + ":00"
 
     if args.get("from"):
-        where.append("air_time >= ?"); params.append(_dt(args["from"]))
+        where.append("air_time >= %s"); params.append(_dt(args["from"]))
     if args.get("to"):
-        where.append("air_time <= ?"); params.append(_dt(args["to"]))
+        where.append("air_time <= %s"); params.append(_dt(args["to"]))
     chans = [v for v in (args.get("channels") or "").split(",") if v]
     if chans:
         # filters run on the wrapped subquery, where the column has no alias
-        where.append(f"channel_slug IN ({','.join('?' * len(chans))})")
+        where.append(f"channel_slug IN ({','.join(['%s'] * len(chans))})")
         params.extend(chans)
     w = " AND ".join(where)
 
@@ -1993,7 +1996,7 @@ def api_transcripts():
     sel = """SELECT seg.id AS segment_id, seg.slot_id, seg.text, seg.corrected_text,
                     seg.start_sec, seg.end_sec,
                     sl.channel_slug, sl.language, sl.source_ref, sl.status AS slot_status,
-                    datetime(sl.air_time, '+' || CAST(seg.start_sec AS INT) || ' seconds') AS air_time,
+                    to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') AS air_time,
                     al.severity AS severity, al.keywords AS matched_keywords,
                     al.variants AS matched_variants
              FROM segments seg
@@ -2002,8 +2005,8 @@ def api_transcripts():
                  SELECT a.segment_id,
                         CASE MAX(CASE a.severity WHEN 'high' THEN 3 WHEN 'medium' THEN 2 ELSE 1 END)
                              WHEN 3 THEN 'high' WHEN 2 THEN 'medium' ELSE 'low' END AS severity,
-                        GROUP_CONCAT(DISTINCT COALESCE(pk.keyword, k.keyword)) AS keywords,
-                        GROUP_CONCAT(DISTINCT a.matched_variant) AS variants
+                        string_agg(DISTINCT (COALESCE(pk.keyword, k.keyword))::text, ',') AS keywords,
+                        string_agg(DISTINCT (a.matched_variant)::text, ',') AS variants
                  FROM alerts a JOIN keywords k ON k.id = a.keyword_id
                  LEFT JOIN keywords pk ON pk.id = k.parent_id
                  GROUP BY a.segment_id
@@ -2016,14 +2019,12 @@ def api_transcripts():
     # 18 ms.
     total = db.query(f"""SELECT COUNT(*) AS c FROM (
                            SELECT sl.channel_slug AS channel_slug,
-                                  datetime(sl.air_time,
-                                           '+' || CAST(seg.start_sec AS INT)
-                                           || ' seconds') AS air_time
+                                  to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') AS air_time
                            FROM segments seg
                            JOIN slots sl ON sl.id = seg.slot_id) t
                          WHERE {w}""", params, one=True)["c"]
     rows = db.query(f"""SELECT * FROM ({sel}) t WHERE {w}
-                        ORDER BY air_time DESC LIMIT ? OFFSET ?""",
+                        ORDER BY air_time DESC LIMIT %s OFFSET %s""",
                     params + [page_size, (page - 1) * page_size])
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
@@ -2057,7 +2058,7 @@ def api_play(segment_id):
     seg = db.query("""SELECT seg.*, sl.channel_slug, sl.date, sl.basename,
                              sl.language, sl.source_ref, sl.air_time AS slot_air
                       FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
-                      WHERE seg.id=?""", (segment_id,), one=True)
+                      WHERE seg.id=%s""", (segment_id,), one=True)
     if not seg:
         return jsonify({"error": "unknown segment"}), 404
 
@@ -2083,9 +2084,9 @@ def api_play(segment_id):
                              a.severity, a.matched_variant, a.match_type
                       FROM alerts a JOIN keywords k ON k.id = a.keyword_id
                       LEFT JOIN keywords pk ON pk.id = k.parent_id
-                      WHERE a.segment_id=?""", (segment_id,))
+                      WHERE a.segment_id=%s""", (segment_id,))
     seg_air = db.query(
-        "SELECT datetime(?, '+' || CAST(? AS INT) || ' seconds') AS t",
+        "SELECT to_char((%s)::timestamp + make_interval(secs => trunc((%s)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') AS t",
         (seg["slot_air"], seg["start_sec"]), one=True)["t"]
 
     return jsonify({
@@ -2143,7 +2144,7 @@ def api_export_clip():
     data = request.get_json() or {}
     seg = db.query("""SELECT seg.*, sl.channel_slug, sl.date, sl.basename
                       FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
-                      WHERE seg.id=?""", (data.get("segment_id"),), one=True)
+                      WHERE seg.id=%s""", (data.get("segment_id"),), one=True)
     if not seg:
         return jsonify({"error": "unknown segment"}), 404
     secs = _slot_seconds_of_day(seg["basename"])
@@ -2207,7 +2208,7 @@ def api_job_slots_available():
 
     ymd = qj._ymd(date)
     known = {r["basename"]: r for r in db.query(
-        "SELECT basename, status FROM slots WHERE channel_slug=? AND date=?",
+        "SELECT basename, status FROM slots WHERE channel_slug=%s AND date=%s",
         (slug, ymd))}
     out = []
     for s in raw:
@@ -2404,9 +2405,9 @@ def api_overview():
                   SUM(CASE WHEN status='error' THEN 1 ELSE 0 END) AS errors,
                   SUM(CASE WHEN status='done' THEN COALESCE(duration_sec,0)
                            ELSE 0 END) AS secs,
-                  SUM(CASE WHEN status='done' AND air_time>=?
+                  SUM(CASE WHEN status='done' AND air_time>=%s
                            THEN COALESCE(duration_sec,0) ELSE 0 END) AS secs_24h,
-                  SUM(CASE WHEN status='done' AND air_time>=?
+                  SUM(CASE WHEN status='done' AND air_time>=%s
                            THEN COALESCE(duration_sec,0) ELSE 0 END) AS secs_7d,
                   MIN(air_time) AS first_air, MAX(air_time) AS last_air
            FROM slots""", (last_24h, last_7d), one=True) or {}
@@ -2415,8 +2416,8 @@ def api_overview():
     al = db.query(
         """SELECT COUNT(DISTINCT segment_id) AS total,
                   COUNT(DISTINCT CASE WHEN status='new' THEN segment_id END) AS unread,
-                  COUNT(DISTINCT CASE WHEN air_time>=? THEN segment_id END) AS last_7d,
-                  COUNT(DISTINCT CASE WHEN severity='high' AND air_time>=?
+                  COUNT(DISTINCT CASE WHEN air_time>=%s THEN segment_id END) AS last_7d,
+                  COUNT(DISTINCT CASE WHEN severity='high' AND air_time>=%s
                                       THEN segment_id END) AS high_7d
            FROM alerts""", (last_7d, last_7d), one=True) or {}
 
@@ -2424,14 +2425,14 @@ def api_overview():
     #      seeing, and dropping it would silently rescale the axis ----
     by_ymd = {r["date"]: r for r in db.query(
         """SELECT date, COUNT(*) AS slots, SUM(COALESCE(duration_sec,0)) AS secs
-           FROM slots WHERE status='done' AND date>=? GROUP BY date""",
+           FROM slots WHERE status='done' AND date>=%s GROUP BY date""",
         (since_ymd,))}
     alerts_by_day = {r["d"]: r["c"] for r in db.query(
         """SELECT substr(air_time,1,10) AS d, COUNT(DISTINCT segment_id) AS c
-           FROM alerts WHERE air_time>=? GROUP BY d""", (since_iso,))}
+           FROM alerts WHERE air_time>=%s GROUP BY d""", (since_iso,))}
     high_by_day = {r["d"]: r["c"] for r in db.query(
         """SELECT substr(air_time,1,10) AS d, COUNT(DISTINCT segment_id) AS c
-           FROM alerts WHERE air_time>=? AND severity='high' GROUP BY d""",
+           FROM alerts WHERE air_time>=%s AND severity='high' GROUP BY d""",
         (since_iso,))}
     daily = []
     for ymd, iso in days:
@@ -2449,7 +2450,7 @@ def api_overview():
         """SELECT channel_slug, COUNT(*) AS slots,
                   SUM(CASE WHEN status='done' THEN COALESCE(duration_sec,0)
                            ELSE 0 END) AS secs,
-                  SUM(CASE WHEN status='done' AND air_time>=?
+                  SUM(CASE WHEN status='done' AND air_time>=%s
                            THEN COALESCE(duration_sec,0) ELSE 0 END) AS secs_24h,
                   SUM(CASE WHEN status='error' THEN 1 ELSE 0 END) AS errors,
                   SUM(CASE WHEN status IN ('pending','processing')
@@ -2458,7 +2459,7 @@ def api_overview():
            FROM slots GROUP BY channel_slug""", (last_24h,))}
     alerts_by_chan = {r["channel_slug"]: r["c"] for r in db.query(
         """SELECT channel_slug, COUNT(DISTINCT segment_id) AS c FROM alerts
-           WHERE air_time>=? GROUP BY channel_slug""", (last_7d,))}
+           WHERE air_time>=%s GROUP BY channel_slug""", (last_7d,))}
 
     channels = []
     for c in db.query("SELECT slug, name, language, enabled FROM channel_config"):
@@ -2576,16 +2577,16 @@ def _finding_filters():
     args = request.args
     where, params = ["1=1"], []
     if args.get("from"):
-        where.append("f.air_time >= ?"); params.append(_dt_arg(args["from"]))
+        where.append("f.air_time >= %s"); params.append(_dt_arg(args["from"]))
     if args.get("to"):
-        where.append("f.air_time <= ?"); params.append(_dt_arg(args["to"]))
+        where.append("f.air_time <= %s"); params.append(_dt_arg(args["to"]))
     chans = [v for v in (args.get("channels") or "").split(",") if v]
     if chans:
-        where.append(f"f.channel_slug IN ({','.join('?' * len(chans))})")
+        where.append(f"f.channel_slug IN ({','.join(['%s'] * len(chans))})")
         params.extend(chans)
     status = (args.get("status") or "pending").strip()
     if status and status != "all":
-        where.append("f.status = ?"); params.append(status)
+        where.append("f.status = %s"); params.append(status)
     # Entity type. The review only proposes names now, but the table still
     # holds the english_word findings an earlier prompt produced (and the
     # unlabelled ones from before the label was reliably matched), so the page
@@ -2593,15 +2594,15 @@ def _finding_filters():
     # not-a-name: it is a finding nobody ever classified.
     types = [t for t in (args.get("types") or "").split(",") if t]
     if types:
-        where.append(f"f.entity_type IN ({','.join('?' * len(types))})")
+        where.append(f"f.entity_type IN ({','.join(['%s'] * len(types))})")
         params.extend(types)
     src = (args.get("source") or "").strip()
     if src:
-        where.append("f.source = ?"); params.append(src)
+        where.append("f.source = %s"); params.append(src)
     q = (args.get("q") or "").strip()
     if q:
-        where.append("(f.wrong_word LIKE ? OR f.correct_word LIKE ? "
-                     "OR seg.text LIKE ?)")
+        where.append("(f.wrong_word ILIKE %s OR f.correct_word ILIKE %s "
+                     "OR seg.text ILIKE %s)")
         params.extend([f"%{q}%"] * 3)
     return " AND ".join(where), params
 
@@ -2628,7 +2629,7 @@ def api_findings():
                    sl.basename AS slot_basename
             {_FINDING_JOIN} WHERE {where}
             ORDER BY f.wrong_word, f.correct_word, f.air_time DESC
-            LIMIT ? OFFSET ?""", params + [page_size, (page - 1) * page_size])
+            LIMIT %s OFFSET %s""", params + [page_size, (page - 1) * page_size])
     names = {c["slug"]: c["name"] for c in
              db.query("SELECT slug, name FROM channel_config")}
     out = [{**r, "channel_name": names.get(r["channel_slug"], r["channel_slug"]),
@@ -2757,7 +2758,7 @@ def api_review_job_create():
 
 @bp.route("/api/dash/reports/jobs/<job_id>")
 def api_review_job(job_id):
-    job = db.query("SELECT * FROM llm_review_jobs WHERE job_id=?",
+    job = db.query("SELECT * FROM llm_review_jobs WHERE job_id=%s",
                    (job_id,), one=True)
     if not job:
         return jsonify({"error": "job not found"}), 404
@@ -2796,17 +2797,17 @@ def api_wordbank():
 @bp.route("/api/dash/wordbank/<int:wid>", methods=["PATCH"])
 def api_wordbank_update(wid):
     d = request.get_json() or {}
-    row = db.query("SELECT * FROM word_bank WHERE id=?", (wid,), one=True)
+    row = db.query("SELECT * FROM word_bank WHERE id=%s", (wid,), one=True)
     if not row:
         return jsonify({"error": "not found"}), 404
     correct = (d.get("correct_word") or row["correct_word"]).strip()
     enabled = 1 if d.get("enabled", row["enabled"]) else 0
     if not correct:
         return jsonify({"error": "correct_word cannot be empty"}), 400
-    db.execute("UPDATE word_bank SET correct_word=?, enabled=?, updated_at=? "
-               "WHERE id=?", (correct, enabled, db.now_iso(), wid))
+    db.execute("UPDATE word_bank SET correct_word=%s, enabled=%s, updated_at=%s "
+               "WHERE id=%s", (correct, enabled, db.now_iso(), wid))
     wordbank.invalidate()
-    return jsonify(db.query("SELECT * FROM word_bank WHERE id=?", (wid,), one=True))
+    return jsonify(db.query("SELECT * FROM word_bank WHERE id=%s", (wid,), one=True))
 
 
 @bp.route("/api/dash/wordbank/<int:wid>", methods=["DELETE"])
@@ -2814,14 +2815,14 @@ def api_wordbank_delete(wid):
     """Stops the pair firing on future transcripts. Already-applied
     replacements stay — their audit rows in name_findings carry the original
     text if one needs reverting."""
-    db.execute("DELETE FROM word_bank WHERE id=?", (wid,))
+    db.execute("DELETE FROM word_bank WHERE id=%s", (wid,))
     wordbank.invalidate()
     return jsonify({"ok": True})
 
 
 @bp.route("/api/dash/wordbank/<int:wid>/retro", methods=["POST"])
 def api_wordbank_retro(wid):
-    row = db.query("SELECT * FROM word_bank WHERE id=?", (wid,), one=True)
+    row = db.query("SELECT * FROM word_bank WHERE id=%s", (wid,), one=True)
     if not row:
         return jsonify({"error": "not found"}), 404
     if wordbank.retro_running(wid):

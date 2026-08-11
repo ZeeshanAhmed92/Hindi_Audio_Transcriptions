@@ -74,8 +74,8 @@ def get_many(kind, keys, lang, params):
                 chunk = keys[i:i + _CHUNK]
                 rows = con.execute(
                     f"""SELECT ckey, payload FROM translit_cache
-                        WHERE kind=? AND lang=? AND params=?
-                          AND ckey IN ({','.join('?' * len(chunk))})""",
+                        WHERE kind=%s AND lang=%s AND params=%s
+                          AND ckey IN ({','.join(['%s'] * len(chunk))})""",
                     [kind, lang, params] + chunk).fetchall()
                 for r in rows:
                     try:
@@ -111,9 +111,9 @@ def put_many(kind, items, lang, params):
         con = db.get_con()
         try:
             con.executemany(
-                "INSERT OR IGNORE INTO translit_cache "
+                "INSERT INTO translit_cache "
                 "(kind, ckey, lang, params, payload, created_at) "
-                "VALUES (?,?,?,?,?,?)", rows)
+                "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING", rows)
             con.commit()
         finally:
             con.close()

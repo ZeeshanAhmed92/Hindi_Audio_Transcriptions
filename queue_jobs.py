@@ -117,7 +117,7 @@ def create_job(channels, dates, hours=None, language="hindi",
             """INSERT INTO queue_jobs
                  (job_id, label, language, spec, total_slots, skipped,
                   status, created_at)
-               VALUES (?,?,?,?,0,0,'queued',?)""",
+               VALUES (%s,%s,%s,%s,0,0,'queued',%s)""",
             (job_id, label or _default_label(channels, dates, hours), language,
              json.dumps(spec), now))
         con.commit()
@@ -131,7 +131,7 @@ def create_job(channels, dates, hours=None, language="hindi",
                 continue
 
             row = con.execute(
-                "SELECT status, language FROM slots WHERE id=?",
+                "SELECT status, language FROM slots WHERE id=%s",
                 (slot_id,)).fetchone()
             lang_changed = (row["language"] or "") != language
             done = row["status"] == "done"
@@ -145,16 +145,17 @@ def create_job(channels, dates, hours=None, language="hindi",
                     db.purge_slot_segments(con, slot_id)
                 con.execute(
                     """UPDATE slots
-                         SET status='pending', language=?, attempts=0,
-                             error_msg=NULL, priority=?, updated_at=?,
+                         SET status='pending', language=%s, attempts=0,
+                             error_msg=NULL, priority=%s, updated_at=%s,
                              started_at=NULL, finished_at=NULL, proc_sec=NULL
-                       WHERE id=?""",
+                       WHERE id=%s""",
                     (language, JOB_PRIORITY, now, slot_id))
                 queued += 1
 
             con.execute(
-                "INSERT OR IGNORE INTO job_slots (job_id, slot_id, added_at) "
-                "VALUES (?,?,?)", (job_id, slot_id, now))
+                "INSERT INTO job_slots (job_id, slot_id, added_at) "
+                "VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
+                (job_id, slot_id, now))
             # Commit per slot rather than once at the end. A redo over a full
             # day of several channels would otherwise hold a write lock across
             # tens of thousands of segment deletes, and the dispatcher's own
@@ -164,14 +165,14 @@ def create_job(channels, dates, hours=None, language="hindi",
             con.commit()
 
         con.execute(
-            "UPDATE queue_jobs SET total_slots=?, skipped=?, status=? WHERE job_id=?",
+            "UPDATE queue_jobs SET total_slots=%s, skipped=%s, status=%s WHERE job_id=%s",
             (len(candidates), skipped,
              "completed" if queued == 0 else "queued", job_id))
         if queued == 0:
             # Nothing to transcribe — everything requested was already done.
             con.execute(
-                "UPDATE queue_jobs SET started_at=?, finished_at=?, wall_sec=0 "
-                "WHERE job_id=?", (now, now, job_id))
+                "UPDATE queue_jobs SET started_at=%s, finished_at=%s, wall_sec=0 "
+                "WHERE job_id=%s", (now, now, job_id))
         con.commit()
     finally:
         con.close()
@@ -188,7 +189,7 @@ def _default_label(channels, dates, hours):
 
 def job_progress(job_id):
     """A job plus its live counts, timings and ETA, or None if unknown."""
-    job = db.query("SELECT * FROM queue_jobs WHERE job_id=?", (job_id,), one=True)
+    job = db.query("SELECT * FROM queue_jobs WHERE job_id=%s", (job_id,), one=True)
     if not job:
         return None
     job["spec"] = _loads(job.get("spec"))
@@ -202,7 +203,7 @@ def list_jobs(limit=50):
         # job_id, so SQLite's implicit rowid was standing in for insertion
         # order and Postgres has no equivalent. It only decides between jobs
         # created in the SAME second, and job_id is stable on both backends.
-        "SELECT * FROM queue_jobs ORDER BY created_at DESC, job_id DESC LIMIT ?",
+        "SELECT * FROM queue_jobs ORDER BY created_at DESC, job_id DESC LIMIT %s",
         (limit,))
     for j in jobs:
         j["spec"] = _loads(j.get("spec"))
@@ -218,7 +219,7 @@ def job_slots(job_id):
                   s.duration_sec, s.proc_sec, s.fetch_sec, s.n_chunks,
                   s.worker_pid, s.started_at, s.finished_at
            FROM job_slots js JOIN slots s ON s.id = js.slot_id
-           WHERE js.job_id = ?
+           WHERE js.job_id = %s
            ORDER BY s.air_time""", (job_id,))
     for r in rows:
         r["rtf"] = (round(r["duration_sec"] / r["proc_sec"], 1)
@@ -241,7 +242,7 @@ def _counts(job_id):
                   SUM(COALESCE(s.proc_sec, 0))     proc,
                   SUM(COALESCE(s.duration_sec, 0)) audio
            FROM job_slots js JOIN slots s ON s.id = js.slot_id
-           WHERE js.job_id = ? GROUP BY s.status""", (job_id,))
+           WHERE js.job_id = %s GROUP BY s.status""", (job_id,))
     by_status = {r["status"]: r["c"] for r in rows}
     total = sum(by_status.values())
     done = by_status.get("done", 0)
@@ -264,7 +265,7 @@ def refresh_job_status(job_id):
     finishes; freezes totals and stamps wall time the moment nothing is left
     outstanding, which is what makes 'time at the end' a real number rather
     than a running sum."""
-    job = db.query("SELECT * FROM queue_jobs WHERE job_id=?", (job_id,), one=True)
+    job = db.query("SELECT * FROM queue_jobs WHERE job_id=%s", (job_id,), one=True)
     if not job or job["status"] in ("completed", "cancelled"):
         return
     c = _counts(job_id)
@@ -273,20 +274,20 @@ def refresh_job_status(job_id):
     try:
         if job["status"] == "queued" and outstanding < c["counted_slots"]:
             con.execute(
-                "UPDATE queue_jobs SET status='running', started_at=COALESCE(started_at,?) "
-                "WHERE job_id=?", (db.now_iso(), job_id))
+                "UPDATE queue_jobs SET status='running', started_at=COALESCE(started_at,%s) "
+                "WHERE job_id=%s", (db.now_iso(), job_id))
         if outstanding == 0:
             row = con.execute(
                 """SELECT MIN(s.started_at) a, MAX(s.finished_at) b
                    FROM job_slots js JOIN slots s ON s.id = js.slot_id
-                   WHERE js.job_id=?""", (job_id,)).fetchone()
+                   WHERE js.job_id=%s""", (job_id,)).fetchone()
             wall = _wall_seconds(row["a"], row["b"])
             status = "error" if c["error_slots"] and not c["done_slots"] else "completed"
             con.execute(
                 """UPDATE queue_jobs
-                     SET status=?, finished_at=?, proc_sec=?, audio_sec=?,
-                         wall_sec=?, started_at=COALESCE(started_at, ?)
-                   WHERE job_id=?""",
+                     SET status=%s, finished_at=%s, proc_sec=%s, audio_sec=%s,
+                         wall_sec=%s, started_at=COALESCE(started_at, %s)
+                   WHERE job_id=%s""",
                 (status, db.now_iso(), c["proc_sec_total"], c["audio_sec_total"],
                  wall, row["a"], job_id))
         con.commit()
@@ -308,32 +309,32 @@ def cancel_job(job_id):
     in-flight ones are asked to stop cooperatively — workers check this list
     once per decode batch. Slots another active job also wants are left alone.
     """
-    job = db.query("SELECT * FROM queue_jobs WHERE job_id=?", (job_id,), one=True)
+    job = db.query("SELECT * FROM queue_jobs WHERE job_id=%s", (job_id,), one=True)
     if not job:
         return None
     rows = db.query(
         """SELECT s.id, s.status FROM job_slots js JOIN slots s ON s.id = js.slot_id
-           WHERE js.job_id=?""", (job_id,))
+           WHERE js.job_id=%s""", (job_id,))
     stopped = signalled = 0
     con = db.get_con()
     try:
         for r in rows:
             shared = con.execute(
                 """SELECT 1 FROM job_slots js JOIN queue_jobs j ON j.job_id = js.job_id
-                   WHERE js.slot_id=? AND js.job_id<>?
+                   WHERE js.slot_id=%s AND js.job_id<>%s
                      AND j.status IN ('queued','running') LIMIT 1""",
                 (r["id"], job_id)).fetchone()
             if shared:
                 continue
             if r["status"] == "pending":
-                con.execute("UPDATE slots SET status='cancelled', updated_at=? WHERE id=?",
+                con.execute("UPDATE slots SET status='cancelled', updated_at=%s WHERE id=%s",
                             (db.now_iso(), r["id"]))
                 stopped += 1
             elif r["status"] == "processing":
                 ingest.request_cancel(r["id"])
                 signalled += 1
         con.execute(
-            "UPDATE queue_jobs SET status='cancelled', finished_at=? WHERE job_id=?",
+            "UPDATE queue_jobs SET status='cancelled', finished_at=%s WHERE job_id=%s",
             (db.now_iso(), job_id))
         con.commit()
     finally:
@@ -354,7 +355,7 @@ def delete_job(job_id):
     job_slots is cleared explicitly rather than left to ON DELETE CASCADE, so
     the intent is readable here and does not depend on the pragma.
     """
-    job = db.query("SELECT status FROM queue_jobs WHERE job_id=?",
+    job = db.query("SELECT status FROM queue_jobs WHERE job_id=%s",
                    (job_id,), one=True)
     if not job:
         return None, "not found"
@@ -362,8 +363,8 @@ def delete_job(job_id):
         return None, f"job is {job['status']} — cancel it before deleting"
     con = db.get_con()
     try:
-        n = con.execute("DELETE FROM job_slots WHERE job_id=?", (job_id,)).rowcount
-        con.execute("DELETE FROM queue_jobs WHERE job_id=?", (job_id,))
+        n = con.execute("DELETE FROM job_slots WHERE job_id=%s", (job_id,)).rowcount
+        con.execute("DELETE FROM queue_jobs WHERE job_id=%s", (job_id,))
         con.commit()
     finally:
         con.close()

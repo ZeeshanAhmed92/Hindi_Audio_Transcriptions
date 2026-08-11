@@ -365,12 +365,12 @@ def _fuzzy_deduped(con, seg, kid):
     suppress later repeats."""
     if FUZZY_DEDUP_SEC <= 0:
         return False
-    when = "datetime(?, '+' || CAST(? AS INT) || ' seconds')"
+    when = "to_char((%s)::timestamp + make_interval(secs => trunc((%s)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS')"
     row = con.execute(
         f"""SELECT 1 FROM alerts
-             WHERE channel_slug = ? AND keyword_id = ? AND match_type = 'fuzzy'
+             WHERE channel_slug = %s AND keyword_id = %s AND match_type = 'fuzzy'
                AND air_time <  {when}
-               AND air_time >= datetime({when}, '-' || ? || ' seconds')
+               AND air_time >= to_char(({when})::timestamp - make_interval(secs => trunc((%s)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS')
              LIMIT 1""",
         (seg["channel_slug"], kid,
          seg["air_time"], seg["start_sec"],
@@ -383,13 +383,14 @@ def _insert_alert(con, seg, kid, severity, matched, match_type,
     if match_type == "fuzzy" and _fuzzy_deduped(con, seg, kid):
         return 0
     return con.execute(
-        """INSERT OR IGNORE INTO alerts
+        """INSERT INTO alerts
              (segment_id, slot_id, keyword_id, matched_variant,
               channel_slug, air_time, offset_sec, severity,
               status, match_type, match_source, created_at)
-           VALUES (?,?,?,?,?,
-                   datetime(?, '+' || CAST(? AS INT) || ' seconds'),
-                   ?,?, 'new', ?, ?, ?)""",
+           VALUES (%s,%s,%s,%s,%s,
+                   to_char((%s)::timestamp + make_interval(secs => trunc((%s)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS'),
+                   %s,%s, 'new', %s, %s, %s)
+               ON CONFLICT DO NOTHING""",
         (seg["id"], seg["slot_id"], kid, matched,
          seg["channel_slug"], seg["air_time"], seg["start_sec"],
          seg["start_sec"], severity, match_type, match_source,
@@ -406,7 +407,7 @@ def match_slot(slot_id: int) -> int:
         """SELECT seg.id, seg.slot_id, seg.start_sec, seg.text,
                   seg.corrected_text, sl.channel_slug, sl.air_time, sl.language
            FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
-           WHERE seg.slot_id = ?
+           WHERE seg.slot_id = %s
            ORDER BY seg.start_sec, seg.id""", (slot_id,))
     created = 0
     con = db.get_con()
@@ -442,12 +443,12 @@ def retro_match(keyword_id: int) -> int:
     freshly created keywords also surface historical alerts. Runs in a
     background thread. Pure-Python matching (not SQL LIKE) because the
     boundary/phonetic/fuzzy rules can't be expressed in LIKE."""
-    kw = db.query("SELECT * FROM keywords WHERE id=? AND enabled=1",
+    kw = db.query("SELECT * FROM keywords WHERE id=%s AND enabled=1",
                   (keyword_id,), one=True)
     if not kw:
         return 0
     rows = db.query("SELECT variant, language FROM keyword_variants "
-                    "WHERE keyword_id=? ORDER BY language, id", (keyword_id,))
+                    "WHERE keyword_id=%s ORDER BY language, id", (keyword_id,))
     variants, counts = [], {}
     for r in rows:
         rank = counts.get(r["language"], 0)
