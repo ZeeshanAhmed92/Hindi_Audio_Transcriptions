@@ -358,3 +358,23 @@ CREATE TABLE IF NOT EXISTS llm_reviewed (
 CREATE MATERIALIZED VIEW IF NOT EXISTS segments_vocab AS
   SELECT word AS term, ndoc AS doc FROM ts_stat('SELECT tsv FROM segments');
 CREATE UNIQUE INDEX IF NOT EXISTS ux_segments_vocab_term ON segments_vocab(term);
+
+-- Watermark for segments_vocab: the highest segment id the matview was built
+-- from. Search needs it to stay EXACT while still using the matview.
+--
+-- The matview answers "does this spelling appear anywhere" by index lookup in
+-- 0.3 ms, where asking `segments` directly costs 240 ms per spelling that is
+-- ABSENT (Postgres must scan to prove a negative) — and a search asks that 156
+-- times for `ambani`, 1,273 for `jyotir aditya scindia`. But a matview is a
+-- snapshot, and a spelling judged absent that is merely NEW would make its
+-- segments unfindable, which is a recall bug, not a ranking one.
+--
+-- So presence = "in the matview" OR "in the segments added since it was built",
+-- and this row says where that boundary is.
+CREATE TABLE IF NOT EXISTS vocab_state (
+  only_row     BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (only_row),
+  max_segment_id BIGINT NOT NULL DEFAULT 0,
+  refreshed_at TEXT
+);
+INSERT INTO vocab_state (only_row, max_segment_id, refreshed_at)
+  VALUES (TRUE, 0, NULL) ON CONFLICT DO NOTHING;

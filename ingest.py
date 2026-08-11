@@ -307,6 +307,37 @@ def _apply_corrections(inserted, language):
         con.close()
 
 
+# How often segments_vocab is rebuilt. It is the term list search consults to
+# decide, in one indexed query, which of a term's 156-1,273 candidate spellings
+# the corpus actually has; asking `segments` per spelling costs 240 ms apiece
+# for the ones that are absent, which is most of them.
+#
+# The interval is a straight trade. Everything above the matview's watermark is
+# checked live by ts_stat over that range, so a longer interval never loses a
+# result — it just makes that live range, and so the search, gradually slower.
+# The refresh itself is a full ts_stat over the corpus (~14 s at 500k segments)
+# and runs CONCURRENTLY, so it costs CPU rather than availability.
+VOCAB_REFRESH_SEC = float(os.environ.get("VOCAB_REFRESH_SEC", "600"))
+_last_vocab_refresh = 0.0
+
+
+def _maybe_refresh_vocab():
+    """Rebuild segments_vocab if it has been long enough. Never fatal."""
+    global _last_vocab_refresh
+    now = time.time()
+    if now - _last_vocab_refresh < VOCAB_REFRESH_SEC:
+        return
+    _last_vocab_refresh = now
+    try:
+        t0 = time.time()
+        high = db.refresh_vocab()
+        _log(f"segments_vocab refreshed to segment {high} in {time.time()-t0:.1f}s")
+    except Exception:
+        # A stale vocabulary costs search speed, never correctness — the live
+        # tail check covers whatever the matview has not seen.
+        _log("vocab refresh error:\n" + traceback.format_exc())
+
+
 def _post_worker():
     """Drain the post-processing queue: ByT5 correction, word bank, matching.
 
@@ -345,6 +376,7 @@ def _post_worker():
                     _log(f"slot {slot_id}: {created} alert(s) created")
             except Exception:
                 _log("matcher error:\n" + traceback.format_exc())
+            _maybe_refresh_vocab()
         except Exception:
             _log("post-processing error:\n" + traceback.format_exc())
         finally:

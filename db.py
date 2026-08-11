@@ -226,16 +226,39 @@ def execute(sql, params=()):
         con.close()
 
 
-def refresh_vocab():
-    """Rebuild segments_vocab, the term list suggest.py reads.
+def vocab_watermark():
+    """Highest segment id segments_vocab was built from.
 
-    It is a materialized view over ts_stat, so somebody has to refresh it.
-    CONCURRENTLY, so a refresh never blocks the searches reading it — that
-    needs the unique index pg_schema.sql puts on (term).
+    Everything above it is corpus the matview has not seen, which is why
+    search checks that range live rather than trusting the snapshot.
     """
-    con = get_con(readonly=True)
+    row = query("SELECT max_segment_id FROM vocab_state", one=True)
+    return (row or {}).get("max_segment_id") or 0
+
+
+def refresh_vocab():
+    """Rebuild segments_vocab, the term list search and suggest.py read.
+
+    It is a materialized view over ts_stat, so somebody has to refresh it —
+    ingest does, on a timer. CONCURRENTLY so a refresh never blocks the
+    searches reading it; that needs the unique index pg_schema.sql puts on
+    (term).
+
+    The watermark is read BEFORE the refresh and stored after. Taking it after
+    would claim coverage of rows committed while ts_stat was running, and the
+    tail check would then skip them — the one direction that loses recall.
+    Claiming too little only costs a slightly wider live check.
+    """
+    con = get_con()
     try:
+        row = con.execute("SELECT COALESCE(MAX(id), 0) AS m FROM segments").fetchone()
+        high = row["m"] if row else 0
+        con.commit()
         con.execute("REFRESH MATERIALIZED VIEW CONCURRENTLY segments_vocab")
+        con.execute("UPDATE vocab_state SET max_segment_id=%s, refreshed_at=%s",
+                    (high, now_iso()))
+        con.commit()
+        return high
     finally:
         con.close()
 

@@ -1046,18 +1046,56 @@ def _fuzzy_anchors(term, variants):
     return out
 
 
-def _variant_hits(variant):
-    """Does this one spelling appear as a complete word anywhere? (LIMIT 1)
+def _corpus_has(words):
+    """{word: bool} — does each word appear as a complete token anywhere?
 
-    Asked once per spelling before any of them is read back, so the ranking
-    below only pays a model call for spellings the corpus actually has — for
-    ITR, 7 of 29.
+    Asked once per candidate spelling before any is read back, so ranking only
+    pays a model call for spellings the corpus actually has (for ITR, 7 of 29).
+    That is 156 questions for `ambani` and 1,273 for `jyotir aditya scindia`,
+    which is why HOW it is asked dominates the cost of a cold search.
+
+    Asking `segments` directly is the obvious way and the slow one. Measured on
+    this corpus: 61 ms for a spelling that exists, and 240 ms for one that does
+    not — Postgres has to scan to prove a negative, and most candidates are
+    negatives. 156 x 240 ms is the 34 seconds a cold search used to spend here.
+
+    So it is asked of segments_vocab instead, whose unique index answers all of
+    them in one query in 0.3 ms — the same thing FTS5's fts5vocab gave for free.
+    The matview is a SNAPSHOT though, so the segments written since it was built
+    are checked live against ts_stat over that range only. Missing a new
+    spelling would not merely rank it low, it would make its segments
+    unfindable, and the range stays small because ingest refreshes on a timer.
     """
-    fts = _fts_query([variant])
-    return bool(fts) and bool(db.query(
-        "SELECT id FROM segments WHERE tsv @@ to_tsquery('hindi_fts', %s) "
-        "LIMIT 1",
-        [fts]))
+    words = [w for w in dict.fromkeys(words) if w]
+    if not words:
+        return {}
+    with db.reader():
+        rows = db.query("SELECT term FROM segments_vocab WHERE term = ANY(%s)",
+                        [words])
+        found = {r["term"] for r in rows}
+        missing = [w for w in words if w not in found]
+        if missing:
+            # ts_stat takes a query as TEXT, so the watermark is inlined — it
+            # is an integer read from our own table, never user input.
+            high = db.vocab_watermark()
+            rows = db.query(
+                "SELECT word FROM ts_stat(%s) WHERE word = ANY(%s)",
+                [f"SELECT tsv FROM segments WHERE id > {int(high)}", missing])
+            found |= {r["word"] for r in rows}
+    return {w: (w in found) for w in words}
+
+
+def _variant_hits(variant):
+    """Does this one spelling appear as a complete word anywhere?
+
+    Single-word callers only; multi-word spellings go through _near_exprs,
+    which needs adjacency rather than mere presence.
+    """
+    toks = [t for t in tsquery._SPLIT_RE.split(variant or "") if t]
+    if not toks:
+        return False
+    have = _corpus_has(toks)
+    return all(have.get(t) for t in toks)
 
 
 # How closely a matched spelling reads as the thing that was typed. One term
@@ -1381,7 +1419,7 @@ def _near_query(variant):
     return tsquery.near(toks, NEAR_GAP)
 
 
-def _near_exprs(variants):
+def _near_exprs(variants, have=None):
     """[fts_expr] loosening the multi-word spellings whose words the corpus has.
 
     Every word is checked first and the loosened form only after, because a
@@ -1395,11 +1433,10 @@ def _near_exprs(variants):
              and all(len(t) >= MIN_NEAR_TOKEN for t in v.split())]
     if not multi:
         return []
-    present = {}
-    for v in multi:
-        for t in v.split():
-            if t not in present:
-                present[t] = _variant_hits(t)
+    present = dict(have or {})
+    unknown = {t for v in multi for t in v.split() if t not in present}
+    if unknown:
+        present.update(_corpus_has(unknown))
     out = []
     for v in multi:
         if not all(present.get(t) for t in v.split()):
@@ -1414,10 +1451,36 @@ def _near_exprs(variants):
     return out
 
 
+def _spelling_hits(variants):
+    """Which of these spellings the corpus actually contains.
+
+    One batched presence lookup for every WORD across every candidate, then a
+    phrase probe only for the multi-word spellings whose words all exist —
+    presence is necessary but not sufficient for those, and the probe is what
+    makes it exact. That is a handful of probes instead of one per candidate.
+    """
+    toks = {t for v in variants for t in tsquery._SPLIT_RE.split(v) if t}
+    have = _corpus_has(toks)
+    matched = []
+    for v in variants:
+        ts = [t for t in tsquery._SPLIT_RE.split(v) if t]
+        if not ts or not all(have.get(t) for t in ts):
+            continue
+        if len(ts) == 1:
+            matched.append(v)
+            continue
+        expr = tsquery.phrase(v)
+        if expr and db.query("SELECT id FROM segments "
+                             "WHERE tsv @@ to_tsquery('hindi_fts', %s) LIMIT 1",
+                             [expr]):
+            matched.append(v)
+    return matched, have
+
+
 def _term_band_exprs(term, variants):
     """[(band, fts_expr)] for one typed term, from the roman round-trip."""
-    matched = [v for v in variants if _variant_hits(v)]
-    near = _near_exprs(variants)
+    matched, have = _spelling_hits(variants)
+    near = _near_exprs(variants, have)
     if not matched and not near:
         return []
     bands = _variant_bands(term, matched) if matched else {}
