@@ -180,3 +180,7 @@ widgetsnbextension==4.0.14
 wrapt==1.17.3
 xxhash==3.5.0
 yarl==1.20.1
+
+# Optional: only needed when DB_BACKEND=postgres (the test backend described in
+# the README). SQLite, the default, needs nothing beyond the stdlib.
+psycopg2-binary>=2.9

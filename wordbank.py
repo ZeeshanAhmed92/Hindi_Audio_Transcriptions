@@ -135,13 +135,7 @@ def replace_in_segment(con, seg_id, old_text, corrected_text, wrong, correct):
     new_text, n = replace_word_keeping(old_text, wrong, correct)
     if not n:
         return old_text, 0
-    # 'delete' must carry the text that was INDEXED, and must run before the
-    # row changes, or FTS5 silently corrupts its postings.
-    con.execute("INSERT INTO segments_fts(segments_fts, rowid, text) "
-                "VALUES('delete', ?, ?)", (seg_id, old_text))
     con.execute("UPDATE segments SET text=? WHERE id=?", (new_text, seg_id))
-    con.execute("INSERT INTO segments_fts(rowid, text) VALUES(?, ?)",
-                (seg_id, new_text))
     # The ByT5 copy is matched by the alerts pipeline too, so a name fixed in
     # one copy and not the other would still alert on the misspelling. Not
     # FTS-indexed, so a plain UPDATE is enough.
@@ -386,14 +380,8 @@ def backfill_markers():
                     corrected = corrected.replace(_MASK, mark)
             if text == old:
                 continue
-            # Same FTS discipline as replace_in_segment: hand the index the
-            # text it actually indexed, before the row changes.
-            con.execute("INSERT INTO segments_fts(segments_fts, rowid, text) "
-                        "VALUES('delete', ?, ?)", (seg_id, old))
             con.execute("UPDATE segments SET text=?, corrected_text=? WHERE id=?",
                         (text, corrected, seg_id))
-            con.execute("INSERT INTO segments_fts(rowid, text) VALUES(?, ?)",
-                        (seg_id, text))
             done += 1
             if done % 200 == 0:
                 con.commit()

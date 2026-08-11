@@ -469,6 +469,103 @@ Defaults to CPU (`BYT5_DEVICE=cpu`); set `BYT5_DEVICE=cuda` (and install a CUDA
 torch wheel) if the added per-slot lag matters. The service is optional — if
 it is down, ingest simply skips correction and matches the original text.
 
+## Postgres (the database, since 2026-08-11)
+
+Postgres is the only database. `./run_dashboard.sh` is the only command needed
+— it starts the cluster first, and refuses to start the app if the database
+does not come up.
+
+The direct reason for moving: under four concurrent ASR workers SQLite was
+raising `database is locked` on the ingest and `/api/dash/channels` paths.
+That failure class does not exist here.
+
+**SQLite is gone.** No module imports `sqlite3`; there is no `DB_BACKEND`
+switch and no second code path. The retired files are compressed in
+`~/sqlite_archive/` (see the README there) and are history, not a fallback —
+everything ingested since 2026-08-11 10:11 exists only in Postgres.
+
+Before retiring it, the copy was verified rather than assumed: every SQLite row
+present in Postgres, and all 498,591 shared segment texts byte-for-byte
+identical. The 131 that differ belong to one slot deliberately re-transcribed
+during the cutover test, so it has new ids and new text.
+
+```bash
+./run_dashboard.sh                  # starts postgres, then the app on :5003
+./scripts/pg_setup.sh status        # up? how big?
+./scripts/pg_backup.sh              # manual dump (nightly one runs at 03:15)
+```
+
+`scripts/pg_setup.sh start|stop|status|psql|reset|destroy` manages the cluster.
+It lives in `$HOME/pg_hindi_test`, is owned by your unix user, and listens on
+**5433** (the packaged system cluster keeps 5432).
+
+### Operational notes
+
+**It is not a systemd service.** Installing a unit needs root, which this box
+does not grant passwordlessly. Two things start it instead — `run_dashboard.sh`
+and an `@reboot` crontab entry — and both are deliberate. If you later have
+root, a proper unit is better than either.
+
+**Backups changed shape.** `cp transcriptions.db` is no longer a backup: a
+Postgres data directory copied while the server runs is corrupt.
+`scripts/pg_backup.sh` runs `pg_dump -Fc` (consistent while ingest writes,
+~51 MB, ~12 s) nightly at 03:15 into `~/pg_backups`, keeping 7. They sit on the
+**same disk as the database**, so copy them off the box to survive a drive
+failure. Restore with `pg_restore`.
+
+**Auth.** The unix socket is `trust` (admin scripts use it, so no password
+lives in a shell script or crontab); TCP on loopback requires `scram-sha-256`.
+The application password is in `.env`, which is gitignored. The server listens
+on `127.0.0.1` only — do not widen that without revisiting `pg_hba.conf`.
+
+**Re-running a slot must go through the queue** (`/queue` or
+`POST /api/dash/jobs`), which purges the old segments first. Flipping
+`slots.status` to `pending` by hand skips the purge and the
+`ux_segments_slot_seg` unique index will reject the re-insert — that index is
+the intended backstop, on both backends.
+
+`scripts/pg_dashboard.py` remains for running a second, read-only dashboard on
+another port (no worker pool, no ingest) alongside the real one.
+
+### How the two backends stay honest
+
+Queries are written once, in SQLite's dialect, and `pg_dialect.py` rewrites
+them on the way to Postgres (`?`→`%s`, `LIKE`→`ILIKE`, `GROUP_CONCAT`→
+`string_agg`, `datetime(…)`→`to_char(… + interval)`, `INSERT OR IGNORE`→
+`ON CONFLICT DO NOTHING`, FTS5 `MATCH`→`tsv @@ to_tsquery`). That module's
+docstring lists everything; anything not on the list is passed through and is
+meant to fail loudly rather than be half-translated.
+
+Two structural differences are real, not translated:
+
+- **`segments_fts` becomes a GENERATED `tsvector` column** on `segments` with a
+  GIN index. The FTS5 discipline of deleting the OLD text from the index before
+  the row changes does not exist here — the engine maintains the column — so
+  those statements are dropped on this backend.
+- **`segments_vocab` becomes a materialized view** over `ts_stat`. fts5vocab is
+  free; Postgres has no equivalent. `db.refresh_vocab()` rebuilds it, and
+  `suggest.py` already tolerates a vocabulary up to `VOCAB_MIN_REFRESH_SEC` old.
+
+Tokenization was matched to FTS5 rather than assumed. `to_tsvector('hindi_fts',
+fts_norm(text))` reproduces `unicode61 remove_diacritics 2 categories 'L* N* Co
+Mn Mc'`: case folded, **Latin** diacritics folded (`café`→`cafe`), **Indic**
+combining marks preserved (`फ़ैसला` ≠ `फैसला` — the nukta is a token character
+on both backends). `fts_norm` blanks ASCII punctuation first because Postgres'
+parser is otherwise cleverer than FTS5's: it reads `americangreed.cnbc.com` as
+one host token and `hyper-personalization` as one compound, which alone
+accounted for 4,510 terms Postgres had and SQLite did not.
+
+Measured after that fix: **99.93%** of the combined vocabulary is shared, and
+85 of 86 sampled search expressions return **identical** segment sets. The
+remainder is ASR fragments that open on a combining mark (`्के`), which SQLite
+indexes as their own token and Postgres folds to the real word — the same class
+`suggest.py` already discards.
+
+One approximation is flagged rather than hidden: FTS5 `NEAR(a b, 3)` maps
+exactly to tsquery distances for **two** phrases, but three or more fall back to
+plain conjunction, which *widens* (same segment rather than within 3 tokens).
+It affects only the bottom-ranked search band.
+
 ## Notes / limitations
 
 - Indic languages need their `.nemo` IndicConformer model in `./Models/`.

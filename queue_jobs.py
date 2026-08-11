@@ -198,7 +198,11 @@ def job_progress(job_id):
 
 def list_jobs(limit=50):
     jobs = db.query(
-        "SELECT * FROM queue_jobs ORDER BY created_at DESC, rowid DESC LIMIT ?",
+        # job_id, not rowid, as the tiebreaker: queue_jobs is keyed by a TEXT
+        # job_id, so SQLite's implicit rowid was standing in for insertion
+        # order and Postgres has no equivalent. It only decides between jobs
+        # created in the SAME second, and job_id is stable on both backends.
+        "SELECT * FROM queue_jobs ORDER BY created_at DESC, job_id DESC LIMIT ?",
         (limit,))
     for j in jobs:
         j["spec"] = _loads(j.get("spec"))

@@ -390,9 +390,8 @@ def _on_result(res):
                         """INSERT INTO segments (slot_id, seg_index, start_sec, end_sec, text)
                            VALUES (?,?,?,?,?)""",
                         (slot_id, i, seg["start"], seg["end"], text))
-                    con.execute(
-                        "INSERT INTO segments_fts (rowid, text) VALUES (?,?)",
-                        (cur.lastrowid, text))
+                    # No separate index write: segments.tsv is a GENERATED
+                    # column, so the row IS the index entry.
                     inserted.append((cur.lastrowid, text))
                 con.execute(
                     """UPDATE slots SET status='done', error_msg=NULL,

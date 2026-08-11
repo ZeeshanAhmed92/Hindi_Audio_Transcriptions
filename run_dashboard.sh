@@ -9,6 +9,27 @@ if curl -s -m 2 -o /dev/null http://127.0.0.1:5003/alerts; then
   echo "already running on :5003"
   exit 0
 fi
+
+# Postgres is the database, and unlike the SQLite file it replaced it is a
+# SERVER that has to be running first. It is a user-owned cluster with no
+# systemd unit (that would need root), so nothing else would start it after a
+# reboot — starting it here means this stays the single command to run, and the
+# app can never come up pointed at a database that is down.
+./scripts/pg_setup.sh start >/dev/null 2>&1 || true
+for i in $(seq 1 20); do
+  "${PGBIN:-/usr/lib/postgresql/12/bin}/pg_isready" \
+      -h "${PGROOT:-$HOME/pg_hindi_test}" -p "${PGPORT:-5433}" -q && break
+  sleep 1
+done
+if ! "${PGBIN:-/usr/lib/postgresql/12/bin}/pg_isready" \
+      -h "${PGROOT:-$HOME/pg_hindi_test}" -p "${PGPORT:-5433}" -q; then
+  echo "postgres did not come up — refusing to start the app" >&2
+  echo "  check: ~/pg_hindi_test/server.log" >&2
+  echo "  then:  ./scripts/pg_setup.sh start" >&2
+  exit 1
+fi
+echo "postgres ready on ${PGPORT:-5433}"
+
 PY="$HOME/.pyenv/versions/3.10.12/envs/hindi_transcription/bin/python"
 # Requested worker count; the governor lowers it to whatever fits in VRAM at
 # startup (12 GB card + batch 4 -> 4 workers) and logs the arithmetic. Set to 4

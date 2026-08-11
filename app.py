@@ -4,7 +4,6 @@ import time
 import uuid
 import json
 import torch
-import sqlite3
 import threading
 import traceback
 import multiprocessing as mp
@@ -41,7 +40,6 @@ BASE_INPUT_PATH  = os.environ.get(
     "/run/user/1000/gvfs/smb-share:server=192.168.39.7,share=mps/disk1/temp_recordings"
 )
 BASE_OUTPUT_PATH = os.environ.get("TRANSCRIPTION_BASE_PATH", "./transcription_data")
-DB_PATH          = os.environ.get("TRANSCRIPTION_DB_PATH",   "./transcriptions.db")
 
 app = Flask(__name__)
 app.register_blueprint(dashboard_bp)
@@ -63,68 +61,23 @@ current_model_lang:   Optional[str] = None
 # =============================================================
 
 def init_db():
+    """Create the schema if it is not there.
+
+    `jobs` and `transcriptions` are the legacy tables behind the /transcribe
+    job API. They used to be created here in SQLite's dialect; they now live in
+    pg_schema.sql with everything else, so the whole database is described in
+    one file.
+
+        jobs           one submission: status, language, file counts
+        transcriptions one audio file's result; content is a JSON array of
+                       {"start","end","text"}. UNIQUE(job_id, channel,
+                       filename, date) is what makes /resume idempotent.
     """
-    Creates the SQLite DB and tables on first startup.
-
-    Table: jobs
-        job_id          - UUID primary key
-        status          - queued / processing / completed / cancelled
-        language        - e.g. hindi
-        total_files     - total audio files in this job
-        completed_files - files processed so far (only counts NEW inserts)
-        created_at      - ISO UTC timestamp
-
-    Table: transcriptions
-        id          - auto-increment PK
-        job_id      - FK to jobs
-        channel     - recording channel/folder name
-        filename    - original audio filename
-        date        - date folder string (e.g. 2024-01-15)
-        recorded_at - datetime derived from filename (HH_MM_SS -> date + time)
-        content     - JSON array: [{"start":0.0,"end":15.0,"text":"..."},...]
-        file_status - success / error / cancelled
-        error_msg   - set only when file_status = error
-        saved_at    - ISO UTC timestamp when row was written
-
-    UNIQUE constraint on (job_id, channel, filename, date) prevents duplicates
-    when a job is resumed after cancellation.
-    """
-    con = sqlite3.connect(DB_PATH)
-    con.execute("PRAGMA journal_mode=WAL")
-    con.execute("""
-        CREATE TABLE IF NOT EXISTS jobs (
-            job_id          TEXT PRIMARY KEY,
-            status          TEXT NOT NULL DEFAULT 'queued',
-            language        TEXT,
-            total_files     INTEGER DEFAULT 0,
-            completed_files INTEGER DEFAULT 0,
-            created_at      TEXT NOT NULL
-        )
-    """)
-    con.execute("""
-        CREATE TABLE IF NOT EXISTS transcriptions (
-            id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            job_id      TEXT NOT NULL,
-            channel     TEXT NOT NULL,
-            filename    TEXT NOT NULL,
-            date        TEXT NOT NULL,
-            recorded_at TEXT,
-            content     TEXT NOT NULL,
-            file_status TEXT NOT NULL DEFAULT 'success',
-            error_msg   TEXT,
-            saved_at    TEXT NOT NULL,
-            FOREIGN KEY (job_id) REFERENCES jobs(job_id),
-            UNIQUE (job_id, channel, filename, date)
-        )
-    """)
-    con.execute("CREATE INDEX IF NOT EXISTS idx_t_job     ON transcriptions(job_id)")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_t_channel ON transcriptions(channel)")
-    con.commit()
-    con.close()
+    dash_db.init_dashboard_db()
 
 
 def db_create_job(job_id: str, language: str, total_files: int):
-    con = sqlite3.connect(DB_PATH)
+    con = dash_db.get_con()
     con.execute(
         "INSERT INTO jobs (job_id, status, language, total_files, completed_files, created_at) VALUES (?,?,?,?,0,?)",
         (job_id, "queued", language, total_files, datetime.utcnow().isoformat())
@@ -134,7 +87,7 @@ def db_create_job(job_id: str, language: str, total_files: int):
 
 
 def db_update_job_status(job_id: str, status: str, completed_files: int = None):
-    con = sqlite3.connect(DB_PATH)
+    con = dash_db.get_con()
     if completed_files is not None:
         con.execute(
             "UPDATE jobs SET status=?, completed_files=? WHERE job_id=?",
@@ -148,7 +101,7 @@ def db_update_job_status(job_id: str, status: str, completed_files: int = None):
 
 def db_update_total_files(job_id: str, total_files: int):
     """Used by /resume to correct total_files after counting already-done files."""
-    con = sqlite3.connect(DB_PATH)
+    con = dash_db.get_con()
     con.execute("UPDATE jobs SET total_files=? WHERE job_id=?", (total_files, job_id))
     con.commit()
     con.close()
@@ -172,7 +125,7 @@ def db_save_transcription(job_id: str, channel: str, filename: str, date: str,
     except Exception:
         pass
 
-    con = sqlite3.connect(DB_PATH)
+    con = dash_db.get_con()
     cur = con.execute(
         """INSERT OR IGNORE INTO transcriptions
                (job_id, channel, filename, date, recorded_at, content, file_status, error_msg, saved_at)
@@ -191,8 +144,7 @@ def db_save_transcription(job_id: str, channel: str, filename: str, date: str,
 
 
 def db_get_job(job_id: str) -> Optional[dict]:
-    con = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row
+    con = dash_db.get_con()
     row = con.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
     con.close()
     return dict(row) if row else None
@@ -203,7 +155,7 @@ def db_get_completed_files(job_id: str) -> set:
     Returns a set of (channel, filename, date) tuples already saved for this job.
     Used by /resume to skip files completed before cancellation.
     """
-    con  = sqlite3.connect(DB_PATH)
+    con  = dash_db.get_con()
     rows = con.execute(
         "SELECT channel, filename, date FROM transcriptions WHERE job_id=?", (job_id,)
     ).fetchall()
@@ -212,7 +164,7 @@ def db_get_completed_files(job_id: str) -> set:
 
 
 def db_count_completed(job_id: str) -> int:
-    con   = sqlite3.connect(DB_PATH)
+    con   = dash_db.get_con()
     count = con.execute(
         "SELECT COUNT(*) FROM transcriptions WHERE job_id=?", (job_id,)
     ).fetchone()[0]
@@ -223,8 +175,7 @@ def db_count_completed(job_id: str) -> int:
 def db_get_transcriptions(job_id: str, page: int = 1, page_size: int = 100) -> dict:
     """Returns paginated transcription records for a job."""
     offset = (page - 1) * page_size
-    con    = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row
+    con    = dash_db.get_con()
 
     total = con.execute(
         "SELECT COUNT(*) FROM transcriptions WHERE job_id=?", (job_id,)
@@ -700,8 +651,7 @@ def get_status(job_id):
 @app.route('/jobs', methods=['GET'])
 def list_jobs():
     """List all jobs with progress summary (no transcription data)."""
-    con = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row
+    con = dash_db.get_con()
     rows = con.execute("SELECT * FROM jobs ORDER BY created_at DESC").fetchall()
     con.close()
     return jsonify([dict(r) for r in rows])

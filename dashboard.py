@@ -624,9 +624,9 @@ _ALERT_JOIN = """
 def _grouped_segments(where, params, status, order, limit=None, offset=None):
     having = ""
     if status == "new":
-        having = "HAVING SUM(a.status = 'new') > 0"
+        having = "HAVING SUM(CASE WHEN a.status = 'new' THEN 1 ELSE 0 END) > 0"
     elif status == "viewed":
-        having = "HAVING SUM(a.status = 'new') = 0"
+        having = "HAVING SUM(CASE WHEN a.status = 'new' THEN 1 ELSE 0 END) = 0"
     sql = f"""SELECT a.segment_id, MIN(a.air_time) AS air_time
               {_ALERT_JOIN} WHERE {where}
               GROUP BY a.segment_id {having}
@@ -1332,7 +1332,7 @@ def _band_pairs_to_sql(pairs):
     for band, expr in pairs:
         params.extend([band, expr])
     return (f"WITH matched(id, band) AS ("
-            f"  SELECT id, MIN(band) AS band FROM ({parts}) GROUP BY id)"), params
+            f"  SELECT id, MIN(band) AS band FROM ({parts}) u GROUP BY id)"), params
 
 
 def _keyword_band_exprs(groups):
@@ -2400,8 +2400,8 @@ def api_overview():
     # ---- coverage: the archive, in one row ----
     cov = db.query(
         """SELECT COUNT(*) AS slots,
-                  SUM(status='done')  AS done,
-                  SUM(status='error') AS errors,
+                  SUM(CASE WHEN status='done' THEN 1 ELSE 0 END)  AS done,
+                  SUM(CASE WHEN status='error' THEN 1 ELSE 0 END) AS errors,
                   SUM(CASE WHEN status='done' THEN COALESCE(duration_sec,0)
                            ELSE 0 END) AS secs,
                   SUM(CASE WHEN status='done' AND air_time>=?
@@ -2451,8 +2451,9 @@ def api_overview():
                            ELSE 0 END) AS secs,
                   SUM(CASE WHEN status='done' AND air_time>=?
                            THEN COALESCE(duration_sec,0) ELSE 0 END) AS secs_24h,
-                  SUM(status='error') AS errors,
-                  SUM(status IN ('pending','processing')) AS queued,
+                  SUM(CASE WHEN status='error' THEN 1 ELSE 0 END) AS errors,
+                  SUM(CASE WHEN status IN ('pending','processing')
+                           THEN 1 ELSE 0 END) AS queued,
                   MAX(air_time) AS last_air
            FROM slots GROUP BY channel_slug""", (last_24h,))}
     alerts_by_chan = {r["channel_slug"]: r["c"] for r in db.query(
@@ -2492,11 +2493,14 @@ def api_overview():
         """SELECT job_id, label, language, status, provider, model,
                   segments_total, segments_done, findings_count, cost_usd,
                   created_at, started_at, finished_at, error_msg
-           FROM llm_review_jobs ORDER BY created_at DESC, rowid DESC LIMIT 6""")
+           -- job_id, not rowid: llm_review_jobs is keyed by a TEXT job_id, so
+           -- SQLite's implicit rowid was standing in for insertion order and
+           -- Postgres has no equivalent. Only breaks ties within one second.
+           FROM llm_review_jobs ORDER BY created_at DESC, job_id DESC LIMIT 6""")
     findings = db.query(
-        """SELECT SUM(status='pending')  AS pending,
-                  SUM(status='applied')  AS applied,
-                  SUM(status='rejected') AS rejected
+        """SELECT SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END)  AS pending,
+                  SUM(CASE WHEN status='applied' THEN 1 ELSE 0 END)  AS applied,
+                  SUM(CASE WHEN status='rejected' THEN 1 ELSE 0 END) AS rejected
            FROM name_findings""", one=True) or {}
     bank = db.query(
         """SELECT COUNT(*) AS total, SUM(enabled) AS enabled,
@@ -2646,8 +2650,8 @@ def api_finding_pairs():
     rows = db.query(
         f"""SELECT f.wrong_word, f.correct_word, f.language,
                    MAX(f.entity_type) AS entity_type, COUNT(*) AS n,
-                   SUM(f.status='pending') AS pending,
-                   SUM(f.status='applied') AS applied
+                   SUM(CASE WHEN f.status='pending' THEN 1 ELSE 0 END) AS pending,
+                   SUM(CASE WHEN f.status='applied' THEN 1 ELSE 0 END) AS applied
             {_FINDING_JOIN} WHERE {where}
             GROUP BY f.wrong_word, f.correct_word, f.language
             ORDER BY pending DESC, n DESC""", params)
