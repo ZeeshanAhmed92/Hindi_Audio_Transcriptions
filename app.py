@@ -42,6 +42,12 @@ BASE_INPUT_PATH  = os.environ.get(
 BASE_OUTPUT_PATH = os.environ.get("TRANSCRIPTION_BASE_PATH", "./transcription_data")
 
 app = Flask(__name__)
+# debug=False means Jinja compiles each template once and caches it for the life
+# of the process — so an edited page keeps serving its startup version until the
+# whole pipeline is restarted, which looked exactly like a change that had not
+# been made. One stat() per render is cheaper than that confusion.
+app.config["TEMPLATES_AUTO_RELOAD"] = True
+app.jinja_env.auto_reload = True
 app.register_blueprint(dashboard_bp)
 dashboard.init_app(app)
 

@@ -4,7 +4,6 @@
 <div class="page-head">
   <div class="page-title">
     <h1>Name Corrections</h1>
-    <span class="count" id="findings-count"></span>
   </div>
   <div class="page-actions">
     <a class="btn" href="/wordbank">Word Bank →</a>
@@ -18,9 +17,11 @@
 <!-- ============ New review ============ -->
 <section class="card" style="margin-bottom:14px; padding:16px;">
   <div class="section-label" style="margin-bottom:10px;">NEW LLM REVIEW</div>
-  <div class="faint" id="llm-status" style="margin-bottom:10px; font-size:11.5px;">
-    Checking model configuration…
-  </div>
+  <!-- Silent while the review is configured: which provider and model answers,
+       and how many segments ride in a call, is settings, not something to
+       restate above the form every visit. It speaks up only when there is no
+       usable model — then the disabled button below needs a reason. -->
+  <div class="warn hidden" id="llm-status" style="margin-bottom:10px; font-size:11.5px;"></div>
 
   <!-- Channels and the air-time range use the same controls as the filter bar
        on Search/Alerts, rather than a scrolling chip box and two raw
@@ -75,62 +76,61 @@
 <!-- ============ Findings ============ -->
 <div id="filterbar"></div>
 
-<div class="split">
-  <div class="card split-main">
-    <div class="card-strip">
-      <span class="strip-title">Findings</span>
-      <div class="strip-tools">
-        <!-- Names only by default: the review proposes nothing else now, but
-             earlier jobs filled the table with ordinary-vocabulary findings
-             that are still sitting here pending. -->
-        <select class="input" id="type-filter" style="height:28px; padding:2px 8px;"
-                title="Reviews now propose names only. Older jobs also proposed ordinary English words.">
-          <option value="proper_noun" selected>Names only</option>
-          <option value="">All types</option>
-        </select>
-        <select class="input" id="status-filter" style="height:28px; padding:2px 8px;">
-          <option value="pending" selected>Pending</option>
-          <option value="applied">Applied</option>
-          <option value="rejected">Rejected</option>
-          <option value="all">All</option>
-        </select>
-      </div>
-    </div>
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th style="width:11%">Time</th>
-          <th style="width:14%">Channel</th>
-          <th style="width:10%">Chunk</th>
-          <th>Transcript</th>
-          <th style="width:11%">Wrong</th>
-          <th style="width:11%">Correct</th>
-          <th style="width:12%">Action</th>
-        </tr>
-      </thead>
-      <tbody id="findings-body">
-        <tr><td colspan="7" class="tbl-empty">Loading…</td></tr>
-      </tbody>
-    </table>
-    <div class="tbl-foot">
-      <div class="pager" id="pager"></div>
-      <div class="tbl-foot-right">
-        <span>Rows per page:
-          <select id="page-size">
-            <option>25</option><option>50</option><option>100</option>
-          </select>
-        </span>
-        <span id="range-label"></span>
-      </div>
+<!-- Full width, no preview panel beside it. What you judge here is a pair of
+     spellings inside a sentence — the transcript column IS the evidence — and
+     the panel was taking a third of the row to offer video nobody plays while
+     reading 41 findings. Playback of a segment lives on Search and Alerts. -->
+<div class="card">
+  <div class="card-strip">
+    <span class="strip-title">Findings</span>
+    <div class="strip-tools">
+      <!-- Names only by default: the review proposes nothing else now, but
+           earlier jobs filled the table with ordinary-vocabulary findings
+           that are still sitting here pending. -->
+      <select class="input" id="type-filter" style="height:28px; padding:2px 8px;"
+              title="Reviews now propose names only. Older jobs also proposed ordinary English words.">
+        <option value="proper_noun" selected>Names only</option>
+        <option value="">All types</option>
+      </select>
+      <select class="input" id="status-filter" style="height:28px; padding:2px 8px;">
+        <option value="pending" selected>Pending</option>
+        <option value="applied">Applied</option>
+        <option value="rejected">Rejected</option>
+        <option value="all">All</option>
+      </select>
     </div>
   </div>
-
-  {% include "_preview.html" %}
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th style="width:11%">Time</th>
+        <th style="width:14%">Channel</th>
+        <th style="width:10%">Chunk</th>
+        <th>Transcript</th>
+        <th style="width:11%">Wrong</th>
+        <th style="width:11%">Correct</th>
+        <th style="width:10%">Action</th>
+      </tr>
+    </thead>
+    <tbody id="findings-body">
+      <tr><td colspan="7" class="tbl-empty">Loading…</td></tr>
+    </tbody>
+  </table>
+  <div class="tbl-foot">
+    <div class="pager" id="pager"></div>
+    <div class="tbl-foot-right">
+      <span>Rows per page:
+        <select id="page-size">
+          <option>25</option><option>50</option><option>100</option>
+        </select>
+      </span>
+      <span id="range-label"></span>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/filters.js') }}"></script>
-<script src="{{ url_for('static', filename='js/player.js') }}"></script>
 <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
 {% endblock %}

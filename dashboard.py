@@ -1135,10 +1135,27 @@ BAND_EXACT, BAND_CLOSE, BAND_OTHER = 0, 1, 2
 CLOSE_MIN_SCORE = float(os.environ.get("SEARCH_CLOSE_MIN_SCORE", "85"))
 
 # How many languages' spellings are read back to decide the order, biggest
-# corpus first. Each one is a model call on the critical path of a search
-# nobody has run before, and the languages past the first two or three hold a
-# fraction of a percent of the rows whose order they would refine.
-RANK_MAX_LANGS = int(os.environ.get("SEARCH_RANK_MAX_LANGS", "2"))
+# corpus first. 0 means all of them.
+#
+# It used to be 2, and that was not merely a budget — a language past the cut
+# got a flat BAND_CLOSE, which is BELOW every band-0 row. On this archive Hindi
+# and English take both slots, so the seven other languages could never reach
+# the first band: a search for "police" put their 1,185 segments behind 3,469
+# band-0 ones, around page 347, and the operator reported that the search
+# "only works for Hindi and English". It was ranking by corpus size and calling
+# the result relevance.
+#
+# It is affordable now because _beam_ranks answers for free whatever the
+# forward beam already spelled, so the round trip is left with the handful of
+# spellings that came from somewhere else.
+RANK_MAX_LANGS = int(os.environ.get("SEARCH_RANK_MAX_LANGS", "0"))
+
+# How deep in the forward beam a spelling still reads as the word that was
+# typed. Measured on "police": every language's real spelling is in the top 3
+# (पुलिस #3, ਪੁਲਿਸ #1, ಪೊಲೀಸ್ #3, পুলিশ #2, પોલીસ #1) while the nearest wrong
+# word — पॉलिसी, "policy", 1,981 segments — is not in the beam at all, so the
+# boundary separates them with room to spare.
+BEAM_EXACT_RANK = int(os.environ.get("SEARCH_BEAM_EXACT_RANK", "3"))
 
 
 def _fold_roman(s):
@@ -1164,6 +1181,58 @@ def _band(top_score, best_score=None):
     return BAND_CLOSE if best >= CLOSE_MIN_SCORE else BAND_OTHER
 
 
+def _beam_ranks(term):
+    """{spelling: best rank} from the FORWARD transliteration of `term`.
+
+    The en->indic beam is the model answering "how is this word written?", and
+    its top answers are that word by construction. Reading a spelling BACK asks
+    a different question, and for a loanword whose ENGLISH spelling is not
+    phonetic it gets a true answer to the wrong one: पुलिस — 19,088 segments,
+    the way this corpus writes "police" — reads back "pulis" (54.5%) and its
+    best alternative "pulice" scores 83.3%, just under CLOSE_MIN_SCORE. The
+    dominant spelling of the searched word therefore ranked below every
+    English row.
+
+    Deliberately NOT used for acronyms, and that exclusion is why this is an
+    additional signal rather than a replacement. For "itr" the beam's FIRST
+    Hindi answer is इत्र (perfume) and the real आईटीआर is not in the beam at
+    all — it comes from acronym_index, and only the round trip recognises it.
+    Beam rank answers "is this how the word is spelled"; the round trip answers
+    "is this the word at all". Each is wrong exactly where the other is right,
+    and `is_acronym` is the line between them because an acronym's true
+    spelling is looked up rather than generated.
+
+    Free: variants_for is memoised in-process and in translit_cache, so this is
+    a dictionary walk over an answer the search already fetched.
+    """
+    if not term or not term.isascii():
+        return {}
+    if any(translit_letters.is_acronym(t) for t in term.split()):
+        return {}
+    try:
+        vmap, _src = _roman_variant_map(term)
+    except Exception:
+        return {}          # ranking is an addition, never a gate
+    ranks = {}
+    for spellings in vmap.values():
+        for i, v in enumerate(spellings):
+            if i < ranks.get(v, 1 << 30):
+                ranks[v] = i
+    return ranks
+
+
+def _by_corpus_size(variants):
+    """Spellings ordered by how much of the archive their language holds.
+
+    Roman spellings lead — that is what was typed. Then the native scripts in
+    corpus order, so a Hindi archive reports Hindi first and the languages with
+    a few hundred segments come last instead of first-by-alphabet.
+    """
+    counts = suggest.lang_segments()
+    return sorted(dict.fromkeys(variants),
+                  key=lambda v: -counts.get(suggest.script_lang(v) or "", 1 << 62))
+
+
 def _variant_bands(term, variants):
     """{variant: band} for the spellings `term` matched, best band = 0."""
     if len(variants) < 2:
@@ -1182,8 +1251,17 @@ def _variant_bands(term, variants):
                 for v in variants}
 
     anchor, out = _fold_roman(term), {}
+    # What the forward beam already spelled is banded by WHERE it spelled it,
+    # which costs nothing and is the more reliable answer for ordinary words.
+    # Everything else — fuzzy candidates, inflections, acronym_index spellings —
+    # has no beam rank and falls through to the round trip below.
+    ranks = _beam_ranks(term)
     by_lang = {}
     for v in variants:
+        rank = ranks.get(v)
+        if rank is not None:
+            out[v] = BAND_EXACT if rank < BEAM_EXACT_RANK else BAND_CLOSE
+            continue
         by_lang.setdefault(suggest.script_lang(v), []).append(v)
 
     # Rank where the results actually are. Reading a spelling back costs a call
@@ -1194,7 +1272,9 @@ def _variant_bands(term, variants):
     # still sort above genuine misreadings, and they cost nothing.
     counts = suggest.lang_segments()
     ranked = sorted((l for l in by_lang if l is not None),
-                    key=lambda l: -counts.get(l, 0))[:RANK_MAX_LANGS]
+                    key=lambda l: -counts.get(l, 0))
+    if RANK_MAX_LANGS:
+        ranked = ranked[:RANK_MAX_LANGS]
     for lang in list(by_lang):
         if lang is not None and lang not in ranked:
             out.update({v: BAND_CLOSE for v in by_lang.pop(lang)})
@@ -1627,6 +1707,11 @@ def _resolve_store(key, payload):
 # ids and 200 KB of bands, against the ~100 MB a list of result dicts would
 # cost, and the id is all a batch needs to fetch its rows by primary key.
 SEARCH_MAX_MATERIALISED = int(os.environ.get("SEARCH_MAX_ROWS", "200000"))
+
+# Largest batch the search page may ask for in one request. Bounds the JSON
+# and the browser's layout work, not the database — see the page_size comment
+# in api_search.
+SEARCH_MAX_PAGE_SIZE = int(os.environ.get("SEARCH_MAX_PAGE_SIZE", "1000"))
 SEARCH_RESULT_CACHE_MAX = 8
 
 _result_cache = {}
@@ -1853,6 +1938,19 @@ def _resolve_term_uncached(t, min_score, key):
                 break
 
     out = {"info": {"term": t, "variants": variants,
+                    # The spellings the corpus ACTUALLY contains, biggest
+                    # language first — what the page reports as "Searched as".
+                    # `variants` is everything generated and stays that way
+                    # because highlighting needs it, but it arrives in
+                    # SCRIPT_RANGES order (alphabetical by language), so its
+                    # first 66 entries for "penthouse" are Assamese and Bengali
+                    # and the first Hindi one is 67th. An operator reading the
+                    # first ten concluded the search only spoke one language,
+                    # and the one it appeared to speak holds 0.1% of the
+                    # archive. Ordering the REPORT by corpus size says the true
+                    # thing instead: nine languages were searched, and here are
+                    # the spellings that exist, Hindi first.
+                    "matched_variants": _by_corpus_size(matched),
                     "translit_source": plan.source, "match_tier": tier,
                     "match_score": round(score, 1), "fuzzy_variants": fuzzy,
                     # Spellings searched UNDER an exact hit, not instead of
@@ -1883,7 +1981,13 @@ def api_search():
         return jsonify({"total": 0, "page": 1, "rows": [], "variants": [],
                         "terms": [], "keywords": []})
     page = max(1, args.get("page", 1, type=int))
-    page_size = min(100, max(1, args.get("page_size", 10, type=int)))
+    # Ceiling of 1000, not 100. A batch is fetched by primary key out of a
+    # match set that was already built, so its cost is the size of the batch
+    # and nothing else — the thousandth row of a batch costs what the tenth
+    # did. The old 100 was low enough to silently clamp the page's own
+    # "1000" option down to a tenth of what it asked for.
+    page_size = min(SEARCH_MAX_PAGE_SIZE,
+                    max(1, args.get("page_size", 100, type=int)))
     # The results table appends rather than pages, so it asks by ROW, not by
     # page number: it can then keep the operator's batch size for the first
     # paint and pull the automatic continuation in far larger bites, without
@@ -1922,6 +2026,8 @@ def api_search():
         excluded.extend(res["excluded"])
         band_pairs.extend(res["pairs"])
     variants = list(dict.fromkeys(v for ti in term_info for v in ti["variants"]))
+    matched_variants = _by_corpus_size(
+        [v for ti in term_info for v in ti.get("matched_variants") or []])
     excluded = [v for v in dict.fromkeys(excluded) if v not in set(variants)]
 
     # Saved keywords OR in on the same terms as a chip. Everything lands in one
@@ -2004,6 +2110,9 @@ def api_search():
                     "matched_segments": matched_total,
                     "collapse_sec": collapse_sec,
                     "rows": out, "variants": variants, "terms": term_info,
+                    # What to SAY was searched. `variants` stays the full
+                    # generated set because highlighting matches against it.
+                    "matched_variants": matched_variants,
                     "keywords": kw_info, "bands": band_counts,
                     "band_labels": band_labels,
                     # Spellings a NOT removed. Kept OUT of `variants` so the

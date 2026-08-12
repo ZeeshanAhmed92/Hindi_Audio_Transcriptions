@@ -64,10 +64,20 @@ function rememberControl(id, apply) {
   const store = stateStore(`ctl:${id}`);
   const saved = store.load();
   if (saved !== null && saved !== undefined && saved !== "") {
+    // Assigning a value no option carries sets selectedIndex to -1, which
+    // shows an EMPTY box — so the markup's default is captured first and put
+    // back. This stopped being hypothetical when "Rows per batch" dropped
+    // 10/25/50 for 100/500/1000: every operator who had ever touched that
+    // control had a now-missing value saved, and would have arrived at a
+    // blank selector driving a page size they could not see.
+    const fallback = el.value;
     el.value = saved;
-    // A stored value for an option that no longer exists leaves the select
-    // blank; better to keep the markup's default than to show an empty box.
-    if (el.value === saved && apply) apply(saved);
+    if (el.value === saved) {
+      if (apply) apply(saved);
+    } else {
+      el.value = fallback;
+      store.save(fallback);
+    }
   }
   const remember = () => store.save(el.value);
   el.addEventListener("change", remember);
@@ -243,28 +253,28 @@ function matchRangesLoose(src, variants) {
    from the transliteration service (मोदी -> modi, कांग्रेस -> congress).
    Answers are cached for the life of the page: the same names recur on every
    page of results and each one costs the model ~80 ms. */
-const _romanCache = new Map();     // `${lang} ${word}` -> [form, ...]
+const _romanCache = new Map();     // `${lang}\u0000${word}` -> [form, ...]
 
 async function romanize(words, language) {
   const lang = language || "";
   const want = [...new Set((words || []).map(w => String(w || "").trim())
                                         .filter(Boolean))];
-  const miss = want.filter(w => !_romanCache.has(`${lang} ${w}`));
+  const miss = want.filter(w => !_romanCache.has(`${lang}\u0000${w}`));
   if (miss.length) {
     const p = new URLSearchParams();
     miss.forEach(w => p.append("w", w));
     if (lang) p.set("language", lang);
     try {
       const d = await apiGet(`/api/dash/romanize?${p}`);
-      for (const w of miss) _romanCache.set(`${lang} ${w}`, (d.roman || {})[w] || []);
+      for (const w of miss) _romanCache.set(`${lang}\u0000${w}`, (d.roman || {})[w] || []);
     } catch (e) {
       // A dead service must not blank the row it was decorating — remember
       // the miss as "no reading" so the page stops asking, and leave the
       // native spelling standing on its own.
-      for (const w of miss) _romanCache.set(`${lang} ${w}`, []);
+      for (const w of miss) _romanCache.set(`${lang}\u0000${w}`, []);
     }
   }
-  return Object.fromEntries(want.map(w => [w, _romanCache.get(`${lang} ${w}`) || []]));
+  return Object.fromEntries(want.map(w => [w, _romanCache.get(`${lang}\u0000${w}`) || []]));
 }
 
 /* An empty slot for a word's roman reading, to be filled once the service
@@ -312,7 +322,7 @@ async function fillRomanSlots(rows, scope) {
    Rendered natively first and swapped for the roman reading when the service
    answers, so the table never waits on a model and a dead service degrades to
    the spelling as written instead of to a blank row. */
-const MW_SEP = "";      // never occurs in a transcript
+const MW_SEP = "\u0001";      // never occurs in a transcript
 
 function matchedRowFrom(words, language) {
   if (!words.length) return "";

@@ -620,6 +620,10 @@ button { font-family: inherit; }
   text-transform: uppercase;
 }
 .strip-tools { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+/* A strip with no title is still a right-hand toolbar: space-between would
+   otherwise drop the only child against the left edge, under the first column
+   heading. */
+.card-strip > .strip-tools:only-child { margin-left: auto; }
 /* A switch with its label, sitting in a card strip. */
 .strip-toggle {
   display: inline-flex; align-items: center; gap: 7px;
@@ -712,9 +716,14 @@ button { font-family: inherit; }
   white-space: nowrap; cursor: help;
 }
 
+/* nowrap: a badge is a single label, and the table cells it sits in carry
+   overflow-wrap: anywhere for long unbreakable ids — which was breaking
+   "Medium" into "Mediu / m" whenever the column was a few pixels short. The
+   column is sized to hold the longest word instead. Same for .pill. */
 .badge {
   display: inline-block; border: 1px solid; border-radius: 6px;
   padding: 2.5px 9px; font-size: 11px; font-weight: 700;
+  white-space: nowrap;
   animation: pop-in .18s var(--ease);
 }
 .badge.sev-high   { color: var(--high); background: var(--high-bg); border-color: rgba(239,68,68,.45); }
@@ -824,7 +833,8 @@ button { font-family: inherit; }
 
 .pill {
   display: inline-block; border-radius: 6px; padding: 3px 10px;
-  font-size: 11px; font-weight: 700; transition: background .15s, color .15s;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+  transition: background .15s, color .15s;
 }
 .pill.st-new    { color: var(--text); background: rgba(255,255,255,.08); }
 .pill.st-viewed { color: var(--low); background: var(--low-bg); }

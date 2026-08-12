@@ -450,7 +450,15 @@ def apply_finding(finding_id):
                VALUES (%s,%s,%s,%s,%s,%s,%s)
                ON CONFLICT(language, wrong_word) DO UPDATE SET
                     correct_word=excluded.correct_word,
-                    entity_type=COALESCE(excluded.entity_type, entity_type),
+                    -- Table-qualified, not bare. Inside DO UPDATE both the
+                    -- target row and `excluded` are in scope, so an unqualified
+                    -- `entity_type` here is ambiguous to Postgres and the
+                    -- INSERT fails outright — SQLite resolved it to the target
+                    -- row and this survived the migration untested, because
+                    -- the COALESCE only runs on a SECOND approval of the same
+                    -- (language, wrong_word) pair.
+                    entity_type=COALESCE(excluded.entity_type,
+                                         word_bank.entity_type),
                     enabled=1, updated_at=excluded.updated_at""",
             (f["language"], f["wrong_word"], f["correct_word"],
              f["entity_type"], finding_id, now, now))

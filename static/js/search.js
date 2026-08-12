@@ -2,7 +2,7 @@
    Multi-term OR search: each chip is a term (roman terms are transliterated,
    native-script terms match as typed). */
 
-let state = { pageSize: 10, total: 0, matched: 0, variants: [],
+let state = { pageSize: 100, total: 0, matched: 0, variants: [],
               shown: 0, prevBand: 0, grouped: false, asked: [],
               bandLabels: null, busy: false, done: false, autoFrom: 0,
               collapse: true };
@@ -26,6 +26,15 @@ const AUTO_ROWS = 500;
    AUTO_ROWS, one after another because batches must not interleave — and
    every one of those waits is round-trip latency, not work. */
 const AUTO_BATCH = 100;
+
+/* The automatic budget, which is AUTO_ROWS or the operator's batch — whichever
+   is larger. Asking for 1000 rows a batch and then being backfilled to 500 is
+   a contradiction, and without the max the first paint would already exceed
+   the budget while the do-while below still went and fetched one more batch
+   on top of it. */
+function autoBudget() {
+  return Math.max(AUTO_ROWS, state.pageSize);
+}
 
 /* Request parameters this page adds to the shared filter state. `collapse=0`
    asks for every matching segment; anything else leaves the server on its
@@ -55,8 +64,8 @@ const BAND_LABEL = { 1: "Close spellings", 2: "Distant spellings" };
    server knows which mechanism put a row there. */
 function bandRow(band, asked, labels) {
   const named = labels && labels[band];
-  if (named) return `<tr class="band-sep"><td colspan="5">${esc(named)}</td></tr>`;
-  return `<tr class="band-sep"><td colspan="5">${esc(BAND_LABEL[band] || "Other spellings")}
+  if (named) return `<tr class="band-sep"><td colspan="4">${esc(named)}</td></tr>`;
+  return `<tr class="band-sep"><td colspan="4">${esc(BAND_LABEL[band] || "Other spellings")}
     of “${esc(asked.join("”, “"))}”</td></tr>`;
 }
 
@@ -101,7 +110,6 @@ function resultRow(r) {
         ${chanLogo(r.channel_slug, r.channel_name)}
         <div class="chan-name">${esc(r.channel_name)}<span class="sub">${esc(r.language)}</span></div>
       </div></td>
-      <td class="muted mono">${fmtDur(r.duration_sec)}</td>
       <td><div class="cell-actions">
         <button class="play-btn" title="Play">&#9654;</button>
       </div></td>
@@ -121,7 +129,7 @@ async function load() {
     // every language the archive actually holds (_present_languages), which is
     // nine today and changes with the channel list. What a search resolved to
     // is reported per search, under the results, where it is always true.
-    body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Type a word above to search all transcripts — Enter adds it as a chip, so you can search several words at once.
+    body.innerHTML = `<tr><td colspan="4" class="tbl-empty">Type a word above to search all transcripts — Enter adds it as a chip, so you can search several words at once.
       Or pick a saved keyword, which searches it together with its sub-keywords.</td></tr>`;
     document.getElementById("search-count").textContent = "";
     document.getElementById("strip-count").textContent = "Search results";
@@ -130,7 +138,7 @@ async function load() {
     document.getElementById("range-label").textContent = "";
     return;
   }
-  body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Searching…</td></tr>`;
+  body.innerHTML = `<tr><td colspan="4" class="tbl-empty">Searching…</td></tr>`;
   // Every search starts the table over: batches only ever append to the
   // search that asked for them.
   state.shown = 0;
@@ -155,9 +163,20 @@ async function load() {
       folded > 0 ? `${d.total.toLocaleString()} results · ${
         folded.toLocaleString()} repeats grouped`
       : `${d.total.toLocaleString()} results`;
-    const shown = state.variants.slice(0, 10).join(" · ");
-    let note = state.variants.length
-      ? `Searched as: ${shown}${state.variants.length > 10 ? " …" : ""}` : "";
+    // Report the spellings the archive actually HAS, not the ones generated
+    // for it. A roman term is spelled into every language the archive
+    // contains — nine of them — but the generated list arrives in alphabetical
+    // language order, so the ten shown here were all Assamese and Bengali
+    // (0.1% of the archive between them) and Hindi's first spelling was 67th.
+    // That reads as "it only transliterated into one language", and the wrong
+    // one. matched_variants is corpus-ordered and only contains spellings that
+    // exist, so ten of it is ten useful facts. Falls back to the old list when
+    // nothing matched, which is when knowing what was TRIED is the point.
+    const reported = (d.matched_variants || []).length
+      ? d.matched_variants : state.variants;
+    const shown = reported.slice(0, 10).join(" · ");
+    let note = reported.length
+      ? `Searched as: ${shown}${reported.length > 10 ? " …" : ""}` : "";
     // The one failure that looks exactly like "this word is not in the
     // archive": with the transliteration service down the term is spelled by
     // a mechanical rule instead of the model, and those spellings match
@@ -205,7 +224,7 @@ async function load() {
       noteEl.textContent = note;
     }
     if (d.query_error) {
-      body.innerHTML = `<tr><td colspan="5" class="tbl-empty">${esc(d.query_error)}.<br>
+      body.innerHTML = `<tr><td colspan="4" class="tbl-empty">${esc(d.query_error)}.<br>
         Use <b>AND</b>, <b>OR</b>, <b>NOT</b> in capitals, "quoted phrases" and ( ) —
         for example <span class="mono">Tech Mahindra OR "Tech M"</span>.</td></tr>`;
       document.getElementById("pager").innerHTML = "";
@@ -223,7 +242,7 @@ async function load() {
       // Name what was actually searched. In keyword-only mode `terms` is
       // empty, and interpolating it rendered "No matches for “”".
       const asked = terms.concat((d.keywords || []).map(k => k.keyword));
-      body.innerHTML = `<tr><td colspan="5" class="tbl-empty">No matches for “${
+      body.innerHTML = `<tr><td colspan="4" class="tbl-empty">No matches for “${
         esc(asked.join('”, “'))}”.${esc(sevNote)}</td></tr>`;
     } else {
       // Only when the results actually split across groups. A search whose
@@ -243,11 +262,14 @@ async function load() {
     // fill is the whole result set.
     if (state.shown < state.pageSize) state.done = true;
     renderFoot();
-    if (!state.done) loadMore();
+    // Only backfill if the first paint left room under the budget — at a batch
+    // size of 1000 it already did not, and loadMore's do-while would fetch a
+    // further 100 before it ever tested the condition.
+    if (!state.done && state.shown < autoBudget()) loadMore();
   } catch (e) {
     // A stale request's failure must not replace a newer request's results.
     if (seq !== loadSeq) return;
-    body.innerHTML = `<tr><td colspan="5" class="tbl-empty">Search failed: ${esc(e.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="4" class="tbl-empty">Search failed: ${esc(e.message)}</td></tr>`;
   }
 }
 
@@ -317,7 +339,7 @@ async function loadMore(size) {
       fillMatchedWords("#search-body");
       renderFoot();
       want = AUTO_BATCH;
-    } while (!state.done && state.shown - state.autoFrom < AUTO_ROWS);
+    } while (!state.done && state.shown - state.autoFrom < autoBudget());
   } catch (e) {
     const el = document.getElementById("pager");
     if (seq === loadSeq && el) {

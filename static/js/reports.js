@@ -150,12 +150,14 @@ async function loadJobs() {
   try { d = await apiGet("/api/dash/reports/jobs"); }
   catch (e) { $("jobs-refreshed").textContent = e.message; return; }
 
+  // Nothing is said about a working model — the line above the form only
+  // exists to explain a Send button that cannot be pressed.
   const llm = d.llm || {};
-  $("llm-status").innerHTML = llm.ok
-    ? `Model: <b>${esc(llm.provider)} / ${esc(llm.model)}</b> · ${llm.batch_segments} segments per call.
-       Only segments that have never been reviewed are sent.`
-    : `⛔ <b>No model configured</b> — ${esc(llm.reason)}.
-       Set LLM_PROVIDER / LLM_MODEL / LLM_API_KEY in <span class="mono">.env</span> and restart the dashboard.`;
+  const status = $("llm-status");
+  status.classList.toggle("hidden", !!llm.ok);
+  status.innerHTML = llm.ok ? "" :
+    `⛔ <b>No model configured</b> — ${esc(llm.reason)}.
+     Set LLM_PROVIDER / LLM_MODEL / LLM_API_KEY in <span class="mono">.env</span> and restart the dashboard.`;
   $("rev-submit").disabled = !llm.ok;
 
   renderLanguages(d.languages || []);
@@ -239,7 +241,6 @@ function findingRow(r) {
       ${acted ? `<span class="badge ${r.status === "applied" ? "sev-low" : "st-viewed"}">${esc(r.status)}</span>`
               : `<button class="btn ghost f-ok" data-id="${r.id}" title="Replace in the transcript and remember the spelling">&#10003;</button>
                  <button class="btn ghost f-no" data-id="${r.id}" title="Reject">&times;</button>`}
-      <button class="btn ghost f-play" data-seg="${r.segment_id}" title="Play">&#9658;</button>
     </td>
   </tr>`;
 }
@@ -271,7 +272,6 @@ async function loadFindings() {
     return;
   }
   state.total = d.total;
-  $("findings-count").textContent = `${d.total} finding${d.total === 1 ? "" : "s"}`;
 
   if (!d.rows.length) {
     body.innerHTML = `<tr><td colspan="7" class="tbl-empty">
@@ -340,10 +340,6 @@ function wireFindingActions() {
             (res.stale ? `, ${res.stale} already changed` : ""), "ok");
       loadFindings();
     } catch (err) { toast(err.message, "error"); b.disabled = false; }
-  });
-  body.querySelectorAll(".f-play").forEach(b => b.onclick = e => {
-    e.stopPropagation();
-    Player.open(b.dataset.seg, { title: "PREVIEW" });
   });
 }
 

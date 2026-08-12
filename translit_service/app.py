@@ -65,6 +65,28 @@ PORT = 5004
 # dictionaries in RAM. Off by default; set TRANSLIT_RESCORE=1 to enable.
 RESCORE = os.environ.get("TRANSLIT_RESCORE", "0") == "1"
 
+# THE ceiling on how many spellings a word can ever have. fairseq requires
+# nbest <= beam and XlitEngine fixes `beam` at construction ("TODO: Ability to
+# pass beam_width dynamically"), so translit_word(topk=N) silently returns
+# min(N, beam_width) — a caller asking for 20 with a beam of 10 gets 10 and no
+# error. Raising the client's topk alone therefore bought nothing; this is the
+# number that had to move.
+#
+# Measured on this GPU, decode is dominated by model load and sequence length,
+# not by beam: 10/20/40 all run ~105-120 ms per word. Depth is close to free,
+# which is why the default is now 20 rather than the library's 4.
+#
+# Twenty, not forty. Scored against this corpus's own vocabulary over 41 real
+# search terms, beam 20 reaches 60,106 segments against beam 10's 55,740 (+8%)
+# and finds 33 more spellings the ASR genuinely produced (रिजर्व बँक, यूनिकॉन,
+# लक्षरी). Forty adds 77 more and pays for them: precision of "spelling exists
+# in corpus" falls 12.3% -> 9.4%, and the deep ranks are increasingly words
+# that exist but mean something else ("crore" -> क्रूर, "startup" -> स्टार्ट).
+# Those land in the DISTANT band rather than at the top of the page, so they
+# are survivable, not free. Raise it here if recall matters more than the
+# length of the distant band.
+BEAM_WIDTH = int(os.environ.get("TRANSLIT_BEAM", "20"))
+
 app = Flask(__name__)
 _engine = None
 _engine_err = None
@@ -95,11 +117,11 @@ def get_engine():
                 from ai4bharat.transliteration import XlitEngine
                 try:
                     _engine = XlitEngine(list(LANGS.keys()),
-                                         beam_width=10, rescore=RESCORE)
+                                         beam_width=BEAM_WIDTH, rescore=RESCORE)
                 except Exception:
                     # rescoring dictionaries can fail to load — degrade
                     _engine = XlitEngine(list(LANGS.keys()),
-                                         beam_width=10, rescore=False)
+                                         beam_width=BEAM_WIDTH, rescore=False)
             except Exception as e:
                 _engine_err = str(e)
         if _engine is None:
@@ -477,12 +499,36 @@ def letters():
                     "lang": lang, "source": "derived"})
 
 
+# Ceiling on the cross-product a multi-word term may build before ranking.
+# Every combination is a tuple to allocate and sort, and only topk of them
+# survive; 4096 keeps that under a few milliseconds for any term length while
+# leaving a two-word term the whole beam.
+COMBO_BUDGET = int(os.environ.get("TRANSLIT_COMBO_BUDGET", "4096"))
+
+
+def _combo_depth(n_tokens):
+    """Candidates per token so that depth ** n_tokens stays under budget.
+
+    Two tokens get the full beam (20**2 = 400), three get 16, four get 8 —
+    the deep candidates of a four-word phrase are noise on every word at once
+    anyway, and the combination that needs them is not one anybody types.
+    """
+    depth = BEAM_WIDTH
+    while depth > 1 and depth ** max(n_tokens, 1) > COMBO_BUDGET:
+        depth -= 1
+    return depth
+
+
 @app.route("/transliterate")
 def transliterate():
     # Case is significant: ALL-CAPS tokens are initialisms (PM -> पीएम/पी एम);
     # everything else is lowercased before hitting the model.
     word = (request.args.get("word") or "").strip()
-    topk = min(max(int(request.args.get("topk", 8)), 1), 20)
+    # Bounded by the beam, not by a second hand-picked number: asking for more
+    # than the engine can generate is not an error, it just yields the beam,
+    # and a cap below it would silently narrow the answer the way the old
+    # hardcoded 20 did once BEAM_WIDTH became configurable.
+    topk = min(max(int(request.args.get("topk", BEAM_WIDTH)), 1), BEAM_WIDTH)
     if not word:
         return jsonify({"error": "word required"}), 400
     try:
@@ -515,8 +561,14 @@ def transliterate():
                 # Cross-combine token candidates, best-ranked combinations
                 # first (sum of per-token ranks), so "PM Modi" yields both
                 # पीएम मोदी and पी एम मोदी near the top.
-                if len(per_tok) >= 3:
-                    per_tok = [p[:5] for p in per_tok]
+                #
+                # The per-token depth is bounded by a budget on the PRODUCT,
+                # not by a fixed slice: the old flat `[:5] if >= 3 tokens` was
+                # sized for topk=8 and, at a beam of 20, both throws away
+                # three quarters of a two-word term's candidates and lets a
+                # four-word one build 160k combinations to sort. A budget
+                # spends the same effort either way.
+                per_tok = [p[:_combo_depth(len(per_tok))] for p in per_tok]
                 combos = itertools.product(*[list(enumerate(p)) for p in per_tok])
                 ranked = sorted(combos, key=lambda c: sum(i for i, _ in c))
                 joined = (" ".join(v for _, v in c) for c in ranked)
@@ -540,7 +592,13 @@ def transliterate():
                                 for i, p in enumerate(pr[1:]):
                                     s += ("" if (mask >> i) & 1 else " ") + p
                                 extras.append(s)
-                out[lang] = list(dict.fromkeys(best + extras))[:topk + 12]
+                # No final slice. `best` is already topk and `extras` is
+                # bounded by construction (3 candidates x 2 orders x 2^gaps),
+                # so the old `[:topk + 12]` was that bound written a second
+                # time as a constant — and once topk moved it started cutting
+                # into the re-spacings instead, which is exactly the class of
+                # variant this term needs (पेंटहाउस next to पेंट हाउस).
+                out[lang] = list(dict.fromkeys(best + extras))
             out[lang] = _spoken_extras(engine, tokens, per_tok, lang, code,
                                        out[lang])
         except Exception as e:

@@ -211,16 +211,15 @@ async function loadJobs() {
   let data;
   try { data = await apiGet("/api/dash/jobs"); }
   catch (e) {
-    $("jobs-body").innerHTML = `<tr><td colspan="7" class="tbl-empty">${esc(e.message)}</td></tr>`;
+    $("jobs-body").innerHTML = `<tr><td colspan="6" class="tbl-empty">${esc(e.message)}</td></tr>`;
     return;
   }
   const jobs = data.jobs || [];
-  $("jobs-count").textContent = jobs.length ? `${jobs.length}` : "";
   $("jobs-refreshed").textContent = new Date().toLocaleTimeString();
 
   if (!jobs.length) {
     $("jobs-body").innerHTML =
-      `<tr><td colspan="7" class="tbl-empty">No jobs yet — queue one above.</td></tr>`;
+      `<tr><td colspan="6" class="tbl-empty">No jobs yet — queue one above.</td></tr>`;
     return;
   }
 
@@ -232,8 +231,6 @@ async function loadJobs() {
     // several slots are in flight at once.
     const elapsed = j.wall_sec != null ? dur(j.wall_sec) : dur(j.proc_sec_total);
     const audio = j.audio_sec_total || j.audio_sec;
-    const speed = (audio && j.wall_sec) ? `${(audio / j.wall_sec).toFixed(1)}x`
-                : (audio && j.proc_sec_total) ? `${(audio / j.proc_sec_total).toFixed(1)}x` : "—";
     const open = expanded.has(j.job_id);
 
     rows.push(`
@@ -250,7 +247,6 @@ async function loadJobs() {
         </td>
         <td>${esc(elapsed)}${live ? ' <span class="faint">so far</span>' : ""}</td>
         <td>${esc(hours(audio))}</td>
-        <td class="mono">${esc(speed)}</td>
         <td class="cell-actions">
           <button class="btn ghost" data-toggle="${esc(j.job_id)}">${open ? "Hide" : "Slots"}</button>
           ${live
@@ -261,7 +257,7 @@ async function loadJobs() {
       </tr>`);
 
     if (open) {
-      rows.push(`<tr><td colspan="7" id="slots-${esc(j.job_id)}"
+      rows.push(`<tr><td colspan="6" id="slots-${esc(j.job_id)}"
                      style="background:rgba(255,255,255,.02)">
                    <span class="faint">Loading slots…</span></td></tr>`);
     }
@@ -317,9 +313,9 @@ async function loadJobSlots(jobId) {
   cell.innerHTML = `
     <table class="tbl" style="margin:0; background:transparent;">
       <thead><tr>
-        <th style="width:28%">Slot</th><th style="width:12%">Status</th>
-        <th style="width:12%">Elapsed</th><th style="width:10%">Speed</th>
-        <th style="width:10%">Chunks</th><th>Detail</th>
+        <th style="width:30%">Slot</th><th style="width:13%">Status</th>
+        <th style="width:14%">Elapsed</th>
+        <th style="width:12%">Chunks</th><th>Detail</th>
       </tr></thead>
       <tbody>${slots.map(s => `
         <tr>
@@ -328,7 +324,6 @@ async function loadJobSlots(jobId) {
           <td><span class="badge ${s.status === "done" ? "sev-low"
                     : s.status === "error" ? "sev-high" : ""}">${esc(s.status)}</span></td>
           <td>${esc(dur(s.proc_sec))}</td>
-          <td class="mono">${s.rtf ? esc(s.rtf + "x") : "—"}</td>
           <td>${s.n_chunks ?? "—"}</td>
           <td class="faint" style="font-size:11px;">
             ${s.error_msg ? esc(String(s.error_msg).split("\n").pop().slice(0, 120))

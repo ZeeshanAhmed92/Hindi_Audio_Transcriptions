@@ -45,7 +45,6 @@ function alertRow(r) {
         ${chanLogo(r.channel_slug, r.channel_name)}
         <div class="chan-name">${esc(r.channel_name)}<span class="sub">${esc(r.language)}</span></div>
       </div></td>
-      <td class="muted mono">${fmtDur(r.duration_sec)}</td>
       <td>${st}</td>
       <td><div class="cell-actions">
         <button class="play-btn" title="Play">&#9654;</button>
@@ -66,7 +65,7 @@ async function load() {
     state.total = d.total;
     document.getElementById("alerts-count").textContent = `${d.total} alerts found`;
     if (!d.rows.length) {
-      body.innerHTML = `<tr><td colspan="7" class="tbl-empty">No alerts match the current filters.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="6" class="tbl-empty">No alerts match the current filters.</td></tr>`;
     } else {
       body.innerHTML = d.rows.map(alertRow).join("");
       bindRows(d.rows);
@@ -82,7 +81,7 @@ async function load() {
     const hi = Math.min(state.page * state.pageSize, d.total);
     document.getElementById("range-label").textContent = `${lo} – ${hi} of ${d.total}`;
   } catch (e) {
-    body.innerHTML = `<tr><td colspan="7" class="tbl-empty">Failed to load: ${esc(e.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="tbl-empty">Failed to load: ${esc(e.message)}</td></tr>`;
   }
 }
 

@@ -21,7 +21,15 @@ from translit_letters import (WORD_FORMS, acronym_forms, initialisms,
                               is_acronym, number_words)
 
 SERVICE_URL = os.environ.get("TRANSLIT_SERVICE_URL", "http://127.0.0.1:5004").rstrip("/")
-TOPK = int(os.environ.get("TRANSLIT_TOPK", "8"))
+
+# How many spellings to ask the service for. Unset now means "the whole beam"
+# rather than 8 — the service bounds this by its own TRANSLIT_BEAM, so the two
+# numbers can no longer disagree in the direction that silently loses
+# candidates. A term is one beam search ever (translit_cache), so depth is
+# paid once and read back forever; what it costs per SEARCH is one corpus
+# probe per extra spelling, and those are answered in a single indexed query
+# against segments_vocab.
+TOPK = int(os.environ.get("TRANSLIT_TOPK", "0")) or None
 
 # How long to stop calling the service after it fails to answer. Without this a
 # dead :5004 costs a full `requests` timeout PER UNCACHED TERM PER REQUEST, so
@@ -34,7 +42,9 @@ _down_until = 0.0
 # Everything outside the cache key that changes the answer. TOPK is read from
 # the environment at import, so raising it makes every lookup miss and refill
 # under a new params string rather than serving a silently narrower list.
-CACHE_PARAMS = f"v{translit_cache.SCHEMA_VERSION}:topk={TOPK}"
+# "beam" is the unset case, whose answer depends on the service's own width —
+# entries stored under an explicit topk stay valid and simply go unread.
+CACHE_PARAMS = f"v{translit_cache.SCHEMA_VERSION}:topk={TOPK or 'beam'}"
 
 # Scripts indic_transliteration can actually render for the RULE-BASED
 # fallback. Deliberately a subset of languages.LANGUAGES: sanscript has no
@@ -217,8 +227,11 @@ def variants_for(keyword: str):
     raw = None
     if time.monotonic() >= _down_until:
         try:
+            params = {"word": raw_kw}
+            if TOPK:
+                params["topk"] = TOPK
             r = requests.get(f"{SERVICE_URL}/transliterate",
-                             params={"word": raw_kw, "topk": TOPK}, timeout=60)
+                             params=params, timeout=60)
             r.raise_for_status()
             raw = r.json()
         except Exception:
