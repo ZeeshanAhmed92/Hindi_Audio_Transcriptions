@@ -15,7 +15,7 @@ Lines are "START - END: text" with seconds to 2dp, matching app.py.
 
   tools/export_job_txt.py <job_id>
   tools/export_job_txt.py <job_id> --out-dir /tmp/handoff
-  tools/export_job_txt.py <job_id> --corrected     # prefer ByT5 text
+  tools/export_job_txt.py <job_id> --corrected     # prefer corrected text
   tools/export_job_txt.py <job_id> --no-combined
 
 Run it from the repo root with the dashboard venv:
@@ -41,8 +41,9 @@ def parse_args():
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("job_id")
     p.add_argument("--out-dir", help="default: transcription_data/exports/<job_id>")
-    # corrected_text is NULL when ByT5 left a segment alone, so a plain read of
-    # that column would blank most of the transcript; COALESCE either way.
+    # corrected_text is NULL for every segment no correction ever touched, so
+    # a plain read of that column would blank most of the transcript; COALESCE
+    # either way.
     p.add_argument("--corrected", action="store_true",
                    help="prefer corrected_text where present (default: raw text)")
     p.add_argument("--no-combined", action="store_true",

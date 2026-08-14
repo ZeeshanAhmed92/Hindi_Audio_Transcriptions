@@ -15,11 +15,7 @@ Works on every language the pipeline transcribes — the Indic checkpoints and
 english via the Parakeet service — with NOTHING hard-coded per language. The
 prompt names the script it was handed and is otherwise identical everywhere;
 the guardrails are thresholds measured against whichever language's own
-corpus is being reviewed. Nothing here needs editing to add a language. That
-is deliberately unlike
-correct.py, whose ByT5 service is Hindi-only for a measured reason (it
-rewrites other Indic scripts toward Devanagari); nothing of the sort applies
-to a general-purpose LLM being asked to spot a name.
+corpus is being reviewed. Nothing here needs editing to add a language.
 
 One provider-agnostic entry point — review_batch() — over Anthropic, OpenAI,
 Google Gemini (AI Studio) and the same Gemini models on Vertex, selected by
@@ -699,7 +695,7 @@ def _opcode_pairs(original, corrected):
     substitution.
 
     correct.diff_words pads a replace opcode out word by word, which is right
-    for ByT5's copy of the text and wrong here: a name the ASR split across
+    for a whole-segment rewrite and wrong here: a name the ASR split across
     two tokens diffs as two-words-for-one, and padding it produced a pair with
     an empty side that _pairs_for then threw the whole segment away for. The
     "jyotir aditya" -> "jyotiraditya" case — the one class of name error that

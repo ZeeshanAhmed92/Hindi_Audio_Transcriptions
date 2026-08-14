@@ -1,56 +1,19 @@
-"""ASR-correction client (Hindi-only) for the ByT5 correction service.
+"""Word-level diffing of an (original, corrected) transcript pair.
 
-The byt5_correction_service (own venv, :5007) rewrites garbled Hindi ASR
-output toward canonical text. The ingest pipeline stores that corrected copy
-alongside the original and the matcher runs on BOTH, so correction is
-strictly additive — the original is always matched, so a bad rewrite can
-never drop an existing alert.
+`diff_words` turns such a pair into the per-word substitution records that
+make a correction auditable and revertible — original->corrected with the
+word position. The verbatim original is always retained in `segments.text`,
+so revert never depends on this log being lossless.
 
-Correction is HINDI-ONLY: the byte-level ByT5 rewrites other Indic scripts
-toward Devanagari (measured this session), so `correct_texts` returns the
-input unchanged for any language != "hindi". It also returns the input
-unchanged when disabled or when the service is unreachable (graceful
-fallback, mirroring transliterate.py's rule-based fallback).
-
-`diff_words` turns an (original, corrected) pair into the per-word
-substitution records that populate the correction dictionary
-(`segment_corrections`) — original->corrected with the word position, so a
-correction is auditable and revertible. The verbatim original is always
-retained in `segments.text`, so revert never depends on this log being
-lossless.
+This module used to also hold the client for a ByT5 correction service that
+rewrote garbled Hindi ASR inline during ingest. That service was never
+shipped: measured on this corpus it fixed orthography and acronyms but no
+actual garbles, and it wrote to zero of the 787k segments before it was
+removed. The consumers of `segments.corrected_text` today are the word bank
+(wordbank.py) and the human-approved name-correction loop (llm_review.py),
+both of which produce their corrected copy directly.
 """
 import difflib
-import os
-
-import requests
-
-SERVICE_URL = os.environ.get(
-    "CORRECTION_SERVICE_URL", "http://127.0.0.1:5007").rstrip("/")
-ENABLED = os.environ.get("CORRECTION_ENABLED", "1") == "1"
-TIMEOUT = int(os.environ.get("CORRECTION_TIMEOUT", "120"))
-# Only Hindi is corrected (see module docstring).
-CORRECT_LANGS = {"hindi"}
-
-
-def correct_texts(texts, language):
-    """Return a corrected copy of `texts` (a list), aligned 1:1. Falls back
-    to the input unchanged when correction is disabled, the language is not
-    correctable, `texts` is empty, or the service errors/times out."""
-    texts = list(texts)
-    if not ENABLED or language not in CORRECT_LANGS or not texts:
-        return texts
-    try:
-        r = requests.post(f"{SERVICE_URL}/correct",
-                          json={"texts": texts}, timeout=TIMEOUT)
-        r.raise_for_status()
-        out = r.json().get("corrected")
-    except Exception:
-        return texts
-    # Defensive: only accept a same-length list; never drop a segment.
-    if not isinstance(out, list) or len(out) != len(texts):
-        return texts
-    return [(c if isinstance(c, str) and c.strip() else t)
-            for t, c in zip(texts, out)]
 
 
 def _char_starts(words, text):
@@ -71,8 +34,8 @@ def diff_words(original, corrected):
     dicts: {word_index, char_start, original_word, corrected_word}.
 
     word_index / char_start locate the change in the ORIGINAL text. Uses
-    difflib opcodes so ByT5's occasional word split/merge/reorder still
-    yields sensible records:
+    difflib opcodes so a corrector's occasional word split/merge/reorder
+    still yields sensible records:
       - replace: emit paired words; extra words on either side are recorded
         against the overlapping original index (or a '' counterpart).
       - delete:  corrected_word = '' (word removed).

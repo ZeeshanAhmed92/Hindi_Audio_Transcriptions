@@ -2,7 +2,7 @@
 
 /api/dash/search matches text literally (FTS phrase-prefix, LIKE fallback), so
 a term differing from the ASR spelling by one mark finds nothing: the corpus
-says बाजार, an operator pasting from a ByT5-corrected export types बाज़ार, and
+says बाजार, an operator pasting from a corrected export types बाज़ार, and
 the nukta (U+093C) is a *token* character under the FTS tokenizer's
 `categories '... Mn Mc'` — which Indic vowel signs require, so it cannot just
 be dropped there. `remove_diacritics 2` does not fold it either.

@@ -136,8 +136,9 @@ def replace_in_segment(con, seg_id, old_text, corrected_text, wrong, correct):
     if not n:
         return old_text, 0
     con.execute("UPDATE segments SET text=%s WHERE id=%s", (new_text, seg_id))
-    # The ByT5 copy is matched by the alerts pipeline too, so a name fixed in
-    # one copy and not the other would still alert on the misspelling. Not
+    # The corrected copy is matched by the alerts pipeline too, so a name
+    # fixed in one copy and not the other would still alert on the
+    # misspelling. Not
     # FTS-indexed, so a plain UPDATE is enough.
     if corrected_text:
         fixed, cn = replace_word_keeping(corrected_text, wrong, correct)

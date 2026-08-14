@@ -17,7 +17,6 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
-import correct
 import db
 import governor
 import matcher
@@ -119,8 +118,8 @@ def _refresh_jobs_for_slot(slot_id):
 
 
 def post_backlog() -> int:
-    """Slots waiting on correction + matching. A number that climbs and stays
-    high means a downstream service (ByT5) is the bottleneck, not the GPU."""
+    """Slots waiting on word bank + matching. A number that climbs and stays
+    high means post-processing is the bottleneck, not the GPU."""
     return _post_q.qsize()
 
 
@@ -274,39 +273,6 @@ def _fetch_audio(slot):
     return None, None
 
 
-def _apply_corrections(inserted, language):
-    """For a slot's just-inserted segments, fetch ByT5-corrected text and
-    persist the corrected copy + the per-word correction dictionary. No-op
-    unless correction returns a change (so non-Hindi / disabled / service-down
-    slots leave corrected_text NULL and match the original only)."""
-    if not inserted:
-        return
-    texts = [t for _, t in inserted]
-    corrected = correct.correct_texts(texts, language)
-    con = db.get_con()
-    try:
-        n = 0
-        for (seg_id, orig), corr in zip(inserted, corrected):
-            if not corr or corr == orig:
-                continue
-            con.execute("UPDATE segments SET corrected_text=%s WHERE id=%s",
-                        (corr, seg_id))
-            for r in correct.diff_words(orig, corr):
-                con.execute(
-                    """INSERT INTO segment_corrections
-                         (segment_id, word_index, char_start,
-                          original_word, corrected_word)
-                       VALUES (%s,%s,%s,%s,%s)""",
-                    (seg_id, r["word_index"], r["char_start"],
-                     r["original_word"], r["corrected_word"]))
-            n += 1
-        con.commit()
-        if n:
-            _log(f"slot corrections: {n}/{len(inserted)} segment(s) corrected")
-    finally:
-        con.close()
-
-
 # How often segments_vocab is rebuilt. It is the term list search consults to
 # decide, in one indexed query, which of a term's 156-1,273 candidate spellings
 # the corpus actually has; asking `segments` per spelling costs 240 ms apiece
@@ -339,31 +305,20 @@ def _maybe_refresh_vocab():
 
 
 def _post_worker():
-    """Drain the post-processing queue: ByT5 correction, word bank, matching.
+    """Drain the post-processing queue: word bank, matching.
 
-    These run here, off the pool's callback thread, because both are slow and
-    one of them blocks on the network: correct_texts POSTs to the ByT5 service
-    with a 120 s timeout. multiprocessing.Pool delivers every result through a
-    SINGLE handler thread, so doing that work inline stalled delivery of every
-    other worker's result and froze the in-flight counter with it — a hung
-    correction service could idle the whole GPU pool for two minutes.
+    These run here, off the pool's callback thread, because both are slow.
+    multiprocessing.Pool delivers every result through a SINGLE handler
+    thread, so doing that work inline stalled delivery of every other
+    worker's result and froze the in-flight counter with it.
     """
     while True:
         item = _post_q.get()
         try:
             slot_id, inserted, language = item
-            # Correction first so the matcher sees the corrected copy;
-            # correct_texts returns input unchanged when the service is
-            # disabled, unreachable, or the language isn't Hindi.
-            try:
-                _apply_corrections(inserted, language)
-            except Exception:
-                _log("correction error:\n" + traceback.format_exc())
-            # Word bank AFTER ByT5 (which diffs against the texts in
-            # `inserted`, so rewriting them first would desync that diff) and
-            # BEFORE the matcher, so alerts see the corrected names. Its own
-            # try/except: an empty or broken word bank must never cost a slot
-            # its alerts.
+            # Word bank BEFORE the matcher, so alerts see the corrected
+            # names. Its own try/except: an empty or broken word bank must
+            # never cost a slot its alerts.
             try:
                 fixed = wordbank.apply_to_segments(inserted, language)
                 if fixed:
@@ -387,13 +342,13 @@ def _queue_post(slot_id, inserted, language):
     """Hand a finished slot to the post-processing threads. Never blocks: if
     the backlog is full we log and skip, because stalling here would reproduce
     exactly the pool-wide stall this queue exists to prevent. Segments are
-    already committed at this point — only correction/alerts are skipped, and
-    the matcher can be re-run for the slot later."""
+    already committed at this point — only the word bank and alerts are
+    skipped, and the matcher can be re-run for the slot later."""
     try:
         _post_q.put_nowait((slot_id, inserted, language))
     except queue.Full:
         _log(f"slot {slot_id}: post-processing backlog full "
-             f"({POST_QUEUE_MAX}); skipped correction + matching")
+             f"({POST_QUEUE_MAX}); skipped word bank + matching")
 
 
 def _on_result(res):

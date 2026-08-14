@@ -519,6 +519,136 @@ def _combo_depth(n_tokens):
     return depth
 
 
+# --------------------------------------------------------------- word splits
+# IndicXlit cannot emit a space: asked for "penthouse" it returns पेंटहाउस and
+# never पेंट हाउस, however deep the beam goes. The corpus writes the split form
+# far more often — पेंट/हाउस occur in 236/2500 segments against पेंटहाउस's 2 —
+# so a single typed token has to be offered to the beam as a PHRASE too.
+#
+# The reverse direction already worked: a two-token input cross-combines and
+# then re-spaces its top hits, so "pent house" already yields पेंटहाउस. Only
+# one-token -> split was missing.
+#
+# Nothing here knows the word "penthouse". Splits are generated positionally
+# and ranked, and whatever the corpus does not contain dies at the vocabulary
+# probe downstream — the same division of labour the rest of this file uses.
+WORDLIST = os.environ.get("TRANSLIT_WORDLIST", "/usr/share/dict/american-english")
+MIN_SPLIT_PART = 3      # "pe|nthouse" is noise; a real part is a syllable or more
+MIN_SPLIT_LEN = 6       # below twice MIN_SPLIT_PART there is nothing to split
+# Two, not four. Each split costs two beam decodes PER LANGUAGE (~110 ms each,
+# 22 languages), so the difference between two splits and four is ~8 s of
+# first-search latency for candidates that are, by construction, the ones the
+# ranking already judged worse.
+MAX_SPLIT_FORMS = 2
+SPLIT_TOPK = 8
+
+_words = None
+_words_lock = threading.Lock()
+
+
+def _wordset():
+    """English words, for RANKING splits — never for gating them.
+
+    A dictionary is the wrong authority for this corpus: "moneycontrol",
+    "jansatta" and every brand name a broadcast says are absent from it, and
+    gating on membership would refuse to split exactly the compounds worth
+    splitting. So a known|known split sorts first and everything else still
+    gets its turn. Missing or unreadable word list degrades to pure position
+    ranking, which is why this never raises.
+    """
+    global _words
+    with _words_lock:
+        if _words is None:
+            try:
+                with open(WORDLIST, encoding="utf-8", errors="ignore") as f:
+                    _words = {w.strip().lower() for w in f
+                              if w.strip() and "'" not in w}
+            except Exception:
+                _words = set()
+        return _words
+
+
+def _split_forms(token):
+    """[[left, right], ...] — plausible two-word readings of one typed token.
+
+    Ranked by how many halves are real English words, then by balance, so
+    "pent|house" beats "penth|ouse" and "pentho|use". One split point only:
+    two-part compounds are the overwhelming case, and each extra point
+    multiplies the beam work by the whole language list.
+    """
+    t = token.lower()
+    if len(t) < MIN_SPLIT_LEN or not t.isalpha():
+        return []
+    words = _wordset()
+    scored = []
+    for i in range(MIN_SPLIT_PART, len(t) - MIN_SPLIT_PART + 1):
+        left, right = t[:i], t[i:]
+        known = (left in words) + (right in words)
+        scored.append((-known, abs(len(left) - len(right)), [left, right]))
+    scored.sort(key=lambda s: s[:2])
+    return [s[2] for s in scored[:MAX_SPLIT_FORMS]]
+
+
+def _token_candidates(engine, tok, lang, code, topk, memo):
+    """Spellings of ONE token, memoised for this (word, language) pass —
+    splits of the same word share substrings, and a beam decode is the
+    expensive thing here."""
+    key = (tok, topk)
+    if key not in memo:
+        if is_acronym(tok):
+            cands = _acronym_forms(engine, tok, lang, code)
+        else:
+            cands = _candidates(engine, tok.lower(), code, topk)
+            if not cands and number_words(tok):
+                cands = [tok]
+        memo[key] = cands
+    return memo[key]
+
+
+def _phrase_variants(per_tok, topk):
+    """Per-token candidate lists -> ranked phrase spellings, spacings included.
+
+    Cross-combine, best-ranked combinations first (sum of per-token ranks), so
+    "PM Modi" yields both पीएम मोदी and पी एम मोदी near the top.
+
+    The per-token depth is bounded by a budget on the PRODUCT, not by a fixed
+    slice: a flat cap sized for topk=8 both throws away three quarters of a
+    two-word term's candidates at a beam of 20 and lets a four-word one build
+    160k combinations to sort. A budget spends the same effort either way.
+    """
+    if len(per_tok) == 1:
+        return per_tok[0][:topk]
+    per_tok = [p[:_combo_depth(len(per_tok))] for p in per_tok]
+    combos = itertools.product(*[list(enumerate(p)) for p in per_tok])
+    ranked = sorted(combos, key=lambda c: sum(i for i, _ in c))
+    joined = (" ".join(v for _, v in c) for c in ranked)
+    best = list(dict.fromkeys(joined))[:topk]
+    # ASR sometimes writes compound names joined (आदित्य नाथ -> आदित्यनाथ), so
+    # add every spacing variant of the top hits; and for two-word inputs also
+    # the reversed order, since names get typed either way ("adityanath yogi"
+    # must still catch "योगी आदित्यनाथ").
+    extras = []
+    for cand in best[:3]:
+        parts = cand.split(" ")
+        orders = [parts]
+        if len(parts) == 2:
+            orders.append([parts[1], parts[0]])
+        for pr in orders:
+            gaps = len(pr) - 1
+            if 1 <= gaps <= 3:
+                for mask in range(2 ** gaps):
+                    s = pr[0]
+                    for i, p in enumerate(pr[1:]):
+                        s += ("" if (mask >> i) & 1 else " ") + p
+                    extras.append(s)
+    # No final slice. `best` is already topk and `extras` is bounded by
+    # construction (3 candidates x 2 orders x 2^gaps), so a `[:topk + 12]`
+    # would be that bound written a second time as a constant — and once topk
+    # moved it would start cutting into the re-spacings instead, which is
+    # exactly the class of variant this needs (पेंटहाउस next to पेंट हाउस).
+    return list(dict.fromkeys(best + extras))
+
+
 @app.route("/transliterate")
 def transliterate():
     # Case is significant: ALL-CAPS tokens are initialisms (PM -> पीएम/पी एम);
@@ -529,6 +659,13 @@ def transliterate():
     # and a cap below it would silently narrow the answer the way the old
     # hardcoded 20 did once BEAM_WIDTH became configurable.
     topk = min(max(int(request.args.get("topk", BEAM_WIDTH)), 1), BEAM_WIDTH)
+    # split=0 turns off one-token word splitting. The caller that needs this is
+    # the one resolving a JOINED form: search turns "chief minister" into the
+    # extra term "chiefminister" so a run-together transcript still matches,
+    # and splitting that back apart just regenerates the term it came from —
+    # at the price of two more beam decodes per language. Measured on this
+    # box, that redundant work was 32 s of a 49 s cold search.
+    do_split = request.args.get("split", "1") != "0"
     if not word:
         return jsonify({"error": "word required"}), 400
     try:
@@ -540,6 +677,9 @@ def transliterate():
     out = {}
     for code, lang in LANGS.items():
         try:
+            # Beam decodes for this language, keyed by token: the splits of one
+            # word overlap each other and the word itself.
+            memo = {}
             per_tok = []
             for tok in tokens:
                 if is_acronym(tok):
@@ -555,52 +695,21 @@ def transliterate():
                 out[lang] = _spoken_extras(engine, tokens, per_tok, lang,
                                            code, [])
                 continue
-            if len(per_tok) == 1:
-                out[lang] = per_tok[0][:topk]
-            else:
-                # Cross-combine token candidates, best-ranked combinations
-                # first (sum of per-token ranks), so "PM Modi" yields both
-                # पीएम मोदी and पी एम मोदी near the top.
-                #
-                # The per-token depth is bounded by a budget on the PRODUCT,
-                # not by a fixed slice: the old flat `[:5] if >= 3 tokens` was
-                # sized for topk=8 and, at a beam of 20, both throws away
-                # three quarters of a two-word term's candidates and lets a
-                # four-word one build 160k combinations to sort. A budget
-                # spends the same effort either way.
-                per_tok = [p[:_combo_depth(len(per_tok))] for p in per_tok]
-                combos = itertools.product(*[list(enumerate(p)) for p in per_tok])
-                ranked = sorted(combos, key=lambda c: sum(i for i, _ in c))
-                joined = (" ".join(v for _, v in c) for c in ranked)
-                best = list(dict.fromkeys(joined))[:topk]
-                # ASR sometimes writes compound names joined (आदित्य नाथ ->
-                # आदित्यनाथ), so add every spacing variant of the top hits;
-                # and for two-word inputs also the reversed order, since
-                # names get typed either way ("adityanath yogi" must still
-                # catch "योगी आदित्यनाथ").
-                extras = []
-                for cand in best[:3]:
-                    parts = cand.split(" ")
-                    orders = [parts]
-                    if len(parts) == 2:
-                        orders.append([parts[1], parts[0]])
-                    for pr in orders:
-                        gaps = len(pr) - 1
-                        if 1 <= gaps <= 3:
-                            for mask in range(2 ** gaps):
-                                s = pr[0]
-                                for i, p in enumerate(pr[1:]):
-                                    s += ("" if (mask >> i) & 1 else " ") + p
-                                extras.append(s)
-                # No final slice. `best` is already topk and `extras` is
-                # bounded by construction (3 candidates x 2 orders x 2^gaps),
-                # so the old `[:topk + 12]` was that bound written a second
-                # time as a constant — and once topk moved it started cutting
-                # into the re-spacings instead, which is exactly the class of
-                # variant this term needs (पेंटहाउस next to पेंट हाउस).
-                out[lang] = list(dict.fromkeys(best + extras))
+            out[lang] = _phrase_variants(per_tok, topk)
             out[lang] = _spoken_extras(engine, tokens, per_tok, lang, code,
                                        out[lang])
+            # A single typed token may be two words in the transcript
+            # ("penthouse" -> पेंट हाउस). Appended last, so every spelling
+            # that existed before this ran keeps its place and its rank.
+            if do_split and len(tokens) == 1 and not is_acronym(tokens[0]):
+                split_out = []
+                for parts in _split_forms(tokens[0]):
+                    p_tok = [_token_candidates(engine, p, lang, code,
+                                               SPLIT_TOPK, memo)
+                             for p in parts]
+                    if all(p_tok):
+                        split_out += _phrase_variants(p_tok, SPLIT_TOPK)
+                out[lang] = list(dict.fromkeys(out[lang] + split_out))
         except Exception as e:
             out[lang] = []
             app.logger.warning("translit %s/%s failed: %s", word, code, e)

@@ -1,0 +1,9 @@
+# Install into translate_service/.venv (Python 3.12) — see setup.sh.
+# transformers is pinned <4.47 because IndicTrans2's bundled modeling code
+# uses the old tuple past_key_values API; 4.5x+ loads fine and then fails
+# inside generate().
+flask>=3.0
+torch>=2.4
+transformers>=4.44,<4.47
+sentencepiece
+IndicTransToolkit

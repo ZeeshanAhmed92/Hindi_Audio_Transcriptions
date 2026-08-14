@@ -28,7 +28,7 @@ set -a; [ -f .env ] && . ./.env; set +a
 # Each service: port, health path, log, how long to wait for it to answer, and
 # the interpreters to try in order. Model-loading services get long waits
 # because a first start downloads the checkpoint.
-ORDER=(translit english dashboard)
+ORDER=(translit translate english dashboard)
 
 declare -A PORT HEALTH LOG WAIT DESC
 declare -A PY_CANDIDATES SCRIPT REQUIRE_DIR SELF_DETACH SETUP
@@ -42,6 +42,19 @@ SCRIPT[translit]="translit_service/app.py"
 SETUP[translit]="translit_service/setup.sh"
 # The documented .venv first; the pyenv env is what this box actually has.
 PY_CANDIDATES[translit]="translit_service/.venv/bin/python $HOME/.pyenv/versions/translit/bin/python"
+
+PORT[translate]=5008
+HEALTH[translate]="/health"
+LOG[translate]="Logs/translate.log"
+WAIT[translate]=300                     # first start pulls IndicTrans2, ~4.2 GB
+DESC[translate]="Translation (IndicTrans2) — meaning-variants for search, off unless TRANSLATE_VARIANTS=1"
+SCRIPT[translate]="translate_service/app.py"
+SETUP[translate]="translate_service/setup.sh"
+# 3.12.3 is the box's env that already has IndicTransToolkit AND transformers
+# 4.46 — IndicTrans2's bundled modeling code breaks on 4.5x+, so a newer env
+# (search_engine 4.57, intelli_search 5.8) will load the weights and then fail
+# at generate().
+PY_CANDIDATES[translate]="translate_service/.venv/bin/python $HOME/.pyenv/versions/3.12.3/bin/python"
 
 PORT[english]=5006
 HEALTH[english]="/health"

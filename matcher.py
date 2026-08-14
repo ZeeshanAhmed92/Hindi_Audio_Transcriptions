@@ -39,10 +39,11 @@ Boundary rules (tiers 1-2), measured against real broadcast data:
   spaces, the alert stores the actual text span so highlighting works.
 
 Each segment is matched against BOTH its original text and, when present, its
-ByT5-corrected copy (`segments.corrected_text`, Hindi only); the per-keyword
-hits are merged by tier (exact < phonetic < fuzzy, original wins ties) and the
-winner records match_source = 'original' | 'corrected'. Matching the original
-too makes correction strictly additive — a bad rewrite can never drop a hit.
+corrected copy (`segments.corrected_text`, written by the word bank and the
+name-correction loop); the per-keyword hits are merged by tier (exact <
+phonetic < fuzzy, original wins ties) and the winner records match_source =
+'original' | 'corrected'. Matching the original too makes correction strictly
+additive — a bad rewrite can never drop a hit.
 Repeated FUZZY hits for one keyword on one channel are de-duped within
 FUZZY_DEDUP_SEC so a recurring garble doesn't spam the alert list.
 
@@ -431,7 +432,7 @@ def match_slot(slot_id: int) -> int:
 
 def _seg_hits(seg, variants, all_forms=None):
     """Match a segment against `variants` on BOTH its original and (when
-    present and different) its ByT5-corrected text, merged by tier. Returns
+    present and different) its corrected text, merged by tier. Returns
     {kid: (severity, span, match_type, source)}."""
     orig = match_text(seg["text"] or "", variants, all_forms=all_forms,
                       language=seg["language"])

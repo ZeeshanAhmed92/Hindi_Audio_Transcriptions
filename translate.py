@@ -1,0 +1,180 @@
+"""English -> Indic TRANSLATION variants (the meaning, not the sound).
+
+Client for the IndicTrans2 microservice (translate_service/, its own venv on
+:5008). Returns {language: [translated form, ...]} — the translation, plus its
+head noun when a one-word query came back as a clause (see _headword there).
+
+This is the second of the two variant sources search expands a keyword into:
+
+    keyword ─┬─ transliterate.py  how it SOUNDS   ("प्राइम मिनिस्टर")
+             └─ translate.py      what it MEANS   ("प्रधानमंत्री")
+
+Both are merged by transliterate.variants_for and go through the same
+postprocessing, so nothing downstream needs to know which source a spelling
+came from.
+
+There is NO offline fallback, unlike transliterate's rule-based path. A rule
+can spell a sound without a model; nothing can translate without one. When the
+service is down this returns {} and search proceeds on transliteration alone —
+exactly the behaviour it had before this module existed.
+"""
+import os
+import threading
+import time
+
+import requests
+
+import translit_cache
+
+SERVICE_URL = os.environ.get("TRANSLATE_SERVICE_URL",
+                             "http://127.0.0.1:5008").rstrip("/")
+
+# Off by default. Translation ADDS a class of variant (concept phrases) and
+# adds nothing for the proper nouns that dominate real queries, so it has to
+# earn the precision it costs on this corpus before it becomes the default —
+# see tools/score_translate_variants.py.
+ENABLED = os.environ.get("TRANSLATE_VARIANTS", "0") == "1"
+
+# Same circuit breaker as transliterate.py, for the same reason: without it a
+# dead :5008 costs a full timeout PER UNCACHED TERM PER REQUEST, turning a
+# feature that should degrade silently into a hung search page.
+DOWN_FOR_SEC = float(os.environ.get("TRANSLATE_DOWN_FOR_SEC", "30"))
+_down_until = 0.0
+
+TIMEOUT = float(os.environ.get("TRANSLATE_TIMEOUT", "60"))
+
+# Everything outside the cache key that changes the answer. The model name is
+# in here because a different checkpoint is a different answer, not a fresher
+# one — swapping it must miss the cache rather than serve the old one.
+MODEL = os.environ.get("TRANSLATE_MODEL", "ai4bharat/indictrans2-en-indic-1B")
+
+# GEN covers changes on the SERVICE side, which the params string cannot
+# otherwise see — mirroring transliterate.GEN, and needed for the same reason:
+# without a bump, terms cached before a service fix keep serving the old
+# answer forever while new terms get the fixed one.
+#   gen2: Gurmukhi ੜ nukta fixup + NFC in _tidy, 2026-08-14
+#   gen3: _tidy space-stripping narrowed to viramas — gen2 ate the space in
+#         every multi-word translation (आम आदमीपार्टी), 2026-08-14
+#   gen4: narrowed again to ISOLATED viramas — gen3 still joined Dravidian
+#         consonant-final words (ಆಮ್ ಆದ್ಮಿ -> ಆಮ್ಆದ್ಮಿ), 2026-08-14
+#   gen5: abbreviation points dropped (एच. एफ. सी. एल -> एच एफ सी एल), which
+#         is the form transcripts actually contain, 2026-08-14
+#   gen6: keys lowercased — ALL-CAPS terms were being mistranslated (FLOOD ->
+#         पानी) and poisoning search with common words, 2026-08-14
+#   gen7: head noun added when a ONE-word query returns a clause (rain ->
+#         बारिश हो रही है + बारिश), 2026-08-14
+GEN = 7
+CACHE_PARAMS = f"v{translit_cache.SCHEMA_VERSION}:gen{GEN}:model={MODEL}"
+
+_cache = {}
+_cache_lock = threading.Lock()
+
+# Terms whose background translation is already running — see variants_for.
+_inflight = set()
+_inflight_lock = threading.Lock()
+
+
+def _fetch(key):
+    """Translate one term and cache it. Runs on a worker thread."""
+    global _down_until
+    try:
+        r = requests.get(f"{SERVICE_URL}/translate", params={"word": key},
+                         timeout=TIMEOUT)
+        r.raise_for_status()
+        raw = r.json()
+    except Exception:
+        _down_until = time.monotonic() + DOWN_FOR_SEC
+        return
+    if not isinstance(raw, dict) or "error" in raw:
+        return
+    with _cache_lock:
+        _cache[key] = raw
+    translit_cache.put("xlate", key, "", CACHE_PARAMS, raw)
+
+
+def variants_for(keyword: str) -> dict:
+    """{language: [translated form, ...]} — {} when disabled or not yet known.
+
+    NEVER BLOCKS ON THE MODEL. A cache hit answers; a miss returns {} and
+    schedules the translation in the background, so the term has it from the
+    next search onwards.
+
+    This is deliberate, and it is what makes the feature safe to leave on. The
+    model is ~5 s for 22 languages on an idle GPU and was measured at over
+    SIX MINUTES with the ASR pool saturating the card — and search shares that
+    card. Translating inline made a first search hostage to whatever ASR
+    happened to be doing; the caller now degrades to transliteration for one
+    search instead of hanging for all of them.
+
+    Only ONE fetch per term is ever in flight: search and suggest ask for the
+    same terms repeatedly, and without this a slow model turns each retry into
+    another queued job on an already-contended device.
+
+    Raw service output: script filtering, stemming and the conjunct-drop rules
+    are the caller's job, so an edit to those rules takes effect on the next
+    search instead of waiting for a cache refill.
+    """
+    if not ENABLED:
+        return {}
+    # LOWERCASED, always. Case carries real meaning for the transliterator —
+    # an ALL-CAPS token is an initialism and gets letter names (NDF -> एनडीएफ)
+    # — so callers resolve a term in both cases and OR the results. Handing
+    # that uppercase form to a TRANSLATION model is nonsense: meaning has no
+    # case, and all-caps is out of distribution for IndicTrans2, which
+    # silently returns a different word rather than failing.
+    #
+    #   flood -> बाढ़ / पूर / வெள்ளம் / ಪ್ರವಾಹ      (correct)
+    #   FLOOD -> पानी / पाणी / இரத்தம் / ನೀರು      (water — and blood in Tamil)
+    #
+    # Those wrong words are common ones, so they matched everywhere: a search
+    # for "flood" returned 12,299 results dominated by पानी. Folding the case
+    # here fixes every caller at once and halves the cache besides.
+    key = keyword.strip().lower()
+    if not key:
+        return {}
+
+    with _cache_lock:
+        if key in _cache:
+            return _cache[key]
+
+    stored = translit_cache.get("xlate", key, "", CACHE_PARAMS)
+    if stored is not None:
+        with _cache_lock:
+            _cache[key] = stored
+        return stored
+
+    if time.monotonic() >= _down_until:
+        with _inflight_lock:
+            if key not in _inflight:
+                _inflight.add(key)
+                threading.Thread(target=_fetch_once, args=(key,),
+                                 daemon=True).start()
+    return {}
+
+
+def _fetch_once(key):
+    try:
+        _fetch(key)
+    finally:
+        with _inflight_lock:
+            _inflight.discard(key)
+
+
+def pending(keyword: str) -> bool:
+    """Is a translation for this term enabled but not yet available?
+
+    Callers that CACHE a resolved term need this. Because variants_for answers
+    a cold term with {} and fills in the background, anything memoising that
+    first answer would serve a knowingly-incomplete variant list for the whole
+    life of its entry — and the operator, seeing too few results, searches the
+    same word again and gets the identical wrong answer from the cache.
+    """
+    if not ENABLED:
+        return False
+    key = keyword.strip().lower()
+    if not key:
+        return False
+    with _cache_lock:
+        if key in _cache:
+            return False
+    return translit_cache.get("xlate", key, "", CACHE_PARAMS) is None

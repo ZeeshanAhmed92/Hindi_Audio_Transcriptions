@@ -40,6 +40,7 @@ import search_resolve
 import suggest
 import sysinfo
 import translit_letters
+import translate
 import transliterate
 import wordbank
 from recorder_client import RecorderUnavailable
@@ -823,7 +824,7 @@ def _fts_query(variants):
     return tsquery.spellings(variants)
 
 
-def _roman_variant_map(term):
+def _roman_variant_map(term, translate_ok=True, split=True):
     """({language: [variant, ...]}, source) for a roman term, merged across
     every CASE the term could have been typed in.
 
@@ -853,7 +854,8 @@ def _roman_variant_map(term):
         forms = [term.lower()]
     merged, source = {}, "indicxlit"
     for form in forms:
-        vmap, src = transliterate.variants_for(form)
+        vmap, src = transliterate.variants_for(form, translate_ok=translate_ok,
+                                               split=split)
         if src != "indicxlit":
             source = src
         for lang, vs in vmap.items():
@@ -961,7 +963,13 @@ def _term_variants(term):
         vmap, source = _roman_variant_map(term)
         joins = _join_forms(term)
         for form in joins:
-            jmap, jsrc = _roman_variant_map(form)
+            # A joined form is SYNTHESISED from this very term, so neither
+            # splitting nor translating it can add anything: the split just
+            # reproduces `term`, and "chiefminister" is not a word any model
+            # can translate. Both were being paid on every multi-word search —
+            # 32 s of a 49 s cold "chief minister".
+            jmap, jsrc = _roman_variant_map(form, translate_ok=False,
+                                            split=False)
             if jsrc == "rule-based":
                 source = jsrc
             for lang, vs in jmap.items():
@@ -1965,7 +1973,16 @@ def _resolve_term_uncached(t, min_score, key):
     # A degraded resolution must not outlive the outage that caused it: the
     # rule-based speller produces different spellings, and caching them would
     # keep a search broken for five minutes after the service came back.
-    if plan.source != "rule-based":
+    #
+    # A PENDING TRANSLATION is the same situation and needs the same rule.
+    # translate.py answers a cold term with {} and fetches in the background,
+    # so the first search for one resolves without its meaning-variants —
+    # storing that would serve the incomplete answer for the whole TTL, and
+    # the operator who searches again ten seconds later (because the first
+    # result looked wrong) gets exactly the same wrong result. Measured on
+    # `rain`: बारिश, 12,983 segments, missing from both searches.
+    incomplete = any(translate.pending(txt) for txt, _vs in plan.positive)
+    if plan.source != "rule-based" and not incomplete:
         _resolve_store(key, out)
     return out
 
@@ -2149,7 +2166,12 @@ def api_search_suggest():
     anchors = {}
     for t in terms:
         if t.isascii():
-            vmap, _ = _roman_variant_map(t)          # cache warm from search
+            # No translation here. This endpoint fires WHILE THE USER TYPES,
+            # so translating would queue a 22-language model run for every
+            # prefix of every word ("f", "fl", "floo") on the card the ASR
+            # pool is already saturating. Suggestions are fuzzy neighbours of
+            # what is typed; the meaning-variants belong to the search itself.
+            vmap, _ = _roman_variant_map(t, translate_ok=False)
             for lang, vlist in vmap.items():
                 anchors.setdefault(lang, []).extend(vlist)
         else:

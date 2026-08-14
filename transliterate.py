@@ -1,9 +1,22 @@
-"""English -> Indic transliteration variants.
+"""English -> Indic keyword variants.
 
-Primary: the IndicXlit microservice (translit_service/, its own venv on
-:5004) which returns top-k candidate spellings per language. Fallback when
-the service is down: rule-based indic_transliteration (one canonical form
-per script — degraded but functional).
+Two independent sources, merged here into one {language: [variant, ...]}:
+
+  1. TRANSLITERATION — how the word SOUNDS in each script. The IndicXlit
+     microservice (translit_service/, its own venv on :5004), top-k candidate
+     spellings per language. Falls back to rule-based indic_transliteration
+     when the service is down (one canonical form per script — degraded but
+     functional).
+  2. TRANSLATION — what the word MEANS. The IndicTrans2 microservice
+     (translate.py, :5008), at most one form per language, off unless
+     TRANSLATE_VARIANTS=1. No fallback: a rule can spell a sound, but nothing
+     can translate without a model.
+
+The two are merged, never chained — feeding a translated (already-native)
+word back into transliteration returns it unchanged for its own script and
+nothing for the other 21, with no error to notice. Transliterated forms keep
+their beam order and come FIRST; translations are appended, so enabling the
+second source cannot reorder or displace anything the first produced.
 """
 import itertools
 import os
@@ -15,6 +28,7 @@ import requests
 from indic_transliteration import sanscript
 
 import languages
+import translate
 import translit_cache
 
 from translit_letters import (WORD_FORMS, acronym_forms, initialisms,
@@ -44,7 +58,15 @@ _down_until = 0.0
 # under a new params string rather than serving a silently narrower list.
 # "beam" is the unset case, whose answer depends on the service's own width —
 # entries stored under an explicit topk stay valid and simply go unread.
-CACHE_PARAMS = f"v{translit_cache.SCHEMA_VERSION}:topk={TOPK or 'beam'}"
+#
+# GEN is that same idea for changes on the SERVICE side, which the params
+# string cannot otherwise see. Bump it whenever the service starts generating
+# a different SET of variants for an unchanged request, or every already-cached
+# term keeps serving the old answer forever while new terms get the new one —
+# a split that silently depends on when a keyword was first searched.
+#   gen2: one-token word splits (penthouse -> पेंट हाउस), 2026-08-14
+GEN = 2
+CACHE_PARAMS = f"v{translit_cache.SCHEMA_VERSION}:gen{GEN}:topk={TOPK or 'beam'}"
 
 # Scripts indic_transliteration can actually render for the RULE-BASED
 # fallback. Deliberately a subset of languages.LANGUAGES: sanscript has no
@@ -204,30 +226,75 @@ def _postprocess(raw):
             for lang in SCRIPT_RANGES}
 
 
-def variants_for(keyword: str):
+def _merge_translations(result, keyword):
+    """Append this keyword's translated forms after its transliterated ones.
+
+    The translations go through the SAME _postprocess as beam output, so a
+    translated word gets the stem and conjunct-drop variants the ASR's own
+    spelling habits need — those rules are about how the script is written,
+    not about where the word came from.
+
+    Appended, never interleaved: transliterated spellings keep their beam
+    order at the front, so turning TRANSLATE_VARIANTS on can only lengthen the
+    list. The union of keys is taken rather than result's own, because the
+    rule-based fallback covers nine scripts while translation covers all 22 —
+    iterating `result` would silently drop translations for the rest.
+    """
+    raw = translate.variants_for(keyword)
+    if not raw:
+        return result
+    extra = _postprocess(raw)
+    return {lang: list(dict.fromkeys(result.get(lang, []) + extra.get(lang, [])))
+            for lang in set(result) | set(extra)}
+
+
+def variants_for(keyword: str, translate_ok: bool = True, split: bool = True):
     """Returns ({lang: [variant, ...]}, source) where source is
-    'indicxlit' or 'rule-based'."""
+    'indicxlit' or 'rule-based'.
+
+    `translate_ok=False` suppresses the translation source entirely, for
+    callers that fire on input the user has not finished typing. Search-as-
+    you-type reached this function on every keystroke, so the translation
+    cache filled with `f`, `fl`, `floo`, `FLOO`, `prime m` — each one a real
+    22-language model run, on the same GPU the ASR pool is saturating, for a
+    term nobody searched for.
+    """
     # Case matters: ALL-CAPS tokens are initialisms (PM Modi -> पीएम मोदी),
     # so the raw keyword is sent and cached as typed.
     global _down_until
     raw_kw = keyword.strip()
-    key = raw_kw
+    # `split` changes the answer, so it keys both caches — a joined form
+    # resolved without splits must not be served to a caller that wanted them.
+    key = (raw_kw, split)
+    cache_params = CACHE_PARAMS if split else CACHE_PARAMS + ":nosplit"
+    # What is memoised is the TRANSLITERATION ONLY, and translations are
+    # merged onto it on every call. They must not be baked in: translate.py
+    # answers a cold term with {} and fills its cache in the background, so a
+    # merged entry would freeze the translation-free answer for the life of
+    # the process — the first search for `prime minister` would poison every
+    # later one, and प्रधानमंत्री would never appear no matter how many times
+    # it was searched. Merging is a dict lookup once translate.py is warm.
     with _cache_lock:
-        if key in _cache:
-            return _cache[key]
+        hit = _cache.get(key)
+    if hit is not None:
+        base, source = hit
+        return (_merge_translations(base, raw_kw) if translate_ok else base), source
 
     # Second layer, and the one that survives a restart.
-    stored = translit_cache.get("xlit", raw_kw, "", CACHE_PARAMS)
+    stored = translit_cache.get("xlit", raw_kw, "", cache_params)
     if stored is not None:
-        result = _postprocess(stored)
+        base = _postprocess(stored)
         with _cache_lock:
-            _cache[key] = (result, "indicxlit")
-        return result, "indicxlit"
+            _cache[key] = (base, "indicxlit")
+        return (_merge_translations(base, raw_kw) if translate_ok
+                else base), "indicxlit"
 
     raw = None
     if time.monotonic() >= _down_until:
         try:
             params = {"word": raw_kw}
+            if not split:
+                params["split"] = 0
             if TOPK:
                 params["topk"] = TOPK
             r = requests.get(f"{SERVICE_URL}/transliterate",
@@ -247,12 +314,16 @@ def variants_for(keyword: str):
         source = "rule-based"
 
     # Only cache real IndicXlit results — a cached fallback would keep
-    # serving degraded variants after the service comes back up.
+    # serving degraded variants after the service comes back up. The durable
+    # cache stores the RAW beam answer, so translations (cached separately by
+    # translate.py, under their own model-stamped params) are merged after it
+    # and never baked into the transliteration row.
     if source == "indicxlit":
+        translit_cache.put("xlit", raw_kw, "", cache_params, raw)
         with _cache_lock:
             _cache[key] = (result, source)
-        translit_cache.put("xlit", raw_kw, "", CACHE_PARAMS, raw)
-    return result, source
+    return (_merge_translations(result, raw_kw) if translate_ok
+            else result), source
 
 
 def _rule_based(key: str) -> dict:

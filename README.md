@@ -11,7 +11,6 @@ on-demand search and video playback seeked to the matched moment.
 | Recorder (`ffmpeg_recorder_v2`) | 5005 | `recorder` | `python app.py` (its repo) |
 | Transliteration service | 5004 | `translit_service/.venv`, or `~/.pyenv/versions/translit` | `translit_service/app.py` (run from the repo root) |
 | English ASR service (Parakeet) | 5006 | `english_asr_service/.venv` | `english_asr_service/run.sh` |
-| ByT5 correction service (Hindi) | 5007 | `byt5_correction_service/.venv` | `byt5_correction_service/run.sh` |
 | Dashboard + transcription engine (this repo) | 5003 | `hindi_transcription` (pyenv) | `./run_dashboard.sh` |
 
 ### Starting everything: `./run_all.sh`
@@ -42,8 +41,6 @@ Two services start only on demand, and `status` says why when they don't:
 - **English ASR** is skipped while no channel has `language=english` **and**
   `enabled=1`, since Parakeet takes a share of the contended 12 GB card for
   nothing. Force it with `./run_all.sh start english`.
-- **ByT5 correction** is skipped unless the checkpoint exists at
-  `Models/byt5-asr-correction`. Ingest already treats it as optional.
 
 Each service is launched under `setsid`, so `stop` takes down the whole process
 group — which is what reaps the NeMo worker pool. Workers left behind by a
@@ -134,9 +131,7 @@ that language and its script (`llm_correct.LANGUAGE_SCRIPTS`); the page offers
 only the languages that actually have transcripts and shows how many segments
 are still unreviewed for each, so the size of the bill is visible before you
 start. Word-bank pairs are language-scoped too, so a Tamil spelling can never
-fire on a Hindi transcript. Note this is unlike the **ByT5** service below,
-which is Hindi-only for a measured reason (it rewrites other Indic scripts
-toward Devanagari) — that limit does not apply here.
+fire on a Hindi transcript.
 
 Because broadcasts code-switch, the prompt explicitly tells the model that an
 English name written phonetically in the native script (`Reliance` →
@@ -317,10 +312,11 @@ TRANSLIT_TOPK=8
 ROMANIZE_TOPK=4                            # native -> roman readings per word
 ROMANIZE_MIN_SCORE=90                      # drop readings that don't map back (0 = off)
 ROMANIZE_TIMEOUT=120                       # covers the lazy first-call model load
-CORRECTION_SERVICE_URL=http://127.0.0.1:5007  # ByT5 Hindi ASR correction
-CORRECTION_ENABLED=1                           # 0 = skip correction entirely
-BYT5_DEVICE=cpu                                # cpu | cuda (service-side)
-MATCHER_FUZZY_DEDUP_SEC=180                    # per channel+keyword fuzzy de-dup
+TRANSLATE_VARIANTS=0                       # 1 = also expand keywords by MEANING
+TRANSLATE_SERVICE_URL=http://127.0.0.1:5008
+TRANSLATE_DEVICE=                          # blank = cuda if the card has room, else cpu
+TRANSLATE_MIN_FREE_MIB=3500                # below this much free VRAM, use the CPU
+MATCHER_FUZZY_DEDUP_SEC=180                # per channel+keyword fuzzy de-dup
 LLM_PROVIDER=anthropic                     # /reports name review: anthropic|openai|gemini
 LLM_MODEL=claude-opus-5                    # put these three in .env, not here
 LLM_API_KEY=                               # unset = the Reports page says so and refuses
@@ -437,37 +433,142 @@ vs कनोडिया — a nukta) gloss identically, which is a fact about t
 a bug: the Reports group header states such a reading once rather than twice
 so the pair does not read as a change to nothing.
 
-## ByT5 correction service setup (one-time)
+## One-token word splits (`penthouse` → पेंट हाउस)
 
-```bash
-cd byt5_correction_service && ./setup.sh   # own venv — transformers 4.47 conflicts with NeMo 1.23
-./run.sh                                   # model is local at Models/byt5-asr-correction
-```
+IndicXlit cannot emit a space. Asked for `penthouse` it returns पेंटहाउस at
+every beam depth and never पेंट हाउस — but the corpus writes the split form
+almost exclusively:
 
-The checkpoint is **not** downloaded by `setup.sh` and is not in this repo. It
-is `cazzz307/BYT5-SMALL-IndicVoice-W2V-IC-byt5small` on the Hub — a ByT5-small
-fine-tuned for Indic post-ASR error correction on IndicVoices, using IndicConformer
-(IC) and Wav2Vec2 (W2V) hypotheses. IC is the ASR this pipeline runs, so the
-correction is trained on the same error distribution we produce.
+| spelling | segments |
+|---|---|
+| पेंट / हाउस | 236 / 2,500 |
+| पेंटहाउस | **2** |
 
-That repo is **gated (manual approval)** — as are all ~57 of the author's
-sibling checkpoints, and there is no public alternative on the Hub. Request
-access on the model page first, then:
+So a single typed token is now also offered to the beam as a *phrase*. The
+reverse direction already worked — a two-token input cross-combines and then
+re-spaces its top hits, so `pent house` has always yielded पेंटहाउस as well.
+Only one-token → split was missing.
 
-```bash
-HF_TOKEN=$(cat ~/.cache/huggingface/token) byt5_correction_service/.venv/bin/hf \
-  download cazzz307/BYT5-SMALL-IndicVoice-W2V-IC-byt5small \
-  --local-dir Models/byt5-asr-correction
-```
+Nothing in this knows the word "penthouse". Splits are generated positionally
+(every split point leaving ≥3 characters a side, words ≥6 characters only) and
+*ranked* by how many halves are real English words, with `/usr/share/dict/`
+used only to rank, never to gate — "moneycontrol" and every brand a broadcast
+says are absent from that list, and gating on it would refuse to split exactly
+the compounds worth splitting. Whatever the corpus does not contain then dies
+at the vocabulary probe.
 
-It takes raw hypothesis text in and returns corrected text — no task prefix,
-which is what `app.py` assumes. In practice it does orthographic normalisation
-(nuqta restoration `तेजी`→`तेज़ी`, acronym spacing `जीपीटी`→`जी पी टी`,
-spelling `पांच`→`पाँच`) rather than semantic rewriting.
+Measured on Hindi, best single-variant reach:
 
-Defaults to CPU (`BYT5_DEVICE=cpu`); set `BYT5_DEVICE=cuda` (and install a CUDA
-torch wheel) if the added per-slot lag matters. The service is optional — if
-it is down, ingest simply skips correction and matches the original text.
+| query | best split found | segments |
+|---|---|---|
+| blackboard | ब्लैक बोर्ड | 1,120 |
+| rajnath | राज नाथ | 660 |
+| whatsapp | व्हाट्स एप | 307 |
+| penthouse | पेंट हाउस | 236 |
+| modi, HFCL | *(unchanged — too short / acronym)* | — |
+
+`penthouse` goes from 1 in-corpus variant to 17, and now finds *more* than
+`pent house` does, since it generates the joined spellings as well as the
+split ones. The cost is a wrong split that happens to be real words —
+`kanodia` → कानो दिया, 24 junk segments — which lands in the distant band
+rather than the top of the page.
+
+Two splits are tried, not four: each costs two beam decodes per language
+across 22 languages, so the extra two are ~8 s of first-search latency for
+candidates the ranking already judged worse. A term is decoded once ever and
+then served from `translit_cache`.
+
+**`transliterate.GEN` is the cache generation.** The durable cache keys on the
+CLIENT's params, which cannot see a service-side change — so a change to what
+the service generates for an unchanged request must bump `GEN`, or every
+already-cached term serves the old variant set forever while new terms get the
+new one.
+
+## Translation variants (`TRANSLATE_VARIANTS=1`, off by default)
+
+A keyword is expanded into two independent kinds of variant, merged in
+`transliterate.variants_for` and never chained:
+
+| source | question it answers | example |
+|---|---|---|
+| IndicXlit `:5004` | how does this word **sound** in this script? | prime minister → प्राइम मिनिस्टर |
+| IndicTrans2 `:5008` | what is this word **called** in this language? | prime minister → प्रधानमंत्री |
+
+Search has only ever had the first, so it finds the anchor who code-switched
+to English and misses the anchor who used the native word. Transliterated
+spellings keep their beam order at the front; translations are appended, so
+turning this on can only lengthen a variant list, never reorder it.
+
+**Do not chain the two.** `/transliterate` has a Latin input vocabulary, so a
+translated (already-native) word handed back to it returns *unchanged* for its
+own script and empty for the other 21 — HTTP 200, no error, silently useless.
+
+### What it is worth, measured
+
+`tools/score_translate_variants.py` scores added variants against the corpus
+vocabulary — not "is this a good translation" but "does the corpus contain
+it", which is the only thing search cares about. Over six languages:
+
+| query class | variants added | in corpus | segments reached | precision |
+|---|---|---|---|---|
+| concept phrase | 83 | 18 | **18,406** | **21.7%** |
+| proper noun | 12 | 3 | 223 | 25.0% |
+| *(transliteration baseline)* | 2,491 | 164 | 41,562 | 6.6% |
+
+Two things follow, and they point in opposite directions:
+
+- **Concept phrases are the win.** +18,406 segments of reach at *3.3x the
+  baseline's precision* — these are not speculative spellings, they are the
+  word the broadcast actually used.
+- **Proper nouns gain nothing.** `modi`, `trump`, `rajnath`, `kanodia`,
+  `adani` added **zero** variants — the translation is a transliteration the
+  beam already produced, and dedupes away. Every keyword currently in the
+  database is of this class, so enabling this changes nothing for them.
+
+The one real risk is a brand name that is also a common noun: `reliance` →
+Hindi निर्भरता ("dependence"), which exists in the corpus (223 segments) and
+has nothing to do with the company. Junk that lands *in* the vocabulary is the
+only junk that costs anything — a translation of a word no anchor said simply
+fails the probe and disappears.
+
+### Running it
+
+`./run_all.sh start translate`, or `translate_service/app.py` under a venv with
+`transformers<4.47` (IndicTrans2's bundled modeling code uses the old tuple
+`past_key_values` API and dies inside `generate()` on 4.5x+). All 22 languages
+in ~5 s per keyword, then cached forever in `translit_cache` under the model
+name — including Dogri, Santali and Sindhi, which IndicXlit has no model for
+and which therefore have no other roman-query path.
+
+The service defaults to the GPU only when at least `TRANSLATE_MIN_FREE_MIB` is
+free, otherwise CPU: the card is shared with the ASR worker pool, and taking
+its last 2 GB to save four seconds on a once-per-keyword lookup would trade an
+outage for nothing.
+
+## Automatic ASR correction: evaluated and not shipped (removed 2026-08-13)
+
+An inline ByT5 correction service once sat between ASR and matching. It is
+gone — code, service and docs — and this note exists so the experiment is not
+repeated by accident.
+
+The checkpoint was `cazzz307/BYT5-SMALL-IndicVoice-W2V-IC-byt5small`, a
+ByT5-small fine-tuned for Indic post-ASR correction on IndicVoices using
+IndicConformer and Wav2Vec2 hypotheses — trained, in other words, on the same
+error distribution this pipeline produces. It was the strongest available fit.
+
+Measured on this corpus it did orthographic normalisation only: nuqta
+restoration (`तेजी`→`तेज़ी`), acronym spacing (`जीपीटी`→`जी पी टी`), spelling
+(`पांच`→`पाँच`). It fixed **no actual garbles**, which was the thing worth
+fixing. It also never ran in production: at removal, 0 of 787,101 segments had
+`corrected_text` set and `segment_corrections` was empty.
+
+The general lesson holds for any text-only corrector, LLMs included: the audio
+is the only evidence of what was said, so a text model can only replace an
+unlikely-but-correct token (a name, a brand, an acronym) with a likelier wrong
+one. That is why the strategy here is to **search around** garbles — the
+exact/phonetic/fuzzy tiers — rather than rewrite them, and why the one
+sanctioned correction path (`/reports`) is proper-nouns-only and
+human-approved.
 
 ## Postgres (the database, since 2026-08-11)
 
@@ -816,24 +917,20 @@ It affects only the bottom-ranked search band.
      the other as its own keyword to suppress via exact-beats-fuzzy). Env
      knobs: `MATCHER_FUZZY[_MAX_DIST|_MAX_RANK|_MIN_LEN|_LEN_DIFF|_FREQ]`,
      `MATCHER_FUZZY=0` to disable the tier.
-- **ASR correction + dual matching (Hindi):** finished Hindi segments are
-  sent to the ByT5 correction service (`byt5_correction_service/`, port 5007),
-  which rewrites garbled ASR toward canonical text; the corrected copy is
-  stored in `segments.corrected_text` (the raw ASR stays in `segments.text`,
-  never overwritten) and every segment is matched against **both**. Hits are
-  merged per keyword by tier (exact < phonetic < fuzzy; original wins ties)
-  and the alert records `match_source` = `original` | `corrected`.
+- **Dual matching (original + corrected):** where a segment has a corrected
+  copy in `segments.corrected_text`, it is matched against **both** that and
+  the raw ASR in `segments.text` (which is never overwritten). Hits are merged
+  per keyword by tier (exact < phonetic < fuzzy; original wins ties) and the
+  alert records `match_source` = `original` | `corrected`.
+  - **Who writes `corrected_text`:** the word bank (`wordbank.py`) and the
+    human-approved `/reports` name-correction loop. Nothing writes it
+    automatically — see the removed-ByT5 note above for why.
   - **Strictly additive:** because the original is always matched too, a bad
     rewrite can never drop an existing alert — correction can only *add*
-    catches (e.g. a garble ByT5 cleans up now matches exact instead of fuzzy).
-  - **Hindi only:** the byte-level ByT5 rewrites other Indic scripts toward
-    Devanagari, so Kannada/Tamil/Telugu are never corrected (`corrected_text`
-    stays NULL) and match the original exactly as before.
-  - **Revertible:** each changed word is logged in `segment_corrections`
-    (original→corrected + word/char position), and the verbatim original is
-    always retained. Corrected-source alerts show a `✎` tag and the corrected
+    catches (a fixed name now matching exact instead of fuzzy).
+  - **Revertible:** the verbatim original is always retained in
+    `segments.text`. Corrected-source alerts show a `✎` tag and the corrected
     line in the alert row; the Transcripts page has a per-segment ✎ toggle.
-  - Disable with `CORRECTION_ENABLED=0`; tune the service with `BYT5_DEVICE`.
 - **Fuzzy de-dup:** once a fuzzy alert fires for a keyword on a channel,
   further *fuzzy* alerts for that same keyword on that channel are suppressed
   for `MATCHER_FUZZY_DEDUP_SEC` (default 180 s) so a recurring garble doesn't
