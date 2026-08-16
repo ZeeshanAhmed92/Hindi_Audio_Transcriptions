@@ -1,16 +1,18 @@
 #!/usr/bin/env python
-"""Where does a roman search term actually occur? One .xlsx per term.
+"""Where does a roman search term actually occur? An .xlsx of every hit.
 
-Expands the term into BOTH variant sources — transliteration (how it sounds)
-and translation (what it means) — finds every segment containing any of them,
-and writes a workbook showing which channel said it, when, and which variant
-matched.
+Expands each term through all THREE variant sources — transliteration (how it
+sounds), translation (what it means) and IndoWordNet synonyms (what else it is
+called) — finds every segment containing any of them, and writes a workbook
+showing which channel said it, when, and which variant matched.
 
-The `source` column is the point of the report: it separates the hits
-transliteration alone would have found from the ones only translation reaches,
-which is the difference the two sources exist to make visible.
+The `Source` column is the point of the report. It separates the hits
+transliteration alone would have found from the ones only translation or a
+synonym reaches, which is the difference those sources exist to make visible —
+and on this corpus the synonym column is routinely the largest.
 
   tools/term_report_xlsx.py flood
+  tools/term_report_xlsx.py profit rain weather      # one workbook, Term column
   tools/term_report_xlsx.py "prime minister" --out /tmp/pm.xlsx
   tools/term_report_xlsx.py flood --langs hindi,tamil
 
@@ -33,6 +35,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 
 import db                # noqa: E402
+import synonyms          # noqa: E402
 import translate         # noqa: E402
 import transliterate     # noqa: E402
 
@@ -42,7 +45,13 @@ SHEET_VARIANTS = "Variants"
 
 
 def _variants_by_source(term):
-    """{lang: {variant: 'transliteration'|'translation'}}."""
+    """{lang: {variant: 'transliteration'|'translation'|'synonym'}}.
+
+    The three stages are recomputed separately rather than diffed against the
+    merged list, because translation and synonym both arrive through
+    variants_for and a two-way diff would file every synonym under
+    "translation" — hiding the source that, on this corpus, contributes most.
+    """
     translate.ENABLED = False
     transliterate._cache.clear(); translate._cache.clear()
     base, _ = transliterate.variants_for(term)
@@ -51,11 +60,28 @@ def _variants_by_source(term):
     transliterate._cache.clear(); translate._cache.clear()
     full, src = transliterate.variants_for(term)
 
+    raw = translate.variants_for(term)
+    tr_only = transliterate._postprocess(raw) if raw else {}
+    syn_only = transliterate._postprocess(synonyms.expand(raw)) if raw else {}
+
     out = {}
     for lang, variants in full.items():
-        seen = set(base.get(lang, []))
-        out[lang] = {v: ("transliteration" if v in seen else "translation")
-                     for v in variants if v}
+        beam = set(base.get(lang, []))
+        trans = set(tr_only.get(lang, []))
+        syn = set(syn_only.get(lang, []))
+        marked = {}
+        for v in variants:
+            if not v:
+                continue
+            if v in beam:
+                marked[v] = "transliteration"
+            elif v in trans:
+                marked[v] = "translation"
+            elif v in syn:
+                marked[v] = "synonym"
+            else:
+                marked[v] = "derived"
+        out[lang] = marked
     return out, src
 
 
@@ -130,7 +156,7 @@ def collect(term, langs):
     return segs, variant_counts, src
 
 
-def write_xlsx(path, term, segs, variant_counts, src):
+def write_xlsx(path, term, segs, variant_counts, src, multi=False):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font
     from openpyxl.utils import get_column_letter
@@ -140,20 +166,21 @@ def write_xlsx(path, term, segs, variant_counts, src):
 
     ws = wb.active
     ws.title = SHEET_MATCHES
-    cols = ["Channel", "Language", "Date", "Air time", "Clock time",
-            "Start (s)", "End (s)", "Start (h:m:s)", "Duration (s)",
-            "Matched variant(s)", "Source", "Segment text"]
+    cols = (["Term"] if multi else []) + [
+        "Channel", "Language", "Date", "Air time", "Clock time",
+        "Start (s)", "End (s)", "Start (h:m:s)", "Duration (s)",
+        "Matched variant(s)", "Source", "Segment text"]
     ws.append(cols)
     for c in ws[1]:
         c.font = head
 
     def sort_key(r):
-        return (r["channel"] or "", str(r["air_time"] or ""),
-                float(r["start_sec"] or 0))
+        return (r.get("term", ""), r["channel"] or "",
+                str(r["air_time"] or ""), float(r["start_sec"] or 0))
 
     for r in sorted(segs.values(), key=sort_key):
         sources = sorted(r["sources"])
-        ws.append([
+        ws.append(([r.get("term", "")] if multi else []) + [
             r["channel"], r["language"], str(r["date"] or ""),
             str(r["air_time"] or ""), _clock(r["air_time"], r["start_sec"]),
             round(float(r["start_sec"] or 0), 2),
@@ -161,37 +188,35 @@ def write_xlsx(path, term, segs, variant_counts, src):
             _hms(r["start_sec"]),
             round(float(r["end_sec"] or 0) - float(r["start_sec"] or 0), 2),
             ", ".join(dict.fromkeys(r["variants"])),
-            "both" if len(sources) > 1 else sources[0],
+            "+".join(sources),
             r["text"],
         ])
 
     ws2 = wb.create_sheet(SHEET_CHANNELS)
-    ws2.append(["Channel", "Language", "Segments",
-                "Transliteration only", "Translation only", "Both"])
+    ws2.append((["Term"] if multi else []) + [
+        "Channel", "Language", "Segments",
+        "Transliteration", "Translation", "Synonym"])
     for c in ws2[1]:
         c.font = head
     agg = {}
     for r in segs.values():
-        k = (r["channel"], r["language"])
+        k = (r.get("term", ""), r["channel"], r["language"])
         a = agg.setdefault(k, [0, 0, 0, 0])
         a[0] += 1
-        s = sorted(r["sources"])
-        if len(s) > 1:
-            a[3] += 1
-        elif s[0] == "transliteration":
-            a[1] += 1
-        else:
-            a[2] += 1
-    for (ch, lang), a in sorted(agg.items(), key=lambda kv: -kv[1][0]):
-        ws2.append([ch, lang, a[0], a[1], a[2], a[3]])
+        srcs = r["sources"]
+        a[1] += 1 if "transliteration" in srcs else 0
+        a[2] += 1 if "translation" in srcs else 0
+        a[3] += 1 if "synonym" in srcs else 0
+    for (tm, ch, lang), a in sorted(agg.items(), key=lambda kv: -kv[1][0]):
+        ws2.append(([tm] if multi else []) + [ch, lang, a[0], a[1], a[2], a[3]])
 
     ws3 = wb.create_sheet(SHEET_VARIANTS)
-    ws3.append(["Language", "Variant", "Source", "Segments"])
+    ws3.append((["Term"] if multi else []) + [
+        "Language", "Variant", "Source", "Segments"])
     for c in ws3[1]:
         c.font = head
-    for lang, variant, source, n in sorted(variant_counts,
-                                           key=lambda t: (t[0], -t[3])):
-        ws3.append([lang, variant, source, n])
+    for row in sorted(variant_counts, key=lambda t: (t[0], t[1], -t[-1])):
+        ws3.append(list(row) if multi else list(row))
 
     for sheet in (ws, ws2, ws3):
         for i, _ in enumerate(sheet[1], start=1):
@@ -210,7 +235,9 @@ def write_xlsx(path, term, segs, variant_counts, src):
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("term")
+    p.add_argument("term", nargs="+",
+                   help="one or more terms; several go into ONE workbook, "
+                        "each sheet carrying a Term column")
     p.add_argument("--out")
     p.add_argument("--langs", help="comma-separated; default: every language "
                                    "that has slots")
@@ -218,19 +245,29 @@ def main():
 
     langs = ([l.strip() for l in args.langs.split(",") if l.strip()]
              if args.langs else _languages())
+    terms = args.term
+    stem = (terms[0].replace(" ", "_") if len(terms) == 1
+            else f"{len(terms)}_terms")
     out = args.out or os.path.join(
-        ROOT, "transcription_data", "exports",
-        f"term_{args.term.replace(' ', '_')}.xlsx")
+        ROOT, "transcription_data", "exports", f"term_{stem}.xlsx")
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
-    segs, variant_counts, src = collect(args.term, langs)
-    write_xlsx(out, args.term, segs, variant_counts, src)
+    all_segs, all_counts, src = {}, [], "indicxlit"
+    for term in terms:
+        segs, counts, s = collect(term, langs)
+        for r in segs.values():
+            r["term"] = term
+        # Keyed by (term, segment): one segment can legitimately answer two
+        # different searches, and collapsing those would undercount both.
+        all_segs.update({(term, sid): r for sid, r in segs.items()})
+        all_counts.extend((term,) + c for c in counts)
+        src = s
+        print(f"  {term:20} {len(segs):6} segments, "
+              f"{len(counts)} variants with hits")
 
-    n_tr = sum(1 for r in segs.values() if r["sources"] == {"translation"})
-    print(f"term      : {args.term!r}  (variant source: {src})")
+    write_xlsx(out, ", ".join(terms), all_segs, all_counts, src, multi=True)
     print(f"languages : {', '.join(langs)}")
-    print(f"segments  : {len(segs)}  ({n_tr} reachable ONLY via translation)")
-    print(f"variants  : {len(variant_counts)} with at least one hit")
+    print(f"segments  : {len(all_segs)} rows across {len(terms)} term(s)")
     print(f"written   : {out}")
 
 

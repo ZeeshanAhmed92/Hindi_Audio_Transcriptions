@@ -28,6 +28,7 @@ import requests
 from indic_transliteration import sanscript
 
 import languages
+import synonyms
 import translate
 import translit_cache
 
@@ -244,8 +245,15 @@ def _merge_translations(result, keyword):
     if not raw:
         return result
     extra = _postprocess(raw)
-    return {lang: list(dict.fromkeys(result.get(lang, []) + extra.get(lang, [])))
-            for lang in set(result) | set(extra)}
+    # Synonyms of the TRANSLATION, not of the keyword: IndoWordNet is an Indic
+    # dictionary, so it is the native word that has synonyms to look up. They
+    # go last, after both beam and translation, and so can only lengthen the
+    # list — see synonyms.py for how the sense is chosen.
+    syn = _postprocess(synonyms.expand(raw))
+    return {lang: list(dict.fromkeys(result.get(lang, [])
+                                     + extra.get(lang, [])
+                                     + syn.get(lang, [])))
+            for lang in set(result) | set(extra) | set(syn)}
 
 
 def variants_for(keyword: str, translate_ok: bool = True, split: bool = True):
