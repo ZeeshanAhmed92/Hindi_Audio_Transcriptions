@@ -172,8 +172,14 @@ const Player = (() => {
     return row ? row.dataset.seg : null;
   }
 
+  /* The search results have no play button — the row itself is the target —
+     so the row is what warms. Elsewhere it is still the button: those tables
+     have their own hover behaviour and a row-wide trigger would start an hour
+     build for every row the pointer crossed on the way to something else. */
+  const WARM_SEL = ".play-btn, .f-play, #search-body tr[data-seg]";
+
   document.addEventListener("mouseover", e => {
-    const btn = e.target.closest && e.target.closest(".play-btn, .f-play");
+    const btn = e.target.closest && e.target.closest(WARM_SEL);
     if (!btn) return;
     const seg = segmentIdFrom(btn);
     if (!seg) return;
@@ -181,7 +187,7 @@ const Player = (() => {
     warmTimer = setTimeout(() => warm(seg), WARM_DWELL_MS);
   });
   document.addEventListener("mouseout", e => {
-    if (e.target.closest && e.target.closest(".play-btn, .f-play")) clearTimeout(warmTimer);
+    if (e.target.closest && e.target.closest(WARM_SEL)) clearTimeout(warmTimer);
   });
 
   function metaItem(label, value, muted, wide) {
@@ -232,42 +238,263 @@ const Player = (() => {
     const sev = kws.length
       ? sevBadge(kws.reduce((a, k) => (SEV_ORDER[k.severity] > SEV_ORDER[a] ? k.severity : a), "low"))
       : `<span class="muted">—</span>`;
-    $("preview-meta").innerHTML = [
+    // Two grids, because the two panels answer different questions. Alerts and
+    // Transcripts describe a broadcast moment in full. Search sits beside a
+    // results row that already states the air time, the duration and the
+    // channel, so repeating them under the video is furniture: it keeps the
+    // three facts the row does NOT carry.
+    const full = ($("preview-panel").dataset.full === "1");
+    const items = full ? [
+      metaItem("Channel", esc(m.channel || "—")),
+      metaItem("Language", esc((m.language || "—").replace(/^./, c => c.toUpperCase()))),
+      metaItem(kws.length > 1 ? "Keywords" : "Keyword", kwPairs(kws), false, true),
+    ] : [
       metaItem("Channel", esc(m.channel || "—")),
       metaItem("Language", esc((m.language || "—").replace(/^./, c => c.toUpperCase()))),
       metaItem("Air Time", m.air_time ? `${air.dateStr} ${air.time12}` : "—"),
       metaItem("Duration", esc(fmtDur(m.duration_sec))),
       metaItem("Severity", sev),
+      // The recording this chunk was cut from, and the chunk's own id. Both
+      // are what an operator quotes when asking someone else to look at the
+      // same moment — until now they were only reachable from the exported
+      // .txt, which meant exporting a file to read one line of it.
+      metaItem("Source", esc(m.source_ref || "—"), !m.source_ref),
+      metaItem("Segment", `<span class="mono">${esc(current ? current.segmentId : "—")}</span>`),
       // Last and full-width: a parent › sub pair is the longest thing in the
       // grid, and in Devanagari at that.
       metaItem(kws.length > 1 ? "Keywords" : "Keyword", kwPairs(kws), false, true),
-    ].join("");
+    ];
+    $("preview-meta").innerHTML = items.join("");
 
     const hlVariants = variants && variants.length ? variants
       : kws.map(k => k.matched_variant).filter(Boolean);
-    // Loose, for the same reason the results table is: a row opened from a
-    // proximity match would otherwise show its transcript with nothing marked
-    // in it, which is the one place the operator has come to look for WHY.
-    const ptxt = m.display_text || m.text || "";
-    $("preview-transcript").innerHTML =
-      markRanges(ptxt, matchRangesLoose(ptxt, hlVariants).ranges)
-      || `<span class="muted">No transcript text</span>`;
+    // Kept, not just rendered: the highlight toggle repaints from these
+    // without asking the server for a segment the panel already holds.
+    transcript = { text: m.display_text || m.text || "", variants: hlVariants };
+    paintTranscript();
   }
 
-  /* The bar maps the playhead onto the chunk, and there are two sources to map
-     from: the recorder's hour-long MP4, where the chunk is a window inside it
-     and currentTime is absolute, and a clip built by Create Clip, which IS the
-     chunk and starts at zero. */
-  function bindProgress() {
+  /* The transcript, marked or plain. Loose matching, for the same reason the
+     results table uses it: a row opened from a proximity match would
+     otherwise show its transcript with nothing marked in it, which is the one
+     place the operator came to look for WHY. */
+  let transcript = { text: "", variants: [] };
+
+  function paintTranscript() {
+    const box = $("preview-transcript");
+    if (!box) return;
+    const on = !hlBox() || hlBox().checked;
+    const t = transcript.text;
+    box.innerHTML = (on
+      ? markRanges(t, matchRangesLoose(t, transcript.variants).ranges)
+      : esc(t)) || `<span class="muted">No transcript text</span>`;
+    clampTranscript();
+  }
+
+  const hlBox = () => $("preview-highlights");
+
+  /* Collapse to three lines, and offer the rest only when there IS a rest.
+     scrollHeight against clientHeight is the only honest test — the text is
+     Devanagari as often as not, so no character count predicts how many lines
+     it takes. */
+  function clampTranscript() {
+    const box = $("preview-transcript"), more = $("preview-more");
+    if (!more) return;                        // panel without the control
+    box.classList.add("clamped");
+    more.textContent = "Show more ▾";
+    const overflows = box.scrollHeight - box.clientHeight > 2;
+    more.classList.toggle("hidden", !overflows);
+    if (!more.dataset.bound) {
+      more.dataset.bound = "1";
+      more.addEventListener("click", () => {
+        const clamped = box.classList.toggle("clamped");
+        more.textContent = clamped ? "Show more ▾" : "Show less ▴";
+      });
+    }
+  }
+
+  /* ---- transport ----------------------------------------------------------
+     The video element carries no `controls`, so this is the whole of it: one
+     bar spanning the COMPLETE video, plus play/pause and mute. The bar used to
+     map the playhead onto the 20-second chunk while the browser's own bar
+     mapped it onto the hour — two bars, disagreeing about what "position"
+     meant, one of them unstyleable.
+     Times either side are broadcast times, not offsets. This panel exists to
+     answer "what went out, and when": 16:59:26 is quotable, 59:26 is not. */
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const hmsOfDay = s => secToHms(((Math.round(s) % 86400) + 86400) % 86400);
+
+  /* Absolute seconds of the broadcast day at video position t. Two origins to
+     map from: the recorder's hour file, which starts at the top of its hour,
+     and a clip built here, which starts wherever it was cut. */
+  function absAt(t) {
+    if (!current) return 0;
+    return (current.clip ? current.clipStartAbs : current.slotSec) + (t || 0);
+  }
+  const absNow = () => absAt($("preview-video").currentTime || 0);
+
+  function paintTransport() {
+    const v = $("preview-video"), fill = $("preview-t-bar");
+    if (!current || !fill) return;
+    const dur = v.duration;
+    const known = isFinite(dur) && dur > 0;
+    fill.style.width = (known ? clamp((v.currentTime / dur) * 100, 0, 100) : 0) + "%";
+    $("preview-t-start").textContent = hmsOfDay(absNow());
+    $("preview-t-end").textContent = known ? hmsOfDay(absAt(dur)) : "--:--:--";
+
+    // Where this chunk falls inside the hour — the reason the panel is open,
+    // marked on a bar that is otherwise 3600 seconds of anything.
+    const chunk = $("preview-chunk");
+    const haveChunk = known && !current.clip && current.segEnd > current.segStart;
+    chunk.classList.toggle("hidden", !haveChunk);
+    if (haveChunk) {
+      chunk.style.left = clamp((current.segStart / dur) * 100, 0, 100) + "%";
+      chunk.style.width = clamp(((current.segEnd - current.segStart) / dur) * 100, .5, 100) + "%";
+    }
+    paintTrimBand(known ? dur : 0);
+  }
+
+  function paintPlay() {
+    const b = $("preview-play");
+    if (!b) return;
+    const paused = $("preview-video").paused;
+    b.innerHTML = paused ? "&#9654;" : "&#10074;&#10074;";
+    b.setAttribute("aria-label", paused ? "Play" : "Pause");
+  }
+
+  function paintMute() {
+    const b = $("preview-mute");
+    if (!b) return;
     const v = $("preview-video");
-    v.ontimeupdate = () => {
-      if (!current) return;
-      const { segStart, segEnd, clip } = current;
-      const span = Math.max(1, clip ? (v.duration || segEnd - segStart) : segEnd - segStart);
-      const pos = clip ? v.currentTime : v.currentTime - segStart;
-      const pct = Math.min(100, Math.max(0, (pos / span) * 100));
-      $("preview-t-bar").style.width = `${pct}%`;
+    b.innerHTML = (v.muted || !v.volume) ? "&#128264;" : "&#128266;";
+  }
+
+  function goFullscreen() {
+    const v = $("preview-video");
+    // webkit* for Safari, which still has no standard Element fullscreen on
+    // <video> — and it is the browser most likely to be used for review.
+    (v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen)
+      .call(v);
+  }
+
+  let transportBound = false;
+
+  function bindTransport() {
+    if (transportBound) return;
+    transportBound = true;
+    const v = $("preview-video"), bar = $("preview-bar");
+    ["timeupdate", "loadedmetadata", "durationchange", "seeked"]
+      .forEach(ev => v.addEventListener(ev, paintTransport));
+    ["play", "pause", "ended"].forEach(ev => v.addEventListener(ev, paintPlay));
+    v.addEventListener("volumechange", paintMute);
+
+    $("preview-play").onclick = () => {
+      if (v.paused) v.play().catch(() => {}); else v.pause();
     };
+    $("preview-mute").onclick = () => { v.muted = !v.muted; };
+    const fsSmall = $("preview-fs-small");
+    if (fsSmall) fsSmall.onclick = goFullscreen;
+
+    /* Click or drag anywhere on the bar. Pointer capture, so a drag that
+       leaves the 6px-tall bar — which every drag does — keeps seeking instead
+       of stopping dead the moment the pointer clears it. */
+    let dragging = false;
+    const seekTo = e => {
+      const r = bar.getBoundingClientRect(), dur = v.duration;
+      if (!isFinite(dur) || dur <= 0 || !r.width) return;
+      v.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * dur;
+      paintTransport();
+    };
+    bar.addEventListener("pointerdown", e => {
+      dragging = true;
+      try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+      seekTo(e);
+    });
+    bar.addEventListener("pointermove", e => { if (dragging) seekTo(e); });
+    ["pointerup", "pointercancel"].forEach(ev => bar.addEventListener(ev, e => {
+      dragging = false;
+      try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
+    }));
+
+    bindTrim();
+  }
+
+  /* ---- trim ---------------------------------------------------------------
+     Two marks, both in absolute seconds of the broadcast day, both set from
+     the playhead: you find the moment by watching it, so the control that
+     records it is the one you are already looking at. Absolute rather than
+     offsets into the video, because that is the coordinate the recorder cuts
+     in — and it survives the panel switching from the hour file to a clip. */
+  let trim = { start: null, end: null };
+
+  function paintTrim() {
+    const s = $("trim-start-val"), e = $("trim-stop-val");
+    if (!s) return;
+    s.textContent = trim.start === null ? "--:--:--" : hmsOfDay(trim.start);
+    e.textContent = trim.end === null ? "--:--:--" : hmsOfDay(trim.end);
+    s.classList.toggle("set", trim.start !== null);
+    e.classList.toggle("set", trim.end !== null);
+    paintTrimBand($("preview-video").duration || 0);
+  }
+
+  /* Clipping mode: the trim controls in, the transcript and its export out.
+     Leaving it drops the marks — the window was for the clip you decided not
+     to make, and coming back to a stale pair of marks would be worse than
+     coming back to none. */
+  function setClipping(on) {
+    const panel = $("preview-panel");
+    if (!panel) return;
+    panel.classList.toggle("clipping", !!on);
+    if (on) return;
+    resetTrim();
+    // The transcript measured 0 tall while it was hidden, so its "Show more"
+    // has to be worked out again now that it is back on screen.
+    clampTranscript();
+  }
+
+  function paintTrimBand(dur) {
+    const band = $("preview-trimband");
+    if (!band) return;
+    const a = trim.start, b = trim.end;
+    const show = dur > 0 && a !== null && b !== null && b > a;
+    band.classList.toggle("hidden", !show);
+    if (!show) return;
+    const t0 = a - absAt(0), t1 = b - absAt(0);
+    band.style.left = clamp((t0 / dur) * 100, 0, 100) + "%";
+    band.style.width = clamp(((t1 - t0) / dur) * 100, .5, 100) + "%";
+  }
+
+  function resetTrim() {
+    trim = { start: null, end: null };
+    lastClip = null;
+    paintTrim();
+  }
+
+  function bindTrim() {
+    if (!$("trim-start")) return;                 // panel without trim controls
+    $("trim-start").onclick = () => {
+      if (!current) return;
+      trim.start = absNow();
+      // A start that lands after the stop would ask the recorder for a
+      // backwards window; the stop is the stale half, so it goes.
+      if (trim.end !== null && trim.end <= trim.start) trim.end = null;
+      lastClip = null;
+      paintTrim();
+    };
+    $("trim-stop").onclick = () => {
+      if (!current) return;
+      const at = absNow();
+      if (trim.start !== null && at <= trim.start) {
+        toast("The stop mark has to come after the start mark", "error");
+        return;
+      }
+      trim.end = at;
+      lastClip = null;
+      paintTrim();
+    };
+    $("preview-clip").onclick = () => setClipping(true);
+    $("clip-cancel").onclick = () => setClipping(false);
+    $("preview-download").onclick = () => downloadClip($("preview-download"));
   }
 
   async function open(segmentId, opts = {}) {
@@ -289,28 +516,34 @@ const Player = (() => {
 
     // meta is kept, not just rendered: the text export is built from it in the
     // browser rather than asking the server for what the panel already has.
+    const sameChunk = current && String(current.segmentId) === String(segmentId);
     current = { segStart: d.seg_start || 0, segEnd: d.seg_end || 0, segmentId,
+                slotSec: d.slot_seconds_of_day || 0, clip: false, clipStartAbs: 0,
                 meta: d.metadata || {} };
     renderMeta(d, opts.variants);
-    bindProgress();
-
-    // Absolute segment air times on the range display.
-    const at = (d.metadata || {}).air_time || "";
-    const startHms = at.split(" ")[1] || secToHms(d.seg_start);
-    const endSecOfDay = (d.slot_seconds_of_day || 0) + (d.seg_end || 0);
-    $("preview-t-start").textContent = startHms;
-    $("preview-t-end").textContent = secToHms(endSecOfDay % 86400);
+    bindTransport();
+    // A new chunk is a new question, so the marks go and the panel comes back
+    // to its reading state. The SAME chunk is not: the results list re-opens
+    // the row it is already showing whenever another batch of rows arrives,
+    // and that must not throw away a trim the operator has spent the last
+    // minute finding, nor shut the controls while they are using them.
+    if (!sameChunk) setClipping(false); else paintTrim();
     $("preview-t-bar").style.width = "0%";
+    $("preview-t-start").textContent = hmsOfDay(current.slotSec + current.segStart);
+    $("preview-t-end").textContent = "--:--:--";
+    paintPlay();
+    paintMute();
 
+    // The label is the template's, icon and all — rewriting it here as text
+    // would strip the SVG out of the button on the first row opened.
     const exportBtn = $("preview-export");
     exportBtn.disabled = false;
-    exportBtn.textContent = "⇩ Export text";
     exportBtn.onclick = () => exportText(exportBtn);
 
-    const clipBtn = $("preview-clip");
-    clipBtn.disabled = false;
-    clipBtn.textContent = "✂ Create Clip";
-    clipBtn.onclick = () => buildClip(segmentId, clipBtn);
+    if (hlBox() && !hlBox().dataset.bound) {
+      hlBox().dataset.bound = "1";
+      hlBox().addEventListener("change", paintTranscript);
+    }
 
     if (!d.video_url) {
       overlay(d.reason || "No video available for this slot");
@@ -377,43 +610,81 @@ const Player = (() => {
     toast(`Exported ${name}.txt`, "ok");
   }
 
-  /* ---- Create Clip: trim the chunk out of the recording and play it here ----
-     The recorder builds an MP4 for exactly this chunk's window — the trim
-     points ARE the chunk's start and end (dashboard's /api/dash/export_clip
-     passes them straight through) — and the result replaces whatever is in the
-     panel's player, so the clip is checked where it was made rather than in a
-     download folder. The hour MP4 keeps playing while the build runs. */
-  async function buildClip(segmentId, btn) {
-    btn.disabled = true;
-    btn.textContent = "Clipping… 0%";
-    try {
-      let job = await apiPost("/api/dash/export_clip", { segment_id: segmentId });
-      const jid = job.job_id;
-      while (true) {
-        const url = job.url || job.download_url;
-        if (job.state === "done" && url) {
-          // Another row may have taken the panel while this was building; its
-          // clip is not this segment's.
-          if (!current || current.segmentId !== segmentId) return;
-          destroyEngines();
-          current = { ...current, clip: true };
-          bindProgress();
-          $("preview-t-bar").style.width = "0%";
-          playMp4(url, 0);
-          toast("Clip ready — playing the trimmed chunk", "ok");
-          break;
-        }
-        if (job.state === "error") throw new Error(job.error || "clip build failed");
-        btn.textContent = `Clipping… ${Math.round((job.progress || 0) * 100)}%`;
-        await new Promise(r => setTimeout(r, 1500));
-        job = await apiGet(`/api/dash/export_status?job_id=${encodeURIComponent(jid)}`);
+  /* ---- Create Clip / Download --------------------------------------------
+     The recorder cuts an MP4 for a window of the recording. That window is the
+     trim marks when both are set and the chunk itself when they are not, so
+     "give me this result as a file" needs no marking at all — open the
+     controls and press Download.
+     The video in the panel is left alone: you are still choosing the window,
+     and swapping the hour underneath you for the piece you just cut would take
+     away the thing you were aiming at. The last build is kept, so pressing
+     Download twice on one window saves the file again rather than cutting it
+     again. */
+  let lastClip = null;   // {key, jobId, url, name}
+
+  function trimWindow() {
+    if (trim.start !== null && trim.end !== null && trim.end > trim.start)
+      return { start: trim.start, end: trim.end, custom: true };
+    if (!current) return null;
+    return { start: current.slotSec + current.segStart,
+             end: current.slotSec + current.segEnd, custom: false };
+  }
+
+  async function ensureClip(w, btn, label) {
+    if (!w) throw new Error("no chunk is open");
+    const key = `${current.segmentId}:${Math.round(w.start)}:${Math.round(w.end)}`;
+    if (lastClip && lastClip.key === key) return lastClip;
+    const body = { segment_id: current.segmentId };
+    if (w.custom) { body.start_sec = w.start; body.end_sec = w.end; }
+
+    let job = await apiPost("/api/dash/export_clip", body);
+    const jid = job.job_id, name = job.filename || "clip.mp4";
+    const started = Date.now();
+    while (true) {
+      const url = job.url || job.download_url;
+      if (job.state === "done" && url) {
+        lastClip = { key, jobId: jid, url, name };
+        return lastClip;
       }
-    } catch (e) {
-      toast(`Clip failed: ${e.message}`, "error");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "✂ Create Clip";
+      if (job.state === "error") throw new Error(job.error || "clip build failed");
+      if (Date.now() - started > BUILD_BUDGET_MS) throw new Error("clip build timed out");
+      if (btn) btn.textContent = `${label} ${Math.round((job.progress || 0) * 100)}%`;
+      await new Promise(r => setTimeout(r, 1200));
+      job = await apiGet(`/api/dash/export_status?job_id=${encodeURIComponent(jid)}`);
     }
+  }
+
+  /* Through our own origin, never the recorder's: a cross-origin href makes
+     the browser ignore `download`, so the file opens in a tab instead of
+     saving. The route sets Content-Disposition, which settles the name too. */
+  function saveFile(clip) {
+    const a = document.createElement("a");
+    a.href = `/api/dash/clip_file?job_id=${encodeURIComponent(clip.jobId)}` +
+             `&name=${encodeURIComponent(clip.name)}`;
+    a.download = clip.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  async function withBusy(btn, label, fn) {
+    const html = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = `${label} 0%`;
+    try { await fn(); } finally { btn.disabled = false; btn.innerHTML = html; }
+  }
+
+  async function downloadClip(btn) {
+    const w = trimWindow();
+    await withBusy(btn, "Cutting…", async () => {
+      try {
+        const clip = await ensureClip(w, btn, "Cutting…");
+        saveFile(clip);
+        toast(`Clip saved as ${clip.name}`, "ok");
+      } catch (e) {
+        toast(`Clip failed: ${e.message}`, "error");
+      }
+    });
   }
 
   return { open, warm };

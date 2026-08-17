@@ -124,7 +124,19 @@
      and each has to know how tall the ones above it are. --filterbar-h is
      published by makeFilterBar() (it changes: chips wrap, the bar grows a
      second row), and falls back to 0 on the pages that have no filter bar. ---- */
-  --nav-h:         116px;
+  /* The bar carries a glyph over an 11.5px label now, not 18px words, so it
+     needs a third less height than it did. Everything that pins under it reads
+     this, so the two cannot drift. */
+  --nav-h:         76px;
+  /* The page's box, as tokens because the masthead has to use the same one.
+     Anything full-bleed that heads the content reads these, so nothing can be
+     capped at a different width from the thing it sits over. */
+  --page-max:      1720px;
+  --page-pad:      22px;
+  /* Violet: the active tab, and the accent the Search page runs on. One hue
+     for "this is where you are / this is the thing you asked for". */
+  --nav-accent:      #8b5cf6;
+  --nav-accent-wash: rgba(139, 92, 246, .12);
   --filterbar-h:   0px;
   --below-filters: calc(var(--nav-h) + var(--filterbar-h) + 14px);
 
@@ -180,12 +192,21 @@ button { font-family: inherit; }
 }
 
 /* ---------------- Top navigation ---------------- */
+/* The bar spans the window; what is IN it spans the page. Both boxes come from
+   the same two tokens as .page, so the brand's left edge and the content's left
+   edge cannot drift apart — which is exactly what they did when the page hit its
+   max-width (on a wide screen, or on any screen zoomed out) and the masthead
+   went on stretching. */
 .topnav {
-  display: flex; align-items: center; gap: 22px;
-  padding: 0 22px; height: 116px;
+  height: var(--nav-h);
   background: var(--bg);
   border-bottom: 1px solid var(--border);
   position: sticky; top: 0; z-index: 50;
+}
+.nav-inner {
+  display: flex; align-items: center; gap: 26px;
+  height: 100%; max-width: var(--page-max); margin: 0 auto;
+  padding: 0 var(--page-pad);
 }
 /* Brand lockup: the globe is the artwork, the wordmark is LIVE TEXT.
    In the supplied logo the "MONITORING" line is only 3.3% of the artwork's
@@ -205,14 +226,14 @@ button { font-family: inherit; }
 /* Hairline ring only — the tile keeps its lit edge and drops the cast shadow,
    like every other panel on the page. */
 .brand-mark {
-  display: block; height: 92px; width: auto; border-radius: 16px;
+  display: block; height: 54px; width: auto; border-radius: 13px;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
 }
 /* Column, stretched: the tagline's flanking rules fill whatever the wordmark
    above them leaves over, so the two lines stay the same width. */
 .brand-name { display: flex; flex-direction: column; align-items: stretch; }
 .brand-word {
-  font-size: 30px; font-weight: 800; letter-spacing: -.03em;
+  font-size: 19px; font-weight: 800; letter-spacing: -.02em;
   line-height: 1; color: #fff; white-space: nowrap;
 }
 .brand-word em {
@@ -221,8 +242,8 @@ button { font-family: inherit; }
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .brand-tag {
-  display: flex; align-items: center; gap: 9px; margin-top: 8px;
-  font-size: 11px; font-weight: 700; letter-spacing: .4em;
+  display: flex; align-items: center; gap: 7px; margin-top: 5px;
+  font-size: 8.5px; font-weight: 700; letter-spacing: .34em;
   text-transform: uppercase; color: #fff; white-space: nowrap;
 }
 .brand-tag::before, .brand-tag::after {
@@ -237,7 +258,7 @@ button { font-family: inherit; }
    simply pushed the bar wider than the window and the overflow rule below could
    never engage. */
 .nav-links {
-  display: flex; gap: 4px; flex: 1; min-width: 0; height: 40px; align-self: center;
+  display: flex; gap: 2px; flex: 1; min-width: 0; height: 100%; align-items: stretch;
 }
 /* As large as the window can carry. The nine tab names read as fine print
    beside a 23px page heading, but they cannot simply BE 23px: measured, the
@@ -247,16 +268,44 @@ button { font-family: inherit; }
    So it scales: 18px on a 1920 screen (1475px of bar, comfortable), ~15px at
    1440, and never below the 13.5px it has always been, so no narrow window is
    worse off than before. */
+/* A tab is a glyph over its name, both in one colour, and the whole cell
+   lights up when it is the page you are on: violet type, violet icon, a violet
+   rule along the bottom edge of the bar and the faintest violet wash behind
+   it. That is four signals for one state, which is deliberate — the bar is
+   read at a glance from across a desk. (This replaced 2px of cyan under
+   full-strength text, which is why --lime's token note still calls itself the
+   active-nav colour; the nav is violet now, everything else about that token
+   is unchanged.) */
 .nav-links a {
-  display: flex; align-items: center; padding: 0 13px; height: 100%;
-  color: var(--muted); font-weight: 600; font-size: clamp(13.5px, 1.05vw, 18px);
-  border-bottom: 2px solid transparent; text-decoration: none;
-  transition: color .15s var(--ease), border-color .15s var(--ease);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 7px; padding: 0 15px; height: 100%;
+  position: relative; text-decoration: none;
+  color: var(--faint); font-weight: 600; font-size: 11.5px;
+  letter-spacing: .01em; white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color .15s var(--ease), background-color .15s var(--ease);
+}
+.nav-links a svg {
+  width: 20px; height: 20px; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
 }
 .nav-links a:hover { color: var(--text); text-decoration: none; }
-/* The tab you are on: full-strength text over the muted rest of the bar, not
-   just an underline — the underline alone is 2px of cyan to find. */
-.nav-links a.active { color: var(--text); font-weight: 700; border-bottom-color: var(--lime); }
+.nav-links a.active {
+  color: var(--nav-accent); font-weight: 700;
+  background: var(--nav-accent-wash); border-bottom-color: var(--nav-accent);
+}
+
+/* Unread alerts, on the bell. Sits on the icon's corner rather than after the
+   label, so the count is found by looking at the glyph — which is what the
+   glyph is there for. */
+.nav-badge {
+  position: absolute; top: 12px; left: 50%; margin-left: 4px;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  background: var(--danger); color: #fff;
+  font-size: 10px; font-weight: 800; line-height: 17px; text-align: center;
+  box-shadow: 0 0 0 2px var(--bg);
+}
 /* The tabs stop fitting at about 1280px, not at 900px: measured, the NINE of
    them need 849px at the floor size and the brand lockup beside them costs a
    fixed 432px. The 900px figure dates from when there were eight and the bar
@@ -270,17 +319,18 @@ button { font-family: inherit; }
   .nav-links::-webkit-scrollbar { display: none; }
 }
 @media (max-width: 900px) {
-  :root { --nav-h: 88px; }
-  .topnav { gap: 14px; padding: 0 14px; height: 88px; }
+  :root, body.on-search { --nav-h: 68px; --page-pad: 14px; }
+  .nav-inner { gap: 14px; }
   .brand { padding-right: 14px; gap: 11px; }
-  .brand-mark { height: 66px; border-radius: 12px; }
-  .brand-word { font-size: 22px; }
-  .brand-tag { font-size: 9px; letter-spacing: .3em; margin-top: 6px; }
-  .nav-links a { padding: 0 10px; }
+  .brand-mark { height: 42px; border-radius: 10px; }
+  .brand-word { font-size: 16px; }
+  .brand-tag { font-size: 8px; letter-spacing: .28em; margin-top: 4px; }
+  .nav-links a { padding: 0 10px; font-size: 10.5px; gap: 5px; }
+  .nav-links a svg { width: 18px; height: 18px; }
 }
 
 /* ---------------- Page frame ---------------- */
-.page { padding: 16px 22px 30px; max-width: 1720px; margin: 0 auto; }
+.page { padding: 16px var(--page-pad) 30px; max-width: var(--page-max); margin: 0 auto; }
 .page-head {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 18px;
@@ -435,8 +485,14 @@ button { font-family: inherit; }
    menu to the card whatever its z-index, and let the next card down the page
    paint straight over the Reports channel picker. The card holding an open
    menu is raised instead; nothing else can lift a descendant out. Stays under
-   the sticky nav (z-index 50), which should still cover the page. */
-.dd-host { position: relative; z-index: 40; }
+   the sticky nav (z-index 50), which should still cover the page.
+   CARDS ONLY. setDdOpen() puts this class on `.card, .filterbar`, and the
+   filter bar is sticky — so `position: relative` here overwrote that and the
+   bar fell out of its pinned place the instant any of its own dropdowns
+   opened. Measured: pinned at top=134, and top=-272 one click later, which is
+   its position in the document. It needs nothing from this rule: being sticky
+   already positions it and it already carries a higher z-index. */
+.card.dd-host { position: relative; z-index: 40; }
 
 /* ---------------- Date range popover (two-month calendar) ---------------- */
 .dt-pop {
@@ -816,8 +872,20 @@ button { font-family: inherit; }
 .chan-logo-wrap .chan-dot {
   position: absolute; right: -2px; bottom: -2px;
 }
-.chan-name { font-weight: 700; font-size: 13px; }
+.chan-name { font-weight: 700; font-size: 13px; min-width: 0; }
 .chan-name .sub { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 1px; }
+/* One line each, in a column narrow enough that "Inida News Haryana YT" would
+   otherwise take three of them and set the height of the row. The full name is
+   on the cell's title.
+   A step down in size, and the gutter between the sentence and the logo does
+   the separating instead of cell padding: at 13px in a 16% column even "NDTV
+   India YT" clipped to "NDTV Indi…", and a channel column that cannot hold a
+   channel's name is not worth the width it takes. */
+.srch-table .chan-name, .srch-table .chan-name .sub {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.srch-table .chan-name { font-size: 12px; }
+.srch-table td:last-child { padding-left: 4px; }
 
 /* Live indicator — lime, pulsing, used only for actively-recording channels */
 .live-pulse {
@@ -944,14 +1012,84 @@ button { font-family: inherit; }
   border: 3px solid var(--border-strong); border-top-color: var(--lime);
   animation: spin .9s linear infinite;
 }
+/* ---- transport: the video's only seek bar ----
+   The <video> carries no native controls, so this row is all of them: play,
+   the bar, mute, and the broadcast time at each end. Taller than the 4px
+   read-only progress line it replaces, because it is now a control you have to
+   hit with a pointer. */
 .preview-timerange {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 0; font-size: 12px; color: var(--muted); font-weight: 600;
 }
 .preview-timerange .bar {
-  flex: 1; height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden;
+  position: relative; flex: 1; height: 7px; border-radius: 4px;
+  background: var(--surface-3); overflow: hidden; cursor: pointer;
+  touch-action: none;                     /* or a drag scrolls the page instead */
 }
-.preview-timerange .bar > div { height: 100%; background: var(--lime); width: 0%; transition: width .2s linear; }
+/* A wider invisible hit area than the 7px it draws: a 7px target is a miss
+   waiting to happen, and the bar is the control most often reached for. */
+.preview-timerange .bar::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px;
+}
+.preview-timerange .bar > div { position: absolute; top: 0; bottom: 0; }
+#preview-t-bar {
+  left: 0; width: 0%; background: var(--lime); z-index: 1;
+  transition: width .2s linear;
+}
+/* Where the chunk you came here for sits inside the hour, and the window the
+   trim marks describe. Both are drawn OVER the fill — under it they would be
+   swallowed the moment the playhead passed them. The trim reads as two
+   handles rather than a block, so it stays legible on the played side of the
+   bar and the unplayed side alike. */
+.tp-chunk { background: rgba(255, 255, 255, .34); z-index: 2; }
+.tp-trim {
+  background: rgba(255, 201, 77, .22); z-index: 3;
+  border-left: 2px solid var(--gold); border-right: 2px solid var(--gold);
+}
+.tp-btn {
+  flex: 0 0 auto; width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center;
+  background: none; border: 0; border-radius: 7px; cursor: pointer;
+  color: var(--text); font-size: 11px; line-height: 1;
+}
+.tp-btn:hover { background: var(--surface-3); }
+
+/* ---- trim ----
+   Its own row, under the bar whose playhead sets it: the two readouts are the
+   marks, and they sit beside the buttons that write them rather than under a
+   menu. Empty they read --:--:--, which is the control saying "no window set,
+   the clip will be this chunk". */
+.preview-trim {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding: 10px 16px 0;
+}
+.preview-trim .trim-btn { white-space: nowrap; }
+.trim-read {
+  padding: 5px 9px; border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong); background: var(--surface-2);
+  color: var(--faint); font-size: 12px; font-weight: 700; letter-spacing: .02em;
+}
+/* A set mark is gold and solid-edged, like every other "this is the window"
+   on the product. */
+.trim-read.set {
+  border-style: solid; border-color: var(--gold-line);
+  background: var(--gold-dim); color: var(--gold);
+}
+.trim-spacer { flex: 1 1 auto; min-width: 0; }
+
+/* ---- the panel's two states ----
+   Idle it is something to read: transcript, its export, and one button
+   offering to cut a clip. Clipping it is something to aim: the marks, the
+   window, and the file. Neither state shows the other's controls, so there is
+   never a button on screen that has nothing to act on — an Export text beside
+   a hidden transcript being exactly that. */
+#preview-panel:not(.clipping) .clip-only { display: none; }
+/* The whole actions row goes, not its buttons one by one: both of them —
+   Export and Create Clip — act on the chunk you are no longer reading. */
+#preview-panel.clipping .preview-actions,
+#preview-panel.clipping .preview-tabs,
+#preview-panel.clipping .preview-transcript,
+#preview-panel.clipping .preview-more { display: none; }
 .meta-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 11px 18px;
   padding: 14px 16px; animation: fade-up .25s var(--ease) .05s backwards;
@@ -1676,3 +1814,436 @@ body {
   .job-row > .job-right   { grid-column: 2; grid-row: 1; }
   .job-row > .job-meter   { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ===========================================================================
+   SEARCH — the dark navy page
+   ===========================================================================
+   Search runs on its own palette, chosen deliberately: it is the page an
+   operator sits in front of for an hour at a time reading transcript text, and
+   the near-black navy drops the surface luminance far enough that highlighted
+   words and video are what the eye lands on. Everything below is scoped to
+   `body.on-search`, so the grey theme every other page carries is untouched —
+   and because the tokens themselves are re-pointed, the shared components
+   (cards, tables, dropdowns, chips, the preview panel) follow without a single
+   one of their rules being duplicated here.
+   ------------------------------------------------------------------------ */
+body.on-search {
+  --bg:            #070b14;
+  --surface:       rgba(16, 22, 38, .96);      /* effective ≈ #101626 */
+  --surface-2:     rgba(26, 34, 55, .92);
+  --surface-3:     #263149;
+  --surface-solid: #101626;
+  --border:        rgba(140, 160, 200, .17);
+  --border-strong: rgba(140, 160, 200, .30);
+  --border-bright: rgba(150, 175, 220, .48);
+  /* The violet is the page's own accent — the Search button, the active tab,
+     the row you are playing. Cyan stays what it has always been (live/CTA on
+     every other page) and is not used here as a second accent. */
+  --accent:        #7c5cff;
+  --accent-soft:   rgba(124, 92, 255, .16);
+  --accent-line:   rgba(124, 92, 255, .45);
+  /* Search sits on a slightly wider gutter than the grey pages; the masthead
+     reads the same token, so the brand still starts where the query bar does. */
+  --page-pad:      26px;
+  /* Black, for the band that heads the results panel — a step BELOW the page,
+     where every other surface on this page is a step above it. */
+  --panel-head:    #05070e;
+}
+body.on-search .topnav { background: #05080f; border-bottom-color: var(--border); }
+body.on-search .page { padding: 18px var(--page-pad) 34px; }
+
+/* ---- flat navy panels, not top-lit glass ----
+   The page read as slate rather than navy, and the tokens were not the reason:
+   the grey came from the white veils the grey theme lights its surfaces with.
+   The worst is .card's own gradient. It is 5% white fading to 1.2% over the
+   height of the box it paints — fine on a panel you can see the bottom of, but
+   the results card IS the result set, thousands of pixels of list, so its top
+   light never reaches its fade and the whole visible card sits under very
+   nearly the full 5%. Measured: #101626 became #1C2130, and white over navy is
+   grey — it lifts all three channels equally, so it costs the surface its hue
+   at exactly the moment it lifts it out of the black.
+   So panels here are flat. The 1px lit edge stays, because an edge is not a
+   wash, and turns blue so it belongs to this palette. */
+body.on-search .card {
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 rgba(150, 180, 255, .07);
+}
+/* Same veil, same fix, everywhere a row or band lights up: on this page things
+   light up VIOLET. A white hover on navy just greys the row under the pointer,
+   which is the one row that should look more like the page's accent, not less. */
+body.on-search .tbl tbody tr:hover { background: rgba(124, 92, 255, .08); }
+body.on-search .tbl tbody tr.band-sep,
+body.on-search .tbl tbody tr.band-sep:hover { background: rgba(124, 92, 255, .045); }
+body.on-search .card-strip:not(.preview-header),
+body.on-search .tbl thead th { background: rgba(124, 92, 255, .06); }
+
+/* The two bars above the results — the filters and the summary — keep their
+   hairline and lose their fill. They are labels on the page, not panels on it;
+   the only panel in this column is the card holding the results.
+   The filter bar keeps an OPAQUE fill even so, because it is sticky and result
+   rows travel underneath it — but the fill is the page's own colour, so it
+   reads as no fill at all. Transparent here would let the rows read straight
+   through the filters, which is the one thing that fill was ever for. */
+body.on-search .filterbar {
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+/* ---- the summary is the results card's header ----
+   It counts the rows below it and nothing else, so it is joined to them: one
+   panel, the summary as its head, the tab strip as the seam, the list under
+   that. Two separate boxes with a gap between them made the count read as a
+   fact about the page rather than about this list.
+   The violet edge marks the head of the panel. It stops there deliberately —
+   it is the same 4px mark the row in the player carries, and a violet line
+   running the whole length of the list would leave that row nothing to be
+   marked WITH. */
+body.on-search .srch-stats {
+  background: var(--panel-head);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius) var(--radius) 0 0;
+  margin-bottom: 0;
+}
+/* Square where the two meet, or the card's corners cut into the head above it. */
+body.on-search .split-main > .card { border-radius: 0 0 var(--radius) var(--radius); }
+/* Head and seam are one black band above the list — the counts and the tab
+   name both describe the rows rather than being rows, and black is what says
+   so. The hairline between them is the card's own top border. */
+body.on-search .srch-tabs { background: var(--panel-head); }
+
+/* ---- query bar ----
+   The two groups take the same flex basis as the two columns below them
+   (.split-main / .split-side, same 14px gap), so the field and the Search
+   button end exactly at the results card's right edge and Save/Clear line up
+   over the player. Deliberately the same numbers in both places — they are one
+   grid, and a bar that ran full width made the page read as two designs. */
+.srch-bar {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+}
+/* Pinned under the masthead: the query is the one control you reach for
+   without knowing where you are in the list, and scrolling 500 rows back to
+   change a word was the whole cost of leaving it in the flow.
+   The 12px that separated it from the filters becomes PADDING, so the frozen
+   bar is 58 unbroken pixels — as a margin it was a transparent stripe with
+   result rows sliding through it between two pinned bars. */
+body.on-search .srch-bar {
+  position: sticky; top: var(--nav-h); z-index: 46;
+  background: var(--bg);
+  margin-bottom: 0; padding-bottom: 12px;
+}
+/* What pins under it has to know how tall it is. Deterministic — one row of
+   46px controls that cannot wrap — so it is a constant rather than something
+   JS has to measure and publish. */
+body.on-search { --srchbar-h: 58px; }
+body.on-search .filterbar { top: calc(var(--nav-h) + var(--srchbar-h)); }
+.srch-bar-left {
+  flex: 1 1 63%; min-width: 0;
+  display: flex; align-items: center; gap: 10px;
+}
+.srch-field { flex: 1 1 auto; min-width: 0; }
+/* One geometry for the whole bar and the masthead above it: 46px tall, 12px
+   corners, the same violet on the field's icon as on the active tab. The field
+   was a 52px pill for one pass and read as a different component sitting under
+   the header rather than part of it. */
+.srch-field .filter-control.chips-hosted {
+  width: 100%; min-height: 46px; border-radius: 12px;
+  padding: 6px 16px; gap: 10px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+}
+.srch-field .filter-control.chips-hosted:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.srch-field .filter-control.chips-hosted > svg {
+  color: var(--nav-accent); flex: 0 0 auto; width: 17px; height: 17px;
+}
+.srch-field .filter-control.chips-hosted input { font-size: 14px; }
+/* .btn.primary carries the page-wide cyan CTA fill, which is a token this page
+   deliberately does not use — hence the doubled class, not !important. */
+.srch-bar .btn.primary.srch-go {
+  height: 46px; padding: 0 22px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 700; gap: 8px;
+  background: linear-gradient(135deg, #7c4dff, #9333ea);
+  border: 0; color: #fff; box-shadow: 0 6px 18px rgba(124, 77, 255, .32);
+}
+.srch-bar .btn.primary.srch-go:hover { filter: brightness(1.1); }
+/* One "clear" per page: the bar's own button would sit two controls away from
+   Clear All doing exactly the same thing. */
+body.on-search .filterbar .clear-filters { display: none; }
+.srch-bar-right {
+  flex: 0 0 35%; min-width: 340px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+}
+.srch-bar-right .btn { height: 46px; border-radius: 12px; padding: 0 16px; gap: 8px;
+                       font-size: 13px; font-weight: 600; }
+/* Icons in this bar are the masthead's icons: same stroke weight, same size,
+   same relationship to their label. */
+.srch-bar .btn svg { stroke-width: 1.7; }
+
+/* ---- saved searches ---- */
+.saved-wrap { position: relative; }
+.saved-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60;
+  min-width: 280px; max-height: 340px; overflow-y: auto;
+  background: var(--surface-solid); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); padding: 6px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+}
+.saved-menu button.saved-new {
+  width: 100%; text-align: left; padding: 9px 11px; border-radius: 8px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+}
+.saved-row {
+  display: flex; align-items: center; gap: 8px; padding: 8px 11px;
+  border-radius: 8px; cursor: pointer;
+}
+.saved-row:hover { background: var(--surface-2); }
+.saved-row .s-name { flex: 1 1 auto; font-size: 13px; font-weight: 600; }
+.saved-row .s-sub { color: var(--faint); font-size: 11px; }
+.saved-row .s-del {
+  border: 0; background: none; color: var(--faint); cursor: pointer;
+  font-size: 14px; padding: 2px 4px;
+}
+.saved-row .s-del:hover { color: var(--high); }
+.saved-empty { padding: 10px 11px; color: var(--faint); font-size: 12px; }
+
+/* ---- expanded query ---- */
+.srch-expanded {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 12px; padding: 0 4px;
+}
+.eq-label {
+  color: var(--faint); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .09em; text-transform: uppercase; flex: 0 0 auto;
+}
+.eq-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.eq-chip {
+  font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--muted);
+}
+.eq-chip.is-typed { color: var(--text); border-color: var(--border-bright); }
+.eq-more {
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--muted); border-radius: 999px; width: 26px; height: 26px;
+  cursor: pointer; font-size: 15px; line-height: 1;
+}
+.eq-more:hover { border-color: var(--border-bright); color: var(--text); }
+
+/* ---- the result-set summary ---- */
+/* One line, always. It wrapped, which put Group repeats and Sort by on a row
+   of their own under four counts — two bars of furniture above the results
+   instead of one. nowrap plus a shrinkable stat is what holds them together;
+   the labels ellipsize long before the row would break. */
+.srch-stats {
+  display: flex; align-items: center; gap: 16px; flex-wrap: nowrap;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px;
+}
+.srch-stats .stat {
+  display: flex; align-items: center; gap: 9px; min-width: 0;
+}
+.srch-stats .stat > span { min-width: 0; }
+.srch-stats .stat b, .srch-stats .stat-label {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.srch-stats .stat-ico {
+  width: 26px; height: 26px; flex: 0 0 auto; border-radius: 8px;
+  display: grid; place-items: center; font-size: 12px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.srch-stats .stat b {
+  display: block; color: var(--head); font-size: 14.5px; font-weight: 800;
+  line-height: 1.15;
+}
+/* The date is a phrase where the others are a number, so it takes the size of
+   one and not the weight of four digits. */
+#stat-range b { font-size: 13px; }
+.srch-stats .stat-label {
+  display: block; color: var(--faint); font-size: 11px; font-weight: 600;
+}
+.stats-tools {
+  margin-left: auto; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 16px;
+}
+.sort-by { display: flex; align-items: center; gap: 8px; white-space: nowrap;
+           color: var(--faint); font-size: 12px; font-weight: 600; }
+.sort-by select { height: 30px; padding: 2px 8px; min-height: 0; }
+
+/* ---- results ---- */
+.srch-tabs {
+  display: flex; align-items: center; gap: 18px;
+  padding: 0 18px; border-bottom: 1px solid var(--border);
+}
+.srch-tabs button {
+  background: none; border: 0; cursor: pointer; padding: 14px 2px;
+  color: var(--head); font: inherit; font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+}
+.srch-tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+.srch-tabs button { display: flex; align-items: center; gap: 7px; color: var(--faint); }
+.srch-tabs button:hover { color: var(--head); }
+.srch-tabs button.active { color: var(--accent); }
+/* How many results are behind a tab you are not on — the reason to press it. */
+.tab-count {
+  padding: 1px 7px; border-radius: 999px;
+  background: var(--surface-3); color: var(--muted);
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0;
+}
+.srch-tabs button.active .tab-count { background: var(--accent-soft); color: var(--accent); }
+/* The query's furniture lives in the results column, so it ends where the
+   results end — the three rows used to run the full width of the page while
+   the card under them stopped at 63%, and the player could not start until
+   they were all past. */
+body.on-search .split-main > .srch-expanded,
+body.on-search .split-main > #filterbar,
+body.on-search .split-main > .srch-stats { width: 100%; }
+body.on-search .split-main > .srch-expanded { padding: 0 2px; }
+/* No column heads: every row says what it is (a time, a sentence, a channel),
+   and four words of furniture above 500 rows only pushed the first result
+   down. */
+.srch-table thead { display: none; }
+.srch-table td { vertical-align: top; }
+/* Fixed layout, or the browser sizes columns from the widest row it happens
+   to have: the sentence is the column that matters and it was being squeezed
+   by a long channel name three hundred rows down. The widths are on the
+   colgroup so they hold whichever band the table starts with. */
+.srch-table { table-layout: fixed; }
+.srch-table .col-time { width: 12%; }
+.srch-table .col-chan { width: 17%; }
+/* Two columns are gone and the sentence has both. No duration: every row is a
+   20- or 30-second chunk, which is a fact about how the audio was cut and not
+   about the result. No play button either — the whole row opens the chunk in
+   the player, so the button was a second target for a click the row already
+   takes, in a column 9% wide.
+   That leaves the sentence at 72% of the table, up from 50%. */
+/* The chunk in the player. A violet fill and a 4px violet edge down its left
+   side — the edge is what finds it when you have scrolled the list and the fill
+   has gone off screen. Both are the page's one accent, and both have to beat
+   :hover, or the row you chose looks less chosen than the one the pointer
+   happens to be crossing. The shared grey theme paints .selected white with a
+   lime edge; that pair is overridden here, not extended. */
+body.on-search .tbl tbody tr.selected > td,
+body.on-search .tbl tbody tr.is-playing > td {
+  background: var(--accent-soft);
+  border-bottom-color: var(--accent-line);
+}
+body.on-search .tbl tbody tr.selected,
+body.on-search .tbl tbody tr.is-playing { background: none; box-shadow: none; }
+body.on-search .tbl tbody tr.selected > td:first-child,
+body.on-search .tbl tbody tr.is-playing > td:first-child {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+/* ---- preview panel, Search's version ----
+   Three changes the page asked for and the other two pages did not: no header
+   strip, no scroll region of its own (the panel is read down the page with
+   everything else), and the actions directly under the video. */
+body.on-search .preview-header { display: none; }
+/* Pinned under the masthead while the results scroll past it: what you are
+   watching should not leave the screen because you looked further down the
+   list. Sticky, NOT its own scroll region — the panel is short enough to sit
+   whole in the window now, which is the condition that makes pinning it
+   honest. `top` clears the masthead only; the filter bar pins in the other
+   column and the two never overlap. */
+body.on-search .split-side {
+  position: sticky; top: calc(var(--nav-h) + var(--srchbar-h) + 14px);
+  max-height: none; overflow: visible;
+}
+body.on-search .split-side > .preview-scroll {
+  overflow: visible; max-height: none;
+  display: flex; flex-direction: column;
+}
+body.on-search .preview-video-wrap { order: 1; }
+body.on-search .preview-timerange  { order: 2; }
+/* Export and Create Clip sit directly under the player, and the trim row
+   replaces them in place when clipping starts — the controls appear where the
+   button that summoned them was, not somewhere else in the panel. */
+body.on-search .preview-actions    { order: 3; }
+body.on-search .preview-trim       { order: 4; }
+body.on-search .meta-grid          { order: 5; }
+body.on-search .preview-tabs       { order: 6; }
+body.on-search .preview-transcript { order: 7; }
+/* Ordered like the rest, or it defaults to 0 and the "Show more" for the
+   transcript sorts above the video. */
+body.on-search .preview-more       { order: 8; }
+body.on-search .preview-actions { flex-wrap: wrap; }
+body.on-search .preview-tabs { display: flex; align-items: center; gap: 14px; }
+body.on-search .preview-tabs .hl-toggle { margin-left: auto; }
+
+/* ---- the panel has to fit one screen ----
+   Everything below exists so the video, its controls, the facts about the
+   chunk and the first lines of what was said are all reachable WITHOUT
+   scrolling — the panel does not scroll on its own here, so anything it cannot
+   fit pushes the page instead.
+
+   The grid keeps its two columns — the height comes out of the two things
+   that have no natural size, the video and the transcript, plus a little air
+   everywhere else. */
+body.on-search .meta-grid { gap: 12px 18px; padding: 14px 16px; }
+/* Quieter labels than the rest of the product uses: sentence case, no
+   letter-spacing, regular weight. Eight shouted UPPERCASE labels made the
+   facts under the video compete with the transcript beside them; here the
+   label is the caption and the value is the thing. */
+body.on-search .meta-item .meta-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0;
+  text-transform: none; color: var(--faint);
+}
+body.on-search .meta-item .meta-value {
+  font-size: 13.5px; font-weight: 600; margin-top: 3px; overflow-wrap: anywhere;
+}
+
+/* ---- the actions under the video ----
+   The page's own violet, not the cyan .btn.primary carries everywhere else, so
+   the panel's filled buttons match the Search button and the active tab.
+   The trim row's buttons are the same objects as the actions row's and are
+   styled with them: they sit one above the other in the same panel, and two
+   button heights there would read as two unrelated toolbars. */
+body.on-search .preview-actions .btn,
+body.on-search .preview-trim .btn {
+  height: 34px; border-radius: 9px; padding: 0 14px;
+  font-size: 12.5px; font-weight: 600;
+}
+body.on-search .preview-actions .btn.primary,
+body.on-search .preview-trim .btn.primary {
+  background: linear-gradient(135deg, #7c4dff, #9333ea);
+  border: 0; color: #fff; box-shadow: 0 4px 12px rgba(124, 77, 255, .3);
+}
+body.on-search .preview-actions .btn.primary:hover,
+body.on-search .preview-trim .btn.primary:hover { filter: brightness(1.1); }
+/* The icon is part of the label, not a bullet before it. */
+body.on-search .preview-actions .btn svg,
+body.on-search .preview-trim .btn svg { flex: 0 0 auto; }
+
+/* Full width at 16:9 and nothing else. The height was capped at 280px for one
+   pass, which is not a way to make a video smaller: the BOX shrank while its
+   width stayed, so the frame fitted itself inside and hung black bars down
+   both sides. Dropping the five metadata rows bought back more height than
+   the cap ever did. */
+body.on-search .preview-video-wrap { margin: 12px 14px 0; }
+body.on-search .preview-timerange { padding: 8px 16px 0; }
+body.on-search .preview-trim { padding: 8px 16px 0; }
+/* The playhead, in the same violet as Export text and the Search button — it
+   is the page's accent, and this bar is the one thing in the panel that moves.
+   The FILL only: the marks drawn over it are not the playhead and must not
+   wear its colour. */
+body.on-search #preview-t-bar { background: var(--nav-accent); }
+body.on-search .preview-actions { padding: 3px 16px 11px; }
+
+body.on-search .preview-transcript { padding: 12px 16px 4px; font-size: 13.5px;
+                                     line-height: 1.7; }
+.preview-transcript.clamped {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.preview-more {
+  display: block; margin: 0 16px 12px auto; padding: 4px 2px;
+  background: none; border: 0; cursor: pointer;
+  color: var(--nav-accent); font: inherit; font-size: 12px; font-weight: 700;
+}
+.preview-more:hover { text-decoration: underline; }

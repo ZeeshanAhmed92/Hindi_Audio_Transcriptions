@@ -11,6 +11,7 @@ spelling it replaced — जीशान (जिशान). The stored text is n
 """
 import csv
 import io
+import json
 import os
 import re
 import threading
@@ -18,8 +19,9 @@ import time
 from array import array
 from datetime import datetime, timedelta, time as dtime
 
+import requests
 from flask import (Blueprint, Response, abort, current_app, jsonify,
-                   render_template, request, url_for)
+                   render_template, request, stream_with_context, url_for)
 from rapidfuzz import fuzz
 
 import acronym_index
@@ -2116,6 +2118,25 @@ def api_search():
             got = _materialise(cte, cte_params, extra, params, collapse_sec)
             _cache_put(_result_cache, key, got, SEARCH_RESULT_CACHE_MAX)
         ids, bands, folds, band_counts, total, matched_total = got
+        # One band only, when the page asks for one: the results are read a
+        # group at a time (exact readings, then close, then distant) and a tab
+        # per group is a filter on the match set, not a different search.
+        # Done here rather than in SQL because the expensive half — building
+        # the set — is already done and cached; this is a walk of two arrays,
+        # so every tab is served from the one build.
+        want_band = (args.get("band") or "").strip()
+        if want_band and want_band.lstrip("-").isdigit():
+            b = int(want_band)
+            keep = [i for i, bb in enumerate(bands) if bb == b]
+            ids = [ids[i] for i in keep]
+            folds = [folds[i] for i in keep]
+            bands = [b] * len(keep)
+            # Both counts are the band's own now, or the summary above the rows
+            # would describe a set the table is not showing. matched = rows
+            # plus everything folded into them, which is how the whole-set
+            # figure is arrived at too.
+            total = len(ids)
+            matched_total = total + sum(folds)
         rows = _rows_for(ids, bands, folds, offset, page_size)
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
@@ -2143,6 +2164,64 @@ def api_search():
                     "excluded_variants": excluded,
                     "query_error": query_error,
                     "translit_source": translit_source})
+
+
+# --------------------------- saved searches ---------------------------
+# A search is chips plus the filters around them. Stored whole, as the JSON the
+# page hands over, so restoring one is "put these controls back" and nothing
+# here has to know what a filter means — this endpoint never re-runs a search,
+# it only remembers how to ask for it.
+
+@bp.route("/api/dash/searches")
+def api_searches_list():
+    rows = db.query("SELECT id, name, spec, created_at, used_at FROM saved_searches "
+                    "ORDER BY COALESCE(used_at, created_at) DESC, id DESC")
+    for r in rows:
+        try:
+            r["spec"] = json.loads(r["spec"] or "{}")
+        except ValueError:
+            r["spec"] = {}      # a hand-edited row must not break the list
+    return jsonify({"rows": rows})
+
+
+@bp.route("/api/dash/searches", methods=["POST"])
+def api_searches_create():
+    """Save the current search under a name. Saving the same name again
+    replaces it — an operator refining a saved search means to update it, not
+    to accumulate 'modi 2', 'modi 3'."""
+    d = request.get_json(silent=True) or {}
+    name = (d.get("name") or "").strip()
+    spec = d.get("spec")
+    if not name:
+        return jsonify({"error": "name is required"}), 400
+    if not isinstance(spec, dict) or not (spec.get("terms") or spec.get("keywords")):
+        return jsonify({"error": "nothing to save — the search is empty"}), 400
+    now = db.now_iso()
+    db.execute("""INSERT INTO saved_searches (name, spec, created_at, used_at)
+                  VALUES (%s,%s,%s,%s)
+                  ON CONFLICT (name) DO UPDATE SET spec=excluded.spec,
+                                                   used_at=excluded.used_at""",
+               (name, json.dumps(spec), now, now))
+    row = db.query("SELECT id, name, spec, created_at, used_at FROM saved_searches "
+                   "WHERE name=%s", (name,), one=True)
+    row["spec"] = spec
+    return jsonify(row), 201
+
+
+@bp.route("/api/dash/searches/<int:sid>", methods=["DELETE"])
+def api_searches_delete(sid):
+    _, n = db.execute("DELETE FROM saved_searches WHERE id=%s", (sid,))
+    return (jsonify({"ok": True}) if n
+            else (jsonify({"error": "not found"}), 404))
+
+
+@bp.route("/api/dash/searches/<int:sid>/used", methods=["POST"])
+def api_searches_used(sid):
+    """Stamped when one is loaded, so the list orders itself by what the
+    operator actually reaches for."""
+    db.execute("UPDATE saved_searches SET used_at=%s WHERE id=%s",
+               (db.now_iso(), sid))
+    return jsonify({"ok": True})
 
 
 @bp.route("/api/dash/search/suggest")
@@ -2327,17 +2406,24 @@ def api_play(segment_id):
         return jsonify({"error": "unknown segment"}), 404
 
     date_dash = f"{seg['date'][:4]}-{seg['date'][4:6]}-{seg['date'][6:]}"
+    # Only the VIDEO needs the recorder. The transcript, the air time, the
+    # channel and the keywords are all in this database, and a 502 threw every
+    # one of them away — the panel went blank over a video that was never the
+    # reason it was opened. A recorder problem now costs the video and says so;
+    # the rest of the panel is served.
+    play, secs, reason = {}, 0, None
     try:
         secs = _slot_seconds_of_day(seg["basename"])
         slots = rec.recording_slots(seg["channel_slug"], date_dash)
         slot_idx = next((s["slot_idx"] for s in slots if s["slot_start_sec"] == secs), None)
         if slot_idx is None:
-            return jsonify({"error": "slot no longer exists on the recorder"}), 404
-        play = rec.recording_playback(seg["channel_slug"], date_dash, slot_idx)
+            reason = "This hour is no longer on the recorder"
+        else:
+            play = rec.recording_playback(seg["channel_slug"], date_dash, slot_idx)
     except RecorderUnavailable as e:
-        return jsonify({"error": f"recorder unreachable: {e}"}), 502
+        reason = f"Recorder unreachable — video unavailable ({e})"
     except ValueError as e:
-        return jsonify({"error": str(e)}), 500
+        reason = str(e)
 
     url = play.get("url")
     if url and url.startswith("/"):
@@ -2362,7 +2448,8 @@ def api_play(segment_id):
     return jsonify({
         "video_url": url,
         "video_type": play.get("type"),
-        "reason": play.get("reason"),
+        # The recorder's own reason when it answered, ours when it did not.
+        "reason": play.get("reason") or reason,
         "snapshot_key": play.get("snapshot_key"),
         "preview_token": play.get("preview_token"),
         "is_live": play.get("is_live", False),
@@ -2409,8 +2496,21 @@ def api_preview_status():
     return jsonify(st)
 
 
+# A trim is cut from the recorder's hour files, so it cannot outrun what a
+# request can plausibly build and hand back. Ten minutes is well past any
+# broadcast moment worth clipping and still an order of magnitude under the
+# hour a runaway drag would otherwise ask for.
+CLIP_MAX_SEC = 600
+
+
 @bp.route("/api/dash/export_clip", methods=["POST"])
 def api_export_clip():
+    """Build an MP4 for a window of the recording.
+
+    The window is the chunk's own start and end by default. Pass start_sec and
+    end_sec — ABSOLUTE seconds of the broadcast day, which is what the trim
+    controls capture — to cut somewhere else in the same hour.
+    """
     data = request.get_json() or {}
     seg = db.query("""SELECT seg.*, sl.channel_slug, sl.date, sl.basename
                       FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
@@ -2423,14 +2523,65 @@ def api_export_clip():
         x = int(x)
         return f"{x // 3600:02d}:{(x % 3600) // 60:02d}:{x % 60:02d}"
 
+    start = secs + seg["start_sec"]
+    end = secs + seg["end_sec"]
+    if data.get("start_sec") is not None and data.get("end_sec") is not None:
+        try:
+            start, end = float(data["start_sec"]), float(data["end_sec"])
+        except (TypeError, ValueError):
+            return jsonify({"error": "start_sec and end_sec must be numbers"}), 400
+        if end <= start:
+            return jsonify({"error": "the trim ends before it starts"}), 400
+        if end - start > CLIP_MAX_SEC:
+            return jsonify({"error": f"a clip cannot be longer than "
+                                     f"{CLIP_MAX_SEC // 60} minutes"}), 400
+
     date_dash = f"{seg['date'][:4]}-{seg['date'][4:6]}-{seg['date'][6:]}"
     try:
-        job = rec.range_build(seg["channel_slug"], date_dash,
-                              hms(secs + seg["start_sec"]),
-                              hms(secs + seg["end_sec"]))
+        job = rec.range_build(seg["channel_slug"], date_dash, hms(start), hms(end))
     except RecorderUnavailable as e:
         return jsonify({"error": f"recorder unreachable: {e}"}), 502
+    # The name the file lands under: channel, date, and the window itself, so a
+    # folder of these sorts by channel and then chronologically and each one
+    # says what it is without being opened.
+    job["filename"] = "{}_{}_{}-{}.mp4".format(
+        seg["channel_slug"], seg["date"],
+        hms(start).replace(":", ""), hms(end).replace(":", ""))
     return jsonify(job)
+
+
+@bp.route("/api/dash/clip_file")
+def api_clip_file():
+    """Stream a finished clip to the browser as a download.
+
+    Proxied rather than linked: the recorder may be on another host, and a
+    cross-origin href makes the browser IGNORE the download attribute — the
+    file opens in a tab instead of saving, under whatever name the recorder
+    happens to use. Coming from here it is same-origin, so Content-Disposition
+    settles both the download and the name.
+    """
+    jid = request.args.get("job_id", "")
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", request.args.get("name") or "") or "clip.mp4"
+    try:
+        st = rec.range_status(jid)
+    except RecorderUnavailable as e:
+        return jsonify({"error": f"recorder unreachable: {e}"}), 502
+    src = st.get("download_url") or st.get("url") or ""
+    if st.get("state") != "done" or not src:
+        return jsonify({"error": "clip is not ready"}), 409
+    if src.startswith("/"):
+        src = rec.BASE_URL + src          # server-to-server, not the public URL
+    try:
+        up = requests.get(src, stream=True, timeout=30)
+        up.raise_for_status()
+    except requests.RequestException as e:
+        return jsonify({"error": f"clip fetch failed: {e}"}), 502
+    headers = {"Content-Disposition": f'attachment; filename="{name}"'}
+    if up.headers.get("Content-Length"):
+        headers["Content-Length"] = up.headers["Content-Length"]
+    return Response(stream_with_context(up.iter_content(64 * 1024)),
+                    mimetype=up.headers.get("Content-Type", "video/mp4"),
+                    headers=headers)
 
 
 @bp.route("/api/dash/export_status")

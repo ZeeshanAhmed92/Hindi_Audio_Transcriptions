@@ -1,44 +1,122 @@
 {% extends "layout.html" %}
 {% block title %}Search · Monitoring{% endblock %}
+{% block body_class %}on-search{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div class="page-title">
-    <h1>Search</h1>
-    <span class="count" id="search-count"></span>
+
+<!-- ============ Query bar ============
+     The query is the page, so it gets the width: one wide field carrying the
+     term chips, the button that runs it, and the two things you do to a whole
+     search — save it, or clear it. The filters below narrow what it returns;
+     they are not peers of it. -->
+<!-- Two groups on one line, each the width of the column under it: the field
+     and its button end where the results end, and the two whole-search actions
+     sit over the player. So every edge on the page lines up with one of two
+     verticals. -->
+<div class="srch-bar">
+  <div class="srch-bar-left">
+    <div class="srch-field" id="srch-field"><!-- the chips control mounts here --></div>
+    <button class="btn primary srch-go" id="srch-go">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Search</button>
   </div>
+  <div class="srch-bar-right">
+    <div class="saved-wrap">
+      <button class="btn ghost" id="save-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        Save Search</button>
+      <!-- Saving and re-running live behind one control: the list of saved
+           searches is the only place a save is worth anything. -->
+      <div class="saved-menu hidden" id="saved-menu"></div>
+    </div>
+    <button class="btn ghost" id="clear-all">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Clear All</button>
+  </div>
+</div>
+
+<!-- Everything that describes the query — its expansion, the filters, the
+     summary — is the RESULTS column's furniture, so it is inside that column
+     and stops where the results stop. Full-width rows above the split made the
+     player start halfway down the page and left the three headers stretching
+     past the card they belong to. -->
+<div class="split">
+  <div class="split-main">
+
+<!-- What the typed word actually matched in the corpus. A search for "modi"
+     runs against 34 spellings; without this the operator cannot tell a wide
+     match from a narrow one, or see that a misspelling was folded in. -->
+<div class="srch-expanded hidden" id="expanded-query">
+  <span class="eq-label">Expanded query</span>
+  <div class="eq-chips" id="eq-chips"></div>
+  <button class="eq-more hidden" id="eq-more" title="Show every matched spelling">&#8250;</button>
 </div>
 
 <div id="filterbar"></div>
 
-<div class="split">
-  <div class="card split-main">
-    <div class="card-strip">
-      <span class="strip-title" id="strip-count">Search results</span>
-      <div class="strip-tools">
-        <span id="variant-note" class="faint" style="max-width:420px; text-align:right;"></span>
-        <!-- A word under discussion is in every 20-second chunk for as long as
-             the discussion lasts; this shows one row per channel per two
-             minutes instead of six. Off shows every matching segment. -->
-        <label class="strip-toggle" title="Show one hit per channel per 2 minutes instead of every 20-second chunk of the same continuous mention">
-          <span class="switch">
-            <input type="checkbox" id="collapse-toggle" checked>
-            <span class="track"></span>
-          </span>
-          Group repeats
-        </label>
-      </div>
+<!-- ============ What the search found ============
+     Four facts about the result set, then the two controls that change its
+     shape. Counted from the answer itself, so they cannot disagree with the
+     rows below. -->
+<div class="srch-stats" id="srch-stats">
+  <div class="stat">
+    <span class="stat-ico">&#9776;</span>
+    <span><b id="st-results">—</b><span class="stat-label">Results Found</span></span>
+  </div>
+  <div class="stat" title="Extra chunks of the same continuous mention, folded into the rows below">
+    <span class="stat-ico">&#8635;</span>
+    <span><b id="st-repeats">—</b><span class="stat-label">Repeated Mentions</span></span>
+  </div>
+  <div class="stat" title="Channels among the results loaded so far">
+    <span class="stat-ico">&#9635;</span>
+    <span><b id="st-channels">—</b><span class="stat-label">Channels</span></span>
+  </div>
+  <!-- Only when a range is actually set on the Date & Time filter. It used to
+       report the air times of whatever had loaded, which is a different fact
+       wearing the same label: it moved as more rows arrived and read as a
+       filter nobody had applied.
+       Glyphs, not emoji: &#128197; renders as a colour calendar on Linux and
+       Windows and would be the only saturated thing in the row. -->
+  <div class="stat hidden" id="stat-range" title="The range set on the Date &amp; Time filter">
+    <span class="stat-ico">&#9711;</span>
+    <span><b id="st-range">—</b><span class="stat-label">Date Range</span></span>
+  </div>
+  <div class="stats-tools">
+    <label class="strip-toggle" title="Show one hit per channel per 2 minutes instead of every 20-second chunk of the same continuous mention">
+      <span class="switch">
+        <input type="checkbox" id="collapse-toggle" checked>
+        <span class="track"></span>
+      </span>
+      Group repeats
+    </label>
+    <label class="sort-by">Sort by:
+      <select class="input" id="sort-by">
+        <option value="best">Best match</option>
+        <option value="new">Newest</option>
+        <option value="old">Oldest</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+  <div class="card">
+    <!-- One tab per group of readings the search found — exact, close,
+         distant — filled in by search.js once it knows which exist. -->
+    <div class="srch-tabs" id="srch-tabs">
+      <button class="active">Results</button>
     </div>
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th style="width:11%">Time</th>
-          <th>Result</th>
-          <th style="width:16%">Channel</th>
-          <th style="width:11%">Action</th>
-        </tr>
-      </thead>
+    <!-- The geometry lives here, not on the first row's cells. With
+         table-layout: fixed the browser measures the FIRST row and applies it
+         to the rest — and the first row is a band heading ("Close spellings
+         of…") whenever a search has no exact matches, which is one cell
+         spanning everything and no column widths at all. A colgroup is read
+         before any row, so every section lines up with every other one however
+         the results happen to be grouped. -->
+    <table class="tbl srch-table">
+      <colgroup>
+        <col class="col-time"><col class="col-text"><col class="col-chan">
+      </colgroup>
       <tbody id="search-body">
-        <tr><td colspan="4" class="tbl-empty">Type a keyword above to search all transcripts.</td></tr>
+        <tr><td colspan="3" class="tbl-empty">Type a keyword above to search all transcripts.</td></tr>
       </tbody>
     </table>
     <div class="tbl-foot">
@@ -54,7 +132,9 @@
     </div>
   </div>
 
-  {% include "_preview.html" %}
+  </div><!-- /.split-main -->
+
+  {% with preview_full=True %}{% include "_preview.html" %}{% endwith %}
 </div>
 {% endblock %}
 

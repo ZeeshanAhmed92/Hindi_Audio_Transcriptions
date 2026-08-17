@@ -455,10 +455,20 @@ function makeFilterBar(container, cfg) {
       <span class="term-chips"></span>
       <input type="search" placeholder="${esc(cfg.searchChips)}">
     </div>`;
-    group("Search", el);
-    const inp = el.querySelector("input");
-    const box = el.querySelector(".term-chips");
-    el.querySelector(".filter-control").addEventListener("click", () => inp.focus());
+    // `chipsHost` lifts this control out of the bar and into somewhere else on
+    // the page — Search puts it in the wide bar above the filters, where the
+    // query is the page's headline rather than one filter among five. It is
+    // the same control either way: same chips, same state, same events.
+    if (cfg.chipsHost) {
+      el.querySelector(".filter-control").classList.add("chips-hosted");
+      cfg.chipsHost.appendChild(el.firstElementChild);
+    } else {
+      group("Search", el);
+    }
+    const host = cfg.chipsHost || el;
+    const inp = host.querySelector("input");
+    const box = host.querySelector(".term-chips");
+    host.querySelector(".filter-control").addEventListener("click", () => inp.focus());
     const renderChips = () => {
       // title carries the full text: a chip may now be a boolean expression
       // long enough to be ellipsized.
@@ -490,7 +500,10 @@ function makeFilterBar(container, cfg) {
         state.terms.pop(); renderChips(); fire();
       }
     });
-    chips.termChips = { addTerm, renderChips, input: inp };
+    // `commit` is the Search button's click: whatever is half-typed becomes a
+    // chip, and an empty box just re-runs what is already there.
+    chips.termChips = { addTerm, renderChips, input: inp,
+                        commit: () => (inp.value.trim() ? addTerm(inp.value) : fire()) };
   }
 
   /* ---- Severity / Status chip groups ---- */
@@ -562,7 +575,8 @@ function makeFilterBar(container, cfg) {
   const clearBtn = document.createElement("button");
   clearBtn.className = "clear-filters";
   clearBtn.textContent = "Clear Filters";
-  clearBtn.addEventListener("click", () => {
+  clearBtn.addEventListener("click", () => clearAll());
+  function clearAll() {
     // Clear the memory too, or the next visit to this page would restore
     // exactly what was just cleared.
     store.clear();
@@ -579,7 +593,7 @@ function makeFilterBar(container, cfg) {
     chips.severity && chips.severity.reset();
     chips.status && chips.status.reset();
     fire();
-  });
+  }
   container.appendChild(clearBtn);
 
   function getState() {
@@ -658,8 +672,19 @@ function makeFilterBar(container, cfg) {
   const restored = restore();
   publishHeight();   // restored chips can add a row before the first paint
   return {
-    getState, restored,
+    getState, restored, snapshot,
     addTerm: chips.termChips ? chips.termChips.addTerm : undefined,
+    commit: chips.termChips ? chips.termChips.commit : undefined,
+    clear: clearAll,
+    /* Put a whole saved search back into the controls and run it. Written
+       through the same path a remembered state takes — store it, then restore
+       it — so a saved search and a restored tab cannot drift apart. */
+    apply(spec) {
+      store.save(Object.assign({}, snapshot(), spec || {}));
+      restore();
+      publishHeight();
+      fire();
+    },
   };
 }
 

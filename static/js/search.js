@@ -5,7 +5,15 @@
 let state = { pageSize: 100, total: 0, matched: 0, variants: [],
               shown: 0, prevBand: 0, grouped: false, asked: [],
               bandLabels: null, busy: false, done: false, autoFrom: 0,
-              collapse: true };
+              collapse: true,
+              // Rows are kept, not just painted: the summary counts channels
+              // and the date span from them, and Sort by re-orders what is
+              // already loaded rather than re-running the search.
+              rows: [], sort: "best", expanded: [], eqOpen: false,
+              // Which group of readings the table is showing. null means "the
+              // search has not answered yet, so we do not know which groups
+              // exist"; after the first answer it is always a real band.
+              band: null, bandCounts: {} };
 let bar;
 let suggestSeq = 0;
 
@@ -41,7 +49,14 @@ function autoBudget() {
    default fold window. */
 function searchExtras(extra) {
   return Object.assign({ page_size: state.pageSize },
-                       state.collapse ? {} : { collapse: 0 }, extra);
+                       state.collapse ? {} : { collapse: 0 },
+                       // The open tab, so paging happens WITHIN the group. The
+                       // groups run one after another in the match set, so
+                       // without this the distant readings of a common word sit
+                       // ten thousand rows down and no amount of paging in the
+                       // browser reaches them.
+                       state.band === null ? {} : { band: state.band },
+                       extra);
 }
 /* Every redraw of the table is numbered and only the newest may write to it.
    A search's latency is wildly uneven — a warm term answers in milliseconds, a
@@ -57,6 +72,39 @@ let loadSeq = 0;
    column looks broken where the groups meet — 24 Jul, 24 Jul, 7 Aug — so the
    change of group is announced. Band 0 needs no label: it is what was typed. */
 const BAND_LABEL = { 1: "Close spellings", 2: "Distant spellings" };
+/* The same groups as tab names. Band 0 is the word as typed; the rest are how
+   far the corpus spelling drifts from it. Short, because they sit in a row. */
+const BAND_TAB = { 0: "Exact match", 1: "Close spellings", 2: "Distant spellings" };
+
+/* One tab per group the search actually found, with the size of each.
+   The groups used to be headings inside one long table, which meant reaching
+   the distant readings of a common word was a scroll past ten thousand exact
+   ones — and the count of each was never stated at all. */
+function renderTabs() {
+  const host = document.getElementById("srch-tabs");
+  const bands = Object.keys(state.bandCounts)
+    .map(Number).filter(b => state.bandCounts[String(b)] > 0)
+    .sort((a, b) => a - b);
+  if (!bands.length) {
+    host.innerHTML = `<button class="active">Results</button>`;
+    return;
+  }
+  const n = x => (x || 0).toLocaleString();
+  host.innerHTML = bands.map(b => {
+    const label = (state.bandLabels && state.bandLabels[b])
+      || BAND_TAB[b] || "Other spellings";
+    return `<button data-band="${b}"${b === state.band ? ' class="active"' : ""}>${
+      esc(label)}<span class="tab-count">${n(state.bandCounts[String(b)])}</span></button>`;
+  }).join("");
+  host.querySelectorAll("button[data-band]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const b = Number(btn.dataset.band);
+      if (b === state.band) return;
+      state.band = b;
+      load();
+    });
+  });
+}
 
 /* The server may name the group itself (`band_labels`), and when it does that
    name wins: band 1 means "a close reading of what you typed" for a chip and
@@ -64,8 +112,8 @@ const BAND_LABEL = { 1: "Close spellings", 2: "Distant spellings" };
    server knows which mechanism put a row there. */
 function bandRow(band, asked, labels) {
   const named = labels && labels[band];
-  if (named) return `<tr class="band-sep"><td colspan="4">${esc(named)}</td></tr>`;
-  return `<tr class="band-sep"><td colspan="4">${esc(BAND_LABEL[band] || "Other spellings")}
+  if (named) return `<tr class="band-sep"><td colspan="3">${esc(named)}</td></tr>`;
+  return `<tr class="band-sep"><td colspan="3">${esc(BAND_LABEL[band] || "Other spellings")}
     of “${esc(asked.join("”, “"))}”</td></tr>`;
 }
 
@@ -108,17 +156,187 @@ function resultRow(r) {
       </td>
       <td><div class="cell-channel">
         ${chanLogo(r.channel_slug, r.channel_name)}
-        <div class="chan-name">${esc(r.channel_name)}<span class="sub">${esc(r.language)}</span></div>
-      </div></td>
-      <td><div class="cell-actions">
-        <button class="play-btn" title="Play">&#9654;</button>
+        <div class="chan-name" title="${esc(r.channel_name)}">${
+          esc(r.channel_name)}<span class="sub">${esc(r.language)}</span></div>
       </div></td>
     </tr>`;
+}
+
+/* ---- the summary above the results ----
+   Results and repeats are the server's own numbers for the whole match set.
+   Channels and the date span are counted from the rows actually loaded — the
+   page pulls 500 of them without being asked, and saying "18 channels" about
+   a set nobody has read is worse than saying it about the part on screen, so
+   both carry that in their tooltip. */
+function renderStats() {
+  const n = x => (x || 0).toLocaleString();
+  const set = (id, v) => { document.getElementById(id).textContent = v; };
+  renderDateStat();
+  if (!state.total) {
+    ["st-results", "st-repeats", "st-channels"].forEach(i => set(i, "—"));
+    return;
+  }
+  set("st-results", n(state.total));
+  set("st-repeats", n(Math.max(0, state.matched - state.total)));
+  set("st-channels", n(new Set(state.rows.map(r => r.channel_slug)).size));
+}
+
+/* The date stat states the FILTER, and so exists only while one is set. Read
+   from the bar rather than from the rows: the rows' span is whatever has
+   loaded so far and grows as batches arrive, which is not a range anyone
+   chose. */
+function renderDateStat() {
+  const st = bar ? bar.getState() : {};
+  const wrap = document.getElementById("stat-range");
+  const day = s => fmtAir(s).dateStr;
+  const from = st.from, to = st.to;
+  wrap.classList.toggle("hidden", !from && !to);
+  if (!from && !to) return;
+  let text;
+  if (from && to) {
+    // "6 Aug – 16 Aug 2026", not "6 Aug 2026 – 16 Aug 2026": the row is one
+    // line and a repeated year is the first thing that can go from it.
+    const a = day(from), b = day(to);
+    const sameYear = a.slice(-4) === b.slice(-4);
+    text = a === b ? a : `${sameYear ? a.slice(0, -5) : a} – ${b}`;
+  } else {
+    text = from ? `From ${day(from)}` : `Until ${day(to)}`;
+  }
+  document.getElementById("st-range").textContent = text;
+}
+
+/* The spellings the query actually ran as. Collapsed to a handful, because
+   the point is "it was widened, and this is roughly how" — the full list runs
+   to 34 spellings for a three-letter name. */
+const EQ_SHOWN = 5;
+/* Chips in the closed row. One per script plus the typed word, so nine
+   languages fit without the row becoming the page. */
+const EQ_PREVIEW_MAX = 9;
+
+/* Latin script, so it can go in the chips. Anything with a letter outside
+   Basic Latin / Latin-1 is a native spelling: those are what the search runs
+   on internally and what the row highlights show in place. */
+const isRoman = s => /^[\x20-\x7EÀ-ɏ]+$/.test(String(s || ""));
+
+/* Read the native spellings the search matched, in roman, and add them to the
+   chips. One request, from the same cached romanize() the "Matched:" strips
+   use, so a page full of results pays for each reading once.
+
+   Language comes from the results themselves rather than from the query: a
+   roman term is spelled into every language the archive holds, and the one
+   that actually matched is the one the rows are in. */
+async function addRomanChips(d, terms, seq) {
+  const native = (d.matched_variants || []).filter(v => !isRoman(v)).slice(0, 12);
+  if (!native.length) return;
+  const lang = ((d.rows || [])[0] || {}).language || "hindi";
+  let map;
+  try { map = await romanize(native, lang); }
+  catch (e) { return; }                    // no readings, chips stay as typed
+  if (seq !== loadSeq) return;             // a newer search owns the page
+  const seen = new Set(state.expanded.map(t => t.toLowerCase()));
+  const extra = [];
+  native.forEach(v => {
+    const r = (map[v] || [])[0];
+    if (!r || seen.has(r.toLowerCase())) return;
+    seen.add(r.toLowerCase());
+    extra.push(r);
+  });
+  if (!extra.length) return;
+  state.expanded = state.expanded.concat(extra);
+  renderExpanded();
+}
+
+/* Which writing system a spelling is in. Enough to tell the languages of this
+   archive apart — Hindi and Marathi share Devanagari and cannot be separated
+   here, which is why the preview below allows that script two chips. */
+const SCRIPTS = [
+  ["deva", /[ऀ-ॿ]/], ["beng", /[ঀ-৿]/],
+  ["guru", /[਀-੿]/], ["gujr", /[઀-૿]/],
+  ["orya", /[଀-୿]/], ["taml", /[஀-௿]/],
+  ["telu", /[ఀ-౿]/], ["knda", /[ಀ-೿]/],
+  ["mlym", /[ഀ-ൿ]/],
+];
+const scriptOf = s => (SCRIPTS.find(([, re]) => re.test(s)) || ["latin"])[0];
+
+/* The closed row, which is the one an operator actually reads. Taking the
+   first five of the list gave five Hindi spellings of "police" and no sign
+   that it had also matched Tamil, Kannada, Punjabi and Bengali — the row's
+   whole job is to say how wide the search went, and it was reporting the
+   opposite. So the preview takes a spelling from each SCRIPT instead, and the
+   expander still opens the full sixty. */
+function eqPreview(all) {
+  const per = {}, out = [];
+  for (const t of all) {
+    const sc = scriptOf(t);
+    per[sc] = (per[sc] || 0) + 1;
+    // Devanagari twice: it is two of the languages named here, not one.
+    if (per[sc] <= (sc === "deva" ? 2 : 1)) out.push(t);
+    if (out.length >= EQ_PREVIEW_MAX) break;
+  }
+  return out;
+}
+
+function renderExpanded() {
+  const wrap = document.getElementById("expanded-query");
+  const chips = document.getElementById("eq-chips");
+  const more = document.getElementById("eq-more");
+  const all = state.expanded;
+  // One chip is just the word that was typed, which is already in the field
+  // above it — the row earns its space only when it says the query grew.
+  wrap.classList.toggle("hidden", all.length < 2);
+  if (all.length < 2) return;
+  const shown = state.eqOpen ? all : eqPreview(all);
+  chips.innerHTML = shown.map((t, i) =>
+    `<span class="eq-chip${i === 0 ? " is-typed" : ""}">${esc(t)}</span>`).join("");
+  // Against what the preview actually left out, not a fixed number: with one
+  // chip per script the closed row can hold nine of eleven spellings, and an
+  // expander offering "all 11" for two more is noise.
+  more.classList.toggle("hidden", shown.length >= all.length);
+  more.innerHTML = state.eqOpen ? "&#8249;" : `&#8250;`;
+  more.title = state.eqOpen ? "Show fewer spellings"
+    : `Show all ${all.length} matched spellings`;
+}
+
+/* Sort applies to the rows already loaded. It cannot be a server order: the
+   result set arrives in bands (exactly what you typed, then looser spellings)
+   and re-sorting the whole match set by time would throw that away — which is
+   why "Best match" is the default and says what it is. */
+function sortedRows() {
+  const rows = [...state.rows];
+  if (state.sort === "new") rows.sort((a, b) => (b.air_time || "").localeCompare(a.air_time || ""));
+  else if (state.sort === "old") rows.sort((a, b) => (a.air_time || "").localeCompare(b.air_time || ""));
+  return rows;
+}
+
+/* Repaint the table from the rows in hand — no request. Band separators are
+   dropped once sorted by time, since the groups no longer run in order. */
+function repaint() {
+  const body = document.getElementById("search-body");
+  state.prevBand = 0;
+  const timeSorted = state.sort !== "best";
+  const wasGrouped = state.grouped;
+  if (timeSorted) state.grouped = false;
+  body.innerHTML = renderRows(sortedRows(), true);
+  state.grouped = wasGrouped;
+  bindRows();
+  fillMatchedWords("#search-body");
+  renderStats();
 }
 
 async function load() {
   const body = document.getElementById("search-body");
   const st = bar.getState();
+  // A different question gets its groups worked out again; the same question
+  // asked with a bigger batch, or with folding turned off, keeps the tab you
+  // are reading. Fingerprinted rather than flagged at the call sites, because
+  // load() is reached from the filter bar, two toggles, a saved search and the
+  // tabs themselves, and any one of them could be missed.
+  const qkey = JSON.stringify([st.terms, st.keywords, st.from, st.to, st.channels]);
+  if (qkey !== state.queryKey) {
+    state.queryKey = qkey;
+    state.band = null;
+    state.bandCounts = {};
+  }
   const terms = st.terms || [];
   // A saved keyword is a search on its own — it carries the spellings that
   // were worked out when it was created, so it needs no typed word beside it.
@@ -129,16 +347,16 @@ async function load() {
     // every language the archive actually holds (_present_languages), which is
     // nine today and changes with the channel list. What a search resolved to
     // is reported per search, under the results, where it is always true.
-    body.innerHTML = `<tr><td colspan="4" class="tbl-empty">Type a word above to search all transcripts — Enter adds it as a chip, so you can search several words at once.
+    body.innerHTML = `<tr><td colspan="3" class="tbl-empty">Type a word above to search all transcripts — Enter adds it as a chip, so you can search several words at once.
       Or pick a saved keyword, which searches it together with its sub-keywords.</td></tr>`;
-    document.getElementById("search-count").textContent = "";
-    document.getElementById("strip-count").textContent = "Search results";
-    document.getElementById("variant-note").textContent = "";
+    state.rows = []; state.total = 0; state.matched = 0;
+    state.expanded = [];
+    renderStats(); renderExpanded();
     document.getElementById("pager").innerHTML = "";
     document.getElementById("range-label").textContent = "";
     return;
   }
-  body.innerHTML = `<tr><td colspan="4" class="tbl-empty">Searching…</td></tr>`;
+  body.innerHTML = `<tr><td colspan="3" class="tbl-empty">Searching…</td></tr>`;
   // Every search starts the table over: batches only ever append to the
   // search that asked for them.
   state.shown = 0;
@@ -156,75 +374,63 @@ async function load() {
     state.variants = d.variants || [];
     // Two numbers, and the difference between them is the whole point of the
     // grouping: how many moments to look at, out of how many segments matched.
-    const folded = state.matched - state.total;
-    document.getElementById("search-count").textContent =
-      `${d.total.toLocaleString()} results found`;
-    document.getElementById("strip-count").textContent =
-      folded > 0 ? `${d.total.toLocaleString()} results · ${
-        folded.toLocaleString()} repeats grouped`
-      : `${d.total.toLocaleString()} results`;
-    // Report the spellings the archive actually HAS, not the ones generated
-    // for it. A roman term is spelled into every language the archive
-    // contains — nine of them — but the generated list arrives in alphabetical
-    // language order, so the ten shown here were all Assamese and Bengali
-    // (0.1% of the archive between them) and Hindi's first spelling was 67th.
-    // That reads as "it only transliterated into one language", and the wrong
-    // one. matched_variants is corpus-ordered and only contains spellings that
-    // exist, so ten of it is ten useful facts. Falls back to the old list when
-    // nothing matched, which is when knowing what was TRIED is the point.
-    const reported = (d.matched_variants || []).length
-      ? d.matched_variants : state.variants;
-    const shown = reported.slice(0, 10).join(" · ");
-    let note = reported.length
-      ? `Searched as: ${shown}${reported.length > 10 ? " …" : ""}` : "";
-    // The one failure that looks exactly like "this word is not in the
-    // archive": with the transliteration service down the term is spelled by
-    // a mechanical rule instead of the model, and those spellings match
-    // almost nothing. The server has always reported it; nothing showed it.
-    const degraded = d.translit_source === "rule-based";
-    // Tier-3 hits are approximate, so say so with the score — an operator
-    // reading these rows must know they are not literal transcript matches.
-    const fuzzy = (d.terms || []).filter(t => t.match_tier === "fuzzy");
-    if (fuzzy.length) {
-      note += `  ·  no exact match for ${fuzzy.map(t =>
-        `“${t.term}” → ${t.fuzzy_variants.join(", ")} (${t.match_score}% similar)`
-      ).join("; ")}`;
+    // Both go to the summary bar (renderStats), which is the only place the
+    // page states them now.
+    state.rows = [...(d.rows || [])];
+    // The chips above the results: what was typed, then what the query widened
+    // to — in English. The corpus spellings are native-script by nature (34 of
+    // them for "modi") and a row of Devanagari says nothing to an operator
+    // working in English, so the native ones are shown by their roman READING
+    // instead of being dropped: "modi · modee · maadi" is the same fact in the
+    // language the desk works in. Painted twice — typed terms immediately, the
+    // readings when the transliteration service answers — so the row never
+    // waits on a model.
+    // Every spelling the query actually matched, in whatever script the corpus
+    // writes it — योगी आदित्यनाथ next to yogi adityanath, and the same for
+    // Tamil, Telugu, Kannada, Marathi. The roman-only filter that used to be
+    // here answered "what did I type" when the question is "what was searched":
+    // a native spelling is what the rows are highlighted on, so leaving it out
+    // hid the half of the expansion that did the work. The roman READINGS are
+    // still added below, so a desk working in English can read the row either
+    // way.
+    state.expanded = terms.concat(
+      (d.matched_variants || []).filter(v => !terms.includes(v)));
+    state.eqOpen = false;
+    renderExpanded();
+    addRomanChips(d, terms, seq);
+    renderStats();
+    // `bands` counts the WHOLE match set however narrow the open tab is, so the
+    // tab row keeps stating what else this search found. Only the first answer
+    // of a query carries it; a band-filtered answer describes the same set.
+    if (state.band === null) state.bandCounts = d.bands || {};
+    // First answer for this query: open the tightest group it found. If that is
+    // the only group, the answer in hand IS that group and asking again would
+    // fetch the same rows under a narrower name.
+    const present = Object.keys(state.bandCounts).map(Number).sort((a, b) => a - b);
+    if (state.band === null && present.length) {
+      state.band = present[0];
+      if (present.length > 1) { load(); return; }
     }
-    // Spellings searched IN ADDITION to an exact hit. A different sentence
-    // from the one above it: nothing failed, the archive simply also spells
-    // the word another way, and those rows sit below under "Distant
-    // spellings". Without this the extra rows look like the search drifting.
-    const also = (d.terms || []).filter(t => (t.also_fuzzy || []).length);
-    if (also.length) {
-      note += `  ·  also searching ${also.map(t =>
-        `${t.also_fuzzy.join(", ")} (${t.also_score}% similar to “${t.term}”)`
-      ).join("; ")}`;
-    }
-    // Say what a NOT removed. Without this the operator has no way to tell an
-    // exclusion that worked from one the parser quietly ignored.
-    if ((d.excluded_variants || []).length) {
-      note += `  ·  excluding: ${d.excluded_variants.slice(0, 6).join(", ")}${
-        d.excluded_variants.length > 6 ? " …" : ""}`;
-    }
-    const noteEl = document.getElementById("variant-note");
-    noteEl.classList.toggle("warn", degraded);
-    if (degraded) {
-      // Not an error in the search — a report that these particular results
-      // were assembled from mechanical spellings. It clears itself: a
-      // degraded resolution is deliberately never cached, and the client
-      // backs off for 30 s after a failed call, so running the search again
-      // shortly is the whole fix. Say that, and offer the button.
-      noteEl.innerHTML = esc(
-        `Transliteration service did not answer, so “${terms.join("”, “")}” `
-        + `was spelled by rule instead of by the model — these results are `
-        + `incomplete. Search again in a moment. `) +
-        `<button id="retry-search" class="link-btn">Retry</button>`;
-      noteEl.querySelector("#retry-search").addEventListener("click", load);
-    } else {
-      noteEl.textContent = note;
+    renderTabs();
+    // The "Searched as: बीसीआई · बीसीआर · बीएसआई …" strip that used to run
+    // along the top of the results is gone: it listed up to ten native-script
+    // spellings of every term, which is the noisiest possible way to say
+    // "the query was widened" to operators who work in English. The expanded
+    // query chips above say the same thing in one line, in roman.
+    //
+    // The one thing that strip carried and the chips cannot is a FAILURE, so
+    // that part became a toast: with the transliteration service down a term
+    // is spelled by mechanical rule instead of by the model, those spellings
+    // match almost nothing, and the result looks exactly like "this word is
+    // not in the archive". It clears itself — a degraded resolution is never
+    // cached — so the message is "search again in a moment".
+    if (d.translit_source === "rule-based") {
+      toast(`Transliteration service did not answer, so “${terms.join("”, “")}” `
+            + `was spelled by rule — these results are incomplete. `
+            + `Search again in a moment.`, "error");
     }
     if (d.query_error) {
-      body.innerHTML = `<tr><td colspan="4" class="tbl-empty">${esc(d.query_error)}.<br>
+      body.innerHTML = `<tr><td colspan="3" class="tbl-empty">${esc(d.query_error)}.<br>
         Use <b>AND</b>, <b>OR</b>, <b>NOT</b> in capitals, "quoted phrases" and ( ) —
         for example <span class="mono">Tech Mahindra OR "Tech M"</span>.</td></tr>`;
       document.getElementById("pager").innerHTML = "";
@@ -232,31 +438,32 @@ async function load() {
       return;
     }
     if (!d.rows.length) {
-      // Severity is a property of an ALERT, and most transcript hits never
-      // raised one — so say that, rather than leaving the operator to think
-      // the term itself found nothing.
-      const sevNote = (st.severities || []).length
-        ? ` No hit also raised a ${st.severities.join(" / ")} alert — clear the
-            Severity chips to search the transcripts themselves.`
-        : "";
       // Name what was actually searched. In keyword-only mode `terms` is
       // empty, and interpolating it rendered "No matches for “”".
+      // (The severity note that used to hang off this message went with the
+      // severity chips: this page filters transcripts, not alerts.)
       const asked = terms.concat((d.keywords || []).map(k => k.keyword));
-      body.innerHTML = `<tr><td colspan="4" class="tbl-empty">No matches for “${
-        esc(asked.join('”, “'))}”.${esc(sevNote)}</td></tr>`;
+      body.innerHTML = `<tr><td colspan="3" class="tbl-empty">No matches for “${
+        esc(asked.join('”, “'))}”.</td></tr>`;
     } else {
-      // Only when the results actually split across groups. A search whose
-      // every hit reads the same way is just newest-first, and labelling the
-      // one group it is all of would say nothing — सरकार reads "sarkaar"
-      // rather than "sarkar", so every row of it sits in "close" together.
-      state.grouped = Object.keys(d.bands || {}).length > 1;
+      // Separators only while the table holds more than one group. With a tab
+      // open it holds exactly one, and a heading naming the tab you are on says
+      // nothing — सरकार reads "sarkaar" rather than "sarkar", so every row of
+      // it sits in "close" together.
+      state.grouped = state.band === null && Object.keys(d.bands || {}).length > 1;
       state.bandLabels = d.band_labels;
       state.asked = terms.concat((d.keywords || []).map(k => k.keyword));
-      body.innerHTML = renderRows(d.rows, true);
+      body.innerHTML = renderRows(sortedRows(), true);
       bindRows();
       // Not awaited: readings land after the rows are painted, so a slow
       // reading model never holds up the results themselves.
       fillMatchedWords("#search-body");
+      // The panel beside the results opens with the first hit already playing.
+      // It used to sit on "select an alert to preview" until something was
+      // clicked, which wasted the half of the screen an operator looks at
+      // first — and the first row is the best match, so it is the one they
+      // would have clicked.
+      openRow(document.querySelector("#search-body tr[data-seg]"));
     }
     // Same end marker as a continuation batch: a first page that did not
     // fill is the whole result set.
@@ -269,7 +476,7 @@ async function load() {
   } catch (e) {
     // A stale request's failure must not replace a newer request's results.
     if (seq !== loadSeq) return;
-    body.innerHTML = `<tr><td colspan="4" class="tbl-empty">Search failed: ${esc(e.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="3" class="tbl-empty">Search failed: ${esc(e.message)}</td></tr>`;
   }
 }
 
@@ -293,12 +500,20 @@ function renderRows(rows, first) {
 function bindRows() {
   document.querySelectorAll("#search-body tr[data-seg]:not([data-bound])").forEach(tr => {
     tr.dataset.bound = "1";
-    tr.addEventListener("click", () => {
-      document.querySelectorAll("#search-body tr").forEach(
-        x => x.classList.toggle("selected", x === tr));
-      Player.open(tr.dataset.seg, { variants: state.variants, title: "PREVIEW" });
-    });
+    tr.addEventListener("click", () => openRow(tr));
   });
+}
+
+/* Open one row in the panel. Also what the first paint calls, so "the row
+   playing" and "the row you clicked" are one code path and cannot mark
+   themselves differently. */
+function openRow(tr) {
+  if (!tr) return;
+  document.querySelectorAll("#search-body tr").forEach(x => {
+    x.classList.toggle("selected", x === tr);
+    x.classList.toggle("is-playing", x === tr);
+  });
+  Player.open(tr.dataset.seg, { variants: state.variants, title: "PREVIEW" });
 }
 
 /* Append the next batch, starting where the table currently ends. Never more
@@ -333,10 +548,18 @@ async function loadMore(size) {
       if (d.rows.length < want) state.done = true;
       // A row count can shrink under a running ingest; trust the newest.
       state.total = d.total;
-      document.getElementById("search-body")
-        .insertAdjacentHTML("beforeend", renderRows(d.rows, false));
-      bindRows();
-      fillMatchedWords("#search-body");
+      state.rows.push(...d.rows);
+      if (state.sort === "best") {
+        // Appending is what makes the batches cheap; only a time sort has to
+        // put a late arrival in the middle, and only then is the table redrawn.
+        document.getElementById("search-body")
+          .insertAdjacentHTML("beforeend", renderRows(d.rows, false));
+        bindRows();
+        fillMatchedWords("#search-body");
+      } else {
+        repaint();
+      }
+      renderStats();
       renderFoot();
       want = AUTO_BATCH;
     } while (!state.done && state.shown - state.autoFrom < autoBudget());
@@ -381,14 +604,92 @@ function renderFoot() {
     : "";
 }
 
+/* ---- saved searches ----
+   The button both saves and re-runs: a saved search nobody can get back to is
+   just a row in a table. Names are the key, so refining one and saving it
+   again updates it rather than leaving two nearly-identical entries. */
+async function refreshSaved(open) {
+  const menu = document.getElementById("saved-menu");
+  if (!open) { menu.classList.add("hidden"); return; }
+  menu.classList.remove("hidden");
+  menu.innerHTML = `<div class="saved-empty">Loading…</div>`;
+  let rows = [];
+  try { rows = (await apiGet("/api/dash/searches")).rows || []; }
+  catch (e) { menu.innerHTML = `<div class="saved-empty">${esc(e.message)}</div>`; return; }
+  menu.innerHTML =
+    `<button class="saved-new">＋ Save this search…</button>` +
+    (rows.length ? rows.map(r => `
+      <div class="saved-row" data-id="${r.id}">
+        <span class="s-name">${esc(r.name)}
+          <span class="s-sub">${esc((r.spec.terms || []).join(", ") || "keywords")}</span>
+        </span>
+        <button class="s-del" title="Delete this saved search">&#10005;</button>
+      </div>`).join("")
+      : `<div class="saved-empty">Nothing saved yet.</div>`);
+
+  menu.querySelector(".saved-new").onclick = async () => {
+    const st = bar.getState();
+    if (!(st.terms || []).length && !(st.keywords || []).length) {
+      toast("Nothing to save — search for something first.", "error"); return;
+    }
+    const name = prompt("Name this search:", (st.terms || []).join(", "));
+    if (!name) return;
+    try {
+      await apiPost("/api/dash/searches", { name, spec: bar.snapshot() });
+      toast(`Saved “${name}”`, "ok");
+      refreshSaved(true);
+    } catch (e) { toast(e.message, "error"); }
+  };
+  menu.querySelectorAll(".saved-row").forEach(row => {
+    row.onclick = async () => {
+      const r = rows.find(x => String(x.id) === row.dataset.id);
+      if (!r) return;
+      menu.classList.add("hidden");
+      bar.apply(r.spec);          // puts the controls back and re-runs
+      apiPost(`/api/dash/searches/${r.id}/used`).catch(() => {});
+    };
+    row.querySelector(".s-del").onclick = async e => {
+      e.stopPropagation();
+      try {
+        await apiDelete(`/api/dash/searches/${row.dataset.id}`);
+        refreshSaved(true);
+      } catch (err) { toast(err.message, "error"); }
+    };
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   bar = makeFilterBar(document.getElementById("filterbar"), {
     dateRange: true, channels: true, keywords: true,
-    // "optional": a search hit need not be an alert at all, so severity
-    // starts unset and only narrows once picked.
-    searchChips: "Search transcripts…", severity: "optional",
+    // The query field is the bar at the top of the page, not a cell in the
+    // filter row — the filters narrow a search, they are not one of them.
+    searchChips: "Search transcripts…",
+    chipsHost: document.getElementById("srch-field"),
     onChange: load,
   });
+
+  document.getElementById("srch-go").addEventListener("click", () => bar.commit());
+  document.getElementById("clear-all").addEventListener("click", () => bar.clear());
+
+  const saveBtn = document.getElementById("save-search");
+  saveBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    refreshSaved(document.getElementById("saved-menu").classList.contains("hidden"));
+  });
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".saved-wrap")) refreshSaved(false);
+  });
+
+  document.getElementById("eq-more").addEventListener("click", () => {
+    state.eqOpen = !state.eqOpen; renderExpanded();
+  });
+
+  const sortSel = document.getElementById("sort-by");
+  sortSel.addEventListener("change", () => {
+    state.sort = sortSel.value;
+    if (state.rows.length) repaint();
+  });
+  rememberControl("sort-by", v => { state.sort = v; });
   document.getElementById("page-size").addEventListener("change", e => {
     state.pageSize = parseInt(e.target.value, 10); load();
   });

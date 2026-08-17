@@ -626,3 +626,29 @@ document.addEventListener("click", e => {
     document.querySelectorAll(".dd.open").forEach(d => setDdOpen(d, false));
   }
 });
+
+/* ---- unread alerts, on the masthead bell ----
+   The count is the one number every page owes the operator regardless of what
+   they are looking at, so it lives in the shared header and is filled here
+   rather than by any one page's script. Cheap (a single indexed COUNT) and
+   polled slowly; hidden entirely at zero, because a badge reading 0 is a badge
+   that has to be read to learn nothing. */
+const ALERT_BADGE_MS = 60000;
+
+async function refreshAlertBadge() {
+  const el = document.getElementById("nav-alert-count");
+  if (!el) return;
+  try {
+    const { count } = await apiGet("/api/dash/alerts/unread_count");
+    el.textContent = count > 99 ? "99+" : String(count || 0);
+    el.classList.toggle("hidden", !count);
+    el.title = `${count} unread alert${count === 1 ? "" : "s"}`;
+  } catch (e) {
+    el.classList.add("hidden");    // a failed poll must not show a stale count
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  refreshAlertBadge();
+  setInterval(() => { if (!document.hidden) refreshAlertBadge(); }, ALERT_BADGE_MS);
+});
