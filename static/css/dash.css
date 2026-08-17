@@ -1604,7 +1604,10 @@ body {
 /* ---- channels ---- */
 /* Seven columns need room; below that the table scrolls inside its own card
    instead of widening the page. */
-.chan-scroll { max-height: 456px; overflow: auto; }
+/* Ten channels before the scroll starts (a row is ~71px, the sticky header
+   ~41px). The card used to cut off at six, which put the quiet-but-broken
+   channels below the fold on a board whose whole job is to surface them. */
+.chan-scroll { max-height: 751px; overflow: auto; }
 .chan-scroll .tbl { min-width: 680px; }
 /* The header pins while rows scroll under it. Two things are needed to stop
    the rows reading through it: an OPAQUE fill (the theme's 2%-white table
@@ -1624,6 +1627,30 @@ body {
   display: inline-block; width: 7px; height: 7px; border-radius: 50%;
   background: var(--faint); margin-right: 6px; vertical-align: 1px;
 }
+
+/* ---- failed recordings, in the channel row ----
+   The count is a control, not a label: it opens the hours that failed and the
+   button that re-queues them. Styled as text so it does not compete with the
+   LIVE dot beside it, but it carries the red the count always had. */
+.fail-toggle {
+  display: block; margin-top: 3px; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 11px; font-weight: 700; color: var(--high);
+  cursor: pointer; text-align: left;
+}
+.fail-toggle:hover { text-decoration: underline; }
+.fail-detail > td { background: var(--high-bg); padding: 10px 14px 12px; }
+.fail-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 8px; font-size: 12px;
+}
+.fail-hours { display: flex; flex-wrap: wrap; gap: 6px; }
+.fail-hour {
+  font-size: 11px; font-weight: 600; color: var(--text);
+  background: rgba(255, 255, 255, .07); border: 1px solid var(--border);
+  padding: 3px 8px; white-space: nowrap;
+}
+.fail-why { margin-top: 8px; font-size: 11px; color: var(--muted); }
+.fail-why .mono { color: var(--high); }
 
 /* Two-by-two rather than three-and-an-orphan: with four tiles, three columns
    left one card alone on a second row. */

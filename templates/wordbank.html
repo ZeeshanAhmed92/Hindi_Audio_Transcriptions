@@ -28,14 +28,19 @@
   <table class="tbl">
     <thead>
       <tr>
-        <th style="width:18%">Wrong</th>
-        <th style="width:18%">Correct</th>
-        <th style="width:10%">Language</th>
-        <th style="width:9%">Type</th>
-        <!-- The two counts are the only cryptic thing left now the explanatory
-             block is gone, so what they count rides on the header. -->
-        <th style="width:9%" title="Replacements made as new transcripts arrived, before keyword matching — so alerts saw the corrected name">On new</th>
-        <th style="width:9%" title="Replacements made by Apply to past, sweeping the pair through transcripts already in the archive">On past</th>
+        <!-- One column, printed as the transcript prints it: the correct
+             spelling, the replaced one in brackets. -->
+        <th style="width:30%" title="The spelling that stands in the transcript, with the misspelling it replaced in brackets behind it">Correction</th>
+        <th style="width:8%">Language</th>
+        <th style="width:8%">Type</th>
+        <!-- The counts are the only cryptic thing left now the explanatory
+             block is gone, so what they count rides on the header. "In
+             transcripts" leads because it is the question the page is opened
+             to answer — the other two are how the fix got there, and both sit
+             at 0 for a pair that has only ever been approved on one segment. -->
+        <th style="width:9%" title="Transcript chunks that carry this correction right now — counted from the audit trail, so it includes the chunk the pair was approved on, every new transcript it caught, and every Apply to past sweep">In transcripts</th>
+        <th style="width:8%" title="Replacements made as new transcripts arrived, before keyword matching — so alerts saw the corrected name. Stays 0 until a transcript recorded AFTER this pair was added contains the word">On new</th>
+        <th style="width:12%" title="Whether Apply to past has swept this pair through transcripts already in the archive, and what the last sweep changed">Applied to past</th>
         <th>Actions</th>
       </tr>
     </thead>

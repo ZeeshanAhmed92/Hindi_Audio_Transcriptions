@@ -155,6 +155,10 @@ def keywords_page():
     return render_template("keywords.html", active_page="keywords")
 
 
+# The page is called Channels — it configures channels and nothing else, and
+# has since keywords moved out. /settings stays a live URL because it is what
+# every bookmark and every in-app link has always pointed at.
+@bp.route("/channels")
 @bp.route("/settings")
 def settings_page():
     return render_template("settings.html", active_page="settings")
@@ -2560,6 +2564,26 @@ def api_jobs_create():
     return jsonify({**qj.job_progress(job_id), "problems": problems}), 202
 
 
+@bp.route("/api/dash/jobs/requeue-failed", methods=["POST"])
+def api_jobs_requeue_failed():
+    """Re-queue recordings that failed to transcribe.
+
+    Body: {channels: [...]}? or {slot_ids: [...]}? — with neither, every
+    failed recording goes. No date range and no channel picker: the failures
+    are already named in `slots`, which is the whole point of the button on
+    the Overview card.
+    """
+    d = request.get_json(silent=True) or {}
+    channels = d.get("channels") or ([d["channel"]] if d.get("channel") else None)
+    if isinstance(channels, str):
+        channels = [channels]
+    job_id, queued, problems = qj.requeue_failed(
+        slot_ids=d.get("slot_ids"), channels=channels)
+    if not job_id:
+        return jsonify({"error": (problems or ["nothing to re-queue"])[0]}), 409
+    return jsonify({**qj.job_progress(job_id), "queued": queued}), 202
+
+
 @bp.route("/api/dash/jobs/<job_id>")
 def api_job_detail(job_id):
     job = qj.job_progress(job_id)
@@ -2635,6 +2659,36 @@ OVERVIEW_DAYS = 14
 # Slots are hour-long and only become rows once the recorder has closed the
 # file, so the window has to clear one whole slot plus its transcription.
 ON_AIR_WINDOW_MIN = 150
+# Failed hours listed per channel on the card. An outage that took a whole day
+# out produces 24 of them and the point is made long before the list is read
+# to the end; the re-queue button works from the count, not from this list.
+FAILED_SHOWN_PER_CHANNEL = 12
+
+
+_EXC_LINE = re.compile(r"^[A-Za-z_][\w.]*"
+                       r"(Error|Exception|Interrupt|Timeout|Failure)\b")
+_FRAME_LINE = re.compile(r'File "(?:.*/)?([^/"]+)", line (\d+), in (\S+)')
+
+
+def _short_error(msg):
+    """One line naming the failure, out of a stored traceback.
+
+    Normally that is the exception line at the end. Rows written before
+    ingest._trim_error kept the HEAD of the traceback, so their exception was
+    truncated away and the deepest frame is the best that survives — worth
+    handling rather than showing those failures as a urllib3 stack line.
+    """
+    lines = [ln.strip() for ln in str(msg or "").splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    for ln in reversed(lines):
+        if _EXC_LINE.match(ln):
+            return ln[:160]
+    for ln in reversed(lines):
+        m = _FRAME_LINE.match(ln)
+        if m:
+            return f"failed in {m.group(3)}() at {m.group(1)}:{m.group(2)}"
+    return lines[-1][:160]
 
 
 def _recent_days(n):
@@ -2775,6 +2829,27 @@ def api_overview():
         """SELECT channel_slug, COUNT(DISTINCT segment_id) AS c FROM alerts
            WHERE air_time>=%s GROUP BY channel_slug""", (last_7d,))}
 
+    # ---- which HOURS failed, not just how many ----
+    # "12 failed" is not actionable; the operator's next question is always
+    # which recordings, and then re-queueing exactly those. Both live on the
+    # card now, so neither needs a date range reconstructed on the Queue page.
+    # Newest first and capped per channel: the list is a sample to recognise
+    # the outage by, while the re-queue button works from the true count.
+    failed_by_chan = {}
+    for r in db.query(
+            """SELECT id, channel_slug, air_time, basename, attempts, error_msg
+                 FROM slots WHERE status='error' ORDER BY air_time DESC"""):
+        seen = failed_by_chan.setdefault(r["channel_slug"], [])
+        if len(seen) >= FAILED_SHOWN_PER_CHANNEL:
+            continue
+        seen.append({
+            "id":       r["id"],
+            "air_time": r["air_time"],
+            "basename": r["basename"],
+            "attempts": r["attempts"] or 0,
+            "reason":   _short_error(r["error_msg"]),
+        })
+
     channels = []
     for c in db.query("SELECT slug, name, language, enabled FROM channel_config"):
         a = agg.get(c["slug"]) or {}
@@ -2796,8 +2871,13 @@ def api_overview():
             "queued":    a.get("queued") or 0,
             "last_air":  last_air,
             "alerts_7d": alerts_by_chan.get(c["slug"], 0),
+            "failed":    failed_by_chan.get(c["slug"], []),
         })
-    channels.sort(key=lambda c: (not c["on_air"], -c["hours_24h"], -c["hours"],
+    # Broken first. The card is read to find what needs attention, and a
+    # channel quietly dropping hours was previously sorted below the healthy
+    # ones by airtime — the exact channels worth seeing sat furthest down.
+    channels.sort(key=lambda c: (not c["errors"], not c["on_air"],
+                                 -c["hours_24h"], -c["hours"],
                                  c["name"].lower()))
 
     # ---- the two job queues ----
@@ -3129,13 +3209,56 @@ def api_review_job_delete(job_id):
 
 # --------------------------- word bank ---------------------------
 
+# The two stored counters answer "how many replacements has this pair made
+# since it was created", which is not the question an operator asks looking at
+# the page — that one is "is this correction actually in my transcripts?".
+# name_findings answers it directly: every replacement, whatever made it
+# (approving on Reports, ingest, a retro sweep), writes one audit row per
+# segment, so a DISTINCT count of them is the live state rather than a counter
+# that only ever moves forward. It also covers the case that made the page look
+# broken: approving a finding rewrites its segment but increments neither
+# counter, so a brand-new pair read "0 / 0" while already being applied.
+_BANK_FIXED_SQL = """
+    SELECT language, wrong_word, correct_word,
+           COUNT(DISTINCT segment_id) AS segs, MAX(applied_at) AS last_at
+      FROM name_findings
+     WHERE status='applied'
+     GROUP BY language, wrong_word, correct_word"""
+
+
 @bp.route("/api/dash/wordbank")
 def api_wordbank():
-    rows = db.query("SELECT * FROM word_bank ORDER BY updated_at DESC, id DESC")
+    rows = db.query(f"""
+        SELECT w.*, COALESCE(f.segs, 0) AS segments_fixed, f.last_at AS last_fix_at
+          FROM word_bank w
+          LEFT JOIN ({_BANK_FIXED_SQL}) f
+                 ON f.language = w.language AND f.wrong_word = w.wrong_word
+                AND f.correct_word = w.correct_word
+         ORDER BY w.updated_at DESC, w.id DESC""")
     running = wordbank.retro_running()
     for r in rows:
         r["retro_running"] = r["id"] in running
     return jsonify({"rows": rows})
+
+
+@bp.route("/api/dash/wordbank/<int:wid>/status")
+def api_wordbank_status(wid):
+    """One pair, for polling a running sweep. Deliberately not the list
+    endpoint: this one reads the pair index (a millisecond) instead of
+    aggregating every finding in the archive."""
+    row = db.query("SELECT * FROM word_bank WHERE id=%s", (wid,), one=True)
+    if not row:
+        return jsonify({"error": "not found"}), 404
+    fixed = db.query(
+        """SELECT COUNT(DISTINCT segment_id) AS segs, MAX(applied_at) AS last_at
+             FROM name_findings
+            WHERE status='applied' AND language=%s AND wrong_word=%s
+              AND correct_word=%s""",
+        (row["language"], row["wrong_word"], row["correct_word"]), one=True) or {}
+    row["segments_fixed"] = fixed.get("segs") or 0
+    row["last_fix_at"] = fixed.get("last_at")
+    row["retro_running"] = wordbank.retro_running(wid)
+    return jsonify(row)
 
 
 @bp.route("/api/dash/wordbank/<int:wid>", methods=["PATCH"])

@@ -433,6 +433,18 @@ _RETRYABLE_MARKERS = (
 )
 
 
+def _trim_error(msg, limit=2000):
+    """Keep the END of a traceback, not the start.
+
+    The line that says what went wrong is the last one — the log line below
+    already reads it that way. Truncating from the head stored a few dozen
+    frames of urllib3 on the way in and dropped the ConnectionError that named
+    the cause, which is the line the dashboard shows beside a failed hour.
+    """
+    msg = (msg or "").strip()
+    return msg if len(msg) <= limit else "…" + msg[-(limit - 1):]
+
+
 def _retry_or_fail(slot_id, message, what="worker failed"):
     """Send a failed slot back to pending when the cause looks transient and
     it still has attempts left; otherwise mark it terminally errored."""
@@ -441,11 +453,11 @@ def _retry_or_fail(slot_id, message, what="worker failed"):
     row = db.query("SELECT attempts FROM slots WHERE id=%s", (slot_id,), one=True)
     attempt = ((row or {}).get("attempts") or 0) + 1
     if retryable and attempt < MAX_ATTEMPTS:
-        _mark(slot_id, "pending", msg[:500], bump_attempts=True)
+        _mark(slot_id, "pending", _trim_error(msg, 500), bump_attempts=True)
         _log(f"slot {slot_id}: transient failure (attempt {attempt}/{MAX_ATTEMPTS}), "
              f"requeued: {msg.strip().splitlines()[-1][:200]}")
     else:
-        _mark(slot_id, "error", msg[:2000], bump_attempts=True)
+        _mark(slot_id, "error", _trim_error(msg), bump_attempts=True)
 
 
 def _on_error(slot_id, exc):

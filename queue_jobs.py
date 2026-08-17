@@ -180,6 +180,90 @@ def create_job(channels, dates, hours=None, language="hindi",
     return job_id, problems
 
 
+def requeue_failed(slot_ids=None, channels=None, label=None):
+    """Put slots that failed to transcribe back in the queue.
+
+    Returns (job_id, queued, problems).
+
+    create_job cannot do this. It starts from a channels x dates request and
+    asks the recorder which hours exist — the round trip that makes an
+    operator pick a date range in the first place. A retry needs none of it:
+    the rows are already in `slots`, each carries its own air time, basename
+    and language, and which ones failed is a fact the database holds. So this
+    reads the failures and resets them in place.
+
+    Scope is a filter over status='error', never a list of ids to trust
+    blindly: `slot_ids` and `channels` narrow it, and with neither the whole
+    backlog goes. A slot that has since succeeded is therefore skipped rather
+    than re-run.
+
+    Each slot's own language is kept. A retry that quietly re-transcribed a
+    Gujarati channel as Hindi because the request carried one language field
+    would be worse than the failure it is fixing.
+    """
+    where, params = ["status = 'error'"], []
+    if slot_ids:
+        where.append("id = ANY(%s)")
+        params.append([int(i) for i in slot_ids])
+    if channels:
+        where.append("channel_slug = ANY(%s)")
+        params.append(list(channels))
+    rows = db.query(f"""SELECT id, channel_slug, date, air_time, language
+                          FROM slots WHERE {' AND '.join(where)}
+                         ORDER BY air_time""", params)
+    if not rows:
+        return None, 0, ["nothing is failed in that scope"]
+
+    langs = sorted({r["language"] or "" for r in rows})
+    slugs = sorted({r["channel_slug"] for r in rows})
+    dates = sorted({r["date"] for r in rows})
+    job_id, now = str(uuid.uuid4()), db.now_iso()
+    # The shape the Overview and Queue cards read: they count spec.channels and
+    # spec.dates to describe a job, and a retry has both.
+    spec = {"channels": slugs, "dates": dates, "hours": None,
+            "mode": "retry_failed", "slots": len(rows)}
+
+    con = db.get_con()
+    try:
+        con.execute(
+            """INSERT INTO queue_jobs
+                 (job_id, label, language, spec, total_slots, skipped,
+                  status, created_at)
+               VALUES (%s,%s,%s,%s,%s,0,'queued',%s)""",
+            (job_id, label or _retry_label(slugs, dates),
+             langs[0] if len(langs) == 1 else "mixed",
+             json.dumps(spec), len(rows), now))
+        con.commit()
+
+        for r in rows:
+            # A slot can fail after some of its segments are already in — the
+            # ingest error path marks the row, it does not roll the inserts
+            # back — so the transcript is cleared before the retry, exactly as
+            # a redo job does. Usually deletes nothing.
+            db.purge_slot_segments(con, r["id"])
+            con.execute(
+                """UPDATE slots
+                     SET status='pending', attempts=0, error_msg=NULL,
+                         priority=%s, updated_at=%s, started_at=NULL,
+                         finished_at=NULL, proc_sec=NULL
+                   WHERE id=%s AND status='error'""",
+                (JOB_PRIORITY, now, r["id"]))
+            con.execute(
+                "INSERT INTO job_slots (job_id, slot_id, added_at) "
+                "VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
+                (job_id, r["id"], now))
+            con.commit()      # short write transactions, as create_job does
+    finally:
+        con.close()
+    return job_id, len(rows), []
+
+
+def _retry_label(slugs, dates):
+    chans = ", ".join(slugs[:3]) + ("…" if len(slugs) > 3 else "")
+    span = dates[0] if len(dates) == 1 else f"{min(dates)}..{max(dates)}"
+    return f"retry failed · {chans} {span}"
+
+
 def _default_label(channels, dates, hours):
     chans = ", ".join(channels[:3]) + ("…" if len(channels) > 3 else "")
     span = dates[0] if len(dates) == 1 else f"{min(dates)}..{max(dates)}"

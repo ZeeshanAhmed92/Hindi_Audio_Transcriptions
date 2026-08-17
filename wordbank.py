@@ -265,6 +265,23 @@ def retro_running(bank_id=None):
         return bank_id in _retro_running if bank_id else set(_retro_running)
 
 
+def _record_retro_run(bank_id, replacements, segments, error):
+    """Stamp the outcome of one sweep onto the pair.
+
+    Separate from retro_applied_count, which is a running total: 0 there means
+    either "never swept" or "swept, nothing to change", and the page has to be
+    able to say which. Best-effort — a failed sweep must not fail again trying
+    to write down that it failed.
+    """
+    try:
+        db.execute("""UPDATE word_bank SET retro_last_at=%s, retro_last_count=%s,
+                        retro_last_segments=%s, retro_last_error=%s WHERE id=%s""",
+                   (db.now_iso(), replacements, segments,
+                    (error or "")[:500] or None, bank_id))
+    except Exception:
+        _log("could not record retro outcome:\n" + traceback.format_exc())
+
+
 def retro_apply(bank_id):
     """Apply one approved pair to the whole archive. Runs in a background
     thread (dashboard.py's retro_match pattern).
@@ -292,7 +309,7 @@ def retro_apply(bank_id):
                FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
                WHERE sl.language = %s AND seg.text ILIKE %s""",
             (bank["language"], f"%{wrong}%"))
-        total = 0
+        total, changed = 0, 0
         con = db.get_con()
         try:
             for i, seg in enumerate(cands):
@@ -311,6 +328,7 @@ def retro_apply(bank_id):
                                entity_type=bank["entity_type"],
                                original_text=old)
                 total += n
+                changed += 1
                 if i % 200 == 0:
                     con.commit()   # keep write transactions short under WAL
             if total:
@@ -320,11 +338,13 @@ def retro_apply(bank_id):
             con.commit()
         finally:
             con.close()
-        _log(f"retro '{wrong}' -> '{correct}': {total} replacement(s) "
-             f"across {len(cands)} candidate segment(s)")
+        _log(f"retro '{wrong}' -> '{correct}': {total} replacement(s) in "
+             f"{changed} segment(s), from {len(cands)} candidate(s)")
+        _record_retro_run(bank_id, total, changed, None)
         return total
-    except Exception:
+    except Exception as exc:
         _log("retro error:\n" + traceback.format_exc())
+        _record_retro_run(bank_id, 0, 0, f"{type(exc).__name__}: {exc}")
         return 0
     finally:
         with _retro_lock:

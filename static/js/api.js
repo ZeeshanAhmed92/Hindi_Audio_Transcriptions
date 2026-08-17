@@ -285,6 +285,17 @@ function romanSlot(word, language) {
                data-lang="${esc(language || "")}"></div>`;
 }
 
+/* One slot for a correction pair, read the way the transcript prints it:
+   "mahindra (mahendra)" under महिंद्रा (महेंद्र). Two separate slots would
+   have to carry their own brackets in the markup, and those brackets would
+   still be there when the service answers with nothing — `.roman-hint:empty`
+   only hides a slot that is entirely empty. */
+function romanPairSlot(correct, wrong, language) {
+  return `<div class="roman-hint" data-roman="${esc(correct)}"
+               data-roman2="${esc(wrong)}"
+               data-lang="${esc(language || "")}"></div>`;
+}
+
 /* Fill every romanSlot under `scope` from rows carrying {wrong_word,
    correct_word, language}. One request per language on the page, not one per
    row. Per-scope sequencing, because two tables on one page refresh on their
@@ -306,8 +317,25 @@ async function fillRomanSlots(rows, scope) {
     document.querySelectorAll(`${scope} .roman-hint`).forEach(el => {
       if (el.dataset.lang !== lang) return;
       const forms = map[el.dataset.roman] || [];
-      el.textContent = forms.length ? forms[0] : "";
-      if (forms.length > 1) el.title = `Also read as ${forms.slice(1).join(", ")}`;
+      const second = el.dataset.roman2 ? (map[el.dataset.roman2] || []) : [];
+      const read = forms.length ? forms[0] : "";
+      const alt = second.length ? second[0] : "";
+      // Plenty of pairs differ only by a mark the reading cannot carry —
+      // कनोड़िया vs कनोडिया is a nukta, मोदि vs मोदी a vowel length — and both
+      // sides then gloss to the same word. "kanodia (kanodia)" reads as a
+      // change to nothing, so it is said once; the native spellings above it
+      // are the ones that differ.
+      // An English pair romanises to itself — "Seltos, (Celtas,)" printed
+      // under Seltos, (Celtas,). The reading exists for scripts the operator
+      // cannot read, so when it just echoes the spelling above it, drop it.
+      const echo = read === el.dataset.roman &&
+                   (!alt || alt === (el.dataset.roman2 || ""));
+      el.textContent = echo ? ""
+        : alt && alt !== read ? `${read} (${alt})`.trim() : (read || alt);
+      if (alt && alt === read)
+        el.title = "Both spellings read the same — they differ only in marks";
+      else if (forms.length > 1)
+        el.title = `Also read as ${forms.slice(1).join(", ")}`;
     });
   }
   return true;

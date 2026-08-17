@@ -285,9 +285,13 @@ function renderNotices(d) {
       `<b>Throttled to protect the machine.</b> ${esc(reasons.join("; "))}`]);
   }
   if (d.coverage.slots_error) {
+    // The button queues exactly the failed recordings. Sending the operator to
+    // the Queue form instead meant re-deriving which channels and dates broke,
+    // and then trusting that the range they typed covered them.
     out.push(["", "⚠",
       `<b>${d.coverage.slots_error} recording(s) failed to transcribe.</b> ` +
-      `Re-queue them from the <a href="/queue" class="link-cta">queue</a>.`]);
+      `<button class="btn ghost" id="requeue-all">Re-queue all of them</button> ` +
+      `<span class="faint">or open a channel's “failed” below to see the hours.</span>`]);
   }
   if (!d.review.llm.ok) {
     out.push(["", "⚠",
@@ -296,6 +300,10 @@ function renderNotices(d) {
   $("ov-notices").innerHTML = out.map(([cls, icon, html]) =>
     `<div class="ov-notice ${cls}"><span class="n-icon">${icon}</span><div>${html}</div></div>`
   ).join("");
+  const all = $("requeue-all");
+  // {} is "every failure" — the server reads the scope from `slots`, so the
+  // count here is only what the operator is asked to confirm.
+  if (all) all.onclick = () => requeueFailed({}, all, d.coverage.slots_error);
 }
 
 /* Stroke icons, sized to the 38px tile. Kept inline rather than as a sprite —
@@ -435,6 +443,58 @@ function renderTopKeywords(d) {
   }).join("");
 }
 
+/* ---- failed recordings ----
+   The card used to say "12 failed" and stop there, which left the operator
+   two pages away from doing anything about it: find which hours, then rebuild
+   that range by hand in the Queue form. Both halves are here now — the hours
+   are named, and re-queueing works from the channel, so the count on screen
+   and the work queued cannot disagree. */
+
+const openFailures = new Set();       // channel slugs expanded, kept across polls
+
+async function requeueFailed(body, btn, n) {
+  // Re-queueing is real transcription work at job priority, so the count goes
+  // in front of the operator before the queue fills with it.
+  if (!confirm(`Re-queue ${n} failed recording(s)? They are transcribed ahead `
+               + `of the rolling backfill.`)) return;
+  if (btn) btn.disabled = true;
+  try {
+    const r = await apiPost("/api/dash/jobs/requeue-failed", body);
+    toast(`Re-queued ${r.queued} recording(s) — watch the transcription queue.`, "ok");
+    load();
+  } catch (e) {
+    toast(e.message, "error");
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* The hours themselves, under the channel that lost them. */
+function failedDetail(c) {
+  const shown = c.failed || [];
+  const more = c.errors - shown.length;
+  return `
+    <tr class="fail-detail">
+      <td colspan="7">
+        <div class="fail-head">
+          <b>${c.errors} recording(s) failed on ${esc(c.name)}</b>
+          <button class="btn ghost fail-requeue" data-slug="${esc(c.slug)}"
+                  data-n="${c.errors}">
+            Re-queue ${c.errors === 1 ? "it" : `all ${c.errors}`}</button>
+        </div>
+        <div class="fail-hours">
+          ${shown.map(f => `<span class="fail-hour" title="${
+              esc(f.reason || "no reason recorded")}${
+              f.attempts ? ` · ${f.attempts} attempt(s)` : ""}">
+              ${esc(airLabel(f.air_time))}</span>`).join("")}
+          ${more > 0 ? `<span class="fail-hour faint">+${more} more</span>` : ""}
+        </div>
+        ${shown[0] && shown[0].reason
+          ? `<div class="fail-why">Last error: <span class="mono">${
+               esc(shown[0].reason)}</span></div>` : ""}
+      </td>
+    </tr>`;
+}
+
 function renderChannels(d) {
   const rows = d.channels.rows || [];
   $("chan-strip").textContent =
@@ -450,7 +510,7 @@ function renderChannels(d) {
   if (!rows.length) {
     $("chan-body").innerHTML =
       `<tr><td colspan="7" class="tbl-empty">No channels enabled yet —
-        turn one on in <a href="/settings" class="link-cta">Settings</a>.</td></tr>`;
+        turn one on in <a href="/channels" class="link-cta">Channels</a>.</td></tr>`;
     return;
   }
 
@@ -467,7 +527,9 @@ function renderChannels(d) {
       <td>${c.on_air ? livePulse()
             : c.enabled ? `<span class="muted"><span class="state-dot"></span>Idle</span>`
             : `<span class="faint"><span class="state-dot paused"></span>Paused</span>`}
-        ${c.errors ? `<div class="sub" style="color:var(--high)">${c.errors} failed</div>` : ""}
+        ${c.errors ? `<button class="fail-toggle" data-slug="${esc(c.slug)}"
+              title="Show which recordings failed, and re-queue them">
+              ${c.errors} failed ${openFailures.has(c.slug) ? "▾" : "▸"}</button>` : ""}
         ${c.queued ? `<div class="sub">${c.queued} queued</div>` : ""}
       </td>
       <td class="mono">${c.hours_24h ? esc(c.hours_24h.toFixed(1)) + " h"
@@ -479,7 +541,16 @@ function renderChannels(d) {
       <td>${c.last_air ? `${esc(airLabel(c.last_air))}
              <span class="sub">${esc(ago(c.last_air))}</span>`
            : `<span class="faint">Never</span>`}</td>
-    </tr>`).join("");
+    </tr>
+    ${c.errors && openFailures.has(c.slug) ? failedDetail(c) : ""}`).join("");
+
+  $("chan-body").querySelectorAll(".fail-toggle").forEach(b => b.onclick = () => {
+    const slug = b.dataset.slug;
+    openFailures.has(slug) ? openFailures.delete(slug) : openFailures.add(slug);
+    renderChannels(d);        // re-render from the data already in hand
+  });
+  $("chan-body").querySelectorAll(".fail-requeue").forEach(b => b.onclick = () =>
+    requeueFailed({ channels: [b.dataset.slug] }, b, Number(b.dataset.n)));
 }
 
 function renderQueue(d) {

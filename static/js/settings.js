@@ -41,13 +41,23 @@ function chanSource(c) {
 
 const SOURCE_LABEL = { udp: "UDP", youtube: "YouTube", other: "Other", unknown: "" };
 
-const state = { channels: [], source: "", q: "" };
+/* One filter with three values: "enabled" (the default view — every channel
+   being transcribed, whatever it is fed by), or a source kind. */
+const state = { channels: [], source: "enabled", q: "" };
+
+function inFilter(c) {
+  return state.source === "enabled" ? c.enabled : chanSource(c) === state.source;
+}
 
 function visible() {
   const q = state.q.trim().toLowerCase();
-  return state.channels.filter(c =>
-    (!state.source || chanSource(c) === state.source) &&
+  const rows = state.channels.filter(c => inFilter(c) &&
     (!q || `${c.name} ${c.slug} ${c.url || ""}`.toLowerCase().includes(q)));
+  // Enabled first inside UDP and YouTube too. They are ~38 of 165 and the only
+  // ones with anything to check; the recorder's own order buried them among
+  // sources that have never produced a transcript. Stable sort, so within each
+  // group the recorder's ordering survives.
+  return rows.sort((a, b) => (b.enabled ? 1 : 0) - (a.enabled ? 1 : 0));
 }
 
 function channelRow(c) {
@@ -93,10 +103,13 @@ function render() {
   if (!rows.length) {
     // Name the reason. With the recorder down every channel is "unknown"
     // source, and "no UDP channels" would be a lie about the channel list.
-    const blind = state.source && state.channels.every(c => chanSource(c) === "unknown");
+    const blind = state.source !== "enabled" &&
+                  state.channels.every(c => chanSource(c) === "unknown");
     body.innerHTML = `<tr><td colspan="6" class="tbl-empty">${blind
       ? `The recorder is unreachable, so no channel's source URL is known — ` +
         `UDP and YouTube cannot be told apart until it answers.`
+      : state.source === "enabled" && !state.q
+      ? `No channel is being transcribed. Switch to UDP or YouTube and turn one on.`
       : "No channel matches this filter."}</td></tr>`;
     return;
   }
@@ -127,7 +140,7 @@ function render() {
 
 /* Each option says how many channels it would show, so the split is visible
    without applying the filter. */
-function labelSourceOptions() {
+function labelFilterOptions() {
   const counts = { udp: 0, youtube: 0, other: 0, unknown: 0 };
   state.channels.forEach(c => { counts[chanSource(c)]++; });
   const sel = document.getElementById("source-filter");
@@ -135,7 +148,7 @@ function labelSourceOptions() {
     const o = [...sel.options].find(x => x.value === value);
     if (o) o.textContent = text;
   };
-  setLabel("", `All sources (${state.channels.length})`);
+  setLabel("enabled", `Enabled (${state.channels.filter(c => c.enabled).length})`);
   setLabel("udp", `UDP (${counts.udp})`);
   setLabel("youtube", `YouTube (${counts.youtube})`);
   // Only offered when such a channel exists — an option that can only ever
@@ -157,7 +170,7 @@ async function loadChannels() {
       ? `<span style="color:var(--low)">● Recorder connected</span>`
       : `<span style="color:var(--high)">● Recorder unreachable — showing cached channels</span>`;
     state.channels = channels || [];
-    labelSourceOptions();
+    labelFilterOptions();
     render();
   } catch (e) {
     body.innerHTML = `<tr><td colspan="6" class="tbl-empty">Failed to load: ${esc(e.message)}</td></tr>`;
@@ -172,6 +185,20 @@ document.getElementById("chan-search").addEventListener("input", e => {
 });
 rememberControl("source-filter", v => { state.source = v; });
 rememberControl("chan-search", v => { state.q = v; });
+
+/* A tab that used this page before the two filters merged has "" — the old
+   "All sources" — remembered for this control. Assigning "" to a <select>
+   with no such option blanks it AND reads back as "", so rememberControl's
+   own "did the value take?" check cannot catch it, and the page would open on
+   a blank filter showing nothing. Anything unrecognised falls back to the
+   default view. */
+{
+  const sel = document.getElementById("source-filter");
+  if (![...sel.options].some(o => o.value === sel.value && sel.value)) {
+    sel.value = "enabled";
+    state.source = "enabled";
+  }
+}
 
 /* Languages first: the renderer reads CHAN_LANGS at call time, so fetching
    after it would paint the fallback list and leave it there. */

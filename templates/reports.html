@@ -107,13 +107,14 @@
         <th style="width:14%">Channel</th>
         <th style="width:10%">Chunk</th>
         <th>Transcript</th>
-        <th style="width:11%">Wrong</th>
-        <th style="width:11%">Correct</th>
+        <!-- One column, printed as an approval will print it in the
+             transcript: the proposed spelling, the ASR's in brackets. -->
+        <th style="width:20%" title="The spelling the model proposes, with the one the ASR wrote in brackets behind it">Correction</th>
         <th style="width:10%">Action</th>
       </tr>
     </thead>
     <tbody id="findings-body">
-      <tr><td colspan="7" class="tbl-empty">Loading…</td></tr>
+      <tr><td colspan="6" class="tbl-empty">Loading…</td></tr>
     </tbody>
   </table>
   <div class="tbl-foot">

@@ -31,25 +31,11 @@ function chunkCell(chunk) {
 /* ---- roman readings ----
    A finding is a pair of Devanagari (or Tamil, or Telugu…) spellings, and
    whoever approves it has to judge which one is the name. An operator who
-   does not read the script cannot, so every wrong/right word carries its
-   roman reading underneath: कनोडिया -> kanodia. romanSlot and fillRomanSlots
-   are shared with the Word Bank page and live in api.js; only the group-head
-   pass below is specific to this table. */
-async function fillRoman(rows, scope) {
-  if (!await fillRomanSlots(rows, scope)) return;   // reloaded under us
-  // Plenty of pairs differ only by a mark the reading cannot carry — कनोड़िया
-  // vs कनोडिया is a nukta, मोदि vs मोदी a vowel length — and both sides then
-  // gloss to the same word. Spelled out twice in the header that reads as
-  // "kanodia → kanodia", a change to nothing, so the gloss is stated once,
-  // after the pair. The native spellings above it are the ones that differ.
-  document.querySelectorAll(`${scope} .group-head`).forEach(head => {
-    const [a, b] = head.querySelectorAll(".roman-hint.inline");
-    if (a && b && a.textContent && a.textContent === b.textContent) {
-      a.textContent = "";
-      b.title = "Both spellings read the same — they differ only in marks";
-    }
-  });
-}
+   does not read the script cannot, so every pair carries its roman reading
+   underneath: महिंद्रा (महेंद्र) -> mahindra (mahendra). romanPairSlot and
+   fillRomanSlots are shared with the Word Bank page and live in api.js —
+   including the case where both spellings read the same. */
+const fillRoman = (rows, scope) => fillRomanSlots(rows, scope);
 
 const JOB_STATUS_CLASS = {
   completed: "sev-low", running: "st-new", queued: "st-new",
@@ -234,8 +220,11 @@ function findingRow(r) {
              <span class="sub">${esc(r.language)}</span></div></div></td>
     <td class="mono faint">${chunkCell(r.chunk)}</td>
     <td><div class="alert-text">${highlight(r.segment_text, [r.wrong_word, r.correct_word])}</div></td>
-    <td class="mono">${esc(r.wrong_word)}${romanSlot(r.wrong_word, r.language)}</td>
-    <td class="mono">${esc(r.correct_word)}${romanSlot(r.correct_word, r.language)}
+    <!-- Printed the way an approval will print it in the transcript: the
+         proposed spelling standing, the ASR's in brackets behind it. -->
+    <td class="mono">${esc(r.correct_word)}
+        <span class="faint">(${esc(r.wrong_word)})</span>
+        ${romanPairSlot(r.correct_word, r.wrong_word, r.language)}
         ${r.entity_type ? `<div class="faint">${esc(entityLabel(r.entity_type))}</div>` : ""}</td>
     <td>
       ${acted ? `<span class="badge ${r.status === "applied" ? "sev-low" : "st-viewed"}">${esc(r.status)}</span>`
@@ -247,12 +236,11 @@ function findingRow(r) {
 
 function groupHeader(r, n, pending) {
   return `<tr class="group-head">
-    <td colspan="7" style="background:rgba(255,255,255,.03);">
-      <b class="mono">${esc(r.wrong_word)}</b>
-      <span class="roman-hint inline" data-roman="${esc(r.wrong_word)}"
-            data-lang="${esc(r.language || "")}"></span> &rarr;
+    <td colspan="6" style="background:rgba(255,255,255,.03);">
       <b class="mono">${esc(r.correct_word)}</b>
+      <b class="mono faint">(${esc(r.wrong_word)})</b>
       <span class="roman-hint inline" data-roman="${esc(r.correct_word)}"
+            data-roman2="${esc(r.wrong_word)}"
             data-lang="${esc(r.language || "")}"></span>
       <span class="faint">· ${n} occurrence${n === 1 ? "" : "s"} on this page</span>
       ${pending ? `<button class="btn ghost pair-ok" style="margin-left:10px;"
@@ -268,13 +256,13 @@ async function loadFindings() {
     d = await apiGet(`/api/dash/reports/findings?${params(
       { page: state.page, page_size: state.pageSize })}`);
   } catch (e) {
-    body.innerHTML = `<tr><td colspan="7" class="tbl-empty">${esc(e.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="6" class="tbl-empty">${esc(e.message)}</td></tr>`;
     return;
   }
   state.total = d.total;
 
   if (!d.rows.length) {
-    body.innerHTML = `<tr><td colspan="7" class="tbl-empty">
+    body.innerHTML = `<tr><td colspan="6" class="tbl-empty">
       Nothing here. Run a review above, or switch the status filter${
         state.types ? ` — “All types” also shows the ordinary-word findings
         older reviews proposed, which are hidden by default` : ""}.</td></tr>`;

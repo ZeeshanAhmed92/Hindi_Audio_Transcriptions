@@ -313,6 +313,16 @@ CREATE TABLE IF NOT EXISTS word_bank (
   UNIQUE(language, wrong_word)
 );
 
+-- Added after the table shipped. retro_applied_count is a running total, so a
+-- sweep that found nothing and a sweep that was never run both read 0 and the
+-- operator had no way to tell "Apply to past" had finished — or failed, since
+-- retro_apply swallows its exceptions into a log line. These describe the last
+-- run itself.
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_last_at       TEXT;
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_last_count    INTEGER;
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_last_segments INTEGER;
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_last_error    TEXT;
+
 CREATE TABLE IF NOT EXISTS llm_review_jobs (
   job_id         TEXT PRIMARY KEY,
   label          TEXT,
