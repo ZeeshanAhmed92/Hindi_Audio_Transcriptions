@@ -161,7 +161,10 @@ function makeDateRange(container, cfg = {}) {
   const ctl = container.querySelector(".filter-control");
   const pop = container.querySelector(".dt-pop");
   const q = s => container.querySelector(s);
-  const state = { from: "", to: "" };          // committed, API shape
+  // `preset` is committed with the dates because the compact label names the
+  // range rather than spelling it out, and only the popover knows whether the
+  // operator pressed "Last 30 Days" or picked two days by hand.
+  const state = { from: "", to: "", preset: "" };   // committed, API shape
   // Draft, edited inside the popover and only copied into `state` on Apply.
   const draft = { from: "", to: "", fromTime: "00:00", toTime: "23:59", preset: "" };
   let view = new Date();                        // left-hand month
@@ -300,10 +303,20 @@ function makeDateRange(container, cfg = {}) {
     ctl.classList.remove("is-placeholder");
     const f = v => {
       if (!v) return "…";
-      const a = fmtAir(v.replace("T", " ") + (v.length <= 16 ? ":00" : ""));
+      const a = fmtAir(v + (v.length <= 16 ? ":00" : ""));
       return `${a.dateStr} ${a.time12.replace(/:\d\d /, " ")}`;
     };
-    t.textContent = `${f(state.from)} – ${f(state.to)}`;
+    const full = `${f(state.from)} – ${f(state.to)}`;
+    // Compact mode names the range instead of spelling it out. A committed
+    // range is 44 characters — "2 Aug 2026 12:00 AM – 21 Aug 2026 11:59 PM" —
+    // and a control that grows to hold it pushes Keywords and Channels
+    // sideways every time a date is picked. Pages that use it say where the
+    // range is stated instead; on Search it is a stat above the results.
+    t.textContent = cfg.compact
+      ? ((DT_PRESETS.find(p => p.key === state.preset) || {}).label || "Custom range")
+      : full;
+    // Either way the exact range is one hover away.
+    ctl.title = full;
   }
 
   function close() { setDdOpen(container, false); }
@@ -315,6 +328,7 @@ function makeDateRange(container, cfg = {}) {
     const to = draft.to || draft.from;
     state.from = join(draft.from, draft.fromTime, false);
     state.to = join(to, draft.toTime, true);
+    state.preset = draft.preset || "custom";
     close();
     renderText(); cfg.onChange && cfg.onChange({ ...state });
   }
@@ -399,6 +413,8 @@ function makeFilterBar(container, cfg) {
     group("Date & Time", wrap);
     dds.dt = makeDateRange(wrap, {
       allLabel: "All time",
+      // Pages that state the range elsewhere ask for the short label here.
+      compact: !!cfg.compactDate,
       onChange: r => { state.from = r.from; state.to = r.to; fire(); },
     });
   }

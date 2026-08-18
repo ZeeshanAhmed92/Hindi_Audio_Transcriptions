@@ -172,11 +172,13 @@ const Player = (() => {
     return row ? row.dataset.seg : null;
   }
 
-  /* The search results have no play button — the row itself is the target —
-     so the row is what warms. Elsewhere it is still the button: those tables
-     have their own hover behaviour and a row-wide trigger would start an hour
-     build for every row the pointer crossed on the way to something else. */
-  const WARM_SEL = ".play-btn, .f-play, #search-body tr[data-seg]";
+  /* No page has a play button any more — the row itself is the target
+     everywhere — so the row is what warms. Named per list rather than "any row
+     with a data-seg", so a table that gains rows later has to opt in instead of
+     silently asking the recorder to build an hour for every row a pointer
+     crosses on its way somewhere else. */
+  const WARM_SEL = "#search-body tr[data-seg], #alerts-body tr[data-seg], "
+                 + "#tr-feed .tr-row[data-seg]";
 
   document.addEventListener("mouseover", e => {
     const btn = e.target.closest && e.target.closest(WARM_SEL);

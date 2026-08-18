@@ -47,7 +47,8 @@ function alertRow(r) {
       </div></td>
       <td>${st}</td>
       <td><div class="cell-actions">
-        <button class="play-btn" title="Play">&#9654;</button>
+        <!-- No play button: clicking the row opens the alert in the player,
+             which is also what marks it viewed. -->
         <button class="icon-ghost" title="Bookmark (coming soon)">&#9734;</button>
         <button class="icon-ghost" title="More">&#8942;</button>
       </div></td>

@@ -4,7 +4,7 @@
    it is the working list an operator edits all day, and it never belonged
    behind a tab beside the channel table.
 
-   The page shows the KEYWORDS AND THEIR SUB-KEYWORDS, and not the spellings
+   The page shows the KEYWORDS AND THEIR VARIANTS, and not the spellings
    underneath them. Transliteration still happens on the way in — one keyword
    becomes dozens of generated spellings across the installed languages, and
    those are what the matcher actually runs on — but a panel that listed them
@@ -37,7 +37,7 @@ const SEV_LABEL = s => s[0].toUpperCase() + s.slice(1);
    list reload so accepting one suggestion doesn't close the panel. */
 const suggestOpen = new Set();
 /* Root ids whose panel is expanded. Survives a reload because adding a
-   sub-keyword reloads the list, and the operator should find the page where
+   variant reloads the list, and the operator should find the page where
    they left it rather than collapsed. */
 const rowsOpen = new Set();
 
@@ -48,15 +48,15 @@ function keywordRow(k) {
   const created = (k.created_at || "").slice(0, 16);
   const children = k.children || [];
   // What the panel holds, which is no longer a spelling count: this cell is
-  // the handle for the sub-keywords filed under this term.
+  // the handle for the variants filed under this term.
   const countLabel = children.length
-    ? `${children.length} sub-keyword${children.length === 1 ? "" : "s"}`
-    : "add sub-keyword";
+    ? `${children.length} variant${children.length === 1 ? "" : "s"}`
+    : "add variant";
   const open = rowsOpen.has(String(k.id));
   return `
     <tr data-id="${k.id}">
       <!-- The tag marks the EXCEPTION. Whole-word matching is the default for
-           every keyword and sub-keyword now, so a "whole word" badge on every
+           every keyword and variant now, so a "whole word" badge on every
            row said nothing; a keyword that can match inside a longer word is
            the one worth pointing at. -->
       <td><strong>${esc(k.keyword)}</strong>${k.whole_word ? "" : `<span class="ww-tag" title="This keyword also matches inside longer words — मोदी would catch मोदीजी. Turn on Whole word in the panel to stop that.">partial</span>`}</td>
@@ -81,7 +81,7 @@ function keywordRow(k) {
              opened it is one row up and, once a few languages are showing,
              well off the top of the screen. -->
         <div class="kwp-head">
-          <span class="kwp-title">Sub-keywords and matching for <b>${esc(k.keyword)}</b></span>
+          <span class="kwp-title">Variants and matching for <b>${esc(k.keyword)}</b></span>
           <button type="button" class="btn ghost kw-collapse" data-id="${k.id}">&times; Close</button>
         </div>
         <!-- A span, not a nested <label>: labels cannot nest, and the outer
@@ -94,23 +94,24 @@ function keywordRow(k) {
           </span>
           Whole word only
         </label>
+        <!-- The same chips box as the one on the add form above, so a variant
+             is added the same way wherever you are on this page: type it, press
+             comma. The variants that already exist are chips in the same row —
+             a stack of one-per-line blocks with a Remove button each said no
+             more than four chips do, and cost a line of the panel per
+             spelling. The + button is gone with them. -->
         <div class="sub-keywords">
-          <div class="section-label" title="Alternate romanizations (rupaye for rupai) — each gets its own transliterations; alerts count under this keyword">Sub-keywords</div>
-          ${children.map(c => `
-            <div class="sub-keyword" data-kid="${c.id}">
-              <div class="subkw-head">
-                <strong>${esc(c.keyword)}</strong>
-                <button class="btn danger-ghost subkw-del" style="padding:2px 8px;">Remove</button>
-              </div>
-            </div>`).join("")}
-          <!-- Reads as one more row in the list above it, dashed to say "not
-               filled in yet". The + is its own element and a real button: as
-               part of the placeholder it was the first thing the ellipsis ate,
-               and it could not be clicked. -->
-          <div class="subkw-add">
-            <button type="button" class="subkw-add-plus" title="Add this sub-keyword">+</button>
-            <input class="subkw-add-input" placeholder="Add a sub-keyword — another spelling of this term"
-                   title="A different romanization of the same word — transliterated into every language the archive holds; its alerts show under this keyword">
+          <div class="section-label" title="Other spellings of the same term (rupaye for rupai) — each gets its own transliterations; alerts count under this keyword">Variants</div>
+          <div class="filter-control chips-control one-line subkw-box">
+            <span class="term-chips">
+              ${children.map(c => `
+                <span class="term-chip" data-kid="${c.id}" title="${esc(c.keyword)} — click × to remove it and its alerts">
+                  <span class="chip-text">${esc(c.keyword)}</span
+                  ><span class="chip-x subkw-del">&#10005;</span>
+                </span>`).join("")}
+            </span>
+            <input class="subkw-add-input" placeholder="another spelling, comma for the next…"
+                   title="A different spelling of the same word — transliterated into every language the archive holds; its alerts show under this keyword">
           </div>
         </div>
         <div class="kw-suggest" data-kid="${k.id}">
@@ -229,13 +230,13 @@ function bindKeywordRows(body) {
           severity: tr.querySelector(".kw-sev").value,
           enabled: tr.querySelector(".kw-enabled").checked,
         });
-        toast("Keyword updated (sub-keywords follow)", "ok");
+        toast("Keyword updated (variants follow)", "ok");
       } catch (e) { toast(`Update failed: ${e.message}`, "error"); }
     };
     tr.querySelector(".kw-sev").addEventListener("change", save);
     tr.querySelector(".kw-enabled").addEventListener("change", save);
     tr.querySelector(".kw-del").addEventListener("click", async () => {
-      if (!confirm("Delete this keyword, its sub-keywords and all of their alerts?")) return;
+      if (!confirm("Delete this keyword, its variants and all of their alerts?")) return;
       try {
         await apiDelete(`/api/dash/keywords/${id}`);
         toast("Keyword deleted", "ok");
@@ -259,33 +260,56 @@ function bindKeywordRows(body) {
       } catch (err) { toast(`Update failed: ${err.message}`, "error"); }
     });
 
-    /* Sub-keywords */
+    /* Variants */
     vrow.querySelectorAll(".subkw-del").forEach(b => b.addEventListener("click", async () => {
-      const child = b.closest(".sub-keyword");
-      if (!confirm("Remove this sub-keyword and its alerts?")) return;
+      const child = b.closest(".term-chip");
+      if (!confirm(`Remove the variant “${child.querySelector(".chip-text").textContent}” `
+                   + "and its alerts?")) return;
       try {
         await apiDelete(`/api/dash/keywords/${child.dataset.kid}`);
-        toast("Sub-keyword removed", "ok");
+        toast("Variant removed", "ok");
         loadKeywords();
       } catch (e) { toast(`Remove failed: ${e.message}`, "error"); }
     }));
-    /* Enter and the + button do the same thing; the + on an empty box just puts
-       the cursor in it, so clicking the most obvious target in the row is never
-       a dead end. */
+    /* A COMMA, Enter, or the + button all add what is in the box — the same
+       three ways the keyword field above accepts a word, because a variant is
+       the same kind of thing typed into a different box.
+       Commas also SPLIT: "rupaye, rupaiya, rupya" adds three variants in one
+       go, which is how a name's spellings are actually written down. Each is a
+       separate keyword row on the server, so they are added one at a time and
+       the list is reloaded once at the end. */
     const relAdd = vrow.querySelector(".subkw-add-input");
     const addSub = async () => {
-      const keyword = relAdd.value.trim();
-      if (!keyword) { relAdd.focus(); return; }
+      const words = relAdd.value.split(",").map(w => w.trim()).filter(Boolean);
+      if (!words.length) { relAdd.focus(); return; }
       relAdd.disabled = true;
-      try {
-        await apiPost("/api/dash/keywords", { keyword, parent_id: parseInt(id, 10) });
-        toast(`Added sub-keyword “${keyword}” — matching past broadcasts…`, "ok");
-        loadKeywords(id);
-      } catch (err) { toast(`Add failed: ${err.message}`, "error"); }
-      finally { relAdd.disabled = false; }
+      const failed = [];
+      for (const keyword of words) {
+        try {
+          await apiPost("/api/dash/keywords", { keyword, parent_id: parseInt(id, 10) });
+        } catch (err) { failed.push(`${keyword} (${err.message})`); }
+      }
+      const added = words.length - failed.length;
+      if (added) {
+        toast(`Added ${added} variant${added === 1 ? "" : "s"} — matching past broadcasts…`, "ok");
+      }
+      // Only the ones that failed are left in the box, so a retry is a retry of
+      // exactly what did not land.
+      relAdd.value = failed.length ? failed.map(f => f.split(" (")[0]).join(", ") : "";
+      if (failed.length) toast(`Not added: ${failed.join("; ")}`, "error");
+      relAdd.disabled = false;
+      if (added) loadKeywords(id);
     };
-    relAdd.addEventListener("keydown", e => { if (e.key === "Enter") addSub(); });
-    vrow.querySelector(".subkw-add-plus").addEventListener("click", addSub);
+    relAdd.addEventListener("keydown", e => {
+      // The comma is a separator, not a character: it stays out of the box and
+      // adds what is in front of it. Enter does the same.
+      if (e.key === "," || e.key === "Enter") { e.preventDefault(); addSub(); }
+    });
+    // Clicking anywhere in the box puts the cursor in it, which is what makes
+    // a row of chips read as a field rather than a list.
+    vrow.querySelector(".subkw-box").addEventListener("click", e => {
+      if (!e.target.closest(".chip-x")) relAdd.focus();
+    });
 
     /* Corpus suggestions */
     const sug = vrow.querySelector(".kw-suggest");
@@ -297,9 +321,12 @@ function bindKeywordRows(body) {
 }
 
 /* ---- the add form's keyword chips ----
-   Enter banks the word and clears the box, so a list of terms is typed in one
-   go and added in one click. Every banked word gets the severity and
-   whole-word setting standing in the row when Add is pressed. */
+   A COMMA banks the word and clears the box, so a list of terms is typed the
+   way it is spoken — "modi, yogi, shah" — and added in one click. Every banked
+   word gets the severity and whole-word setting standing in the row when Add
+   is pressed. Enter does the same thing and is kept, because it is what the
+   Search page uses and no one should have to remember which box wants which
+   key. Neither ever submits the form. */
 const kwInput = document.getElementById("kw-input");
 const kwChips = document.getElementById("kw-chips");
 const pending = [];
@@ -316,19 +343,28 @@ function renderPending() {
 }
 
 /* Case-insensitively, because the keyword table is CITEXT: banking Modi after
-   modi would only earn a duplicate error from the server. */
-function bankPending() {
-  const t = kwInput.value.trim();
-  if (t && !pending.some(p => p.toLowerCase() === t.toLowerCase())) pending.push(t);
+   modi would only earn a duplicate error from the server.
+   Splits on commas, so the separator works whether it is typed a word at a
+   time or a whole list is pasted in at once. */
+function bankPending(raw) {
+  const text = raw === undefined ? kwInput.value : raw;
+  text.split(",").forEach(part => {
+    const t = part.trim();
+    if (t && !pending.some(p => p.toLowerCase() === t.toLowerCase())) pending.push(t);
+  });
   kwInput.value = "";
   renderPending();
+  // The newest chip is the one just typed, and with the row on a single line
+  // it is the one off the right-hand end.
+  kwChips.scrollLeft = kwChips.scrollWidth;
 }
 
 document.getElementById("kw-control").addEventListener("click", () => kwInput.focus());
 kwInput.addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    // Never submits: Enter is how the next word gets started, and a form that
-    // both banks and submits on the same key can only ever add one keyword.
+  if (e.key === "," || e.key === "Enter") {
+    // The comma banks the word rather than being typed into it; Enter does the
+    // same. Neither submits — a key that both banks and submits could only ever
+    // add one keyword.
     e.preventDefault();
     bankPending();
   } else if (e.key === "Backspace" && !kwInput.value && pending.length) {
@@ -336,10 +372,70 @@ kwInput.addEventListener("keydown", e => {
     renderPending();
   }
 });
+/* Pasting "modi, yogi, shah" banks three words rather than one long one. */
+kwInput.addEventListener("paste", e => {
+  const text = (e.clipboardData || window.clipboardData).getData("text");
+  if (!text || !text.includes(",")) return;
+  e.preventDefault();
+  bankPending(kwInput.value + text);
+});
+
+/* ---- the same box again, for the new keyword's variants ----
+   One implementation, two lists: a variant chip behaves exactly like a keyword
+   chip, and the only difference is what happens to it on Add. */
+const kwvInput = document.getElementById("kwv-input");
+const kwvChips = document.getElementById("kwv-chips");
+const pendingVars = [];
+
+function renderPendingVars() {
+  kwvChips.innerHTML = pendingVars.map((t, i) =>
+    `<span class="term-chip" title="${esc(t)}"><span class="chip-text">${esc(t)}</span
+     ><span class="chip-x" data-i="${i}">&#10005;</span></span>`).join("");
+  kwvChips.querySelectorAll(".chip-x").forEach(x => x.addEventListener("click", e => {
+    e.stopPropagation();
+    pendingVars.splice(parseInt(x.dataset.i, 10), 1);
+    renderPendingVars();
+  }));
+}
+
+function bankVars(raw) {
+  const text = raw === undefined ? kwvInput.value : raw;
+  text.split(",").forEach(part => {
+    const t = part.trim();
+    if (t && !pendingVars.some(p => p.toLowerCase() === t.toLowerCase())) pendingVars.push(t);
+  });
+  kwvInput.value = "";
+  renderPendingVars();
+  kwvChips.scrollLeft = kwvChips.scrollWidth;
+}
+
+document.getElementById("kwv-control").addEventListener("click", () => kwvInput.focus());
+kwvInput.addEventListener("keydown", e => {
+  if (e.key === "," || e.key === "Enter") { e.preventDefault(); bankVars(); }
+  else if (e.key === "Backspace" && !kwvInput.value && pendingVars.length) {
+    pendingVars.pop();
+    renderPendingVars();
+  }
+});
+kwvInput.addEventListener("paste", e => {
+  const text = (e.clipboardData || window.clipboardData).getData("text");
+  if (!text || !text.includes(",")) return;
+  e.preventDefault();
+  bankVars(kwvInput.value + text);
+});
 
 document.getElementById("kw-add").addEventListener("click", async () => {
   bankPending();                      // whatever is still in the box counts
+  bankVars();
   if (!pending.length) { toast("Type a keyword first", "error"); return; }
+  // Refused rather than guessed at: with two keywords in the box there is no
+  // answer to "a variant of which one", and filing a spelling under the wrong
+  // term is a keyword that quietly matches the wrong broadcasts.
+  if (pendingVars.length && pending.length > 1) {
+    toast("Variants belong to one keyword — add these keywords one at a time, "
+          + "or clear the variants", "error");
+    return;
+  }
   const btn = document.getElementById("kw-add");
   const status = document.getElementById("kw-add-status");
   const severity = document.getElementById("kw-severity").value;
@@ -366,10 +462,31 @@ document.getElementById("kw-add").addEventListener("click", async () => {
       renderPending();
     }
   }
+  // The variants, filed under the keyword just created. Only reached when one
+  // keyword was asked for, and only when it actually landed — a variant with
+  // no parent would become a keyword in its own right, which is the opposite
+  // of what was asked for.
+  let addedVars = 0;
+  if (lastId && added === 1 && pendingVars.length) {
+    const vars = pendingVars.splice(0);
+    renderPendingVars();
+    for (const keyword of vars) {
+      status.textContent = `Adding variant ${addedVars + 1} of ${vars.length}: ${keyword}…`;
+      try {
+        await apiPost("/api/dash/keywords", { keyword, parent_id: lastId });
+        addedVars++;
+      } catch (e) {
+        failed.push(`${keyword} (${e.message})`);
+        pendingVars.push(keyword);
+        renderPendingVars();
+      }
+    }
+  }
   btn.disabled = false;
   status.textContent = "";
   if (added) {
-    toast(added === 1 ? `Added “${queue[0]}”` : `Added ${added} keywords`, "ok");
+    const withVars = addedVars ? ` with ${addedVars} variant${addedVars === 1 ? "" : "s"}` : "";
+    toast(added === 1 ? `Added “${queue[0]}”${withVars}` : `Added ${added} keywords`, "ok");
     // Corpus spellings are worth a look for ONE new keyword; auto-opening a
     // scan per word for a batch of ten is a page of noise and ten scans.
     if (added === 1 && !failed.length) suggestOpen.add(String(lastId));

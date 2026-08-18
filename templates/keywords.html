@@ -15,13 +15,31 @@
   <div class="form-row">
     <div class="form-field" style="flex:1; min-width:300px; max-width:560px;">
       <label>Keywords</label>
-      <!-- Chips, exactly like the Search page's term box: Enter banks the word
-           and leaves the field ready for the next one, so a list of keywords is
-           one pass over this form instead of one page reload per word. The
-           severity and whole-word settings beside it apply to the whole batch. -->
-      <div class="filter-control chips-control" id="kw-control">
+      <!-- Chips: a COMMA banks the word and leaves the field ready for the next
+           one, so a list of keywords is one pass over this form instead of one
+           page reload per word. The severity and whole-word settings beside it
+           apply to the whole batch.
+           One line, never two: the box is in a form row beside Severity and
+           Add, and growing it downwards pushed both of those about as words
+           were typed. Past the width, the chips scroll. -->
+      <div class="filter-control chips-control one-line" id="kw-control">
         <span class="term-chips" id="kw-chips"></span>
-        <input id="kw-input" type="text" placeholder="type a keyword, Enter for the next…">
+        <input id="kw-input" type="text" placeholder="type a keyword, comma for the next…">
+      </div>
+    </div>
+    <!-- Variants, filled in while the keyword is being created rather than
+         after it exists. Other spellings of the same term are known at the
+         moment it is typed — "kanodia, kanaudia" — and adding the keyword,
+         finding its row, expanding it and typing them again was three steps
+         for something that was already in the operator's head. Each becomes a
+         keyword filed under the new one, exactly as the panel's own box does.
+         Only for a SINGLE keyword: "rupaye" is a spelling of "rupai" and not
+         of whatever else happens to be in the box beside it. -->
+    <div class="form-field" style="flex:1; min-width:300px; max-width:560px;">
+      <label title="Other spellings of the same term. They match as this keyword and their alerts count under it.">Variants <span class="faint" style="font-weight:400;">— optional</span></label>
+      <div class="filter-control chips-control one-line" id="kwv-control">
+        <span class="term-chips" id="kwv-chips"></span>
+        <input id="kwv-input" type="text" placeholder="another spelling, comma for the next…">
       </div>
     </div>
     <div class="form-field">
@@ -64,7 +82,7 @@
       <tr>
         <th style="width:22%">Keyword</th>
         <th style="width:11%">Severity</th>
-        <th style="width:15%">Sub-keywords</th>
+        <th style="width:15%">Variants</th>
         <th style="width:14%">Created</th>
         <th style="width:12%">Enabled</th>
         <th>Actions</th>

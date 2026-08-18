@@ -184,3 +184,8 @@ yarl==1.20.1
 # Optional: only needed when DB_BACKEND=postgres (the test backend described in
 # the README). SQLite, the default, needs nothing beyond the stdlib.
 psycopg2-binary>=2.9
+
+# Reads and writes the Word Bank's Excel template (wordbank.template_bytes /
+# import_pairs). Without it the dashboard still runs — the two upload routes
+# say so and CSV is still accepted.
+openpyxl>=3.1

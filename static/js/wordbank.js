@@ -3,8 +3,8 @@
    it — a review job is a batch of suggestions you work through once, the bank
    is standing configuration that keeps rewriting transcripts for months.
 
-   Nothing here creates a pair. The only way in is approving a finding on the
-   Reports page, by hand. */
+   Two ways in: approving a finding on the Reports page one at a time, or the
+   Excel upload at the top of this page for a list prepared elsewhere. */
 
 const state = { rows: [], q: "", enabled: "" };
 const $ = id => document.getElementById(id);
@@ -46,6 +46,12 @@ function ago(ts) {
 function retroCell(r) {
   if (r.retro_running)
     return `<span class="pill st-new">Running…</span>`;
+  // An undo that happened AFTER the last sweep is the state of the pair now.
+  // Checked before the sweep stamps, or a reverted pair would go on claiming
+  // the chunks it had already put back.
+  if (r.retro_undone_at && r.retro_undone_at >= (r.retro_last_at || ""))
+    return `<span class="pill st-off" title="${esc(r.retro_undone_at)} — ${r.retro_undone_count || 0} chunk(s) put back the way they were">↩ Undone</span>
+            <span class="pill-sub">${esc(ago(r.retro_undone_at))}</span>`;
   if (r.retro_last_error)
     return `<span class="pill sev-high" title="${esc(r.retro_last_error)}">Failed</span>
             <span class="pill-sub">${esc(ago(r.retro_last_at))}</span>`;
@@ -64,11 +70,20 @@ function retroCell(r) {
   return `<span class="pill st-off" title="This pair has never been swept through the archive">Not run</span>`;
 }
 
+/* Under the pair: the English spelling the sheet supplied, or — when there
+   isn't one — the transliteration service's reading of it. The supplied one
+   wins because it is the name as the world writes it ("Mahindra"), where the
+   service answers with a phonetic reading of the Devanagari ("mahindara"). */
+const glossSlot = r =>
+  r.english_spelling
+    ? `<div class="eng-hint" title="English spelling from the uploaded sheet">${esc(r.english_spelling)}</div>`
+    : romanPairSlot(r.correct_word, r.wrong_word, r.language);
+
 function bankRow(r) {
   const fixed = r.segments_fixed || 0;
   return `
-    <tr style="${r.enabled ? "" : "opacity:.45;"}">
-      <td class="mono">${pairText(r)}${romanPairSlot(r.correct_word, r.wrong_word, r.language)}</td>
+    <tr class="${r.enabled ? "" : "is-off"}">
+      <td class="mono">${pairText(r)}${glossSlot(r)}</td>
       <td class="faint">${esc(r.language || "—")}</td>
       <td class="faint">${esc(entityLabel(r.entity_type))}</td>
       <td title="${fixed ? `Last one ${esc(r.last_fix_at || "")}`
@@ -85,8 +100,13 @@ function bankRow(r) {
         <button class="btn ghost bank-toggle" data-id="${r.id}" data-enabled="${r.enabled}"
                 title="${r.enabled ? "Stop applying to new transcripts" : "Resume applying"}">
           ${r.enabled ? "Disable" : "Enable"}</button>
-        <!-- Worth saying on the control itself: neither Remove nor Disable puts
-             back a transcript this pair has already corrected. -->
+        <!-- Undo is the only control here that reaches back into transcripts
+             that have already been written; it is offered only when there is
+             something to put back. Remove and Disable both stop the pair
+             going forward and leave what it has already done. -->
+        ${fixed ? `<button class="btn ghost bank-undo" data-id="${r.id}"
+                title="Put back all ${fixed} transcript chunk${fixed === 1 ? "" : "s"} this pair rewrote, and switch it off">
+          Undo</button>` : ""}
         <button class="btn ghost bank-del" data-id="${r.id}"
                 title="Delete this pair. Transcripts it already corrected stay corrected.">
           Remove</button>
@@ -98,7 +118,8 @@ function visible() {
   const q = state.q.trim().toLowerCase();
   return state.rows.filter(r =>
     (state.enabled === "" || String(r.enabled ? 1 : 0) === state.enabled) &&
-    (!q || `${r.wrong_word} ${r.correct_word} ${r.language}`.toLowerCase().includes(q)));
+    (!q || `${r.wrong_word} ${r.correct_word} ${r.english_spelling || ""} ${r.language}`
+             .toLowerCase().includes(q)));
 }
 
 function render() {
@@ -110,11 +131,13 @@ function render() {
   $("bank-body").innerHTML = rows.length ? rows.map(bankRow).join("")
     : total
       ? `<tr><td colspan="7" class="tbl-empty">No pair matches this filter.</td></tr>`
-      : `<tr><td colspan="7" class="tbl-empty">Empty — approving a finding on the
-           <a href="/reports">Reports</a> page adds its spelling here, and every
-           future transcript is corrected with it for free.</td></tr>`;
+      : `<tr><td colspan="7" class="tbl-empty">Empty — approve a finding on the
+           <a href="/reports">Reports</a> page, or upload a list with
+           <b>Upload Excel</b> above. Every future transcript is then corrected
+           with it for free.</td></tr>`;
   wire();
-  fillRomanSlots(rows, "#bank-body");
+  // Only the pairs without a supplied English spelling need the service.
+  fillRomanSlots(rows.filter(r => !r.english_spelling), "#bank-body");
 }
 
 async function load() {
@@ -154,6 +177,26 @@ async function watchRetro(id, baseline) {
   return null;
 }
 
+/* Follow one pair's undo to its end, counting up on the button itself. Same
+   shape as watchRetro: poll the single pair, finish on "not running any more
+   AND the undo stamp moved". */
+async function watchUndo(id, btn, baseline) {
+  const deadline = Date.now() + 30 * 60 * 1000;
+  while (Date.now() < deadline) {
+    await sleep(900);
+    let r;
+    try { r = await apiGet(`/api/dash/wordbank/${id}/status`); }
+    catch (e) { continue; }
+    const u = r.undo_running;
+    if (u && btn && u.total)
+      btn.textContent = `${Math.round((u.done / u.total) * 100)}%`;
+    // The stamp must have MOVED. A pair undone once already carries one, and
+    // reading the old stamp would end the watch before this undo had begun.
+    if (!u && r.retro_undone_at && r.retro_undone_at !== baseline) return r;
+  }
+  return null;
+}
+
 function wire() {
   const body = $("bank-body");
   // "Apply to past" rewrites the whole archive for this pair, so it says so
@@ -189,6 +232,30 @@ function wire() {
       load();
     } catch (e) { toast(e.message, "error"); }
   });
+  body.querySelectorAll(".bank-undo").forEach(b => b.onclick = async () => {
+    const id = Number(b.dataset.id);
+    const row = state.rows.find(x => x.id === id) || {};
+    const n = row.segments_fixed || 0;
+    // Spelled out rather than "are you sure": the operator is about to rewrite
+    // transcripts, and which way it goes is the whole question.
+    if (!confirm(
+      `Put back ${n} transcript chunk${n === 1 ? "" : "s"}?\n\n`
+      + `“${row.correct_word}” goes back to “${row.wrong_word}” everywhere this `
+      + `pair changed it, and the pair is switched off so it stops correcting `
+      + `new transcripts.\n\nChanges other pairs made are left alone.`)) return;
+    b.disabled = true;
+    b.textContent = "Undoing…";
+    try {
+      await apiPost(`/api/dash/wordbank/${id}/undo`);
+    } catch (e) { toast(e.message, "error"); b.disabled = false; return; }
+    // Backgrounded, like a sweep: की → पी carries 395,860 findings and the
+    // request must not sit on them.
+    const done = await watchUndo(id, b, row.retro_undone_at || null);
+    toast(done && done.retro_undone_count
+      ? `${nfmt(done.retro_undone_count)} chunk${done.retro_undone_count === 1 ? "" : "s"} put back; pair switched off.`
+      : "Nothing left to put back — the pair is switched off.", "ok");
+    load();
+  });
   body.querySelectorAll(".bank-del").forEach(b => b.onclick = async () => {
     if (!confirm("Remove this pair? Transcripts already corrected stay corrected.")) return;
     try { await apiDelete(`/api/dash/wordbank/${b.dataset.id}`); load(); }
@@ -196,7 +263,282 @@ function wire() {
   });
 }
 
+/* ---- sweep every pair through the archive -----------------------------
+
+   Apply to past, but for the whole bank. It is a long job — each pair is its
+   own scan of the archive — so the page follows it rather than waiting on it,
+   and picks it back up on reload: the run lives on the server, and this only
+   ever reads its state. */
+
+const sweep = { timer: null, dismissed: false };
+
+const nfmt = n => (n || 0).toLocaleString();
+
+function sweepBar(s) {
+  const bar = $("sweep-bar");
+  if (!s || (!s.running && !s.started_at) || (!s.running && sweep.dismissed)) {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  if (s.running) {
+    const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
+    const now = s.current
+      ? `<span class="mono">${esc(s.current.wrong)} → ${esc(s.current.correct)}</span>`
+      : "starting…";
+    const n = s.undoing ? s.undone_segments : s.segments;
+    bar.innerHTML = `
+      <div class="sweep-track"><div class="sweep-fill" style="width:${pct}%"></div></div>
+      <div class="sweep-say">
+        <b>${s.undoing ? "Putting back" : "Sweeping"} ${s.done} of ${s.total}</b> — ${now}
+        · ${nfmt(n)} chunk${n === 1 ? "" : "s"} ${s.undoing ? "put back" : "changed"} so far
+      </div>
+      ${s.undoing ? "" : `<button class="btn ghost" id="sweep-cancel"
+              title="Stop after the pair running now. What has already been swept stays swept — use Undo for that.">
+        Stop</button>`}`;
+    // No Stop on an undo: a half-finished restore is a worse place to be
+    // standing than a finished one, and it is the cheaper direction anyway.
+    const c = $("sweep-cancel");
+    if (c) c.onclick = async () => {
+      c.disabled = true;
+      try { await apiPost("/api/dash/wordbank/retro_all/cancel"); }
+      catch (e) { toast(e.message, "error"); }
+    };
+    return;
+  }
+  const pairs = (s.swept || []).length;
+  const done = `Swept ${s.done} pair${s.done === 1 ? "" : "s"} — `
+    + (s.segments
+        ? `${nfmt(s.segments)} chunk${s.segments === 1 ? "" : "s"} changed across ${pairs} pair${pairs === 1 ? "" : "s"}.`
+        : "nothing in the archive needed changing.");
+  const errs = (s.errors || []).length;
+  bar.innerHTML = `
+    <div class="sweep-say">
+      ${s.undone_at ? "↩ " : ""}<b>${esc(done)}</b>
+      ${errs ? `<span class="imp-note bad" style="display:inline">${errs} pair${errs === 1 ? "" : "s"} failed.</span>` : ""}
+      ${s.undone_at ? `<span class="faint">Put back ${nfmt(s.undone_segments)} of them ${esc(ago(s.undone_at))}.</span>` : ""}
+    </div>
+    ${s.segments && !s.undone_at
+       ? `<button class="btn ghost" id="sweep-undo"
+                  title="Put the archive back exactly as this sweep found it. The pairs stay on for new transcripts.">
+            Undo this sweep</button>` : ""}
+    <button class="btn ghost" id="sweep-dismiss">Dismiss</button>`;
+  $("sweep-dismiss").onclick = () => { sweep.dismissed = true; sweepBar(s); };
+  const u = $("sweep-undo");
+  if (u) u.onclick = async () => {
+    if (!confirm(
+      `Put back ${nfmt(s.segments)} transcript chunk${s.segments === 1 ? "" : "s"}?\n\n`
+      + `Only what THIS sweep changed is reversed. The pairs stay switched on, `
+      + `so new transcripts are still corrected with them.`)) return;
+    u.disabled = true;
+    try {
+      await apiPost("/api/dash/wordbank/retro_all/undo");
+      sweep.watching = true;
+      pollSweep();
+    } catch (e) { toast(e.message, "error"); u.disabled = false; }
+  };
+}
+
+async function pollSweep() {
+  let s;
+  try { s = await apiGet("/api/dash/wordbank/retro_all/status"); }
+  catch (e) { return; }
+  sweepBar(s);
+  clearTimeout(sweep.timer);
+  if (s.running) {
+    sweep.timer = setTimeout(pollSweep, 1500);
+  } else if (sweep.watching) {
+    // The run this page started has just ended: refresh the table once, so
+    // every row's "Applied to past" cell agrees with the summary above it.
+    sweep.watching = false;
+    load();
+  }
+}
+
+function wireSweep() {
+  $("sweep-all").onclick = async () => {
+    const on = state.rows.filter(r => r.enabled).length;
+    if (!confirm(
+      `Apply ${on} enabled pair${on === 1 ? "" : "s"} to transcripts already recorded?\n\n`
+      + `Each pair is scanned across the whole archive, so this takes a few `
+      + `minutes. You can stop it part-way, and undo it afterwards.`)) return;
+    try {
+      await apiPost("/api/dash/wordbank/retro_all");
+      sweep.dismissed = false;
+      sweep.watching = true;
+      pollSweep();
+    } catch (e) { toast(e.message, "error"); }
+  };
+  pollSweep();     // a sweep another tab started is still this page's business
+}
+
+/* ---- bulk import ------------------------------------------------------
+   The same file is posted twice: once to be read (dry_run), once to be
+   written. Nothing about the first call touches the database, so the operator
+   can change the language, re-read, and walk away, and the bank is exactly as
+   they found it. */
+
+const imp = { file: null, report: null, busy: false };
+
+const ACTION_PILL = {
+  new:       ["st-new",   "New"],
+  update:    ["sev-low",  "Update"],
+  unchanged: ["st-off",   "Already there"],
+  skipped:   ["sev-high", "Skipped"],
+};
+
+function impTally(c) {
+  // Zeroes are dropped except for the two that matter when they ARE zero:
+  // "nothing new" and "nothing skipped" are both answers.
+  const order = ["new", "update", "unchanged", "skipped"];
+  return order.map(a => {
+    const n = c[a] || 0;
+    if (!n && a !== "new" && a !== "skipped") return "";
+    const [cls, label] = ACTION_PILL[a];
+    return `<span class="pill ${n ? cls : "st-off"}">${n} ${esc(label)}</span>`;
+  }).join("")
+  + (c.warnings ? `<span class="pill sev-med" title="Rows worth a second look before they are applied to past transcripts">${c.warnings} to check</span>` : "");
+}
+
+function impRowsTable(rows) {
+  // Problems first, then the sheet's own order. A 400-row upload is truncated
+  // for the DOM's sake, and truncating it in sheet order would hide the one
+  // bad line on row 380 — which is the only line worth showing.
+  const rank = r => (r.action === "skipped" ? 0 : r.warn ? 1 : 2);
+  const sorted = [...rows].sort((a, b) => rank(a) - rank(b) || a.row - b.row);
+  const LIMIT = 300;
+  const shown = sorted.slice(0, LIMIT);
+  const body = shown.map(r => {
+    const [cls, label] = ACTION_PILL[r.action] || ["st-off", r.action];
+    return `
+      <tr class="${r.action === "skipped" ? "is-skipped" : r.warn ? "is-warn" : ""}">
+        <td class="r-no">${r.row}</td>
+        <td class="mono">${esc(r.wrong)}</td>
+        <td class="mono">${esc(r.correct)}</td>
+        <td>${esc(r.english || "")}</td>
+        <td><span class="pill ${cls}">${esc(label)}</span></td>
+        <td class="r-why">${esc([r.reason, r.warn].filter(Boolean).join(" · "))}</td>
+      </tr>`;
+  }).join("");
+  return `
+    <div class="imp-rows">
+      <table>
+        <thead><tr><th>Row</th><th>Wrong</th><th>Correct</th><th>English</th>
+                   <th>Action</th><th>Note</th></tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+    ${sorted.length > LIMIT
+       ? `<p class="imp-more">Showing ${LIMIT} of ${sorted.length} rows — every
+          skipped row and every warning is in this list.</p>` : ""}`;
+}
+
+function renderReport(rep) {
+  const box = $("imp-report");
+  box.classList.remove("hidden");
+  if (!rep) { box.innerHTML = `<p class="imp-note">Reading the file…</p>`; return; }
+  const c = rep.counts, willWrite = (c.new || 0) + (c.update || 0);
+  box.innerHTML = `
+    <div class="imp-tally">${impTally(c)}</div>
+    <p class="imp-note">
+      ${c.rows} row${c.rows === 1 ? "" : "s"} read from
+      <b>${esc(rep.filename || "the file")}</b>, filed under
+      <b>${esc(rep.language)}</b>. Nothing has been saved yet.
+    </p>
+    ${willWrite ? `<p class="imp-note">Once saved, these correct every
+        transcript recorded from now on. Transcripts already in the archive are
+        untouched until you press <b>Apply to past</b> on a row.</p>` : ""}
+    ${c.warnings ? `<p class="imp-note warn">${c.warnings} row${c.warnings === 1 ? " is" : "s are"}
+        worth a second look — see the Note column.</p>` : ""}
+    ${!willWrite ? `<p class="imp-note bad">Nothing in this file would be added
+        or changed.</p>` : ""}
+    ${impRowsTable(rep.rows || [])}
+    <div class="imp-act">
+      <button class="btn primary" id="imp-go" ${willWrite ? "" : "disabled"}>
+        ${willWrite ? `Add ${willWrite} pair${willWrite === 1 ? "" : "s"} to the Word Bank` : "Nothing to add"}</button>
+      <button class="btn ghost" id="imp-discard">Discard</button>
+    </div>`;
+  const go = $("imp-go");
+  if (go) go.onclick = commitImport;
+  $("imp-discard").onclick = resetImport;
+}
+
+function resetImport() {
+  imp.file = null; imp.report = null;
+  $("imp-file").value = "";
+  $("imp-name").textContent = "No file chosen";
+  $("imp-report").classList.add("hidden");
+  $("imp-report").innerHTML = "";
+}
+
+async function postImport(dry) {
+  const fd = new FormData();
+  fd.append("file", imp.file);
+  fd.append("language", $("imp-language").value);
+  fd.append("dry_run", dry ? "1" : "0");
+  const r = await fetch("/api/dash/wordbank/import", { method: "POST", body: fd });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+  return d;
+}
+
+async function previewImport() {
+  if (!imp.file || imp.busy) return;
+  imp.busy = true;
+  renderReport(null);
+  try {
+    imp.report = await postImport(true);
+    renderReport(imp.report);
+  } catch (e) {
+    imp.report = null;
+    $("imp-report").innerHTML = `<p class="imp-note bad">${esc(e.message)}</p>`;
+  } finally { imp.busy = false; }
+}
+
+async function commitImport() {
+  if (!imp.file || imp.busy) return;
+  const go = $("imp-go");
+  imp.busy = true;
+  if (go) { go.disabled = true; go.textContent = "Adding…"; }
+  try {
+    const done = await postImport(false);
+    const c = done.counts;
+    toast(`${done.written} pair${done.written === 1 ? "" : "s"} added`
+          + (c.update ? ` (${c.update} updated)` : "") + ".", "ok");
+    resetImport();
+    $("imp-panel").classList.add("hidden");
+    load();
+  } catch (e) {
+    toast(e.message, "error");
+    if (go) { go.disabled = false; go.textContent = "Try again"; }
+  } finally { imp.busy = false; }
+}
+
+function wireImport() {
+  const panel = $("imp-panel");
+  $("imp-open").onclick = () => {
+    panel.classList.toggle("hidden");
+    if (!panel.classList.contains("hidden"))
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  $("imp-close").onclick = () => { panel.classList.add("hidden"); resetImport(); };
+  $("imp-choose").onclick = () => $("imp-file").click();
+  $("imp-file").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    imp.file = f;
+    $("imp-name").textContent = f.name;
+    previewImport();
+  });
+  // Language decides which existing pairs this file collides with, so a
+  // change after the read has to re-read, not silently commit under the new
+  // one.
+  $("imp-language").addEventListener("change", () => { if (imp.file) previewImport(); });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  wireImport();
+  wireSweep();
   $("bank-search").addEventListener("input", e => {
     state.q = e.target.value; render();
   });

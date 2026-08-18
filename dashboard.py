@@ -60,6 +60,9 @@ SEVERITIES = ("low", "medium", "high")
 LANGUAGES = languages.ALL
 SEV_RANK = {"low": 1, "medium": 2, "high": 3}
 
+XLSX_MIME = ("application/vnd.openxmlformats-officedocument."
+             "spreadsheetml.sheet")
+
 
 # =============================================================
 # Static assets
@@ -143,7 +146,17 @@ def wordbank_page():
     """Its own page, not a panel under the review that filled it: a review job
     is a batch you work through once, the bank is standing configuration that
     keeps rewriting every new transcript until someone turns it off."""
-    return render_template("wordbank.html", active_page="wordbank")
+    # The languages the corpus actually holds lead the import picker, most
+    # recorded first — the full list is there, but nobody uploads a Bengali
+    # sheet to an archive that is 4,000 slots of Hindi.
+    present = [r["language"] for r in db.query(
+        "SELECT language, COUNT(*) AS n FROM slots WHERE language IS NOT NULL "
+        "GROUP BY language ORDER BY n DESC")]
+    langs = present + [l for l in LANGUAGES if l not in present]
+    return render_template("wordbank.html", active_page="wordbank",
+                           languages=[(l, languages.display_name(l))
+                                      for l in langs],
+                           default_language=wordbank.DEFAULT_IMPORT_LANGUAGE)
 
 
 @bp.route("/keywords")
@@ -362,7 +375,7 @@ def api_keyword_create():
         if not parent:
             return jsonify({"error": "parent keyword not found"}), 404
         if parent["parent_id"]:
-            return jsonify({"error": "sub-keywords cannot be nested"}), 400
+            return jsonify({"error": "variants cannot be nested"}), 400
 
     variants, translit_source = transliterate.variants_for(keyword)
 
@@ -404,7 +417,7 @@ def api_keyword_update(kid):
     if not row:
         return jsonify({"error": "not found"}), 404
     if row["parent_id"]:
-        return jsonify({"error": "sub-keywords inherit settings from their parent"}), 400
+        return jsonify({"error": "variants inherit settings from their parent"}), 400
     severity = (data.get("severity") or row["severity"]).lower()
     if severity not in SEVERITIES:
         return jsonify({"error": f"severity must be one of {SEVERITIES}"}), 400
@@ -2075,7 +2088,7 @@ def api_search():
         # put its own near-spellings in the same band.
         named = [g["keyword"] for g in groups.values() if g["children"]]
         if named and not terms:
-            band_labels["1"] = ("Sub-keyword matches of "
+            band_labels["1"] = ("Variant matches of "
                                 + ", ".join(f"“{k}”" for k in named))
 
     where, params = [], []
@@ -3392,6 +3405,50 @@ def api_wordbank():
     return jsonify({"rows": rows})
 
 
+@bp.route("/api/dash/wordbank/template")
+def api_wordbank_template():
+    """The blank three-column sheet, built fresh on every request.
+
+    Not a file in static/: the headers have to stay in step with the aliases
+    the importer accepts, and a checked-in binary drifts from them silently.
+    """
+    try:
+        data = wordbank.template_bytes()
+    except wordbank.BadUpload as exc:
+        return jsonify({"error": str(exc)}), 500
+    return Response(data, mimetype=XLSX_MIME, headers={
+        "Content-Disposition":
+            f'attachment; filename="{wordbank.TEMPLATE_FILENAME}"',
+        "Cache-Control": "no-store"})
+
+
+@bp.route("/api/dash/wordbank/import", methods=["POST"])
+def api_wordbank_import():
+    """Read a filled-in template; write it only when asked twice.
+
+    The page posts the same file once with dry_run=1 to get the preview and
+    again with dry_run=0 to commit, rather than the server holding the parsed
+    rows between the two calls. Uploading twice costs a few hundred kilobytes
+    over localhost; server-side state between two requests costs a session,
+    an expiry policy, and a way for two operators to overwrite each other.
+    """
+    f = request.files.get("file")
+    if not f or not f.filename:
+        return jsonify({"error": "no file was uploaded"}), 400
+    language = (request.form.get("language") or
+                wordbank.DEFAULT_IMPORT_LANGUAGE).strip().lower()
+    dry = (request.form.get("dry_run") or "1").lower() not in ("0", "false", "")
+    try:
+        report = wordbank.import_pairs(f.read(), f.filename, language,
+                                       dry_run=dry)
+    except wordbank.BadUpload as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception:
+        current_app.logger.exception("wordbank import failed")
+        return jsonify({"error": "the file could not be read"}), 500
+    return jsonify(report)
+
+
 @bp.route("/api/dash/wordbank/<int:wid>/status")
 def api_wordbank_status(wid):
     """One pair, for polling a running sweep. Deliberately not the list
@@ -3409,6 +3466,7 @@ def api_wordbank_status(wid):
     row["segments_fixed"] = fixed.get("segs") or 0
     row["last_fix_at"] = fixed.get("last_at")
     row["retro_running"] = wordbank.retro_running(wid)
+    row["undo_running"] = wordbank.undo_running(wid)
     return jsonify(row)
 
 
@@ -3448,3 +3506,55 @@ def api_wordbank_retro(wid):
     threading.Thread(target=wordbank.retro_apply, args=(wid,),
                      daemon=True).start()
     return jsonify({"ok": True, "started": True}), 202
+
+
+@bp.route("/api/dash/wordbank/<int:wid>/undo", methods=["POST"])
+def api_wordbank_undo(wid):
+    """Put back every transcript this pair rewrote, and switch it off.
+
+    Backgrounded like the sweep it reverses. An undo touches only this pair's
+    own findings rather than scanning the archive, so it is far cheaper — but
+    the pair this feature exists for rewrote 395,860 segments, and no request
+    should be holding a worker while those are put back.
+
+    A name that is no longer corrected may stop matching a keyword it hit only
+    in its corrected spelling; re-matching every affected slot is a much bigger
+    job than the undo, so it is left to the next transcript.
+    """
+    row = db.query("SELECT id FROM word_bank WHERE id=%s", (wid,), one=True)
+    if not row:
+        return jsonify({"error": "not found"}), 404
+    if wordbank.retro_running(wid):
+        return jsonify({"error": "this pair is being swept right now — "
+                                 "wait for that to finish"}), 409
+    if wordbank.undo_running(wid):
+        return jsonify({"error": "already being undone"}), 409
+    threading.Thread(target=wordbank.undo_pair, args=(wid,),
+                     kwargs={"disable": True}, daemon=True).start()
+    return jsonify({"ok": True, "started": True}), 202
+
+
+@bp.route("/api/dash/wordbank/retro_all", methods=["POST"])
+def api_wordbank_retro_all():
+    n, err = wordbank.start_bulk_retro()
+    if err:
+        return jsonify({"error": err}), 409
+    return jsonify({"ok": True, "started": True, "pairs": n}), 202
+
+
+@bp.route("/api/dash/wordbank/retro_all/status")
+def api_wordbank_retro_all_status():
+    return jsonify(wordbank.bulk_state())
+
+
+@bp.route("/api/dash/wordbank/retro_all/cancel", methods=["POST"])
+def api_wordbank_retro_all_cancel():
+    return jsonify({"ok": wordbank.cancel_bulk_retro()})
+
+
+@bp.route("/api/dash/wordbank/retro_all/undo", methods=["POST"])
+def api_wordbank_retro_all_undo():
+    started, err = wordbank.start_bulk_undo()
+    if err:
+        return jsonify({"error": err}), 409
+    return jsonify({"ok": True, "started": True, "pairs": started}), 202

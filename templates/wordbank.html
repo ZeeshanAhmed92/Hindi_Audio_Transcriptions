@@ -7,9 +7,64 @@
     <span class="count" id="bank-count"></span>
   </div>
   <div class="page-actions">
+    <button class="btn" id="imp-open" title="Add many corrections at once from a spreadsheet">
+      ⇧ Upload Excel</button>
     <a class="btn" href="/reports">Review findings →</a>
   </div>
 </div>
+
+<!-- Bulk import. Collapsed by default: the page's job is the bank itself, and
+     an upload happens once in a while, not on every visit.
+
+     Two steps on purpose — the file is read and shown back before anything is
+     saved. An enabled pair rewrites every transcript recorded after it, with
+     nobody watching, so the last chance to notice a bad line is here. -->
+<section class="card wb-import hidden" id="imp-panel" aria-label="Import corrections">
+  <div class="card-strip">
+    <span class="strip-title">Import from Excel</span>
+    <div class="strip-tools">
+      <button class="btn ghost" id="imp-close" title="Close">Close</button>
+    </div>
+  </div>
+
+  <div class="imp-body">
+    <ol class="imp-steps">
+      <li>
+        <span class="imp-n">1</span>
+        <div>
+          <a class="btn" id="imp-template" href="/api/dash/wordbank/template"
+             download>⇩ Download template</a>
+          <p class="imp-say">Three columns — <b>Wrong Spelling</b>,
+             <b>Correct Spelling</b>, <b>English Spelling</b>. Paste your list
+             under the headers and save.</p>
+        </div>
+      </li>
+      <li>
+        <span class="imp-n">2</span>
+        <div>
+          <div class="imp-pick">
+            <label class="imp-lang">Language
+              <select class="input" id="imp-language">
+                {% for value, label in languages %}
+                <option value="{{ value }}" {% if value == default_language %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <input type="file" id="imp-file" accept=".xlsx,.xlsm,.csv"
+                   style="display:none">
+            <button class="btn" id="imp-choose">Choose file…</button>
+            <span class="imp-say" id="imp-name">No file chosen</span>
+          </div>
+          <p class="imp-say">Every row is filed under this language. Add a
+             fourth <b>Language</b> column to the sheet only if one file mixes
+             several.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div id="imp-report" class="imp-report hidden"></div>
+  </div>
+</section>
 
 <section class="card">
   <div class="card-strip">
@@ -23,8 +78,17 @@
         <option value="1">Enabled only</option>
         <option value="0">Disabled only</option>
       </select>
+      <!-- Apply to past, for every enabled pair instead of one row at a time.
+           Deliberately here and not on the import screen: upload, look at what
+           landed, then decide to sweep. -->
+      <button class="btn" id="sweep-all"
+              title="Run Apply to past for every enabled pair, one after another">
+        Apply all to past</button>
     </div>
   </div>
+  <!-- Progress while the sweep runs, and its result — including the way back
+       out — once it has finished. -->
+  <div class="sweep-bar hidden" id="sweep-bar"></div>
   <table class="tbl">
     <thead>
       <tr>

@@ -202,7 +202,18 @@ function renderDateStat() {
   } else {
     text = from ? `From ${day(from)}` : `Until ${day(to)}`;
   }
-  document.getElementById("st-range").textContent = text;
+  // The clock only when it says something. A range picked off the calendar
+  // runs 12:00 AM to 11:59 PM, which is the days it already names; a range
+  // narrowed to an hour of broadcast is the whole reason the operator set it,
+  // and dropping it would leave the stat claiming the entire day.
+  const clock = s => fmtAir(s).time12.replace(/:\d\d /, " ");
+  const wholeDays = (!from || /00:00/.test(from)) && (!to || /23:59/.test(to));
+  const times = wholeDays ? "" :
+    ` · ${from ? clock(from) : "…"} – ${to ? clock(to) : "…"}`;
+  document.getElementById("st-range").textContent = text + times;
+  wrap.title = "The range set on the Date & Time filter"
+    + (from ? `\nFrom ${day(from)} ${clock(from)}` : "")
+    + (to ? `\nTo ${day(to)} ${clock(to)}` : "");
 }
 
 /* The spellings the query actually ran as. Collapsed to a handful, because
@@ -292,8 +303,14 @@ function renderExpanded() {
   // chip per script the closed row can hold nine of eleven spellings, and an
   // expander offering "all 11" for two more is noise.
   more.classList.toggle("hidden", shown.length >= all.length);
-  more.innerHTML = state.eqOpen ? "&#8249;" : `&#8250;`;
-  more.title = state.eqOpen ? "Show fewer spellings"
+  // Labelled both ways. A bare "›" said neither how much more there was nor
+  // that it would go back — the way out of a sixty-chip row was a chevron that
+  // looked like the one that opened it.
+  more.classList.toggle("is-open", state.eqOpen);
+  more.innerHTML = state.eqOpen
+    ? `Show less &#9652;`
+    : `+${all.length - shown.length} more &#9662;`;
+  more.title = state.eqOpen ? "Collapse back to one spelling per language"
     : `Show all ${all.length} matched spellings`;
 }
 
@@ -458,12 +475,12 @@ async function load() {
       // Not awaited: readings land after the rows are painted, so a slow
       // reading model never holds up the results themselves.
       fillMatchedWords("#search-body");
-      // The panel beside the results opens with the first hit already playing.
-      // It used to sit on "select an alert to preview" until something was
-      // clicked, which wasted the half of the screen an operator looks at
-      // first — and the first row is the best match, so it is the one they
-      // would have clicked.
-      openRow(document.querySelector("#search-body tr[data-seg]"));
+      // Nothing is opened, and nothing plays, until a row is clicked. The panel
+      // used to open the first hit on every answer — including every tab switch
+      // and every re-search — which starts an hour-long recording playing at
+      // whatever volume the machine is set to, while the operator is still
+      // reading the list to decide what they want. Choosing the row is the
+      // operator's move.
     }
     // Same end marker as a continuation batch: a first page that did not
     // fill is the whole result set.
@@ -661,6 +678,9 @@ async function refreshSaved(open) {
 document.addEventListener("DOMContentLoaded", () => {
   bar = makeFilterBar(document.getElementById("filterbar"), {
     dateRange: true, channels: true, keywords: true,
+    // The range is a stat above the results here, so the control names it
+    // instead of spelling it out and stays the width of its neighbours.
+    compactDate: true,
     // The query field is the bar at the top of the page, not a cell in the
     // filter row — the filters narrow a search, they are not one of them.
     searchChips: "Search transcripts…",

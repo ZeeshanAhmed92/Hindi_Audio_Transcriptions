@@ -424,7 +424,20 @@ def match_slot(slot_id: int) -> int:
                     seg, variants).items():
                 created += _insert_alert(con, seg, kid, severity,
                                          matched, mtype, source)
-        con.commit()
+            # Committed per segment, not per slot. Inserting an alert takes a
+            # FK lock on the KEYWORD it names, and holding one transaction open
+            # for a whole slot means holding those locks for as long as the slot
+            # takes to match — measured at fifteen minutes on this archive,
+            # because the work between inserts is fuzzy-matching hundreds of
+            # spellings against hundreds of segments.
+            # For that whole time, deleting or editing any keyword the slot
+            # matched blocks: the dashboard's request never returns and the
+            # operator sees a Delete button that does nothing. Committing here
+            # holds each lock for one segment instead.
+            # Safe for _fuzzy_deduped, which reads committed rows as readily as
+            # in-flight ones — the segments are processed in air-time order
+            # either way.
+            con.commit()
     finally:
         con.close()
     return created

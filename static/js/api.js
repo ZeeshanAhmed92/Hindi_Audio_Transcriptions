@@ -420,7 +420,11 @@ function romanTag(word, forms, cls = "") {
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmtAir(air) {
   if (!air) return { time12: "—", dateStr: "" };
-  const [d, t] = air.split(" ");
+  // "2026-08-02T00:00" as readily as "2026-08-02 00:00:00". The filter bar
+  // stores the ISO form, and splitting that on a space left the whole time
+  // stuck to the day — Number("02T00:00") is NaN, which is how a date range
+  // came to read "NaN Aug 2026".
+  const [d, t] = String(air).replace("T", " ").split(" ");
   const [Y, M, D] = d.split("-").map(Number);
   let [h, m, s] = (t || "00:00:00").split(":").map(Number);
   const ap = h >= 12 ? "PM" : "AM";
@@ -648,7 +652,43 @@ async function refreshAlertBadge() {
   }
 }
 
+/* ---- back to top ----
+   Shared, because every page here is a long list and the controls that act on
+   the whole of one — the query, the filters, the page heading — are all at its
+   top. Appears once there is a screenful behind you and takes you back in one
+   press; goes away when there is nothing to go back to.
+
+   The handler reads scrollY and writes the class only when the answer CHANGES
+   — which is a handful of times per page, not once per scroll event. It does
+   not schedule the write on an animation frame: scrollY is a cheap read that
+   forces no layout, and rAF does not run at all in a backgrounded tab, so
+   pinning the state to it means a page that was scrolled while hidden comes
+   back with the button in the wrong state. */
+const TO_TOP_AFTER = 320;          // ~one screenful of rows
+
+function initToTop() {
+  const btn = document.getElementById("to-top");
+  if (!btn) return;
+  let out = null;                  // last state written; null = never written
+  const paint = () => {
+    const shouldHide = window.scrollY < TO_TOP_AFTER;
+    if (shouldHide === out) return;
+    out = shouldHide;
+    btn.classList.toggle("is-out", shouldHide);
+  };
+  window.addEventListener("scroll", paint, { passive: true });
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    // Out immediately rather than when the smooth scroll finally reports 0:
+    // the button is what was just pressed, and it should not sit under the
+    // pointer through a half-second animation.
+    btn.classList.add("is-out");
+  });
+  paint();                          // a page restored mid-scroll starts correct
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   refreshAlertBadge();
   setInterval(() => { if (!document.hidden) refreshAlertBadge(); }, ALERT_BADGE_MS);
+  initToTop();
 });

@@ -336,6 +336,33 @@ ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_last_count    INTEGER;
 ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_last_segments INTEGER;
 ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_last_error    TEXT;
 
+-- The Excel upload path (wordbank.import_pairs). A pair used to be able to
+-- arrive only one way — an operator approving one LLM finding on one segment —
+-- and these two columns describe the second way.
+--
+-- english_spelling is the operator's OWN roman form of the word, not a machine
+-- reading: the pages romanise a pair through the transliteration service for
+-- display, and that service answers with a phonetic guess ("mahindara"), not
+-- with the name as the company writes it. A sheet prepared by hand knows the
+-- real spelling, so when it is there it is what the page shows.
+--
+-- source says how the pair got in, because the two ways carry very different
+-- weight. A review-approved pair was read in context by a human against one
+-- transcript chunk; an uploaded one was typed into a spreadsheet and may never
+-- have been seen in a transcript at all. NULL is the pre-upload past, all of
+-- which came from review.
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS english_spelling    TEXT;
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS source              TEXT;
+
+-- Undo (wordbank.undo_pair). A sweep rewrites transcripts in place across the
+-- whole archive, and until these existed the only record that it had happened
+-- was retro_last_*, which an undo would have had to erase — leaving a pair
+-- that had rewritten 46 segments and then taken it back looking exactly like
+-- one that was never swept at all. Kept beside retro_last_* rather than
+-- replacing them so the page can say which happened more recently.
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_undone_at     TEXT;
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_undone_count  INTEGER;
+
 CREATE TABLE IF NOT EXISTS llm_review_jobs (
   job_id         TEXT PRIMARY KEY,
   label          TEXT,

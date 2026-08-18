@@ -13,26 +13,41 @@
    ============================================================ */
 
 :root {
-  /* ---- Base: neutral grey, and translucent surfaces so cards read as glass
-     over the lit background rather than as flat panels. Each surface is one
-     clear step lighter than the one under it, so a control reads as a control
-     without needing its border to do the work. ---- */
-  --bg:            #212429;
-  --surface:       rgba(51, 57, 65, .72);   /* effective ≈ #2e333a */
-  --surface-2:     rgba(64, 70, 81, .85);   /* effective ≈ #3b414b */
-  --surface-3:     #4d5460;
+  /* ---- Base: near-black navy, flat surfaces, one step apart.
+     This was a neutral grey (#212429 with translucent glass panels) and the
+     Search page carried the navy alone. One product, one palette: the
+     difference between pages should be what is ON them, not what they are made
+     of — an operator moving from Alerts to Search should not feel they changed
+     application. The values below are Search's, promoted; the grey ones are
+     gone rather than overridden, so nothing can drift back.
+     Flat, not glass: the lit gradient is a percentage of the box it paints,
+     and on a table of a thousand rows its "top light" never reaches its fade —
+     the whole card sat under 5% white, which over navy is grey. ---- */
+  --bg:            #070b14;
+  --surface:       rgba(16, 22, 38, .96);   /* effective ≈ #101626 */
+  --surface-2:     rgba(26, 34, 55, .92);
+  --surface-3:     #263149;
   /* Opaque twin of --surface, for anything that FLOATS over page content —
      menus, popovers, sticky headers. A translucent panel there lets the rows
      underneath read straight through it. */
-  --surface-solid: #2f343c;
+  --surface-solid: #101626;
+  /* Black, for a band that heads a panel — a step BELOW the page, where every
+     other surface is a step above it. */
+  --panel-head:    #05070e;
 
-  /* Hairline rules — light catching a glass edge, so neutral white at low
-     alpha, matching the grey it sits on rather than tinting it blue. */
-  --border:        rgba(232, 238, 246, .14);
-  --border-strong: rgba(232, 238, 246, .30);
+  /* Hairline rules — light catching an edge, tinted to the navy they sit on. */
+  --border:        rgba(140, 160, 200, .17);
+  --border-strong: rgba(140, 160, 200, .30);
   /* Hover edge: a control being pointed at brightens its rule instead of
      changing its fill, so the row under it does not shift in tone. */
-  --border-bright: rgba(232, 238, 246, .46);
+  --border-bright: rgba(150, 175, 220, .48);
+
+  /* Violet: the accent for "the thing you asked for" — the row in the player,
+     a selected row, a primary action. Cyan (--lime) stays what it has always
+     been: live, and the primary CTA. */
+  --accent:        #7c5cff;
+  --accent-soft:   rgba(124, 92, 255, .16);
+  --accent-line:   rgba(124, 92, 255, .45);
 
   /* Three steps, all of which clear 4.5:1 on --surface (≈8:1, 8:1, 5.5:1) —
      hierarchy comes from size and weight, not from fading text out. */
@@ -170,7 +185,7 @@ a:hover { text-decoration: underline; }
 a.link-cta { color: var(--lime); font-weight: 600; }
 button { font-family: inherit; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #4a515c; border-radius: 6px; }
+::-webkit-scrollbar-thumb { background: #2c3752; border-radius: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::selection { background: var(--lime-dim); color: var(--text); }
 
@@ -319,7 +334,7 @@ button { font-family: inherit; }
   .nav-links::-webkit-scrollbar { display: none; }
 }
 @media (max-width: 900px) {
-  :root, body.on-search { --nav-h: 68px; --page-pad: 14px; }
+  :root { --nav-h: 68px; --page-pad: 14px; }
   .nav-inner { gap: 14px; }
   .brand { padding-right: 14px; gap: 11px; }
   .brand-mark { height: 42px; border-radius: 10px; }
@@ -388,13 +403,14 @@ button { font-family: inherit; }
    your place, is the whole cost of not pinning it.
    The fill is --surface-solid, not the translucent --surface every other panel
    uses: rows travelling underneath a glass bar read straight through it. */
+/* Filled with the PAGE's own colour, so it reads as no fill at all while
+   staying opaque — it is sticky, and rows travelling underneath a transparent
+   bar read straight through the filters. */
 .filterbar {
   position: sticky; top: var(--nav-h); z-index: 45;
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .015)),
-    var(--surface-solid);
-  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: var(--radius); padding: 13px 16px; margin-bottom: 14px;
 }
 .filter-group { display: flex; flex-direction: column; gap: 5px; }
@@ -414,6 +430,11 @@ button { font-family: inherit; }
 .filter-control .chev { color: var(--muted); font-size: 9px; margin-left: 3px; transition: transform .15s var(--ease); }
 .dd.open .filter-control .chev { transform: rotate(180deg); }
 .filter-control.is-placeholder { color: var(--muted); font-weight: 500; }
+/* A set filter is brighter than an unset one, and that is the whole of the
+   difference: "Custom range" or "Today" in the same weight as "All Keywords"
+   beside it. Bolding it made one control shout across a row of three that are
+   the same kind of thing. */
+.filter-control .dt-text, .filter-control .dd-text { font-weight: 500; }
 .filter-control input[type="search"], .filter-control input[type="text"] {
   background: transparent; border: 0; outline: 0; color: var(--text);
   font-family: inherit; font-size: 13px; font-weight: 600; width: 170px;
@@ -644,17 +665,17 @@ button { font-family: inherit; }
   scrollbar-gutter: stable;
   scrollbar-width: auto;   /* not `thin`: 6px of Firefox hairline is the thing
                               being complained about, not a design */
-  scrollbar-color: #7b8492 rgba(0, 0, 0, .28);
+  scrollbar-color: #3c4a6b rgba(0, 0, 0, .28);
 }
 .split-side > .preview-scroll::-webkit-scrollbar { width: 12px; }
 .split-side > .preview-scroll::-webkit-scrollbar-track {
   background: rgba(0, 0, 0, .28); border-radius: 7px;
 }
 .split-side > .preview-scroll::-webkit-scrollbar-thumb {
-  background: #7b8492; border-radius: 7px;
+  background: #3c4a6b; border-radius: 7px;
   border: 3px solid transparent; background-clip: content-box;
 }
-.split-side > .preview-scroll::-webkit-scrollbar-thumb:hover { background: #9aa3b1; }
+.split-side > .preview-scroll::-webkit-scrollbar-thumb:hover { background: #4a5c85; }
 /* Alerts / Search / Reports: the preview panel drops under the list rather
    than shrinking below its own minimum. Stacked, the page scroll IS the
    panel's scroll, so it gives its height cap and inner scroller back. */
@@ -854,6 +875,90 @@ button { font-family: inherit; }
 }
 .roman-hint:empty { display: none; }
 .roman-hint.inline { margin: 0 4px 0 2px; font-size: 11px; }
+/* The operator's own English spelling, when the sheet supplied one. Same slot
+   under the pair as the machine reading it replaces, and deliberately a
+   different colour: one is a phonetic guess from the transliteration service,
+   this is a fact somebody typed. */
+.eng-hint {
+  margin-top: 2px; font-size: 10.5px; color: var(--accent);
+  opacity: .95; font-weight: 600; letter-spacing: .01em;
+}
+
+/* ---- Word Bank: bulk import ------------------------------------------- */
+
+.wb-import { margin-bottom: 14px; }
+.imp-body { padding: 14px 16px 16px; }
+.imp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.imp-steps > li { display: flex; align-items: flex-start; gap: 12px; }
+.imp-n {
+  flex: 0 0 22px; height: 22px; margin-top: 3px; border-radius: 50%;
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  color: var(--text); font-size: 11.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.imp-say { margin: 6px 0 0; font-size: 12px; color: var(--muted); max-width: 70ch; }
+.imp-say b { color: var(--text); font-weight: 600; }
+.imp-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.imp-lang {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; color: var(--muted);
+}
+.imp-lang select { height: 32px; padding: 2px 8px; min-height: 0; }
+
+.imp-report { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+/* The counts, before the detail. An import is judged on four numbers and the
+   operator should not have to read a table to find them. */
+.imp-tally { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.imp-tally .pill { font-size: 11.5px; }
+.imp-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); max-width: 78ch; }
+.imp-note.warn { color: var(--gold); }
+.imp-note.bad { color: var(--high); }
+.imp-act { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+
+.imp-rows { margin-top: 12px; max-height: 460px; overflow: auto; }
+.imp-rows table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.imp-rows th {
+  position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 600;
+  font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); background: var(--surface-solid);
+  padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.imp-rows td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.imp-rows tr:last-child td { border-bottom: 0; }
+.imp-rows .r-no { color: var(--faint); width: 48px; }
+.imp-rows .r-why { color: var(--muted); }
+.imp-rows tr.is-skipped { opacity: .6; }
+.imp-rows tr.is-warn td { background: rgba(226, 178, 74, .07); }
+.imp-more { margin-top: 8px; font-size: 11.5px; color: var(--faint); }
+
+/* A switched-off pair reads as switched off — but only its data does. The
+   whole row used to carry the opacity, which dimmed Enable, Undo and Remove
+   along with it; on the one pair in the bank that most needs undoing, the
+   controls for undoing it looked unavailable. Opacity cannot be raised back up
+   on a child, so the actions cell is simply left out of it. */
+.tbl tbody tr.is-off td:not(:last-child) { opacity: .45; }
+
+/* ---- Word Bank: sweep every pair -------------------------------------- */
+
+/* Sits between the card strip and the table, so the run it reports on and the
+   rows it is changing read as one thing. */
+.sweep-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  background: rgba(124, 92, 255, .07); font-size: 12.5px;
+}
+.sweep-say { flex: 1 1 320px; color: var(--muted); }
+.sweep-say b { color: var(--text); }
+.sweep-say .mono { color: var(--text); }
+.sweep-say .faint { color: var(--faint); margin-left: 6px; }
+.sweep-track {
+  flex: 0 0 100%; height: 4px; border-radius: 2px;
+  background: rgba(255, 255, 255, .08); overflow: hidden;
+}
+.sweep-fill {
+  height: 100%; background: var(--accent); border-radius: 2px;
+  transition: width .4s ease;
+}
 
 .cell-channel { display: flex; align-items: center; gap: 9px; }
 .chan-logo-wrap { position: relative; flex: 0 0 30px; }
@@ -910,20 +1015,11 @@ button { font-family: inherit; }
    as bare text next to its neighbours' pills. */
 .pill.sev-high  { color: var(--high); background: var(--high-bg); }
 .pill.sev-low   { color: var(--low);  background: var(--low-bg); }
+.pill.sev-med   { color: var(--med);  background: var(--med-bg); }
 .pill.st-off    { color: var(--faint); background: rgba(255,255,255,.05); }
 .pill-sub { display: block; color: var(--faint); font-size: 10.5px; margin-top: 4px; }
 
 .cell-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.play-btn {
-  width: 30px; height: 30px; border-radius: 50%;
-  border: 1px solid var(--border-strong); background: var(--surface-2);
-  color: var(--text); cursor: pointer; font-size: 11px;
-  display: inline-flex; align-items: center; justify-content: center;
-  transition: background .15s var(--ease), border-color .15s var(--ease),
-              color .15s var(--ease), transform .1s var(--ease);
-}
-.play-btn:hover { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); transform: scale(1.06); }
-.play-btn:active { transform: scale(.94); }
 /* transcripts: toggle between raw ASR and the ByT5-corrected copy */
 .tr-corr-toggle {
   width: 26px; height: 26px; border-radius: 50%;
@@ -985,11 +1081,19 @@ button { font-family: inherit; }
   font-weight: 600;
 }
 
-/* ---------------- Preview panel (indigo-violet reserved surface) ---------------- */
+/* ---------------- Preview panel ---------------- */
+/* Its header is a card header like any other. It used to be a saturated
+   indigo gradient, back when the page around it was grey and the panel was
+   meant to read as a reserved surface; against navy it is the brightest thing
+   on the page, and the panel it heads is not the most important thing on it.
+   The accent is now a 3px edge — the same mark the played row carries — which
+   says "this is the preview" without the panel shouting it. */
 .preview-header {
-  background: var(--indigo-gradient); border-bottom: none;
+  background: rgba(124, 92, 255, .10);
+  border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 3px 0 var(--accent);
 }
-.preview-header .strip-title { color: #fff; }
+.preview-header .strip-title { color: var(--head); }
 
 .preview-empty {
   padding: 60px 24px; text-align: center; color: var(--faint); font-size: 13px;
@@ -1236,29 +1340,9 @@ button { font-family: inherit; }
    yet. It used to be a 240px box whose "+ add sub-keyword (e.g. rupaye for…"
    placeholder was cut off mid-word — so the widest thing in the panel was
    telling the operator the least. */
-.subkw-add {
-  display: flex; align-items: center; gap: 11px; margin-top: 8px;
-  border: 1px dashed var(--border-bright); border-radius: 8px;
-  padding: 8px 11px;
-  transition: border-color .15s var(--ease), background .15s var(--ease);
-}
-.subkw-add:hover, .subkw-add:focus-within {
-  border-color: var(--lime); background: rgba(255, 255, 255, .035);
-}
-/* A real button, not a character in the placeholder: it is the obvious thing to
-   click in the row, so it does the add — and puts the cursor in the box when
-   there is nothing to add yet. */
-.subkw-add-plus {
-  flex: 0 0 26px; height: 26px; border-radius: 50%; cursor: pointer;
-  background: var(--lime-dim); border: 1px solid var(--lime); color: var(--lime);
-  font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1;
-  display: inline-flex; align-items: center; justify-content: center;
-  transition: background .15s var(--ease), color .15s var(--ease), transform .08s var(--ease);
-}
-.subkw-add-plus:hover { background: var(--lime); color: var(--lime-ink); }
-.subkw-add-plus:active { transform: scale(.94); }
+/* The typing half of the variants chips box. */
 .subkw-add-input {
-  flex: 1 1 auto; min-width: 0; padding: 0;
+  flex: 1 0 140px; min-width: 140px; padding: 0;
   background: transparent; border: 0; outline: none;
   color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 600;
 }
@@ -1323,15 +1407,6 @@ button { font-family: inherit; }
   font-size: 11.5px; color: var(--head); font-weight: 800; text-transform: uppercase;
   letter-spacing: .7px; margin: 12px 0 5px; padding-top: 9px; border-top: 1px solid var(--border);
 }
-/* Existing sub-keyword rows. The add row below them (.subkw-add) matches this
-   box on purpose — same radius, same rhythm — so the list reads as a list with
-   an empty slot at the end. */
-.sub-keyword {
-  border: 1px solid var(--border); border-radius: 8px;
-  padding: 8px 11px; margin: 6px 0;
-}
-.subkw-head { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
-.subkw-head .subkw-del { margin-left: auto; }
 
 /* Corpus-suggestion chips (settings panel + search strip) */
 .kw-suggest { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border); }
@@ -1358,6 +1433,25 @@ button { font-family: inherit; }
 .form-field .chips-control { justify-content: flex-start; }
 .form-field .chips-control input { flex: 1 1 150px; min-width: 150px; width: auto; }
 .term-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+/* ---- one-line chips ----
+   The chips stay on the row they started on and scroll sideways once they fill
+   it, instead of wrapping and making the control taller. Used where the box
+   shares a row with other controls, which a growing box pushes around.
+   min-width: 0 on the chip strip is what allows it to be narrower than its
+   contents — without it a flex item refuses to shrink past them and the input
+   beside it gets squeezed to nothing instead. */
+.chips-control.one-line { flex-wrap: nowrap; overflow: hidden; }
+.chips-control.one-line .term-chips {
+  flex: 0 1 auto; min-width: 0; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: none;
+}
+/* And the chips themselves keep their width. A flex item shrinks by default,
+   so without this eleven of them were squeezed to slivers — "p×  ze×  ×  ×" —
+   each one narrower than the word inside it. They are a fixed size; it is the
+   strip that scrolls. */
+.chips-control.one-line .term-chip { flex: 0 0 auto; }
+.chips-control.one-line .term-chips::-webkit-scrollbar { display: none; }
+.chips-control.one-line input { flex: 1 0 120px; min-width: 120px; }
 .term-chip {
   background: var(--surface-2); border: 1px solid var(--border-strong);
   border-radius: 6px; padding: 1px 3px 1px 7px; font-size: 12px;
@@ -1387,6 +1481,28 @@ button { font-family: inherit; }
 .tag.src-other   { color: var(--muted); }
 
 /* Toast */
+/* ---- back to top ----
+   Bottom-right, above the toasts rather than beside them: a toast is a message
+   that leaves on its own, and a control that moves when one arrives is a
+   control you have to look for twice. */
+.to-top {
+  position: fixed; right: 22px; bottom: 74px; z-index: 99;
+  width: 38px; height: 38px; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--accent-line); border-radius: 10px;
+  background: var(--accent); color: #fff; cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+  opacity: 1; transform: translateY(0);
+  transition: opacity .18s var(--ease), transform .18s var(--ease),
+              filter .15s var(--ease);
+}
+.to-top:hover { filter: brightness(1.12); }
+/* Hidden means OUT, not display:none — it fades and drops rather than
+   vanishing, so it reads as the page's own furniture arriving. `.hidden`
+   carries !important, so this element uses its own state class. */
+.to-top.is-out {
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+}
 #toast-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
 .toast {
   background: var(--surface-3); border: 1px solid var(--border-strong);
@@ -1426,7 +1542,7 @@ button { font-family: inherit; }
   padding: 14px 16px 13px;
   /* One step under the card's own header strip, which sits directly above the
      first group: two identically-lit bands stacked read as one tall band. */
-  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012));
+  background: rgba(124, 92, 255, .06);
   border-bottom: 1px solid var(--border-strong);
 }
 .tr-group-head .chan-logo-wrap { flex: 0 0 42px; }
@@ -1447,8 +1563,9 @@ button { font-family: inherit; }
   cursor: pointer; transition: background .12s var(--ease), box-shadow .12s var(--ease);
 }
 .tr-group-head + .tr-row { border-top: none; }
-.tr-row:hover { background: rgba(255,255,255,.05); }
-.tr-row.selected { background: rgba(255,255,255,.09); box-shadow: inset 3px 0 0 var(--lime); }
+/* Violet, like every other row that lights up on this palette. */
+.tr-row:hover { background: rgba(124, 92, 255, .08); }
+.tr-row.selected { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
 .tr-row-time {
   flex: 0 0 92px; font-weight: 700; font-size: 13.5px; color: var(--text);
   font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -1472,46 +1589,34 @@ button { font-family: inherit; }
    Surfaces, chrome and shared components under the grey theme
    ============================================================ */
 
-body {
-  /* Two soft lights behind everything, fixed so the page slides under them.
-     Neutral white, not the cyan/violet pair they were: a coloured wash over a
-     grey base reads as a tinted background, and the two brand hues have jobs
-     of their own (live/CTA, and the preview surface). */
-  background:
-    radial-gradient(1100px 560px at 10% -12%, rgba(255, 255, 255, .055), transparent 62%),
-    radial-gradient(900px 520px at 92% -6%, rgba(255, 255, 255, .035), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
-}
+/* Flat. The two white radial washes that used to sit behind everything were
+   lighting a grey page; over this navy they are a grey film across the top of
+   every page, brightest exactly where the masthead and the filters are. */
+body { background: var(--bg); }
 
 /* Anything that floats over page content needs the opaque surface — a
    translucent menu lets the rows beneath it read through and the two sets of
    text interleave. */
 .dd-menu, .dt-pop { background: var(--surface-solid); }
-::-webkit-scrollbar-thumb { background: #565e6b; }
+::-webkit-scrollbar-thumb { background: #2c3752; }
 
-/* The masthead sits ABOVE the page in the stack, so it is lighter than the
-   page — a bar darker than what it heads reads as a gap. */
+/* The masthead is the darkest thing on the page, not the lightest: it is the
+   frame, and the page is what you are reading. */
 .topnav {
-  background: rgba(50, 56, 65, .9);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border-strong);
+  background: #05080f;
+  border-bottom: 1px solid var(--border);
 }
 
-/* Glass: a top-lit gradient over a translucent fill and a hairline edge.
-   NO drop shadow. A card is separated from the page by being a clear step
-   lighter than it (#2e333a on #212429) plus its own rule — a long black shadow
-   under every panel just laid a dark smudge along the top of whatever came
-   next. The one shadow left here is the 1px inset white line along the top
-   edge, which is a highlight, not a shadow: it is what makes the edge read as
-   lit rather than drawn. */
+/* Flat navy and a hairline. NO drop shadow: a card is separated from the page
+   by being a clear step lighter than it plus its own rule, and a long black
+   shadow under every panel just laid a dark smudge along the top of whatever
+   came next. The one shadow left is the 1px inset line along the top edge,
+   which is a highlight rather than a shadow — blue, so it belongs to this
+   palette instead of desaturating the edge it lights. */
 .card {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012)),
-    var(--surface);
+  background: var(--surface);
   border-radius: var(--radius);
-  backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  box-shadow: inset 0 1px 0 rgba(150, 180, 255, .07);
 }
 
 /* Card and page headings drop the uppercase tracking for sentence case — the
@@ -1521,9 +1626,12 @@ body {
    surface and not a hairline the eye has to hunt for.
    :not(.preview-header) because this rule sits after the preview panel's own
    header and would otherwise paint grey over its reserved indigo surface. */
+/* Violet, not white: every wash on this palette is the accent at low alpha,
+   because white over navy is grey and a grey band over a navy card reads as a
+   different material rather than the same one, lit. */
 .card-strip:not(.preview-header) {
-  border-bottom-color: var(--border-strong); padding: 14px 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03));
+  border-bottom-color: var(--border); padding: 14px 18px;
+  background: rgba(124, 92, 255, .06);
 }
 .preview-header { padding: 14px 18px; }
 /* Only the header at the top of a card takes the card's rounded corners; a
@@ -1539,12 +1647,25 @@ body {
    grey uppercase — the least legible type on a page of dense tables — and are
    now full-strength text on a band that reads as a header. */
 .tbl thead th {
-  background: rgba(255, 255, 255, .055);
+  background: rgba(124, 92, 255, .06);
   border-bottom: 1px solid var(--border-strong);
   color: var(--head); font-size: 11.5px; font-weight: 800; letter-spacing: .7px;
 }
 .tbl tbody td { border-bottom-color: var(--border); font-size: 13px; }
-.tbl tbody tr:hover { background: rgba(255, 255, 255, .055); }
+/* The row under the pointer, and the row you picked. Both light up violet —
+   the page's one accent — where they used to be washes of white, which on
+   navy greys the row instead of marking it. Selected has to beat hover, or the
+   row you chose looks less chosen than the one you are passing over. */
+.tbl tbody tr:hover { background: rgba(124, 92, 255, .08); }
+.tbl tbody tr.selected > td,
+.tbl tbody tr.is-playing > td {
+  background: var(--accent-soft); border-bottom-color: var(--accent-line);
+}
+.tbl tbody tr.selected, .tbl tbody tr.is-playing { background: none; box-shadow: none; }
+.tbl tbody tr.selected > td:first-child,
+.tbl tbody tr.is-playing > td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.tbl tbody tr.band-sep,
+.tbl tbody tr.band-sep:hover { background: rgba(124, 92, 255, .045); }
 .pill,
 .badge,
 .lang-tag { border-radius: 999px; }
@@ -1756,7 +1877,11 @@ body {
 .chan-scroll .tbl thead th { position: sticky; top: 0; z-index: 2; }
 /* Opaque twin of the header band above (--surface plus the card's top-light
    plus the header tint), since a sticky cell cannot be translucent. */
-.chan-scroll .tbl thead th { background: #3a4049; }
+/* Opaque, because it is sticky and rows pass under it — the token surface
+   is translucent, so this one states a colour. It has to be the SAME colour
+   the shared thead paints, or the channel table reads as a different
+   table. */
+.chan-scroll .tbl thead th { background: #131a2c; }
 .lang-tag {
   font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
   color: var(--muted); border: 1px solid var(--border); padding: 2px 9px;
@@ -1816,78 +1941,14 @@ body {
 }
 
 /* ===========================================================================
-   SEARCH — the dark navy page
+   SEARCH — the page's own furniture
    ===========================================================================
-   Search runs on its own palette, chosen deliberately: it is the page an
-   operator sits in front of for an hour at a time reading transcript text, and
-   the near-black navy drops the surface luminance far enough that highlighted
-   words and video are what the eye lands on. Everything below is scoped to
-   `body.on-search`, so the grey theme every other page carries is untouched —
-   and because the tokens themselves are re-pointed, the shared components
-   (cards, tables, dropdowns, chips, the preview panel) follow without a single
-   one of their rules being duplicated here.
+   The palette that used to live here is now the product's, in :root — one
+   theme, so a page differs from another by what is on it rather than what it
+   is made of. What is left below is Search's LAYOUT: the query bar, the tabs,
+   the results table's geometry and the preview panel's, none of which any
+   other page has.
    ------------------------------------------------------------------------ */
-body.on-search {
-  --bg:            #070b14;
-  --surface:       rgba(16, 22, 38, .96);      /* effective ≈ #101626 */
-  --surface-2:     rgba(26, 34, 55, .92);
-  --surface-3:     #263149;
-  --surface-solid: #101626;
-  --border:        rgba(140, 160, 200, .17);
-  --border-strong: rgba(140, 160, 200, .30);
-  --border-bright: rgba(150, 175, 220, .48);
-  /* The violet is the page's own accent — the Search button, the active tab,
-     the row you are playing. Cyan stays what it has always been (live/CTA on
-     every other page) and is not used here as a second accent. */
-  --accent:        #7c5cff;
-  --accent-soft:   rgba(124, 92, 255, .16);
-  --accent-line:   rgba(124, 92, 255, .45);
-  /* Search sits on a slightly wider gutter than the grey pages; the masthead
-     reads the same token, so the brand still starts where the query bar does. */
-  --page-pad:      26px;
-  /* Black, for the band that heads the results panel — a step BELOW the page,
-     where every other surface on this page is a step above it. */
-  --panel-head:    #05070e;
-}
-body.on-search .topnav { background: #05080f; border-bottom-color: var(--border); }
-body.on-search .page { padding: 18px var(--page-pad) 34px; }
-
-/* ---- flat navy panels, not top-lit glass ----
-   The page read as slate rather than navy, and the tokens were not the reason:
-   the grey came from the white veils the grey theme lights its surfaces with.
-   The worst is .card's own gradient. It is 5% white fading to 1.2% over the
-   height of the box it paints — fine on a panel you can see the bottom of, but
-   the results card IS the result set, thousands of pixels of list, so its top
-   light never reaches its fade and the whole visible card sits under very
-   nearly the full 5%. Measured: #101626 became #1C2130, and white over navy is
-   grey — it lifts all three channels equally, so it costs the surface its hue
-   at exactly the moment it lifts it out of the black.
-   So panels here are flat. The 1px lit edge stays, because an edge is not a
-   wash, and turns blue so it belongs to this palette. */
-body.on-search .card {
-  background: var(--surface);
-  box-shadow: inset 0 1px 0 rgba(150, 180, 255, .07);
-}
-/* Same veil, same fix, everywhere a row or band lights up: on this page things
-   light up VIOLET. A white hover on navy just greys the row under the pointer,
-   which is the one row that should look more like the page's accent, not less. */
-body.on-search .tbl tbody tr:hover { background: rgba(124, 92, 255, .08); }
-body.on-search .tbl tbody tr.band-sep,
-body.on-search .tbl tbody tr.band-sep:hover { background: rgba(124, 92, 255, .045); }
-body.on-search .card-strip:not(.preview-header),
-body.on-search .tbl thead th { background: rgba(124, 92, 255, .06); }
-
-/* The two bars above the results — the filters and the summary — keep their
-   hairline and lose their fill. They are labels on the page, not panels on it;
-   the only panel in this column is the card holding the results.
-   The filter bar keeps an OPAQUE fill even so, because it is sticky and result
-   rows travel underneath it — but the fill is the page's own colour, so it
-   reads as no fill at all. Transparent here would let the rows read straight
-   through the filters, which is the one thing that fill was ever for. */
-body.on-search .filterbar {
-  background: var(--bg);
-  border-color: var(--border);
-}
 
 /* ---- the summary is the results card's header ----
    It counts the rows below it and nothing else, so it is joined to them: one
@@ -2027,11 +2088,15 @@ body.on-search .filterbar .clear-filters { display: none; }
   color: var(--muted);
 }
 .eq-chip.is-typed { color: var(--text); border-color: var(--border-bright); }
+/* A labelled pill, not a 26px chevron: it has to say how many more spellings
+   there are, and — once open — that pressing it puts them away again. */
 .eq-more {
   border: 1px solid var(--border); background: var(--surface-2);
-  color: var(--muted); border-radius: 999px; width: 26px; height: 26px;
-  cursor: pointer; font-size: 15px; line-height: 1;
+  color: var(--muted); border-radius: 999px; height: 26px; padding: 0 11px;
+  cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 700;
+  line-height: 1; white-space: nowrap;
 }
+.eq-more.is-open { color: var(--accent); border-color: var(--accent-line); }
 .eq-more:hover { border-color: var(--border-bright); color: var(--text); }
 
 /* ---- the result-set summary ---- */
@@ -2122,24 +2187,6 @@ body.on-search .split-main > .srch-expanded { padding: 0 2px; }
    the player, so the button was a second target for a click the row already
    takes, in a column 9% wide.
    That leaves the sentence at 72% of the table, up from 50%. */
-/* The chunk in the player. A violet fill and a 4px violet edge down its left
-   side — the edge is what finds it when you have scrolled the list and the fill
-   has gone off screen. Both are the page's one accent, and both have to beat
-   :hover, or the row you chose looks less chosen than the one the pointer
-   happens to be crossing. The shared grey theme paints .selected white with a
-   lime edge; that pair is overridden here, not extended. */
-body.on-search .tbl tbody tr.selected > td,
-body.on-search .tbl tbody tr.is-playing > td {
-  background: var(--accent-soft);
-  border-bottom-color: var(--accent-line);
-}
-body.on-search .tbl tbody tr.selected,
-body.on-search .tbl tbody tr.is-playing { background: none; box-shadow: none; }
-body.on-search .tbl tbody tr.selected > td:first-child,
-body.on-search .tbl tbody tr.is-playing > td:first-child {
-  box-shadow: inset 4px 0 0 var(--accent);
-}
-
 /* ---- preview panel, Search's version ----
    Three changes the page asked for and the other two pages did not: no header
    strip, no scroll region of its own (the panel is read down the page with

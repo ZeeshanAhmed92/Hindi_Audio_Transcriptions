@@ -69,6 +69,17 @@
     {% block content %}{% endblock %}
   </main>
 
+  <!-- Back to top. Every list on this product is long — 500 search results, a
+       day of transcripts, 165 channels — and the controls that act on the
+       whole page (the query, the filters, the page heading) are all at the top
+       of it. Hidden until there is something to go back up from. -->
+  <button id="to-top" class="to-top is-out" title="Back to top" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+         stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V6"/><path d="m5 12 7-7 7 7"/>
+    </svg>
+  </button>
+
   <div id="toast-wrap"></div>
   <!-- The two player libraries are 632 KB and are loaded on demand by
        player.js, not with the page. Their URLs are minted here so they carry

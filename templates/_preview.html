@@ -3,8 +3,12 @@
     <span class="strip-title" id="preview-title">Alert preview</span>
   </div>
 
+  <!-- The state the panel actually sits in on Search now that nothing opens by
+       itself, so it names what to click rather than calling a result an
+       alert. -->
   <div id="preview-empty" class="preview-empty">
-    Select an alert to preview the broadcast segment here.
+    {% if preview_full %}Select a result to play it here.
+    {% else %}Select an alert to preview the broadcast segment here.{% endif %}
   </div>
 
   <!-- preview-scroll: everything under the header is the panel's own scroll

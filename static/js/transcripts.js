@@ -48,8 +48,9 @@ function trRow(r) {
       <div class="tr-row-meta">
         ${sevTag(r)}
         ${hasCorr ? `<button class="tr-corr-toggle" title="Show/hide the ByT5-corrected transcript">&#9998;</button>` : ""}
+        <!-- No play button: the whole row opens the chunk in the player, so it
+             was a second target for a click the row already takes. -->
         <span class="tr-row-dur">${fmtDur(r.duration_sec)}</span>
-        <button class="play-btn" title="Play">&#9654;</button>
       </div>
     </div>`;
 }

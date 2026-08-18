@@ -12,9 +12,15 @@ spelling MATCH-able forever and corrupts the index's postings (the same trap
 db.purge_slot_segments documents). One helper means that discipline cannot
 drift between the three callers — approve, ingest, and retro.
 
+Pairs also arrive in bulk, from a spreadsheet: template_bytes() writes the
+three-column Excel template and import_pairs() reads a filled-in one back
+(see the "Excel template + bulk import" section at the foot of this file).
+
 Kept separate from llm_review.py so ingest.py can import it without pulling in
 the LLM client or anything dashboard-shaped.
 """
+import csv
+import io
 import threading
 import traceback
 
@@ -152,9 +158,16 @@ def record_finding(con, seg, wrong, correct, source, entity_type=None,
                    original_text=None, provider="wordbank"):
     """Audit row for a replacement that has already been applied.
 
-    INSERT OR IGNORE on (segment_id, wrong_word, correct_word): re-running a
-    retro sweep, or a pair that fires twice on the same segment, must not
-    accumulate duplicate history.
+    Effectively INSERT OR IGNORE on (segment_id, wrong_word, correct_word):
+    re-running a retro sweep, or a pair that fires twice on the same segment,
+    must not accumulate duplicate history — and must not overwrite the
+    original_text of the FIRST application with text that is already corrected,
+    which is the audit copy an undo restores from.
+
+    The one exception is a finding this pair has since undone. Its row is not
+    history to protect, it is a tombstone, and without the DO UPDATE below a
+    pair that was reverted and then deliberately applied again would rewrite
+    the transcripts while the page went on reporting it had touched nothing.
     """
     now = db.now_iso()
     cur = con.execute(
@@ -163,7 +176,12 @@ def record_finding(con, seg, wrong, correct, source, entity_type=None,
               wrong_word, correct_word, entity_type, source, provider,
               status, original_text, created_at, reviewed_at, applied_at)
            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'applied',%s,%s,%s,%s)
-               ON CONFLICT DO NOTHING""",
+               ON CONFLICT (segment_id, wrong_word, correct_word) DO UPDATE
+                  SET status='applied', source=excluded.source,
+                      original_text=excluded.original_text,
+                      reviewed_at=excluded.reviewed_at,
+                      applied_at=excluded.applied_at
+                WHERE name_findings.status='reverted'""",
         (seg["id"], seg["slot_id"], seg["channel_slug"], seg["air_time"],
          seg["language"], wrong, correct, entity_type, source, provider,
          original_text, now, now, now))
@@ -352,6 +370,307 @@ def retro_apply(bank_id):
 
 
 # --------------------------------------------------------------------------
+# undo
+# --------------------------------------------------------------------------
+#
+# A sweep rewrites transcripts across the whole archive with nobody watching,
+# and two of them in this project's history should not have run: महेंद्र ->
+# महिंद्रा turned a person into a company in 46 segments, and की -> पी rewrote
+# 395,847. Both are still standing, because taking one back meant hand-writing
+# SQL against a table of 1.2M rows and nobody wanted to be the one to try.
+#
+# Undo is possible at all because every replacement writes a name_findings row
+# carrying original_text — the segment exactly as it read before. Two ways back
+# out, and which one is used is decided per segment:
+#
+#   exact     re-apply the pair to original_text; if the result is character-
+#             for-character what the segment says now, then nothing else has
+#             touched it since and original_text can simply be put back.
+#   surgical  otherwise some other pair has edited the same segment in the
+#             meantime. Restoring original_text wholesale would silently undo
+#             that pair's work too, so instead only THIS pair's own marker is
+#             unwound: "महिंद्रा (महेंद्र)" -> "महेंद्र", leaving every other
+#             word in the segment exactly as it stands.
+#
+# The findings are marked 'reverted' rather than deleted: they are the record
+# that this happened, and 'reverted' drops out of every status='applied' count
+# on its own, so "In transcripts" falls back to 0 without a second write.
+
+
+_UNDO_BATCH = 500
+
+_undo_running = {}       # bank_id -> {"done": n, "total": n}
+
+
+def undo_running(bank_id=None):
+    with _retro_lock:
+        if bank_id is None:
+            return {k: dict(v) for k, v in _undo_running.items()}
+        v = _undo_running.get(bank_id)
+        return dict(v) if v else None
+
+
+def undo_pair(bank_id, disable=True, since=None, sources=None):
+    """Put back every transcript this pair rewrote.
+
+    `since`/`sources` narrow it to one sweep (applied_at >= since, source in
+    sources); by default it takes back everything the pair has ever done.
+    `disable` also switches the pair off — otherwise the next transcript to
+    arrive is corrected with the pair that was just decided against.
+
+    Batched, because the pair this exists for touched 395,860 segments: a
+    read and a write per finding is ~800,000 round trips, and at that size the
+    round trips are the entire cost. Reads come back 500 segments at a time and
+    the writes go out through execute_batch.
+    """
+    bank = db.query("SELECT * FROM word_bank WHERE id=%s", (bank_id,), one=True)
+    if not bank:
+        return {"ok": False, "error": "not found"}
+    wrong, correct = bank["wrong_word"], bank["correct_word"]
+    mark = marker(wrong, correct)
+
+    sql = ["""SELECT id, segment_id, original_text FROM name_findings
+               WHERE status='applied' AND language=%s AND wrong_word=%s
+                 AND correct_word=%s"""]
+    args = [bank["language"], wrong, correct]
+    if since:
+        sql.append("AND applied_at >= %s")
+        args.append(since)
+    if sources:
+        sql.append("AND source = ANY(%s)")
+        args.append(list(sources))
+    sql.append("ORDER BY id")
+    findings = db.query(" ".join(sql), args)
+
+    with _retro_lock:
+        _undo_running[bank_id] = {"done": 0, "total": len(findings)}
+    exact = surgical = stale = 0
+    con = db.get_con()
+    try:
+        for at in range(0, len(findings), _UNDO_BATCH):
+            batch = findings[at:at + _UNDO_BATCH]
+            now = db.now_iso()
+            segs = {r["id"]: r for r in con.execute(
+                "SELECT id, text, corrected_text FROM segments WHERE id = ANY(%s)",
+                ([f["segment_id"] for f in batch],)).fetchall()}
+            texts, correcteds = [], []
+            for f in batch:
+                row = segs.get(f["segment_id"])
+                if not row:
+                    stale += 1
+                    continue
+                cur, orig, new, kind = row["text"], f["original_text"], None, None
+                if orig:
+                    expect, _ = replace_word_keeping(orig, wrong, correct)
+                    if expect == cur:
+                        new, kind = orig, "exact"
+                if new is None:
+                    if mark not in cur:
+                        # Nothing of this pair's is in the segment any more —
+                        # a re-transcribe, or an overlapping pair swallowed it.
+                        stale += 1
+                        continue
+                    new, kind = cur.replace(mark, wrong), "surgical"
+                if new == cur:
+                    continue
+                texts.append((new, f["segment_id"]))
+                # corrected_text has no stored original of its own, so it is
+                # always unwound the surgical way.
+                if row["corrected_text"] and mark in row["corrected_text"]:
+                    correcteds.append((row["corrected_text"].replace(mark, wrong),
+                                       f["segment_id"]))
+                if kind == "exact":
+                    exact += 1
+                else:
+                    surgical += 1
+            con.executemany("UPDATE segments SET text=%s WHERE id=%s", texts)
+            con.executemany("UPDATE segments SET corrected_text=%s WHERE id=%s",
+                            correcteds)
+            con.executemany("UPDATE name_findings SET status='reverted', "
+                            "reviewed_at=%s WHERE id=%s",
+                            [(now, f["id"]) for f in batch])
+            con.commit()
+            with _retro_lock:
+                if bank_id in _undo_running:
+                    _undo_running[bank_id]["done"] = at + len(batch)
+        now = db.now_iso()
+        changed = exact + surgical
+        # The running totals are only meaningful to zero when EVERYTHING this
+        # pair did has been taken back. A sweep-scoped undo leaves the ingest
+        # corrections standing, so its counters have to stand too.
+        whole = not since and not sources
+        con.execute(
+            f"""UPDATE word_bank SET retro_undone_at=%s, retro_undone_count=%s,
+                    {"retro_applied_count=0, auto_applied_count=0," if whole else ""}
+                    enabled = CASE WHEN %s THEN 0 ELSE enabled END,
+                    updated_at=%s
+               WHERE id=%s""",
+            (now, changed, bool(disable), now, bank_id))
+        con.commit()
+    finally:
+        con.close()
+        with _retro_lock:
+            _undo_running.pop(bank_id, None)
+    invalidate()
+    _log(f"undo '{wrong}' -> '{correct}': {changed} segment(s) put back "
+         f"({exact} exact, {surgical} surgical, {stale} already gone)"
+         + (", pair disabled" if disable else ""))
+    return {"ok": True, "id": bank_id, "wrong": wrong, "correct": correct,
+            "segments": changed, "exact": exact, "surgical": surgical,
+            "stale": stale, "findings": len(findings), "disabled": bool(disable)}
+
+
+# --------------------------------------------------------------------------
+# sweep every pair
+# --------------------------------------------------------------------------
+#
+# One pair at a time was enough while pairs arrived one at a time. They now
+# arrive two hundred at a time from a spreadsheet, and "press Apply to past on
+# each row" is not an instruction anybody follows to the end.
+#
+# Sequential, not parallel: each pair is a full scan of its language's
+# segments (~1.5s over 883k Hindi rows, measured), and running them at once
+# would have several threads rewriting the same segment from different
+# directions. Sequential also means the progress readout is honest and cancel
+# lands between pairs rather than in the middle of one.
+
+_bulk_lock = threading.Lock()
+# One dict for both directions. `undoing` says which way the run in progress is
+# going; the sweep's own totals are kept separate from the undo's so the
+# summary still reads "1,204 chunks changed" after they have been put back.
+_bulk = {"running": False, "undoing": False, "cancel": False, "total": 0,
+         "done": 0, "current": None, "replacements": 0, "segments": 0,
+         "errors": [], "started_at": None, "finished_at": None, "swept": [],
+         "undone_at": None, "undone_segments": 0}
+
+
+def bulk_state():
+    with _bulk_lock:
+        return dict(_bulk, errors=list(_bulk["errors"]), swept=list(_bulk["swept"]))
+
+
+def _bulk_worker(ids):
+    try:
+        for bid in ids:
+            with _bulk_lock:
+                if _bulk["cancel"]:
+                    break
+            row = db.query("SELECT wrong_word, correct_word FROM word_bank "
+                           "WHERE id=%s", (bid,), one=True)
+            if not row:                       # deleted while we were queued
+                with _bulk_lock:
+                    _bulk["done"] += 1
+                continue
+            with _bulk_lock:
+                _bulk["current"] = {"id": bid, "wrong": row["wrong_word"],
+                                    "correct": row["correct_word"]}
+            n = retro_apply(bid)
+            after = db.query("""SELECT retro_last_segments, retro_last_error
+                                  FROM word_bank WHERE id=%s""", (bid,), one=True) or {}
+            segs = after.get("retro_last_segments") or 0
+            with _bulk_lock:
+                _bulk["done"] += 1
+                _bulk["replacements"] += n or 0
+                _bulk["segments"] += segs
+                if after.get("retro_last_error"):
+                    _bulk["errors"].append({"id": bid, "wrong": row["wrong_word"],
+                                            "error": after["retro_last_error"]})
+                elif segs:
+                    _bulk["swept"].append({"id": bid, "wrong": row["wrong_word"],
+                                           "correct": row["correct_word"],
+                                           "segments": segs})
+    except Exception:
+        _log("bulk sweep error:\n" + traceback.format_exc())
+        with _bulk_lock:
+            _bulk["errors"].append({"id": None, "wrong": "",
+                                    "error": "the sweep stopped early"})
+    finally:
+        with _bulk_lock:
+            _bulk["running"] = False
+            _bulk["current"] = None
+            _bulk["finished_at"] = db.now_iso()
+
+
+def start_bulk_retro():
+    """Sweep every enabled pair through the archive. (count, error)."""
+    ids = [r["id"] for r in db.query(
+        "SELECT id FROM word_bank WHERE enabled=1 ORDER BY id")]
+    if not ids:
+        return 0, "there are no enabled pairs to apply"
+    with _bulk_lock:
+        if _bulk["running"]:
+            return 0, "a sweep is already running"
+        _bulk.update(running=True, cancel=False, total=len(ids), done=0,
+                     current=None, replacements=0, segments=0, errors=[],
+                     started_at=db.now_iso(), finished_at=None, swept=[],
+                     undone_at=None)
+    threading.Thread(target=_bulk_worker, args=(ids,), daemon=True).start()
+    return len(ids), None
+
+
+def cancel_bulk_retro():
+    """Stop after the pair now running. The ones already swept stay swept —
+    that is what Undo this sweep is for."""
+    with _bulk_lock:
+        if not _bulk["running"]:
+            return False
+        _bulk["cancel"] = True
+        return True
+
+
+def undo_bulk_retro():
+    """Take back exactly what the last sweep changed.
+
+    Scoped to that run — source='retro' and applied_at at or after it started —
+    so a pair that had also been correcting new transcripts for a month keeps
+    those corrections. The pairs stay enabled: the sweep was the mistake, not
+    the pairs. Anything else is the per-pair Undo, which does switch them off.
+    """
+    state = bulk_state()
+    out, total = [], 0
+    try:
+        for p in state["swept"]:
+            r = undo_pair(p["id"], disable=False, since=state["started_at"],
+                          sources=("retro",))
+            if r.get("ok"):
+                out.append(r)
+                total += r["segments"]
+            with _bulk_lock:
+                _bulk["done"] += 1
+                _bulk["undone_segments"] += r.get("segments", 0)
+                _bulk["current"] = {"id": p["id"], "wrong": p["wrong"],
+                                    "correct": p["correct"]}
+    finally:
+        with _bulk_lock:
+            _bulk.update(running=False, undoing=False, current=None,
+                         undone_at=db.now_iso())
+    _log(f"bulk undo: {total} segment(s) put back across {len(out)} pair(s)")
+    return {"pairs": len(out), "segments": total, "detail": out}, None
+
+
+def start_bulk_undo():
+    """Undo the last sweep in the background. (pairs, error).
+
+    Backgrounded for the same reason the sweep is: it walks every pair the run
+    touched, and one of those can carry hundreds of thousands of findings.
+    """
+    state = bulk_state()
+    if state["running"]:
+        return 0, ("the sweep is still running" if not state.get("undoing")
+                   else "the undo is already running")
+    if not state["swept"]:
+        return 0, "the last sweep changed nothing to undo"
+    if state["undone_at"]:
+        return 0, "that sweep has already been undone"
+    with _bulk_lock:
+        _bulk.update(running=True, undoing=True, cancel=False,
+                     total=len(_bulk["swept"]), done=0, undone_segments=0,
+                     current=None, finished_at=None)
+    threading.Thread(target=undo_bulk_retro, daemon=True).start()
+    return len(state["swept"]), None
+
+
+# --------------------------------------------------------------------------
 # one-time backfill
 # --------------------------------------------------------------------------
 
@@ -413,9 +732,468 @@ def backfill_markers():
     return done
 
 
+# --------------------------------------------------------------------------
+# Excel template + bulk import
+# --------------------------------------------------------------------------
+#
+# Until now a pair could only be born on the Reports page: the LLM flags a
+# spelling, an operator reads it against the chunk it came from, approves, and
+# one row appears. That is the careful path and it stays. It is also one row at
+# a time, and a list of two hundred known ASR manglings prepared away from the
+# dashboard had no way in at all.
+#
+# So: a fixed three-column sheet, the columns the operator asked for and no
+# others. Wrong Spelling, Correct Spelling, English Spelling. Everything else a
+# word_bank row needs is either supplied once for the whole file (language) or
+# defaulted (enabled, entity_type), because a column that must be filled in
+# identically on every line is a column that gets filled in wrong.
+#
+# The import is a two-step: the same file is posted once to be READ and once to
+# be WRITTEN, and nothing is written until the operator has seen what the read
+# found. That is not ceremony. An enabled pair rewrites every transcript that
+# arrives afterwards, unattended, and this project has already had one pair
+# rewrite 395,847 segments before anyone noticed — a preview is the cheapest
+# place to catch that, and the only one that costs nothing to ignore.
+
+TEMPLATE_FILENAME = "word-bank-template.xlsx"
+TEMPLATE_SHEET = "Word Bank"
+TEMPLATE_HEADERS = ("Wrong Spelling", "Correct Spelling", "English Spelling")
+
+DEFAULT_IMPORT_LANGUAGE = "hindi"
+
+IMPORT_MAX_ROWS = 5000
+IMPORT_MAX_BYTES = 4 * 1024 * 1024
+_MAX_COLS = 30              # a pasted sheet trails empty columns; stop reading
+_HEADER_SCAN_ROWS = 15      # how far down to look for the header row
+
+# One character is never safe to replace corpus-wide as a whole word; two is
+# where the known damage happened (की -> पी), so two is warned about and left
+# to the operator.
+MIN_WRONG_LEN = 2
+SHORT_WRONG_LEN = 3
+
+# What the header row may say. Deliberately generous — the sheet comes back
+# from a spreadsheet that has been copied, renamed and re-saved, and refusing
+# "Wrong" because the template said "Wrong Spelling" would be a wasted trip.
+_HEADER_ALIASES = {
+    "wrong spelling": "wrong", "wrong": "wrong", "wrong word": "wrong",
+    "wrong_word": "wrong", "incorrect": "wrong", "incorrect spelling": "wrong",
+    "asr spelling": "wrong", "galat": "wrong",
+    "correct spelling": "correct", "correct": "correct",
+    "correct word": "correct", "correct_word": "correct",
+    "right spelling": "correct", "right": "correct", "sahi": "correct",
+    "english spelling": "english", "english": "english",
+    "english word": "english", "english_spelling": "english",
+    "roman": "english", "roman spelling": "english", "transliteration": "english",
+    "language": "language", "lang": "language",
+}
+
+
+class BadUpload(Exception):
+    """The file could not be read at all — wrong format, no header row."""
+
+
+def _clean(v):
+    """One cell as a comparable string.
+
+    Excel hands back floats and datetimes for anything that looks numeric, and
+    a sheet pasted from a chat window carries non-breaking spaces and the odd
+    zero-width space. Both would make a word that looks identical on screen
+    fail to match a single segment. ZWJ/ZWNJ are left alone — they are real
+    Devanagari conjunct controls, not stray whitespace.
+    """
+    if v is None or isinstance(v, bool):
+        return ""
+    if isinstance(v, float):
+        s = str(int(v)) if v.is_integer() else repr(v)
+    else:
+        s = str(v)
+    s = s.replace("\u00a0", " ").replace("\u200b", "").replace("\ufeff", "")
+    return " ".join(s.split())
+
+
+def _sheets_from_xlsx(data):
+    try:
+        import openpyxl
+    except ImportError:
+        raise BadUpload("openpyxl is not installed on the server, so .xlsx "
+                        "files cannot be read. Save the sheet as CSV, or run "
+                        "pip install openpyxl.")
+    try:
+        wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True,
+                                    data_only=True)
+    except Exception as exc:
+        raise BadUpload(f"not a readable .xlsx file ({type(exc).__name__})")
+    out = []
+    try:
+        for ws in wb.worksheets:
+            grid, n = [], 0
+            for row in ws.iter_rows(values_only=True):
+                grid.append([_clean(c) for c in row[:_MAX_COLS]])
+                n += 1
+                if n > IMPORT_MAX_ROWS + _HEADER_SCAN_ROWS:
+                    break
+            out.append((ws.title, grid))
+    finally:
+        wb.close()
+    return out
+
+
+def _sheets_from_csv(data):
+    for enc in ("utf-8-sig", "utf-16", "cp1252"):
+        try:
+            text = data.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        raise BadUpload("the file is not text this server can decode — save "
+                        "it as UTF-8 CSV or as .xlsx")
+    sample = text[:4096]
+    try:
+        dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
+    except csv.Error:
+        dialect = csv.excel
+    grid = [[_clean(c) for c in row[:_MAX_COLS]]
+            for row in csv.reader(io.StringIO(text), dialect)]
+    return [("CSV", grid[:IMPORT_MAX_ROWS + _HEADER_SCAN_ROWS])]
+
+
+def _header_map(grid):
+    """(header_row_index, {column_index: field}) or None if this sheet has no
+    header. A sheet is only usable if it names both spellings — English alone
+    is not a correction."""
+    for i, row in enumerate(grid[:_HEADER_SCAN_ROWS]):
+        cols = {}
+        for j, cell in enumerate(row):
+            field = _HEADER_ALIASES.get(cell.strip().lower().replace("-", " "))
+            if field and field not in cols.values():
+                cols[j] = field
+        if "wrong" in cols.values() and "correct" in cols.values():
+            return i, cols
+    return None
+
+
+def parse_upload(data, filename=""):
+    """[{row, wrong, correct, english, language}] from an .xlsx or .csv upload.
+
+    Row numbers are the spreadsheet's own, 1-based including the header, so
+    every complaint the preview makes points at a line the operator can see.
+    """
+    if not data:
+        raise BadUpload("the file is empty")
+    if len(data) > IMPORT_MAX_BYTES:
+        raise BadUpload(f"the file is larger than "
+                        f"{IMPORT_MAX_BYTES // (1024 * 1024)} MB")
+    name = (filename or "").lower()
+    if name.endswith(".xls") and not name.endswith(".xlsx"):
+        raise BadUpload("the old .xls format cannot be read — open it in "
+                        "Excel and Save As .xlsx")
+    # Sniff rather than trust the extension: a .xlsx is a zip, so its first two
+    # bytes are PK, and a sheet saved as CSV with the wrong extension is text.
+    sheets = (_sheets_from_xlsx(data) if data[:2] == b"PK"
+              else _sheets_from_csv(data))
+    # First sheet that HAS a header, not first sheet: the template ships a
+    # "How to use" page beside the data one, and a copied workbook can carry
+    # anything in front of it.
+    for _name, grid in sheets:
+        found = _header_map(grid)
+        if not found:
+            continue
+        head, cols = found
+        entries = []
+        for i, row in enumerate(grid[head + 1:], start=head + 2):
+            rec = {"row": i, "wrong": "", "correct": "", "english": "",
+                   "language": ""}
+            for j, field in cols.items():
+                if j < len(row):
+                    rec[field] = row[j]
+            if rec["wrong"] or rec["correct"] or rec["english"]:
+                entries.append(rec)
+            if len(entries) >= IMPORT_MAX_ROWS:
+                break
+        return entries
+    raise BadUpload("no header row found — the first row of the sheet must be "
+                    + " / ".join(TEMPLATE_HEADERS))
+
+
+def _plan(entries, language):
+    """Decide what each row would do, without touching the database."""
+    bank = {(r["language"], r["wrong_word"]): r for r in db.query(
+        "SELECT language, wrong_word, correct_word, english_spelling, enabled "
+        "FROM word_bank")}
+    rows, seen = [], {}
+    for e in entries:
+        lang = (e["language"] or language).strip().lower()
+        rep = {"row": e["row"], "wrong": e["wrong"], "correct": e["correct"],
+               "english": e["english"], "language": lang,
+               "action": "", "reason": "", "warn": ""}
+        rows.append(rep)
+
+        if not e["wrong"] or not e["correct"]:
+            rep["action"], rep["reason"] = "skipped", (
+                "needs both a wrong and a correct spelling")
+            continue
+        if e["wrong"] == e["correct"]:
+            rep["action"], rep["reason"] = "skipped", (
+                "both spellings are the same, so there is nothing to replace")
+            continue
+        if len(e["wrong"]) < MIN_WRONG_LEN:
+            rep["action"], rep["reason"] = "skipped", (
+                "a one-character word cannot be replaced safely")
+            continue
+        # Parentheses are the marker syntax — the replaced spelling is kept in
+        # the text as "correct (wrong)". A pair carrying its own brackets would
+        # be re-bracketed on the next sweep and the masking in
+        # replace_word_keeping could not tell the two apart.
+        if any(c in e["wrong"] or c in e["correct"] for c in "()"):
+            rep["action"], rep["reason"] = "skipped", (
+                "brackets are reserved — the transcript keeps the replaced "
+                "spelling as “correct (wrong)”")
+            continue
+
+        key = (lang, e["wrong"])
+        if key in seen:
+            prev = seen[key]
+            prev["action"], prev["reason"] = "skipped", (
+                f"the same wrong spelling appears again on row {e['row']}")
+        seen[key] = rep
+
+        old = bank.get(key)
+        # A blank English cell is "no opinion", not "clear what is there" —
+        # _write COALESCEs it away, so calling the row an update would promise
+        # a change that does not happen.
+        same_english = (not e["english"]
+                        or (old or {}).get("english_spelling") == e["english"])
+        if not old:
+            rep["action"] = "new"
+        elif old["correct_word"] == e["correct"] and same_english:
+            rep["action"], rep["reason"] = "unchanged", (
+                "already in the bank, exactly like this")
+        else:
+            rep["action"] = "update"
+            was = old["correct_word"]
+            rep["reason"] = (f"in the bank as → {was}" if was != e["correct"]
+                             else "English spelling changed")
+        # An operator who disabled a pair did it for a reason — usually a bad
+        # correction caught after it had already rewritten transcripts — so an
+        # upload mentioning it again must not quietly switch it back on. Said
+        # on unchanged rows too: "already there" otherwise reads as "already
+        # working", and a disabled pair is not working.
+        if old and not old["enabled"]:
+            rep["warn"] = ("this pair is switched OFF in the bank and stays "
+                           "off — enable it on its row if you want it applied")
+
+    # Chains: A -> B where B -> C also exists. The bank applies its pairs one
+    # after another, so both would fire and leave "C (B) (A)" in the segment.
+    corrects = {}
+    for r in rows:
+        if r["action"] in ("new", "update"):
+            corrects.setdefault((r["language"], r["wrong"]), r["correct"])
+    for (lang, wrong), r in bank.items():
+        if r["enabled"]:
+            corrects.setdefault((lang, wrong), r["correct_word"])
+    for r in rows:
+        if r["action"] not in ("new", "update") or r["warn"]:
+            continue
+        onward = corrects.get((r["language"], r["correct"]))
+        if onward and onward != r["correct"]:
+            r["warn"] = (f"“{r['correct']}” is itself corrected to "
+                         f"“{onward}” — the two would stack")
+        elif len(r["wrong"]) < SHORT_WRONG_LEN:
+            r["warn"] = ("very short — check it is not a common word before "
+                         "applying to past transcripts")
+    return rows
+
+
+def _write(rows):
+    """Insert or update the rows the plan accepted. Returns how many landed."""
+    now = db.now_iso()
+    todo = [r for r in rows if r["action"] in ("new", "update")]
+    if not todo:
+        return 0
+    con = db.get_con()
+    try:
+        for r in todo:
+            con.execute(
+                """INSERT INTO word_bank (language, wrong_word, correct_word,
+                        english_spelling, source, enabled, created_at, updated_at)
+                   VALUES (%s,%s,%s,%s,'upload',1,%s,%s)
+                   ON CONFLICT(language, wrong_word) DO UPDATE SET
+                        correct_word = excluded.correct_word,
+                        -- Table-qualified on both sides: inside DO UPDATE the
+                        -- target row and `excluded` are both in scope and a
+                        -- bare column name is ambiguous to Postgres.
+                        english_spelling = COALESCE(NULLIF(excluded.english_spelling, ''),
+                                                    word_bank.english_spelling),
+                        source = COALESCE(word_bank.source, excluded.source),
+                        -- enabled is NOT touched. See _plan.
+                        updated_at = excluded.updated_at""",
+                (r["language"], r["wrong"], r["correct"],
+                 r["english"] or None, now, now))
+        con.commit()
+    finally:
+        con.close()
+    invalidate()
+    return len(todo)
+
+
+def import_pairs(data, filename="", language=DEFAULT_IMPORT_LANGUAGE,
+                 dry_run=True):
+    """Read a filled-in template and (unless dry_run) add it to the bank.
+
+    Raises BadUpload when the file itself is unreadable. Anything wrong with an
+    individual ROW is reported, never raised: one mistyped line out of two
+    hundred should cost that line, not the upload.
+    """
+    language = (language or DEFAULT_IMPORT_LANGUAGE).strip().lower()
+    entries = parse_upload(data, filename)
+    rows = _plan(entries, language)
+    counts = {"new": 0, "update": 0, "unchanged": 0, "skipped": 0}
+    for r in rows:
+        counts[r["action"]] = counts.get(r["action"], 0) + 1
+    written = 0 if dry_run else _write(rows)
+    if not dry_run:
+        _log(f"import: {written} pair(s) written from {filename or 'upload'} "
+             f"({counts['new']} new, {counts['update']} updated, "
+             f"{counts['skipped']} skipped)")
+    return {
+        "ok": True,
+        "dry_run": bool(dry_run),
+        "language": language,
+        "filename": filename,
+        "counts": {**counts, "rows": len(rows),
+                   "warnings": sum(1 for r in rows if r["warn"])},
+        "written": written,
+        "rows": rows,
+    }
+
+
+# --------------------------------------------------------------------------
+
+_HOW_TO_USE = [
+    ("Word Bank — how to fill this in", True),
+    ("", False),
+    ("Put one correction per row on the “Word Bank” sheet. Paste straight in; "
+     "the header row must stay as it is.", False),
+    ("", False),
+    ("Wrong Spelling      the spelling as it appears in the transcript — what the "
+     "speech recogniser actually wrote. Required.", False),
+    ("Correct Spelling    what it should say. Required.", False),
+    ("English Spelling    the word written in English, as it is normally "
+     "spelled. Optional; it is shown on the Word Bank page under the pair.", False),
+    ("", False),
+    ("Language is chosen once, on the upload form, and applies to the whole "
+     "file. Add a fourth column headed “Language” only if one sheet mixes "
+     "languages.", False),
+    ("", False),
+    ("What happens after you upload", True),
+    ("", False),
+    ("• The file is read and shown back to you first. Nothing is saved until "
+     "you confirm it.", False),
+    ("• A new pair starts enabled: every transcript recorded from then on is "
+     "corrected with it automatically.", False),
+    ("• Transcripts ALREADY recorded are not touched. To sweep those, press "
+     "“Apply to past” on the pair’s row.", False),
+    ("• Uploading a wrong spelling that is already in the bank updates it. A "
+     "pair you had disabled stays disabled.", False),
+    ("• Rows are skipped if a spelling is missing, if both spellings are the "
+     "same, or if they contain brackets.", False),
+    ("", False),
+    ("The replaced spelling is kept in the transcript in brackets — "
+     "महिंद्रा (महेंद्र) — so both spellings can still be searched for.", False),
+    ("", False),
+    ("Example", True),
+]
+
+_EXAMPLES = [
+    ("महेंद्र", "महिंद्रा", "Mahindra"),
+    ("सेवी", "सेबी", "SEBI"),
+    ("निपट", "निफ्टी", "Nifty"),
+    ("कॉन्टिडेंटल", "कॉन्टिनेंटल", "Continental"),
+]
+
+
+def template_bytes():
+    """The blank three-column template, as .xlsx bytes.
+
+    Built here rather than kept as a checked-in binary so the headers can never
+    drift from _HEADER_ALIASES, and so the instructions sheet is reviewable in
+    a diff.
+    """
+    try:
+        from openpyxl import Workbook
+        from openpyxl.comments import Comment
+        from openpyxl.styles import Alignment, Font, PatternFill
+    except ImportError:
+        raise BadUpload("openpyxl is not installed on the server, so the "
+                        "template cannot be built. Run: pip install openpyxl")
+
+    head_fill = PatternFill("solid", fgColor="7C5CFF")   # the dashboard accent
+    head_font = Font(bold=True, color="FFFFFF", size=11)
+    notes = ("The spelling as it appears in the transcript — what the speech "
+             "recogniser wrote.",
+             "What it should say.",
+             "The word written in English. Optional.")
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = TEMPLATE_SHEET
+    ws.freeze_panes = "A2"                # the header stays put while pasting
+    for j, (title, note) in enumerate(zip(TEMPLATE_HEADERS, notes), start=1):
+        cell = ws.cell(row=1, column=j, value=title)
+        cell.fill, cell.font = head_fill, head_font
+        cell.alignment = Alignment(vertical="center")
+        cell.comment = Comment(note, "Word Bank")
+        ws.column_dimensions[cell.column_letter].width = 28
+    ws.row_dimensions[1].height = 24
+
+    doc = wb.create_sheet("How to use")
+    doc.column_dimensions["A"].width = 96
+    for i, (line, is_head) in enumerate(_HOW_TO_USE, start=1):
+        c = doc.cell(row=i, column=1, value=line)
+        c.font = Font(bold=True, size=12) if is_head else Font(size=11)
+        c.alignment = Alignment(vertical="center")
+    at = len(_HOW_TO_USE) + 2
+    for j, title in enumerate(TEMPLATE_HEADERS, start=1):
+        c = doc.cell(row=at, column=j, value=title)
+        c.fill, c.font = head_fill, head_font
+        if j > 1:
+            doc.column_dimensions[c.column_letter].width = 24
+    for i, ex in enumerate(_EXAMPLES, start=at + 1):
+        for j, val in enumerate(ex, start=1):
+            doc.cell(row=i, column=j, value=val)
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
 if __name__ == "__main__":
     import sys
-    if len(sys.argv) > 1 and sys.argv[1] == "backfill":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "backfill":
         backfill_markers()
+    elif cmd == "template":
+        out = sys.argv[2] if len(sys.argv) > 2 else TEMPLATE_FILENAME
+        with open(out, "wb") as fh:
+            fh.write(template_bytes())
+        print(f"wrote {out}")
+    elif cmd == "import" and len(sys.argv) > 2:
+        path = sys.argv[2]
+        lang = sys.argv[3] if len(sys.argv) > 3 else DEFAULT_IMPORT_LANGUAGE
+        with open(path, "rb") as fh:
+            rep = import_pairs(fh.read(), path, lang, dry_run="--apply" not in sys.argv)
+        c = rep["counts"]
+        print(f"{c['rows']} row(s): {c['new']} new, {c['update']} update, "
+              f"{c['unchanged']} unchanged, {c['skipped']} skipped, "
+              f"{c['warnings']} warning(s)"
+              + ("   [dry run — add --apply to write]" if rep["dry_run"] else ""))
+        for r in rep["rows"]:
+            if r["action"] == "skipped" or r["warn"]:
+                print(f"  row {r['row']:>4}  {r['action']:<9} {r['wrong']} -> "
+                      f"{r['correct']}   {r['reason'] or r['warn']}")
     else:
-        print("usage: python wordbank.py backfill")
+        print("usage: python wordbank.py backfill\n"
+              "       python wordbank.py template [out.xlsx]\n"
+              "       python wordbank.py import <file.xlsx> [language] [--apply]")
