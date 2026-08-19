@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Alerts · Monitoring{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -8,7 +9,7 @@
   </div>
   <div class="page-actions">
     <button class="btn" id="btn-export">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      {{ icons.arrow_down(13) }}
       Export Alerts
     </button>
     <button class="btn" id="btn-mark-all">
@@ -24,7 +25,9 @@
 <div class="split">
   <div class="card split-main">
     <div class="card-strip">
-      <span class="strip-title">Alerts</span>
+      <!-- Says which level you are on, and is the way back up from the
+           second. Set by alerts.js. -->
+      <span class="strip-title" id="alerts-crumb">Keywords</span>
       <div class="strip-tools">
         <span>Sort by:</span>
         <select id="sort-select">
@@ -37,7 +40,34 @@
         </div>
       </div>
     </div>
-    <table class="tbl">
+
+    <!-- Level one: a row per watched keyword, the way the Keywords page lists
+         them, but counted over whatever the filter bar is showing. Clicking a
+         row drills into level two — the same alert table below, filtered to
+         that keyword and split into its own tabs. -->
+    <table class="tbl kw-summary" id="kw-view">
+      <thead>
+        <tr>
+          <th style="width:26%">Keyword</th>
+          <th style="width:104px">Severity</th>
+          <th style="width:11%" title="Transcript chunks this keyword was found in">Chunks</th>
+          <th title="How the keyword was found — exact, close spelling, or by similarity">Found by</th>
+          <th style="width:11%">Channels</th>
+          <th style="width:17%">Last heard</th>
+        </tr>
+      </thead>
+      <tbody id="kw-body">
+        <tr><td colspan="6" class="tbl-empty">Loading…</td></tr>
+      </tbody>
+    </table>
+    <!-- One tab per tier the matcher actually used — exact, close, near —
+         filled in by alerts.js once it knows which exist, and collapsed to a
+         single "Alerts" tab when they all landed in one. Same control as the
+         Search page's, because it splits on the same thing. -->
+    <div class="srch-tabs hidden" id="alerts-tabs">
+      <button class="active">Alerts</button>
+    </div>
+    <table class="tbl hidden" id="alert-view">
       <thead>
         <tr>
           <th style="width:11%">Time</th>
@@ -55,7 +85,7 @@
         <tr><td colspan="6" class="tbl-empty">Loading…</td></tr>
       </tbody>
     </table>
-    <div class="tbl-foot">
+    <div class="tbl-foot hidden" id="alerts-foot">
       <div class="pager" id="pager"></div>
       <div class="tbl-foot-right">
         <span>Rows per page:

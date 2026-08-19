@@ -1,8 +1,59 @@
 /* Alerts page: filtered, paginated, grouped-per-segment alert list +
    preview panel on the right. */
 
-let state = { page: 1, pageSize: 10, sort: "newest", total: 0 };
+/* Two levels. The page opens on `keywords` — one row per watched word, the
+   way the Keywords page lists them — and clicking a row drills into `alerts`,
+   which is the table this page always had, filtered to that keyword and split
+   into its match tiers.
+
+   The flat list answers "what came in", which is one column mixing every
+   watched word together. What an operator actually asks is "what did HFCL
+   catch", and only then wants the chunks. */
+let state = { view: "keywords", keyword: null, page: 1, pageSize: 10,
+              sort: "newest", total: 0, tier: "", tierCounts: {} };
 let bar;
+
+/* Tabs by how the keyword was found, the same three groups the Search page
+   splits its results into — because they are the same three: matcher.py's
+   exact / phonetic / fuzzy tiers are how far the broadcast's spelling drifted
+   from the word being watched.
+
+   It matters more here than on Search. A fuzzy alert is a guess the matcher
+   made and it is the operator's job to confirm it; mixed in with the exact
+   ones, the ≈ badge was the only thing separating "HFCL was said" from "some-
+   thing that might have been HFCL was said", and it was easy to read past. */
+const TIER_TAB = { 0: "Exact match", 1: "Close spellings", 2: "Near matches" };
+const TIER_HINT = {
+  0: "The keyword as written, found in the transcript",
+  1: "Found through spelling equivalences ASR swaps freely — nukta, vowel length",
+  2: "Found by similarity, not spelling. These are the ones worth checking against the clip.",
+};
+
+function renderTabs() {
+  const host = document.getElementById("alerts-tabs");
+  if (!host) return;
+  const tiers = Object.keys(state.tierCounts)
+    .filter(t => state.tierCounts[t] > 0).map(Number).sort((a, b) => a - b);
+  // One group, or none: a lone tab reading "Exact match 41" is furniture. Say
+  // "Alerts" and let the count above the table do the counting.
+  if (tiers.length < 2) {
+    host.innerHTML = `<button class="active">Alerts</button>`;
+    return;
+  }
+  const n = x => (x || 0).toLocaleString();
+  host.innerHTML = tiers.map(t =>
+    `<button data-tier="${t}" title="${esc(TIER_HINT[t] || "")}"${
+      String(t) === state.tier ? ' class="active"' : ""}>${esc(TIER_TAB[t] || "Other")
+    }<span class="tab-count">${n(state.tierCounts[String(t)])}</span></button>`).join("");
+  host.querySelectorAll("button[data-tier]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.tier;
+      state.tier = state.tier === t ? "" : t;   // pressing the live tab clears it
+      state.page = 1;                           // page 3 of exact is not page 3 of fuzzy
+      load();
+    });
+  });
+}
 
 // Keyword tag: ≈ marks a fuzzy (near-match) tier, ✎ marks a keyword found in
 // the ByT5-corrected transcript rather than the raw ASR text.
@@ -55,15 +106,119 @@ function alertRow(r) {
     </tr>`;
 }
 
+/* ---- level one: a row per keyword ---- */
+
+/* Which tiers caught it, as a line of counted pills. The point of the column
+   is that "HFCL, 33 chunks" and "HFCL, 33 chunks all of them near matches"
+   are very different mornings, and the second needs an operator's eyes. */
+function foundBy(r) {
+  const bits = [];
+  if (r.tier_0) bits.push(`<span class="pill sev-low" title="${esc(TIER_HINT[0])}">${r.tier_0} exact</span>`);
+  if (r.tier_1) bits.push(`<span class="pill st-new" title="${esc(TIER_HINT[1])}">${r.tier_1} close</span>`);
+  if (r.tier_2) bits.push(`<span class="pill sev-med" title="${esc(TIER_HINT[2])}">${r.tier_2} near</span>`);
+  return bits.join(" ") || `<span class="faint">—</span>`;
+}
+
+function kwSummaryRow(r) {
+  const air = r.last_at ? fmtAir(r.last_at) : null;
+  return `
+    <tr class="kw-sum-row" data-id="${r.group_id}" data-kw="${esc(r.keyword)}"
+        title="Show this keyword's alerts">
+      <td>
+        <span class="kw-sum-name">${esc(r.keyword)}</span>
+        ${r.unread ? `<span class="pill st-new kw-sum-unread">${r.unread} new</span>` : ""}
+        ${r.enabled ? "" : `<span class="pill st-off" title="This keyword is switched off; these are alerts it raised before that">off</span>`}
+        ${r.variants > 1 ? `<div class="faint kw-sum-sub">${r.variants} spellings matched</div>` : ""}
+      </td>
+      <td>${sevBadge(r.severity)}</td>
+      <td class="kw-sum-n">${(r.chunks || 0).toLocaleString()}</td>
+      <td>${foundBy(r)}</td>
+      <td>${r.channels || 0}</td>
+      <td>${air ? `${esc(air.time12)}<div class="faint">${esc(air.dateStr)}</div>`
+                : `<span class="faint">—</span>`}</td>
+    </tr>`;
+}
+
+async function loadKeywords() {
+  const body = document.getElementById("kw-body");
+  try {
+    const d = await apiGet(`/api/dash/alerts/by_keyword?${filterParams(bar.getState())}`);
+    const rows = d.rows || [];
+    document.getElementById("alerts-count").textContent =
+      `${(d.total_chunks || 0).toLocaleString()} alerts across `
+      + `${rows.length} keyword${rows.length === 1 ? "" : "s"}`;
+    body.innerHTML = rows.length
+      ? rows.map(kwSummaryRow).join("")
+      : `<tr><td colspan="6" class="tbl-empty">No keyword has alerted under these
+           filters. <a href="/keywords">Add a keyword</a> to start watching for one.</td></tr>`;
+    body.querySelectorAll(".kw-sum-row").forEach(tr => {
+      tr.addEventListener("click", () => openKeyword(tr.dataset.id, tr.dataset.kw));
+    });
+  } catch (e) {
+    body.innerHTML = `<tr><td colspan="6" class="tbl-empty">Failed to load: ${esc(e.message)}</td></tr>`;
+  }
+}
+
+/* ---- moving between the two levels ---- */
+
+function setView(view) {
+  state.view = view;
+  const on = view === "alerts";
+  document.getElementById("kw-view").classList.toggle("hidden", on);
+  document.getElementById("alert-view").classList.toggle("hidden", !on);
+  document.getElementById("alerts-tabs").classList.toggle("hidden", !on);
+  document.getElementById("alerts-foot").classList.toggle("hidden", !on);
+  const crumb = document.getElementById("alerts-crumb");
+  if (!on) {
+    crumb.textContent = "Keywords";
+    return;
+  }
+  // The way back is the breadcrumb itself, not a separate button parked in a
+  // corner — it is the only thing on the strip that changed.
+  crumb.innerHTML = `<a href="#" class="crumb-back">← Keywords</a>
+    <span class="crumb-sep">/</span> ${esc(state.keyword.keyword)}`;
+  crumb.querySelector(".crumb-back").addEventListener("click", e => {
+    e.preventDefault(); closeKeyword();
+  });
+}
+
+function openKeyword(id, keyword) {
+  state.keyword = { id: String(id), keyword };
+  state.page = 1;
+  state.tier = "";           // a tier picked for one keyword means nothing here
+  setView("alerts");
+  load();
+}
+
+function closeKeyword() {
+  state.keyword = null;
+  state.page = 1;
+  state.tier = "";
+  setView("keywords");
+  load();
+}
+
 async function load() {
+  if (state.view === "keywords") return loadKeywords();
   const body = document.getElementById("alerts-body");
   const params = filterParams(bar.getState(), {
     page: state.page, page_size: state.pageSize,
     sort: state.sort === "oldest" ? "oldest" : "newest",
+    match_tier: state.tier,
+    // Overrides whatever the filter bar's own keyword picker holds: drilling
+    // into HFCL while the bar says "modi" would otherwise AND the two and
+    // show an empty table with no explanation.
+    keywords: state.keyword ? state.keyword.id : "",
   });
   try {
     const d = await apiGet(`/api/dash/alerts?${params}`);
     state.total = d.total;
+    // The server drops a tab that the current filters emptied, and says so by
+    // echoing back what it actually applied. Following that keeps the active
+    // tab from being one the counts no longer contain.
+    state.tierCounts = d.tier_counts || {};
+    state.tier = d.match_tier || "";
+    renderTabs();
     document.getElementById("alerts-count").textContent = `${d.total} alerts found`;
     if (!d.rows.length) {
       body.innerHTML = `<tr><td colspan="6" class="tbl-empty">No alerts match the current filters.</td></tr>`;
@@ -125,8 +280,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // on the first paint rather than after a second request.
   rememberControl("sort-select", v => { state.sort = v; });
   rememberControl("page-size", v => { state.pageSize = parseInt(v, 10); });
+  // Exports what is on screen: the keyword drilled into and the tab within
+  // it, or everything the filters allow when standing on the keyword list.
   document.getElementById("btn-export").addEventListener("click", () => {
-    const params = filterParams(bar.getState(), { sort: state.sort });
+    const params = filterParams(bar.getState(), {
+      sort: state.sort,
+      match_tier: state.view === "alerts" ? state.tier : "",
+      keywords: state.keyword ? state.keyword.id : "",
+    });
     window.open(`/api/dash/alerts/export.csv?${params}`, "_blank");
   });
   document.getElementById("btn-mark-all").addEventListener("click", async () => {
@@ -156,6 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) { toast(`Failed: ${e.message}`, "error"); }
   });
 
+  setView("keywords");
   load();
   setInterval(() => { if (state.page === 1) load(); }, 60000);  // gentle auto-refresh
 });

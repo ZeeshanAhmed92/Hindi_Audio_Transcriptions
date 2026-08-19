@@ -41,17 +41,22 @@ function trRow(r) {
          <span class="tr-corr" hidden>${highlight(corr, r.matched_variants)}</span>
        </div>`
     : `<div class="tr-row-text">${highlight(txt, r.matched_variants)}</div>`;
+  /* The right-hand column, and nothing rendered at all when it would be empty.
+     No play button: the whole row opens the chunk in the player, so it was a
+     second target for a click the row already takes. No duration: every row is
+     a fixed 20- or 30-second chunk, so it printed one of two numbers down the
+     entire feed.
+     What is left is a severity badge and, on a ByT5-corrected chunk, one
+     toggle — and most rows have neither. An empty div would still hold its
+     width AND the row's 16px gap, which is the gutter the duration used to
+     live in; omitting it hands all of that to the transcript. */
+  const meta = sevTag(r)
+    + (hasCorr ? `<button class="tr-corr-toggle" title="Show/hide the ByT5-corrected transcript">&#9998;</button>` : "");
   return `
     <div class="tr-row" data-seg="${r.segment_id}">
       <div class="tr-row-time">${air.time12}<span class="tr-row-date">${air.dateStr}</span></div>
       ${textCell}
-      <div class="tr-row-meta">
-        ${sevTag(r)}
-        ${hasCorr ? `<button class="tr-corr-toggle" title="Show/hide the ByT5-corrected transcript">&#9998;</button>` : ""}
-        <!-- No play button: the whole row opens the chunk in the player, so it
-             was a second target for a click the row already takes. -->
-        <span class="tr-row-dur">${fmtDur(r.duration_sec)}</span>
-      </div>
+      ${meta ? `<div class="tr-row-meta">${meta}</div>` : ""}
     </div>`;
 }
 
@@ -138,6 +143,22 @@ document.addEventListener("DOMContentLoaded", () => {
     state.pageSize = parseInt(e.target.value, 10); state.page = 1; load();
   });
   rememberControl("page-size", v => { state.pageSize = parseInt(v, 10); });
+
+  /* Export what the filter bar is showing. The count is named first, and
+     "every transcript ever recorded" is said in those words when nothing
+     narrows it: this page opens on the whole archive, so an unguarded Export
+     is 1.2M rows and a very long wait that looks like a hang. */
+  document.getElementById("btn-export").addEventListener("click", () => {
+    const st = bar.getState();
+    const narrowed = Boolean(st.from || st.to || (st.channels || []).length);
+    const n = (state.total || 0).toLocaleString();
+    if (!confirm(narrowed
+        ? `Export ${n} transcript chunk(s) matching the current filters as CSV?`
+        : `Export ALL ${n} transcript chunks — every channel, every date?\n\n`
+          + `Set a date range or pick channels first to export less.`)) return;
+    window.open(`/api/dash/transcripts/export.csv?${filterParams(st)}`, "_blank");
+  });
+
   load();
   setInterval(() => { if (state.page === 1) load(); }, 60000);
 });

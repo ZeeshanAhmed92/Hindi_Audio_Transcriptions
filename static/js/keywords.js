@@ -226,11 +226,18 @@ function bindKeywordRows(body) {
     });
     const save = async () => {
       try {
-        await apiPatch(`/api/dash/keywords/${id}`, {
+        const d = await apiPatch(`/api/dash/keywords/${id}`, {
           severity: tr.querySelector(".kw-sev").value,
           enabled: tr.querySelector(".kw-enabled").checked,
         });
-        toast("Keyword updated (variants follow)", "ok");
+        // Say how many existing alerts the new severity reached. Changing it
+        // silently rewrites rows on another page, and an operator who does not
+        // know that went looking on Alerts to check whether it had saved.
+        const n = d && d.alerts_reseverited;
+        toast(n
+          ? `Keyword updated — ${n} existing alert${n === 1 ? "" : "s"} moved to `
+            + `${tr.querySelector(".kw-sev").value} too.`
+          : "Keyword updated (variants follow)", "ok");
       } catch (e) { toast(`Update failed: ${e.message}`, "error"); }
     };
     tr.querySelector(".kw-sev").addEventListener("change", save);

@@ -425,8 +425,26 @@ def api_keyword_update(kid):
     whole_word = 1 if data.get("whole_word", row["whole_word"]) else 0
     db.execute("UPDATE keywords SET severity=%s, enabled=%s, whole_word=%s WHERE id=%s OR parent_id=%s",
                (severity, enabled, whole_word, kid, kid))
+    # alerts.severity is a COPY, taken from the keyword when the alert was
+    # raised, so that a deleted keyword does not take the severity of its
+    # history with it. Nothing used to update those copies: promoting HFCL to
+    # high left all 34 alerts it had already raised reading low, and the
+    # Alerts page's severity filter went on filing them under low — the
+    # setting looked like it had not saved.
+    #
+    # Severity answers "how much do I care about this word", which is a
+    # property of the keyword and not of the minute an alert happened, so the
+    # change reaches back. Scoped to this keyword and its variants; alerts
+    # whose keyword has since been deleted keep whatever they were raised at.
+    resev = 0
+    if severity != row["severity"]:
+        _, resev = db.execute(
+            """UPDATE alerts SET severity=%s WHERE severity <> %s
+                 AND keyword_id IN (SELECT id FROM keywords
+                                    WHERE id=%s OR parent_id=%s)""",
+            (severity, severity, kid, kid))
     matcher.invalidate_cache()
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "alerts_reseverited": resev})
 
 
 @bp.route("/api/dash/keywords/<int:kid>", methods=["DELETE"])
@@ -648,13 +666,24 @@ _ALERT_JOIN = """
 """
 
 
+# How the keyword was found in the text, tightest first — matcher.py's three
+# tiers, which are the same idea the Search page calls bands: how far the
+# broadcast's spelling drifted from the word being watched. MIN() over a
+# segment's alerts gives the segment its best tier, the way severity takes the
+# max: a chunk holding one exact hit is an exact hit, whatever else it holds.
+ALERT_TIERS = ("exact", "phonetic", "fuzzy")
+ALERT_TIER_SQL = ("MIN(CASE a.match_type WHEN 'exact' THEN 0 "
+                  "WHEN 'phonetic' THEN 1 ELSE 2 END)")
+
+
 def _grouped_segments(where, params, status, order, limit=None, offset=None):
     having = ""
     if status == "new":
         having = "HAVING SUM(CASE WHEN a.status = 'new' THEN 1 ELSE 0 END) > 0"
     elif status == "viewed":
         having = "HAVING SUM(CASE WHEN a.status = 'new' THEN 1 ELSE 0 END) = 0"
-    sql = f"""SELECT a.segment_id, MIN(a.air_time) AS air_time
+    sql = f"""SELECT a.segment_id, MIN(a.air_time) AS air_time,
+                     {ALERT_TIER_SQL} AS tier
               {_ALERT_JOIN} WHERE {where}
               GROUP BY a.segment_id {having}
               ORDER BY air_time {order}"""
@@ -678,8 +707,20 @@ def api_alerts():
         # Reported in the payload, not as a 4xx: the box submits a half-typed
         # expression on every keystroke and a red banner for "NOT " is noise.
         return jsonify({"total": 0, "page": page, "page_size": page_size,
-                        "rows": [], "query_error": str(e)})
+                        "rows": [], "query_error": str(e), "tier_counts": {}})
     seg_rows = _grouped_segments(where, params, status, order)
+    # Tab counts are of the WHOLE filtered set, before the tab itself narrows
+    # it — the number on a tab you are not standing on is the reason to press
+    # it, so it cannot be computed after that tab has been applied.
+    tier_counts = {}
+    for r in seg_rows:
+        t = r["tier"] if r["tier"] is not None else 2
+        tier_counts[str(t)] = tier_counts.get(str(t), 0) + 1
+    want_tier = (args.get("match_tier") or "").strip()
+    if want_tier.isdigit() and want_tier in tier_counts:
+        seg_rows = [r for r in seg_rows if str(r["tier"]) == want_tier]
+    else:
+        want_tier = ""
     total = len(seg_rows)
     page_rows = seg_rows[(page - 1) * page_size: page * page_size]
     seg_ids = [r["segment_id"] for r in page_rows]
@@ -729,7 +770,59 @@ def api_alerts():
         [by_seg[sid] for sid in seg_ids if sid in by_seg],
         fields=("text", "corrected_text"))
     return jsonify({"total": total, "page": page, "page_size": page_size,
-                    "rows": ordered})
+                    "rows": ordered, "tier_counts": tier_counts,
+                    "match_tier": want_tier})
+
+
+@bp.route("/api/dash/alerts/by_keyword")
+def api_alerts_by_keyword():
+    """One row per watched keyword: how much it caught under the current
+    filters, and how it caught it.
+
+    The page opens on this rather than on a flat list of every alert. The flat
+    list answers "what came in", which is one long column mixing eight words
+    together; an operator watching eight keywords wants "what did HFCL catch"
+    and then the chunks. Clicking a row drills into exactly the same alert
+    table, filtered to that keyword.
+
+    Grouped by ROOT keyword — a variant's alerts count under the word it is a
+    spelling of, which is what the Keywords page shows too.
+    """
+    try:
+        where, params = _alert_filters()
+    except QueryProblem as e:
+        return jsonify({"rows": [], "query_error": str(e)})
+    # Status is a property of the SEGMENT across all its alerts, exactly as
+    # _grouped_segments applies it — written as EXISTS here rather than a
+    # HAVING because this query groups by keyword, not by segment. Any other
+    # spelling of it would make these counts disagree with the list they drill
+    # into, which is the one thing this view cannot afford.
+    status = request.args.get("status", "")
+    if status == "new":
+        where += (" AND EXISTS (SELECT 1 FROM alerts a2 WHERE "
+                  "a2.segment_id = a.segment_id AND a2.status = 'new')")
+    elif status == "viewed":
+        where += (" AND NOT EXISTS (SELECT 1 FROM alerts a2 WHERE "
+                  "a2.segment_id = a.segment_id AND a2.status = 'new')")
+
+    rows = db.query(f"""
+        SELECT COALESCE(pk.id, k.id) AS group_id,
+               COALESCE(pk.keyword, k.keyword) AS keyword,
+               COALESCE(pk.severity, k.severity) AS severity,
+               COALESCE(pk.enabled, k.enabled) AS enabled,
+               COUNT(DISTINCT a.segment_id) AS chunks,
+               COUNT(DISTINCT a.channel_slug) AS channels,
+               COUNT(DISTINCT a.matched_variant) AS variants,
+               MAX(a.air_time) AS last_at,
+               COUNT(DISTINCT CASE WHEN a.status = 'new' THEN a.segment_id END) AS unread,
+               COUNT(DISTINCT CASE WHEN a.match_type = 'exact' THEN a.segment_id END) AS tier_0,
+               COUNT(DISTINCT CASE WHEN a.match_type = 'phonetic' THEN a.segment_id END) AS tier_1,
+               COUNT(DISTINCT CASE WHEN a.match_type = 'fuzzy' THEN a.segment_id END) AS tier_2
+        {_ALERT_JOIN} WHERE {where}
+        GROUP BY 1, 2, 3, 4
+        ORDER BY chunks DESC, keyword ASC""", params)
+    return jsonify({"rows": rows,
+                    "total_chunks": sum(r["chunks"] for r in rows)})
 
 
 @bp.route("/api/dash/alerts/unread_count")
@@ -771,8 +864,12 @@ def api_alerts_csv():
                         status=400)
     status = request.args.get("status", "")
     order = "ASC" if request.args.get("sort") == "oldest" else "DESC"
+    # The export is of what is on screen, tab included: an operator looking at
+    # the fuzzy matches and pressing Export means those.
+    want_tier = (request.args.get("match_tier") or "").strip()
     seg_ids = [r["segment_id"] for r in
-               _grouped_segments(where, params, status, order)]
+               _grouped_segments(where, params, status, order)
+               if not want_tier.isdigit() or str(r["tier"]) == want_tier]
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["Air Time", "Channel", "Severity", "Keywords", "Matched Variants",
@@ -2323,12 +2420,16 @@ def api_romanize():
 # Transcripts
 # =============================================================
 
-@bp.route("/api/dash/transcripts")
-def api_transcripts():
-    args = request.args
-    page = max(1, args.get("page", 1, type=int))
-    page_size = min(100, max(1, args.get("page_size", 25, type=int)))
+def _transcript_filters(args):
+    """(where, params) for the transcripts list — date range and channels.
 
+    Shared with the CSV export rather than written twice: an export that
+    filters even slightly differently from the page above it is worse than no
+    export, because nothing on screen says so.
+
+    The columns are unqualified because both callers apply this to the WRAPPED
+    subquery, where air_time is a computed alias and has no table to qualify.
+    """
     where, params = ["1=1"], []
 
     def _dt(v):
@@ -2341,10 +2442,18 @@ def api_transcripts():
         where.append("air_time <= %s"); params.append(_dt(args["to"]))
     chans = [v for v in (args.get("channels") or "").split(",") if v]
     if chans:
-        # filters run on the wrapped subquery, where the column has no alias
         where.append(f"channel_slug IN ({','.join(['%s'] * len(chans))})")
         params.extend(chans)
-    w = " AND ".join(where)
+    return " AND ".join(where), params
+
+
+@bp.route("/api/dash/transcripts")
+def api_transcripts():
+    args = request.args
+    page = max(1, args.get("page", 1, type=int))
+    page_size = min(100, max(1, args.get("page_size", 25, type=int)))
+
+    w, params = _transcript_filters(args)
 
     # Real severity/keyword data only — surfaced when the segment actually
     # matched a keyword (no fabricated confidence score; NeMo hypothesis
@@ -2392,6 +2501,110 @@ def api_transcripts():
            for r in rows]
     out = corrections.annotate_rows(out, fields=("text", "corrected_text"))
     return jsonify({"total": total, "page": page, "page_size": page_size, "rows": out})
+
+
+# Streamed in batches, never assembled. The alerts export builds its whole CSV
+# in a StringIO first, which is fine for a page of alerts and would not be
+# here: this table is 1.24M segments, and an operator who exports with the
+# filters cleared would ask the server to hold the entire archive as one
+# string. Batched, the memory is one batch and the download starts at once.
+TRANSCRIPT_EXPORT_BATCH = 2000
+
+# No duration: every chunk is a fixed 20 or 30 seconds, so the column repeated
+# one of two numbers down its whole length — a fact about how the audio was
+# cut rather than about the broadcast. Dropped from the page for the same
+# reason, and a CSV whose columns disagree with the screen is worse than
+# either.
+_TRANSCRIPT_CSV_COLS = ("Air Time", "Channel", "Language",
+                        "Transcript", "Corrected Transcript", "Keywords",
+                        "Severity", "Source")
+
+
+@bp.route("/api/dash/transcripts/export.csv")
+def api_transcripts_csv():
+    """The filtered transcript list as CSV — the same rows the page shows."""
+    args = request.args
+    w, params = _transcript_filters(args)
+    names = {c["slug"]: c["name"] for c in db.query(
+        "SELECT slug, name FROM channel_config")}
+
+    sel = """SELECT seg.id AS segment_id, seg.text, seg.corrected_text,
+                    seg.start_sec, seg.end_sec,
+                    sl.channel_slug, sl.language, sl.source_ref,
+                    to_char((sl.air_time)::timestamp + make_interval(secs => trunc((seg.start_sec)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS') AS air_time,
+                    al.severity AS severity, al.keywords AS matched_keywords
+             FROM segments seg
+             JOIN slots sl ON sl.id = seg.slot_id
+             LEFT JOIN (
+                 SELECT a.segment_id,
+                        CASE MAX(CASE a.severity WHEN 'high' THEN 3 WHEN 'medium' THEN 2 ELSE 1 END)
+                             WHEN 3 THEN 'high' WHEN 2 THEN 'medium' ELSE 'low' END AS severity,
+                        string_agg(DISTINCT (COALESCE(pk.keyword, k.keyword))::text, ',') AS keywords
+                 FROM alerts a JOIN keywords k ON k.id = a.keyword_id
+                 LEFT JOIN keywords pk ON pk.id = k.parent_id
+                 GROUP BY a.segment_id
+             ) al ON al.segment_id = seg.id"""
+
+    def generate():
+        buf = io.StringIO()
+        wr = csv.writer(buf)
+
+        def flush():
+            v = buf.getvalue()
+            buf.seek(0)
+            buf.truncate(0)
+            return v
+
+        wr.writerow(_TRANSCRIPT_CSV_COLS)
+        # A UTF-8 BOM, for the same reason the single-chunk text export carries
+        # one: Excel guesses the encoding of a .csv, and guesses wrong on
+        # Devanagari, so a whole day of Hindi opens as mojibake without it.
+        yield "﻿" + flush()
+
+        offset = 0
+        while True:
+            batch = db.query(
+                f"""SELECT * FROM ({sel}) t WHERE {w}
+                    ORDER BY air_time DESC, segment_id DESC
+                    LIMIT %s OFFSET %s""",
+                params + [TRANSCRIPT_EXPORT_BATCH, offset])
+            if not batch:
+                break
+            # The replaced spelling is REMOVED, not bracketed. segments.text
+            # stores the correction as "महिंद्रा (महेंद्र)" so that both
+            # spellings stay searchable, and that is right for the index and
+            # right on screen — but an exported transcript is a deliverable,
+            # and the bracket is this system's bookkeeping showing through it.
+            # `markers=keep` asks for the annotated form instead.
+            keep = args.get("markers") == "keep"
+            rows = corrections.annotate_rows(
+                [dict(r) for r in batch], fields=("text", "corrected_text"))
+            pick = (lambda r, f: r.get(f"display_{f}") or r.get(f) or "") if keep \
+                else (lambda r, f: r.get(f"plain_{f}") or r.get(f) or "")
+            for r in rows:
+                wr.writerow([
+                    r["air_time"],
+                    names.get(r["channel_slug"], r["channel_slug"]),
+                    r["language"],
+                    pick(r, "text"),
+                    pick(r, "corrected_text"),
+                    "; ".join(sorted((r["matched_keywords"] or "").split(",")))
+                    if r["matched_keywords"] else "",
+                    r["severity"] or "",
+                    r["source_ref"] or "",
+                ])
+            yield flush()
+            if len(batch) < TRANSCRIPT_EXPORT_BATCH:
+                break
+            offset += len(batch)
+
+    stamp = (args.get("from") or "")[:10]
+    to = (args.get("to") or "")[:10]
+    span = f"{stamp}_{to}" if stamp and to and stamp != to else (stamp or "all")
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", f"transcripts_{span}.csv")
+    return Response(stream_with_context(generate()), mimetype="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"',
+                             "Cache-Control": "no-store"})
 
 
 # =============================================================
@@ -3388,6 +3601,44 @@ _BANK_FIXED_SQL = """
       FROM name_findings
      WHERE status='applied'
      GROUP BY language, wrong_word, correct_word"""
+
+
+@bp.route("/api/dash/overview/wordbank")
+def api_overview_wordbank():
+    """What the word bank has actually done, for the Overview card.
+
+    Its own endpoint on its own timer rather than a block inside /overview:
+    that payload is rebuilt every 30 seconds and this is a 0.18s aggregate over
+    410k audit rows, which is a lot of work for a number that moves when a
+    transcript lands. The card asks for it every 30 minutes and says when it
+    last did.
+
+    Counted from name_findings, the audit trail, and not from word_bank's own
+    running counters: a finding that has been undone is marked 'reverted' and
+    drops out of these numbers on its own, where the counters would go on
+    claiming work that has since been taken back.
+    """
+    f = db.query("""SELECT COUNT(*) AS corrections,
+                           COUNT(DISTINCT segment_id) AS chunks,
+                           COUNT(DISTINCT (wrong_word || ' ' || correct_word)) AS pairs_used,
+                           MAX(applied_at) AS last_at
+                    FROM name_findings WHERE status='applied'""", one=True) or {}
+    since = (datetime.now() - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
+    recent = db.query("""SELECT COUNT(*) AS c FROM name_findings
+                         WHERE status='applied' AND applied_at >= %s""",
+                      (since,), one=True) or {}
+    bank = db.query("""SELECT COUNT(*) AS total, COALESCE(SUM(enabled), 0) AS enabled
+                       FROM word_bank""", one=True) or {}
+    return jsonify({
+        "generated_at": db.now_iso(),
+        "corrections": f.get("corrections") or 0,
+        "chunks":      f.get("chunks") or 0,
+        "pairs_used":  f.get("pairs_used") or 0,
+        "last_at":     f.get("last_at"),
+        "last_24h":    recent.get("c") or 0,
+        "pairs":       bank.get("total") or 0,
+        "pairs_enabled": bank.get("enabled") or 0,
+    })
 
 
 @bp.route("/api/dash/wordbank")

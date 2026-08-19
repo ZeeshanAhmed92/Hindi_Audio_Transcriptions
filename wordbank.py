@@ -131,6 +131,34 @@ def strip_markers(text, pairs):
     return text
 
 
+def strip_markers_all(text, pairs):
+    """strip_markers, and then anything it could not reach.
+
+    The pairwise form only removes a marker that still reads exactly
+    "correct (wrong)", and two corrections landing on the same word do not
+    leave one. Real example from the archive: शारें -> शेयर wrote
+    "शेयर (शारें)", then शेयर -> शव rewrote the head of it, leaving
+
+        शव (शेयर) (शारें)
+
+    which matches neither pair's marker. So after the exact pass, any bracketed
+    spelling that IS one of this segment's known wrong words is dropped
+    wherever it sits — precise, because it only ever removes a word the audit
+    trail says was replaced here, and never a parenthesis that came from
+    somewhere else.
+
+    Whitespace is re-joined at the end: removing a bracket from the middle of a
+    sentence otherwise leaves the double space behind it.
+    """
+    if not text:
+        return text
+    text = strip_markers(text, pairs)
+    for wrong, _correct in pairs or []:
+        if wrong:
+            text = text.replace(f" ({wrong})", "").replace(f"({wrong})", "")
+    return " ".join(text.split())
+
+
 def replace_in_segment(con, seg_id, old_text, corrected_text, wrong, correct):
     """Rewrite one segment in place, keeping the FTS index consistent.
 

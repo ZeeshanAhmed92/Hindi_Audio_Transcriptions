@@ -89,11 +89,21 @@ def annotate(text, pairs):
 
 
 def annotate_rows(rows, fields=("text",), id_key="segment_id"):
-    """Add `display_<field>` to each row, in place, and return the rows.
+    """Add `display_<field>` and `plain_<field>` to each row, in place.
 
-    A separate field rather than an overwrite: `text` stays the transcript as
+    Separate fields rather than an overwrite: `text` stays the transcript as
     stored, so anything that matches, counts or re-corrects it keeps seeing
     the truth, and only the renderers opt in.
+
+    Two of them because the two readers want opposite things. On screen the
+    replaced spelling has to be visible — an operator checking a clip hears
+    one word and reads another, and the bracket is what explains that. In an
+    exported file it is noise: the file is the transcript, and "महिंद्रा
+    (महेंद्र)" in a column of prose is a piece of this system's bookkeeping
+    leaking into a deliverable.
+
+    `plain_` is only set on a row that HAS corrections, so an uncorrected
+    segment — most of them — costs nothing extra on the wire.
     """
     rows = list(rows or [])
     by_seg = for_segments(r.get(id_key) for r in rows)
@@ -106,6 +116,7 @@ def annotate_rows(rows, fields=("text",), id_key="segment_id"):
         for f in fields:
             if r.get(f):
                 r[f"display_{f}"] = annotate(r[f], pairs)
+                r[f"plain_{f}"] = wordbank.strip_markers_all(r[f], pairs)
     return rows
 
 

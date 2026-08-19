@@ -586,7 +586,12 @@ const Player = (() => {
       `Keywords   : ${kws.length ? kws.join("; ") : "—"}`,
       `Segment id : ${current.segmentId}`,
       "",
-      (m.display_text || m.text || "(no transcript text)"),
+      // plain_text, not display_text: on screen the panel above shows the
+      // replaced spelling in brackets, because an operator checking the clip
+      // needs to see it. A .txt handed to someone else is a transcript, and
+      // "महिंद्रा (महेंद्र)" in it is this system's bookkeeping, not what was
+      // said. Same choice the CSV export makes.
+      (m.plain_text || m.text || "(no transcript text)"),
       "",
     ].join("\n");
 

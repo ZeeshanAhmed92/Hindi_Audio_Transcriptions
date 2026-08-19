@@ -48,6 +48,11 @@
   --accent:        #7c5cff;
   --accent-soft:   rgba(124, 92, 255, .16);
   --accent-line:   rgba(124, 92, 255, .45);
+  /* One step darker for :hover, and the ink an outlined button writes in.
+     Both derived from --accent, so the entire button scheme — and the
+     wordmark — moves together if the accent is ever retuned. */
+  --accent-hi:     #6b4bf0;
+  --accent-ink:    #b9a6ff;
 
   /* Three steps, all of which clear 4.5:1 on --surface (≈8:1, 8:1, 5.5:1) —
      hierarchy comes from size and weight, not from fading text out. */
@@ -182,7 +187,7 @@ body {
 }
 a { color: var(--text); text-decoration: none; }
 a:hover { text-decoration: underline; }
-a.link-cta { color: var(--lime); font-weight: 600; }
+a.link-cta { color: var(--accent-ink); font-weight: 600; }
 button { font-family: inherit; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #2c3752; border-radius: 6px; }
@@ -251,9 +256,15 @@ button { font-family: inherit; }
   font-size: 19px; font-weight: 800; letter-spacing: -.02em;
   line-height: 1; color: #fff; white-space: nowrap;
 }
+/* "Planet" and the rules flanking MONITORING were a cyan→violet sweep, chosen
+   when cyan was the product's CTA colour. It no longer is: every button is the
+   accent, and a masthead running the old gradient made the one thing on screen
+   that never changes the only thing still wearing the old scheme. Kept as a
+   gradient, not flattened — the wordmark should still have depth — but both
+   ends of it are now the accent. */
 .brand-word em {
   font-style: normal;
-  background: linear-gradient(95deg, #06f5ff 0%, #3ac2fd 42%, #b48ffb 100%);
+  background: linear-gradient(95deg, #9d84ff 0%, var(--accent) 45%, #6a3df0 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .brand-tag {
@@ -264,8 +275,8 @@ button { font-family: inherit; }
 .brand-tag::before, .brand-tag::after {
   content: ""; height: 2px; flex: 1 1 auto; min-width: 16px; border-radius: 2px;
 }
-.brand-tag::before { background: linear-gradient(90deg, transparent, #03f1ff); }
-.brand-tag::after  { background: linear-gradient(90deg, #a948ff, transparent); }
+.brand-tag::before { background: linear-gradient(90deg, transparent, var(--accent)); }
+.brand-tag::after  { background: linear-gradient(90deg, var(--accent), transparent); }
 /* Fixed height, centred in the tall bar, so the active underline sits just
    under its tab instead of stranded at the bottom edge of the masthead. */
 /* min-width:0 is what lets this flex item shrink below its content width. A
@@ -362,26 +373,51 @@ button { font-family: inherit; }
 .page-title .count { color: var(--muted); font-size: 13px; font-weight: 600; }
 .page-actions { display: flex; align-items: center; gap: 9px; }
 
-/* ---------------- Buttons ---------------- */
+/* ---------------- Buttons ----------------
+
+   One colour, the accent, on every page. It began as the Word Bank's own
+   scheme and is now the product's: before, a button was grey here, cyan there
+   and violet on Search, so the same action changed colour as you walked
+   between pages and nothing on screen told you which was the live one.
+
+   Filled and outlined, not one flat purple: a page puts controls that change
+   something (Apply, Add, Export) beside controls that only close or dismiss,
+   and a wall of identical buttons hides which is which. Both are the same
+   accent — one wears it as the fill, one as the ink. */
 .btn {
   display: inline-flex; align-items: center; gap: 7px;
-  background: var(--surface-2); color: var(--text);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--accent); color: #fff;
+  border: 1px solid var(--accent); border-radius: var(--radius-sm);
   padding: 7px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
   transition: background .15s var(--ease), border-color .15s var(--ease),
               color .15s var(--ease), transform .08s var(--ease);
   white-space: nowrap;
 }
-.btn:hover { background: var(--surface-3); border-color: var(--border-bright); }
+.btn:hover:not(:disabled) {
+  background: var(--accent-hi); border-color: var(--accent-hi); filter: none;
+}
 .btn:active { transform: scale(.97); }
 .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-.btn.primary { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); font-weight: 700; }
-/* Hover lives with the gradient further down (filter: brightness) — a fill
-   declared here would win on specificity and repaint it, which is how every
-   primary button on the product went pale lime-green under the pointer. */
-.btn.ghost { background: transparent; border-color: var(--border-strong); color: var(--muted); }
-.btn.ghost:hover:not(:disabled) { color: var(--text); border-color: var(--text); background: rgba(255,255,255,.03); }
-.btn.danger-ghost { color: var(--high); }
+/* The main action on a page is the same purple as its neighbours, carrying its
+   weight and a lit edge instead of a second colour. A different HUE for
+   "primary" is what made a page read as two accents at once. */
+.btn.primary {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+  font-weight: 700; box-shadow: 0 3px 10px rgba(124, 92, 255, .30);
+}
+.btn.primary:hover:not(:disabled) { background: var(--accent-hi); filter: none; }
+.btn.ghost { background: transparent; border-color: var(--accent-line); color: var(--accent-ink); }
+.btn.ghost:hover:not(:disabled) {
+  color: #fff; border-color: var(--accent); background: var(--accent-soft);
+}
+/* Destructive actions keep the accent at rest and turn red under the pointer,
+   where the click is about to happen — Remove on the Word Bank, and anything
+   else that cannot be taken back. */
+.btn.danger-ghost, .bank-del { color: var(--accent-ink); }
+.btn.danger-ghost:hover:not(:disabled),
+.bank-del:hover:not(:disabled) {
+  background: var(--high-bg); border-color: var(--high); color: var(--high);
+}
 .btn.icon-only { padding: 7px 9px; }
 .btn svg { display: block; }
 .kebab {
@@ -463,7 +499,7 @@ button { font-family: inherit; }
 }
 /* Base is already full-strength text, so hover takes the CTA accent — this is
    a control, and it has to answer the pointer with something. */
-.clear-filters:hover { color: var(--lime); }
+.clear-filters:hover { color: var(--accent-ink); }
 
 /* Dropdown (multi-select) */
 .dd { position: relative; }
@@ -486,7 +522,7 @@ button { font-family: inherit; }
   border: 1px solid var(--border-strong); border-radius: 6px;
   background: var(--surface); color: var(--muted);
 }
-.dd-search:focus-within { border-color: var(--lime-dim); color: var(--text); }
+.dd-search:focus-within { border-color: var(--accent-line); color: var(--text); }
 .dd-search input {
   flex: 1; min-width: 0; background: none; border: 0; outline: none;
   color: var(--text); font-size: 13px; font-family: inherit;
@@ -497,7 +533,7 @@ button { font-family: inherit; }
   border-radius: 6px; cursor: pointer; font-size: 13px; transition: background .1s;
 }
 .dd-item:hover { background: var(--surface-3); }
-.dd-item input { accent-color: var(--lime); }
+.dd-item input { accent-color: var(--accent); }
 .dd-empty { padding: 9px; font-size: 13px; }
 .dd-sep { border-top: 1px solid var(--border); margin: 5px 0; }
 
@@ -546,7 +582,7 @@ button { font-family: inherit; }
   transition: background .12s var(--ease), color .12s var(--ease);
 }
 .dtp-preset:hover { background: var(--surface-3); color: var(--text); }
-.dtp-preset.active { background: var(--lime); color: var(--lime-ink); font-weight: 700; }
+.dtp-preset.active { background: var(--accent); color: #fff; font-weight: 700; }
 
 .dtp-main { display: flex; flex-direction: column; min-width: 0; }
 .dtp-cals { display: flex; gap: 22px; padding: 12px 14px 4px; }
@@ -562,7 +598,7 @@ button { font-family: inherit; }
   color: var(--muted); font-size: 15px; line-height: 1;
   transition: color .12s, border-color .12s;
 }
-.dtp-nav:hover { color: var(--text); border-color: var(--lime); }
+.dtp-nav:hover { color: var(--text); border-color: var(--accent); }
 /* The forward arrow on the FIRST month is the single-month layout's only way
    forward; with both months on screen the one on the second month serves. */
 .dtp-next-solo { display: none; }
@@ -587,9 +623,9 @@ button { font-family: inherit; }
 /* The whole span between the two ends is shaded, which is the point of a
    range calendar: the selection is one continuous band, not two dates the
    reader has to hold in their head. */
-.dtp-day.in-range { background: var(--lime-dim); color: var(--text); }
+.dtp-day.in-range { background: var(--accent-soft); color: var(--text); }
 .dtp-day.edge {
-  background: var(--lime); color: var(--lime-ink); font-weight: 800;
+  background: var(--accent); color: #fff; font-weight: 800;
 }
 .dtp-day.edge-from { border-radius: 6px 0 0 6px; }
 .dtp-day.edge-to { border-radius: 0 6px 6px 0; }
@@ -610,7 +646,7 @@ button { font-family: inherit; }
   border-radius: 6px; padding: 5px 6px; font-family: inherit; font-size: 13px;
   color-scheme: dark; cursor: pointer; transition: border-color .15s;
 }
-.dtp-time select:focus { outline: none; border-color: var(--lime); }
+.dtp-time select:focus { outline: none; border-color: var(--accent); }
 .dtp-foot {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 14px; border-top: 1px solid var(--border);
@@ -875,14 +911,37 @@ button { font-family: inherit; }
 }
 .roman-hint:empty { display: none; }
 .roman-hint.inline { margin: 0 4px 0 2px; font-size: 11px; }
-/* The operator's own English spelling, when the sheet supplied one. Same slot
-   under the pair as the machine reading it replaces, and deliberately a
-   different colour: one is a phonetic guess from the transliteration service,
-   this is a fact somebody typed. */
-.eng-hint {
-  margin-top: 2px; font-size: 10.5px; color: var(--accent);
-  opacity: .95; font-weight: 600; letter-spacing: .01em;
-}
+/* ---- Alerts: the keyword level ---------------------------------------- */
+
+/* A whole row is the target — the keyword, its counts and its last-heard are
+   all one question ("what did this word catch"), so there is no smaller thing
+   worth aiming at. */
+.kw-summary tbody tr { cursor: pointer; }
+.kw-sum-name { font-weight: 700; color: var(--head); font-size: 13.5px; }
+.kw-sum-unread { margin-left: 8px; }
+.kw-sum-sub { font-size: 11px; margin-top: 3px; }
+/* Tabular, because the column exists to be compared down its length. */
+.kw-sum-n { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13.5px; }
+.kw-summary .pill + .pill { margin-left: 5px; }
+
+/* The breadcrumb replaces the strip title on the second level, so the way back
+   sits where the name of where-you-are already was. */
+#alerts-crumb .crumb-back { color: var(--accent-ink); font-weight: 700; }
+#alerts-crumb .crumb-back:hover { color: var(--accent); text-decoration: none; }
+#alerts-crumb .crumb-sep { color: var(--faint); margin: 0 6px; font-weight: 400; }
+
+/* Word Bank: the three spelling columns. The native spelling leads at full
+   strength with its Latin reading under it in the gold every roman gloss on
+   the product wears — so it is never read as the English spelling in the
+   column beside it, which is a fact somebody typed rather than a phonetic
+   guess, and carries the accent to say so. */
+.wb-spell { line-height: 1.35; }
+.wb-eng { color: var(--accent-ink); font-weight: 600; letter-spacing: .01em; }
+/* Nine columns, so the headers have to be allowed a second line. .tbl thead th
+   is nowrap product-wide, which does not widen a fixed-width column — it spills
+   the text out of it, and "IN TRANSCRIPTS" and "ON NEW" ran into each other and
+   printed as one word. */
+body.on-wordbank .tbl thead th { white-space: normal; line-height: 1.3; }
 
 /* ---- Word Bank: bulk import ------------------------------------------- */
 
@@ -1136,8 +1195,11 @@ button { font-family: inherit; }
   content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px;
 }
 .preview-timerange .bar > div { position: absolute; top: 0; bottom: 0; }
+/* The played portion of the transport. Search used to override this to
+   violet while Alerts and Transcripts kept it cyan — the same player, two
+   colours, depending on which page you opened it from. */
 #preview-t-bar {
-  left: 0; width: 0%; background: var(--lime); z-index: 1;
+  left: 0; width: 0%; background: var(--accent); z-index: 1;
   transition: width .2s linear;
 }
 /* Where the chunk you came here for sits inside the hour, and the window the
@@ -1238,7 +1300,7 @@ button { font-family: inherit; }
   padding: 10px 10px; cursor: pointer; text-transform: uppercase;
   transition: color .15s var(--ease), border-color .15s var(--ease);
 }
-.preview-tabs button.active { color: var(--lime); border-bottom-color: var(--lime); }
+.preview-tabs button.active { color: var(--accent-ink); border-bottom-color: var(--accent); }
 /* No height cap and no scroller of its own: the panel around it is the scroll
    region now, and a scrollbar inside a scrollbar means the operator picks the
    wrong one half the time. */
@@ -1255,7 +1317,7 @@ button { font-family: inherit; }
   color: var(--muted); font-size: 13.5px; font-weight: 600;
   padding: 10px 16px; cursor: pointer; transition: color .15s var(--ease), border-color .15s var(--ease);
 }
-.tabs button.active { color: var(--head); font-weight: 700; border-bottom-color: var(--lime); }
+.tabs button.active { color: var(--head); font-weight: 700; border-bottom-color: var(--accent); }
 
 /* Fields STRETCH, so every field's label starts at the same y and the row's
    headings read as one line — whatever height the controls under them turn out
@@ -1292,7 +1354,7 @@ button { font-family: inherit; }
   transition: border-color .15s var(--ease);
 }
 .input::placeholder { color: var(--muted); }
-.input:focus { outline: none; border-color: var(--lime); }
+.input:focus { outline: none; border-color: var(--accent); }
 
 /* flex-basis is the MAIN axis, and .form-field is a COLUMN — so `flex: 0 0
    36px` was setting the height, and the Whole-word toggle in the add form
@@ -1324,7 +1386,7 @@ button { font-family: inherit; }
   border-radius: 6px; padding: 2px 4px 2px 8px; font-size: 12px;
   display: inline-flex; align-items: center; gap: 3px;
 }
-.variant-chip.custom { border-style: dashed; border-color: var(--lime-dim); }
+.variant-chip.custom { border-style: dashed; border-color: var(--accent-line); }
 .variant-chip .chip-x {
   background: none; border: 0; color: var(--faint); cursor: pointer;
   font-size: 13px; line-height: 1; padding: 0 3px; border-radius: 4px;
@@ -1397,7 +1459,7 @@ button { font-family: inherit; }
   font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--muted);
   transition: color .15s var(--ease), border-color .15s var(--ease);
 }
-.lang-toggle:hover { color: var(--text); border-color: var(--lime); }
+.lang-toggle:hover { color: var(--text); border-color: var(--accent); }
 .lang-toggle .faint { font-weight: 400; }
 .other-langs {
   border-left: 2px solid var(--border-strong);
@@ -1421,7 +1483,7 @@ button { font-family: inherit; }
   background: none; border: 0; cursor: pointer; font-size: 13px;
   line-height: 1; padding: 0 3px; border-radius: 4px; color: var(--faint);
 }
-.suggest-chip .s-accept:hover { color: var(--lime); background: rgba(163,230,53,.12); }
+.suggest-chip .s-accept:hover { color: var(--accent-ink); background: var(--accent-soft); }
 .suggest-chip .s-dismiss:hover { color: var(--high); background: var(--high-bg); }
 
 /* Search page: term chips inside the search control + suggestion strip */
@@ -1579,10 +1641,14 @@ button { font-family: inherit; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   word-break: break-word;
 }
+/* Sized to its content, not to a fixed 96px. That width was there to hold a
+   "0:20" under the severity badge; with the duration gone the only things
+   left are the badge (59px at its widest, "Medium") and a 26px toggle, and
+   most rows carry neither — measured 0 of 25 on a typical page. A fixed basis
+   would have kept the whole gutter reserved for the exception. */
 .tr-row-meta {
-  flex: 0 0 96px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
 }
-.tr-row-dur { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 
 
 /* ============================================================
@@ -1670,11 +1736,9 @@ body { background: var(--bg); }
 .badge,
 .lang-tag { border-radius: 999px; }
 .btn { border-radius: 999px; }
-.btn.primary {
-  background: linear-gradient(135deg, #22d3ee, #8b5cf6);
-  border-color: transparent; color: #07121f;
-}
-.btn.primary:hover { filter: brightness(1.08); }
+/* The cyan→violet gradient that used to live here is gone: it was the second
+   accent that made a primary button a different colour from the page it sat
+   on. The fill is declared once, with the rest of the button scheme. */
 
 /* Segmented control — one pill track, the active segment lit. */
 .view-toggle {
@@ -1685,9 +1749,11 @@ body { background: var(--bg); }
   background: transparent; border-radius: 999px; padding: 4px 14px;
   font-size: 11.5px; font-weight: 600;
 }
+/* Hardcoded cyan, which is why it survived the sweep over var(--lime) — the
+   list/grid toggle was the last cyan control left on the Alerts page. */
 .view-toggle button.active {
-  background: rgba(34, 211, 238, .16); color: #67e8f9;
-  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .3);
+  background: var(--accent-soft); color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
 }
 
 .ov-stamp { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -1770,7 +1836,14 @@ body { background: var(--bg); }
   padding-top: 9px; border-top: 1px solid var(--border); line-height: 1.5;
 }
 .kpi-sub .bad { color: var(--high); font-weight: 600; }
-.kpi-sub a.kpi-cta { color: #67e8f9; font-weight: 700; }
+.kpi-sub a.kpi-cta { color: var(--accent-ink); font-weight: 700; }
+/* On its own line and quieter than the fact above it: this tile refreshes
+   every 30 minutes while its three neighbours refresh every 30 seconds, and
+   without the stamp it would read as being just as live as they are. */
+.kpi-stamp {
+  display: block; margin-top: 4px; font-size: 10.5px; font-weight: 600;
+  color: var(--faint); letter-spacing: .01em;
+}
 
 /* ---- top-keywords board ---- */
 /* A readout, not a list of links: no page can be deep-linked to one keyword and
@@ -2022,15 +2095,14 @@ body.on-search .filterbar { top: calc(var(--nav-h) + var(--srchbar-h)); }
   color: var(--nav-accent); flex: 0 0 auto; width: 17px; height: 17px;
 }
 .srch-field .filter-control.chips-hosted input { font-size: 14px; }
-/* .btn.primary carries the page-wide cyan CTA fill, which is a token this page
-   deliberately does not use — hence the doubled class, not !important. */
+/* Size only. The fill used to be declared here because .btn.primary carried a
+   cyan CTA this page deliberately did not use; now that every button on the
+   product is the accent, this is just the big one. */
 .srch-bar .btn.primary.srch-go {
   height: 46px; padding: 0 22px; border-radius: 12px;
   font-size: 13.5px; font-weight: 700; gap: 8px;
-  background: linear-gradient(135deg, #7c4dff, #9333ea);
-  border: 0; color: #fff; box-shadow: 0 6px 18px rgba(124, 77, 255, .32);
+  box-shadow: 0 6px 18px rgba(124, 92, 255, .32);
 }
-.srch-bar .btn.primary.srch-go:hover { filter: brightness(1.1); }
 /* One "clear" per page: the bar's own button would sit two controls away from
    Clear All doing exactly the same thing. */
 body.on-search .filterbar .clear-filters { display: none; }
@@ -2246,8 +2318,8 @@ body.on-search .meta-item .meta-value {
 }
 
 /* ---- the actions under the video ----
-   The page's own violet, not the cyan .btn.primary carries everywhere else, so
-   the panel's filled buttons match the Search button and the active tab.
+   Shape only now; the fill comes from the product-wide button scheme, which is
+   the violet this panel used to have to declare for itself.
    The trim row's buttons are the same objects as the actions row's and are
    styled with them: they sit one above the other in the same panel, and two
    button heights there would read as two unrelated toolbars. */
@@ -2256,13 +2328,6 @@ body.on-search .preview-trim .btn {
   height: 34px; border-radius: 9px; padding: 0 14px;
   font-size: 12.5px; font-weight: 600;
 }
-body.on-search .preview-actions .btn.primary,
-body.on-search .preview-trim .btn.primary {
-  background: linear-gradient(135deg, #7c4dff, #9333ea);
-  border: 0; color: #fff; box-shadow: 0 4px 12px rgba(124, 77, 255, .3);
-}
-body.on-search .preview-actions .btn.primary:hover,
-body.on-search .preview-trim .btn.primary:hover { filter: brightness(1.1); }
 /* The icon is part of the label, not a bullet before it. */
 body.on-search .preview-actions .btn svg,
 body.on-search .preview-trim .btn svg { flex: 0 0 auto; }
@@ -2279,7 +2344,6 @@ body.on-search .preview-trim { padding: 8px 16px 0; }
    is the page's accent, and this bar is the one thing in the panel that moves.
    The FILL only: the marks drawn over it are not the playhead and must not
    wear its colour. */
-body.on-search #preview-t-bar { background: var(--nav-accent); }
 body.on-search .preview-actions { padding: 3px 16px 11px; }
 
 body.on-search .preview-transcript { padding: 12px 16px 4px; font-size: 13.5px;

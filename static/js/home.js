@@ -312,9 +312,50 @@ function renderNotices(d) {
 const ICON = {
   onair: `<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>`,
   bell: `<path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/>`,
-  approve: `<path d="M20 6 9 17l-5-5"/>`,
   bank: `<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/>`,
+  // A word being rewritten: struck through, with the replacement above it.
+  fix: `<path d="M4 15h9"/><path d="M4 19h13"/><path d="m14 4 3 3-7 7-3.5.5.5-3.5z"/>`,
 };
+
+/* ---- the word-bank corrections tile ----
+
+   Its own request on its own clock. The overview payload is rebuilt every 30
+   seconds; this number comes from a 0.18s aggregate over 410k audit rows and
+   moves when a transcript lands, so paying for it 120 times an hour buys
+   nothing. Half-hourly, and the tile says when it last asked — a number with
+   its own refresh rate has to carry its own timestamp or it silently reads as
+   live. */
+const WB_CARD_MS = 30 * 60 * 1000;
+const wbCard = { data: null, at: null, failed: false };
+
+function wbCardSub() {
+  if (wbCard.failed) return `<span class="bad">could not refresh</span>`;
+  if (!wbCard.data) return `checking…`;
+  const d = wbCard.data;
+  const bits = [`in ${compact(d.chunks)} chunk${d.chunks === 1 ? "" : "s"}`];
+  if (d.last_24h) bits.push(`${compact(d.last_24h)} today`);
+  // The stamp is the point of the 30-minute cadence: without it the tile
+  // looks as live as the three beside it, which refresh every 30 seconds.
+  return `${bits.join(" · ")}<span class="kpi-stamp">updated ${esc(wbCard.at || "")}</span>`;
+}
+
+async function loadWordbankCard() {
+  try {
+    wbCard.data = await apiGet("/api/dash/overview/wordbank");
+    wbCard.failed = false;
+    wbCard.at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  } catch (e) {
+    wbCard.failed = true;
+  }
+  // Repaint just this tile when the tiles are already on screen; a full
+  // renderKpis would need the overview payload, which this does not have.
+  const el = document.getElementById("kpi-wordbank");
+  if (!el) return;
+  const v = el.querySelector(".kpi-value");
+  const s = el.querySelector(".kpi-sub");
+  if (v && wbCard.data) v.textContent = compact(wbCard.data.corrections);
+  if (s) s.innerHTML = wbCardSub();
+}
 
 function iconTile(name) {
   return `<span class="kpi-icon"><svg width="19" height="19" viewBox="0 0 24 24"
@@ -362,17 +403,19 @@ function renderKpis(d) {
       sub: al.high_7d
         ? `<span class="bad">${compact(al.high_7d)} high severity</span> in the last 7 days`
         : `${compact(al.last_7d)} raised in the last 7 days` },
-    { icon: "approve", accent: "#fb7185", label: "Names to approve",
-      value: compact(rv.pending),
-      sub: rv.pending ? `<a class="kpi-cta" href="/reports">Review now →</a>`
-                      : `${compact(rv.applied)} corrections applied` },
     { icon: "bank", accent: "#8b5cf6", label: "Word bank",
       value: compact(rv.bank_enabled),
-      sub: `${compact(rv.bank_applied)} fixes applied automatically` },
+      sub: `${compact(rv.bank_total)} pair${rv.bank_total === 1 ? "" : "s"} in the bank` },
+    // Filled in by its own 30-minute fetch, not from this payload — see
+    // loadWordbankCard. Rendered here as a placeholder so the row of tiles
+    // does not reflow when the slower request lands.
+    { icon: "fix", accent: "#22d3ee", label: "Corrections made",
+      value: wbCard.data ? compact(wbCard.data.corrections) : "—",
+      sub: wbCardSub(), id: "kpi-wordbank" },
   ];
 
   $("ov-kpis").innerHTML = cards.map((k, i) => `
-    <div class="card kpi-card${k.lead ? " lead" : ""}"
+    <div class="card kpi-card${k.lead ? " lead" : ""}"${k.id ? ` id="${k.id}"` : ""}
          style="--accent:${k.accent}; animation-delay:${i * 45}ms">
       <div class="kpi-top">${iconTile(k.icon)}${k.spark || ""}</div>
       <div class="kpi-foot">
@@ -698,4 +741,11 @@ window.addEventListener("resize", () => {
 setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 
+/* The corrections tile keeps its own half-hourly clock. It is NOT refreshed by
+   visibilitychange along with everything else: coming back to the tab should
+   not re-run a 410k-row aggregate, and the tile already says how old its
+   number is, so a stale one is readable rather than misleading. */
+setInterval(() => { if (!document.hidden) loadWordbankCard(); }, WB_CARD_MS);
+
 load();
+loadWordbankCard();

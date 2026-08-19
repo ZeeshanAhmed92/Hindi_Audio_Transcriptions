@@ -1,10 +1,21 @@
 {% extends "layout.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Transcripts · Monitoring{% endblock %}
 {% block content %}
 <div class="page-head">
   <div class="page-title">
     <h1>Transcripts</h1>
     <span class="count" id="tr-count"></span>
+  </div>
+  <div class="page-actions">
+    <!-- Exports exactly what the filter bar below is showing — the same date
+         range and channels, not the whole archive. The count is named in the
+         confirm, because "export" with the filters cleared is 1.2M rows. -->
+    <button class="btn" id="btn-export"
+            title="Download the filtered transcripts as a CSV">
+      {{ icons.arrow_down(13) }}
+      Export Transcripts
+    </button>
   </div>
 </div>
 

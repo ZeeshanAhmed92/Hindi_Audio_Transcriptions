@@ -541,16 +541,26 @@ function makeFilterBar(container, cfg) {
     el.innerHTML = defs.map(d => `
       <span class="chip ${d.cls}${startOff ? " off" : ""}" data-v="${d.value}">${esc(d.label)} <span class="x">&#10005;</span></span>`).join("");
     group(label, el);
+    /* The whole chip toggles. It used to only ever turn ON from the body —
+       `if (active.has(v)) return` — with turning off reachable solely through
+       the small ✕. So on Alerts, where all three severities start on, clicking
+       High or Low did nothing at all unless you happened to hit the ✕, and the
+       control read as broken. Every click now visibly changes the chip. */
     el.querySelectorAll(".chip").forEach(chip => {
       const v = chip.dataset.v;
+      const set = on => {
+        if (on) { active.add(v); chip.classList.remove("off"); }
+        else { active.delete(v); chip.classList.add("off"); }
+        chip.setAttribute("aria-pressed", String(on));
+        fire();
+      };
+      // The ✕ stays an explicit "exclude this one", and stops the click
+      // reaching the body handler, which would toggle it straight back on.
       chip.querySelector(".x").addEventListener("click", e => {
-        e.stopPropagation();
-        active.delete(v); chip.classList.add("off"); fire();
+        e.stopPropagation(); set(false);
       });
-      chip.addEventListener("click", () => {
-        if (active.has(v)) return;
-        active.add(v); chip.classList.remove("off"); fire();
-      });
+      chip.addEventListener("click", () => set(!active.has(v)));
+      chip.setAttribute("aria-pressed", String(active.has(v)));
     });
     return {
       getActive: () => [...active],
@@ -715,7 +725,10 @@ function filterParams(st, extra = {}) {
   if (st.channels.length) p.set("channels", st.channels.join(","));
   if (st.severities.length) p.set("severities", st.severities.join(","));
   if (st.statuses.length === 1) p.set("status", st.statuses[0]);
-  for (const [k, v] of Object.entries(extra)) p.set(k, v);
+  // Empty extras are dropped, not sent blank: an unselected tab must leave the
+  // request looking exactly like one that has no tabs at all.
+  for (const [k, v] of Object.entries(extra))
+    if (v !== "" && v !== null && v !== undefined) p.set(k, v);
   return p;
 }
 

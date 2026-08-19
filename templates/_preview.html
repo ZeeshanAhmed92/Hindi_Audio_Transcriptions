@@ -1,3 +1,4 @@
+{% import "_icons.html" as icons %}
 <div class="card split-side" id="preview-panel"{% if preview_full %} data-full="1"{% endif %}>
   <div class="card-strip preview-header">
     <span class="strip-title" id="preview-title">Alert preview</span>
@@ -73,7 +74,7 @@
       <span class="trim-read mono clip-only" id="trim-stop-val">--:--:--</span>
       <span class="trim-spacer clip-only"></span>
       <button class="btn primary clip-only" id="preview-download"
-              title="Save the marked window as an MP4">&#8681; Download</button>
+              title="Save the marked window as an MP4">{{ icons.arrow_down() }} Download</button>
       <button class="btn ghost clip-only" id="clip-cancel"
               title="Leave the trim controls and go back to the transcript">Cancel</button>
     </div>
@@ -88,10 +89,7 @@
     <div class="preview-actions">
       <button class="btn primary" id="preview-export"
               title="Save this chunk's transcript as a text file">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>
-        </svg>
+        {{ icons.arrow_down(15) }}
         Export Text</button>
       <button class="btn primary clip-idle" id="preview-clip"
               title="Cut a piece of this recording out as an MP4">

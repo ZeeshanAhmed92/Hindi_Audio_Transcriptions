@@ -14,13 +14,28 @@ const entityLabel = t => ENTITY_LABELS[t] || t || "—";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* A pair reads the way the corrected transcript reads it — the right spelling
-   standing, the replaced one in brackets behind it (wordbank.MARKER_FMT). Two
-   columns headed Wrong and Correct made the operator translate between two
-   layouts for the same fact; this is the one layout that is also on the page
-   they check the correction against. */
-const pairText = r =>
-  `${esc(r.correct_word)} <span class="faint">(${esc(r.wrong_word)})</span>`;
+/* One column per spelling, in the order the upload template asks for them:
+   wrong, correct, English. The pair used to be printed as one cell reading
+   "महिंद्रा (महेंद्र)" — the shape the corrected transcript itself carries —
+   which is compact but asks the reader to work out which of the two is which
+   from the brackets alone. Three headed columns say it outright, and they are
+   the same three headings the spreadsheet has, so a sheet and this table can
+   be read against each other line for line.
+
+   Under each spelling, its reading in Latin letters, filled in by the
+   transliteration service: the operators watching this page do not all read
+   Devanagari, and a pair of Hindi words is otherwise two shapes to compare by
+   eye. */
+const spellCell = (word, r) =>
+  `<td class="mono wb-spell">${esc(word)}${romanPairSlot(word, "", r.language)}</td>`;
+
+/* The English column carries what a person typed in the sheet, and nothing
+   else. Blank rather than machine-filled: the reading under the Devanagari is
+   already the service's guess, and repeating it here dressed as the English
+   spelling would make a guess look like a fact. */
+const englishCell = r => r.english_spelling
+  ? `<td class="wb-eng">${esc(r.english_spelling)}</td>`
+  : `<td class="faint" title="No English spelling was supplied for this pair">—</td>`;
 
 /* "2026-08-16 23:30:26" -> "4 min ago". The stamps are local wall-clock
    strings from db.now_iso(), so they are parsed as local time, not UTC. */
@@ -70,20 +85,13 @@ function retroCell(r) {
   return `<span class="pill st-off" title="This pair has never been swept through the archive">Not run</span>`;
 }
 
-/* Under the pair: the English spelling the sheet supplied, or — when there
-   isn't one — the transliteration service's reading of it. The supplied one
-   wins because it is the name as the world writes it ("Mahindra"), where the
-   service answers with a phonetic reading of the Devanagari ("mahindara"). */
-const glossSlot = r =>
-  r.english_spelling
-    ? `<div class="eng-hint" title="English spelling from the uploaded sheet">${esc(r.english_spelling)}</div>`
-    : romanPairSlot(r.correct_word, r.wrong_word, r.language);
-
 function bankRow(r) {
   const fixed = r.segments_fixed || 0;
   return `
     <tr class="${r.enabled ? "" : "is-off"}">
-      <td class="mono">${pairText(r)}${glossSlot(r)}</td>
+      ${spellCell(r.wrong_word, r)}
+      ${spellCell(r.correct_word, r)}
+      ${englishCell(r)}
       <td class="faint">${esc(r.language || "—")}</td>
       <td class="faint">${esc(entityLabel(r.entity_type))}</td>
       <td title="${fixed ? `Last one ${esc(r.last_fix_at || "")}`
@@ -130,14 +138,16 @@ function render() {
     : "";
   $("bank-body").innerHTML = rows.length ? rows.map(bankRow).join("")
     : total
-      ? `<tr><td colspan="7" class="tbl-empty">No pair matches this filter.</td></tr>`
-      : `<tr><td colspan="7" class="tbl-empty">Empty — approve a finding on the
+      ? `<tr><td colspan="9" class="tbl-empty">No pair matches this filter.</td></tr>`
+      : `<tr><td colspan="9" class="tbl-empty">Empty — approve a finding on the
            <a href="/reports">Reports</a> page, or upload a list with
            <b>Upload Excel</b> above. Every future transcript is then corrected
            with it for free.</td></tr>`;
   wire();
-  // Only the pairs without a supplied English spelling need the service.
-  fillRomanSlots(rows.filter(r => !r.english_spelling), "#bank-body");
+  // Every row now, not just the ones without an English spelling: the reading
+  // sits under the Devanagari in its own column and is no longer the fallback
+  // for a missing English one.
+  fillRomanSlots(rows, "#bank-body");
 }
 
 async function load() {
@@ -146,7 +156,7 @@ async function load() {
     state.rows = d.rows || [];
   } catch (e) {
     $("bank-body").innerHTML =
-      `<tr><td colspan="7" class="tbl-empty">${esc(e.message)}</td></tr>`;
+      `<tr><td colspan="9" class="tbl-empty">${esc(e.message)}</td></tr>`;
     return;
   }
   render();

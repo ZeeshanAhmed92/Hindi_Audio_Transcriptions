@@ -1,5 +1,7 @@
 {% extends "layout.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Word Bank · Monitoring{% endblock %}
+{% block body_class %}on-wordbank{% endblock %}
 {% block content %}
 <div class="page-head">
   <div class="page-title">
@@ -8,7 +10,7 @@
   </div>
   <div class="page-actions">
     <button class="btn" id="imp-open" title="Add many corrections at once from a spreadsheet">
-      ⇧ Upload Excel</button>
+      {{ icons.arrow_up() }} Upload Excel</button>
     <a class="btn" href="/reports">Review findings →</a>
   </div>
 </div>
@@ -33,7 +35,7 @@
         <span class="imp-n">1</span>
         <div>
           <a class="btn" id="imp-template" href="/api/dash/wordbank/template"
-             download>⇩ Download template</a>
+             download>{{ icons.arrow_down() }} Download template</a>
           <p class="imp-say">Three columns — <b>Wrong Spelling</b>,
              <b>Correct Spelling</b>, <b>English Spelling</b>. Paste your list
              under the headers and save.</p>
@@ -92,24 +94,27 @@
   <table class="tbl">
     <thead>
       <tr>
-        <!-- One column, printed as the transcript prints it: the correct
-             spelling, the replaced one in brackets. -->
-        <th style="width:30%" title="The spelling that stands in the transcript, with the misspelling it replaced in brackets behind it">Correction</th>
-        <th style="width:8%">Language</th>
-        <th style="width:8%">Type</th>
+        <!-- The same three headings the upload template carries, in the same
+             order, so a prepared sheet and this table read against each other
+             line for line. -->
+        <th style="width:14%" title="The spelling as it comes out of the transcript — what the speech recogniser wrote">Wrong Spelling</th>
+        <th style="width:14%" title="What it is replaced with. The transcript keeps both, as “correct (wrong)”, so either spelling still finds the chunk">Correct Spelling</th>
+        <th style="width:11%" title="The English spelling supplied on the sheet this pair was uploaded with. Pairs approved on the Reports page do not have one.">English Spelling</th>
+        <th style="width:7%">Language</th>
+        <th style="width:6%">Type</th>
         <!-- The counts are the only cryptic thing left now the explanatory
              block is gone, so what they count rides on the header. "In
              transcripts" leads because it is the question the page is opened
              to answer — the other two are how the fix got there, and both sit
              at 0 for a pair that has only ever been approved on one segment. -->
-        <th style="width:9%" title="Transcript chunks that carry this correction right now — counted from the audit trail, so it includes the chunk the pair was approved on, every new transcript it caught, and every Apply to past sweep">In transcripts</th>
-        <th style="width:8%" title="Replacements made as new transcripts arrived, before keyword matching — so alerts saw the corrected name. Stays 0 until a transcript recorded AFTER this pair was added contains the word">On new</th>
-        <th style="width:12%" title="Whether Apply to past has swept this pair through transcripts already in the archive, and what the last sweep changed">Applied to past</th>
+        <th style="width:9%" title="Transcript chunks that carry this correction right now — counted from the audit trail, so it includes the chunk the pair was approved on, every new transcript it caught, and every Apply to past sweep">In chunks</th>
+        <th style="width:7%" title="Replacements made as new transcripts arrived, before keyword matching — so alerts saw the corrected name. Stays 0 until a transcript recorded AFTER this pair was added contains the word">On new</th>
+        <th style="width:11%" title="Whether Apply to past has swept this pair through transcripts already in the archive, and what the last sweep changed">Applied to past</th>
         <th>Actions</th>
       </tr>
     </thead>
     <tbody id="bank-body">
-      <tr><td colspan="7" class="tbl-empty">Loading…</td></tr>
+      <tr><td colspan="9" class="tbl-empty">Loading…</td></tr>
     </tbody>
   </table>
 </section>
