@@ -35,10 +35,20 @@
     <div class="preview-timerange">
       <button class="tp-btn" id="preview-play" title="Play / pause" aria-label="Play">&#9654;</button>
       <span id="preview-t-start" class="mono">--:--:--</span>
-      <div class="bar" id="preview-bar" title="Click to seek">
-        <div class="tp-chunk hidden" id="preview-chunk"></div>
-        <div class="tp-trim hidden" id="preview-trimband"></div>
-        <div id="preview-t-bar"></div>
+      <!-- The bar draws 7px but is grabbed by the wrapper, which is padded to a
+           real pointer target. It cannot be the same element: .bar clips its
+           children with overflow:hidden so the fill and the bands stay inside
+           its rounded ends, and that clip ate the invisible hit area this used
+           to grow with ::after — measured, the target was 7px tall, not the
+           21px it was written to be. -->
+      <div class="bar-hit" id="preview-bar-hit" tabindex="0" role="slider"
+           aria-label="Seek"
+           title="Click or drag to seek &#10;&#8592; &#8594; step 5s (Shift: 30s) &#10;J / L step 10s &#10;Space play or pause">
+        <div class="bar" id="preview-bar">
+          <div class="tp-chunk hidden" id="preview-chunk"></div>
+          <div class="tp-trim hidden" id="preview-trimband"></div>
+          <div id="preview-t-bar"></div>
+        </div>
       </div>
       <span id="preview-t-end" class="mono">--:--:--</span>
       <button class="tp-btn" id="preview-mute" title="Mute" aria-label="Mute">&#128266;</button>

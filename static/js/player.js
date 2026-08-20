@@ -344,6 +344,19 @@ const Player = (() => {
     $("preview-t-start").textContent = hmsOfDay(absNow());
     $("preview-t-end").textContent = known ? hmsOfDay(absAt(dur)) : "--:--:--";
 
+    /* The bar carries role="slider" so the arrow keys are announced as doing
+       something; a slider with no value announces as an empty one, so the
+       value travels with it. valuetext is the broadcast time rather than the
+       offset, for the same reason the labels either side are: "16:59:26" is
+       the answer this panel exists to give, "1766" is not. */
+    const hit = $("preview-bar-hit");
+    if (hit) {
+      hit.setAttribute("aria-valuemin", "0");
+      hit.setAttribute("aria-valuemax", known ? Math.round(dur) : 0);
+      hit.setAttribute("aria-valuenow", Math.round(v.currentTime || 0));
+      hit.setAttribute("aria-valuetext", hmsOfDay(absNow()));
+    }
+
     // Where this chunk falls inside the hour — the reason the panel is open,
     // marked on a bar that is otherwise 3600 seconds of anything.
     const chunk = $("preview-chunk");
@@ -379,6 +392,86 @@ const Player = (() => {
       .call(v);
   }
 
+  /* ---- keyboard -----------------------------------------------------------
+
+     Reviewing a chunk is "back a bit, again, again" — the operator is checking
+     a word against the audio and needs the same small step repeatedly. Doing
+     that by dragging a 7px bar across an hour-long file means each nudge is a
+     pointer-precision problem: one pixel of a 573px bar spanning 3600 seconds
+     is 6.3 seconds, so the bar cannot express a 5-second step at all.
+
+     Bound to the document rather than the video, because the video is never
+     focused — it is rendered without `controls`, so nothing focuses it — and
+     an operator who has just clicked a result would otherwise have to click
+     the player first to make the keys work.
+
+     Steps: 5s is about a clause, 30s is about a story, 10s on J/L because that
+     is what YouTube trains into everyone's hands.  */
+  const SEEK_STEP = 5;
+  const SEEK_BIG = 30;
+  const SEEK_JL = 10;
+  const VOL_STEP = 0.1;
+
+  const isTyping = t => !!t && (t.isContentEditable ||
+    /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ""));
+
+  /* The panel is open AND showing something. `current` alone is not enough —
+     it survives a close, so a stale one would let the arrow keys hijack a page
+     with no player on screen. */
+  function playerLive() {
+    const body = $("preview-body");
+    return !!current && !!body && !body.classList.contains("hidden");
+  }
+
+  function nudge(sec) {
+    const v = $("preview-video"), dur = v.duration;
+    if (!isFinite(dur) || dur <= 0) return;
+    // Just short of the end: landing exactly on duration fires `ended` and
+    // some browsers then refuse to seek backwards without a reload.
+    v.currentTime = clamp((v.currentTime || 0) + sec, 0, Math.max(0, dur - 0.05));
+    paintTransport();
+  }
+
+  function setVolume(delta) {
+    const v = $("preview-video");
+    v.volume = clamp((v.volume || 0) + delta, 0, 1);
+    if (v.volume > 0) v.muted = false;     // turning it up must undo the mute
+    paintMute();
+  }
+
+  let keysBound = false;
+
+  function bindKeys() {
+    if (keysBound) return;
+    keysBound = true;
+    document.addEventListener("keydown", e => {
+      // Never steal a key from a form field: the search box, the keyword
+      // inputs and the trim readouts all live on pages that host this panel.
+      if (!playerLive() || isTyping(e.target)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;   // browser shortcuts win
+      const v = $("preview-video");
+      const big = e.shiftKey;
+      switch (e.key) {
+        case "ArrowLeft":  nudge(-(big ? SEEK_BIG : SEEK_STEP)); break;
+        case "ArrowRight": nudge(  big ? SEEK_BIG : SEEK_STEP);  break;
+        case "j": case "J": nudge(-SEEK_JL); break;
+        case "l": case "L": nudge(SEEK_JL); break;
+        case "ArrowUp":    setVolume(VOL_STEP); break;
+        case "ArrowDown":  setVolume(-VOL_STEP); break;
+        case "Home":       nudge(-Infinity); break;
+        case "End":        nudge(Infinity); break;
+        case "m": case "M": v.muted = !v.muted; break;
+        case " ": case "k": case "K":
+          if (v.paused) v.play().catch(() => {}); else v.pause();
+          break;
+        default: return;                  // not ours — leave the event alone
+      }
+      // Only reached when a case matched: Space scrolls the page and the
+      // arrows scroll the results list behind the panel.
+      e.preventDefault();
+    });
+  }
+
   let transportBound = false;
 
   function bindTransport() {
@@ -397,9 +490,13 @@ const Player = (() => {
     const fsSmall = $("preview-fs-small");
     if (fsSmall) fsSmall.onclick = goFullscreen;
 
-    /* Click or drag anywhere on the bar. Pointer capture, so a drag that
-       leaves the 6px-tall bar — which every drag does — keeps seeking instead
-       of stopping dead the moment the pointer clears it. */
+    /* Click or drag anywhere on the bar. Handlers live on the padded wrapper
+       so the whole 23px is grabbable, but the position is still mapped off the
+       7px bar itself — that is the line the operator is aiming at, and the
+       padding must not shift where 10:30:00 sits.
+       Pointer capture, so a drag that leaves the bar — which every drag does —
+       keeps seeking instead of stopping dead the moment the pointer clears it. */
+    const hit = $("preview-bar-hit") || bar;
     let dragging = false;
     const seekTo = e => {
       const r = bar.getBoundingClientRect(), dur = v.duration;
@@ -407,17 +504,18 @@ const Player = (() => {
       v.currentTime = clamp((e.clientX - r.left) / r.width, 0, 1) * dur;
       paintTransport();
     };
-    bar.addEventListener("pointerdown", e => {
+    hit.addEventListener("pointerdown", e => {
       dragging = true;
-      try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+      try { hit.setPointerCapture(e.pointerId); } catch (err) {}
       seekTo(e);
     });
-    bar.addEventListener("pointermove", e => { if (dragging) seekTo(e); });
-    ["pointerup", "pointercancel"].forEach(ev => bar.addEventListener(ev, e => {
+    hit.addEventListener("pointermove", e => { if (dragging) seekTo(e); });
+    ["pointerup", "pointercancel"].forEach(ev => hit.addEventListener(ev, e => {
       dragging = false;
-      try { bar.releasePointerCapture(e.pointerId); } catch (err) {}
+      try { hit.releasePointerCapture(e.pointerId); } catch (err) {}
     }));
 
+    bindKeys();
     bindTrim();
   }
 

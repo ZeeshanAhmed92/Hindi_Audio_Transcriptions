@@ -1184,15 +1184,27 @@ body.on-wordbank .tbl thead th { white-space: normal; line-height: 1.3; }
   display: flex; align-items: center; gap: 10px;
   padding: 10px 16px 0; font-size: 12px; color: var(--muted); font-weight: 600;
 }
-.preview-timerange .bar {
-  position: relative; flex: 1; height: 7px; border-radius: 4px;
-  background: var(--surface-3); overflow: hidden; cursor: pointer;
+/* The grab area, and the reason it is a separate element from the bar it
+   contains: a 7px target is a miss waiting to happen, and this is the control
+   most often reached for. It was tried as `.bar::after { top:-7px; bottom:-7px }`
+   and silently did nothing — .bar has overflow:hidden to keep the fill inside
+   its rounded ends, and that clips its own pseudo-element. Measured before and
+   after: 7px of clickable height, now 23px. */
+.preview-timerange .bar-hit {
+  flex: 1; display: flex; align-items: center;
+  padding: 8px 0; cursor: pointer;
   touch-action: none;                     /* or a drag scrolls the page instead */
 }
-/* A wider invisible hit area than the 7px it draws: a 7px target is a miss
-   waiting to happen, and the bar is the control most often reached for. */
-.preview-timerange .bar::after {
-  content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px;
+/* Focusable, so the arrow keys can be reached by keyboard alone, but the ring
+   is drawn on the bar rather than the padding box — a 23px halo around a 7px
+   line reads as a bug. */
+.preview-timerange .bar-hit:focus { outline: none; }
+.preview-timerange .bar-hit:focus-visible .bar {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+.preview-timerange .bar {
+  position: relative; width: 100%; height: 7px; border-radius: 4px;
+  background: var(--surface-3); overflow: hidden;
 }
 .preview-timerange .bar > div { position: absolute; top: 0; bottom: 0; }
 /* The played portion of the transport. Search used to override this to
