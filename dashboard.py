@@ -1093,6 +1093,26 @@ def _term_variants(term):
         keep = _present_languages()
         if keep:
             vmap = {l: vs for l, vs in vmap.items() if l in keep} or vmap
+            # ...but that filter is about TRANSLITERATIONS, and applying it to
+            # translations as well loses real words. The two are different
+            # kinds of thing: a transliteration is a phonetic guess, hundreds
+            # per term, and the language label is the whole reason it can be
+            # dropped — nine languages write Devanagari, so their guesses are
+            # indistinguishable from Hindi and matched Hindi text for free
+            # (the measured "sis" 3550 -> 4661). A translation is a real word,
+            # at most one per language, and its label is a model artifact:
+            # IndicTrans2 returned "renewable" as नवीकरणीय under NEPALI and
+            # पुनर्नवीकरणीय under Hindi. The archive has no Nepali, so the
+            # filter threw नवीकरणीय away — a word sitting in 86 Hindi segments,
+            # 81 of which no other spelling of the query could reach.
+            #
+            # So re-admit the translated forms whatever language they came back
+            # under. Bounded at ~22 words against the hundreds of
+            # transliterations already searched, and a translation into a
+            # script the archive does not hold simply matches nothing.
+            for lang, forms in (translate.variants_for(term) or {}).items():
+                if lang not in keep and forms:
+                    vmap.setdefault(lang, []).extend(forms)
         out = ([term] + joins + [v for vl in vmap.values() for v in vl]
                + _acronym_spellings(term))
         return _with_inflections(list(dict.fromkeys(out))), source
