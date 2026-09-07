@@ -2083,6 +2083,18 @@ body.on-search .srch-bar {
    46px controls that cannot wrap — so it is a constant rather than something
    JS has to measure and publish. */
 body.on-search { --srchbar-h: 58px; }
+/* The band tabs pin under the search bar, for the same reason the search bar
+   pins under the masthead: they are a CONTROL, not a heading. Scrolling 200
+   rows into "distant spellings" and then having to scroll all the way back up
+   to return to the exact matches was the whole cost of leaving them in the
+   flow — the tab you want is the one you cannot see. Background is opaque
+   (--panel-head, set above) so result rows pass behind rather than through,
+   and z-index sits under .srch-bar's 46 so the two stack in reading order
+   rather than fighting. */
+body.on-search .srch-tabs {
+  position: sticky; top: calc(var(--nav-h) + var(--srchbar-h));
+  z-index: 44;
+}
 body.on-search .filterbar { top: calc(var(--nav-h) + var(--srchbar-h)); }
 .srch-bar-left {
   flex: 1 1 63%; min-width: 0;

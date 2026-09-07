@@ -1160,6 +1160,10 @@ MAX_FUZZY_ANCHORS = 4
 # several ways across a month. Set SEARCH_FUZZY_ALSO=0 to have an exact hit
 # stop the search where it used to.
 FUZZY_ALSO = os.environ.get("SEARCH_FUZZY_ALSO", "1") != "0"
+# How many transliterations of a roman query get anchored. The beam ranks them
+# best-first, so the first few carry the readings worth expanding; each is one
+# cached corpus-neighbour lookup (0.5 ms warm).
+ANCHOR_SEEDS = int(os.environ.get("SEARCH_ANCHOR_SEEDS", "2"))
 
 
 def _fuzzy_anchors(term, variants):
@@ -2060,6 +2064,58 @@ def _resolve_term_uncached(t, min_score, key):
                 also, also_score = cands, cscore
                 variants = list(dict.fromkeys(variants + cands))
                 break
+
+    # Anchored phrase expansion. The tier above still misses the case where the
+    # ASR writes one half of a name reliably and mangles the other: "गूगल
+    # जेमिनी" is typed, the corpus holds गूगल correctly 1369 times and spells
+    # Gemini 24 ways, and the typed phrase reaches 28 segments out of 219.
+    # fuzzy_variants cannot rescue those — ranking the whole vocabulary by
+    # similarity buries them (जमुनाई and जमुना never surface at all), which is
+    # why lowering SEARCH_FUZZY_MIN_SCORE changes nothing here.
+    #
+    # search_resolve.anchored_variants asks the corpus which words it actually
+    # puts beside the anchor instead, so the shaky half competes against ~300
+    # neighbours rather than 22k vocabulary entries. Bottom band, like the
+    # other distant spellings: what was typed still sorts first. Measured
+    # 28 -> 219 segments, +0.5 ms warm. Off unless SEARCH_ANCHORED=1.
+    if not boolean and search_resolve.ANCHORED:
+        known = set(variants)
+        # A ROMAN query never reaches the corpus directly: script_lang("google
+        # gemini") is None, so anchoring the typed string finds no vocabulary
+        # and silently does nothing. That is the case operators actually type
+        # — "google gemini" returned 98 segments where the Devanagari phrase
+        # returned 161 — so seed from the transliterations instead, which are
+        # already ranked best-first by the beam.
+        seeds = []
+        if lang and len(anchor.split()) > 1:
+            seeds = [(anchor, lang)]
+        else:
+            # Seed from the spellings the corpus ACTUALLY contained, never from
+            # raw `variants`: that list arrives in SCRIPT_RANGES order, so the
+            # first entries for a roman term are Assamese and Bengali and the
+            # first Hindi one is far down. Taking its head gave three Bengali
+            # phrases, none of which anchor against a Hindi corpus — the
+            # expansion silently did nothing and "google gemini" stayed at 98.
+            for v in matched:
+                if len(v.split()) < 2:
+                    continue
+                vl = suggest.script_lang(v)
+                if vl:
+                    seeds.append((v, vl))
+                if len(seeds) >= ANCHOR_SEEDS:
+                    break
+        aphrases = []
+        for _seed, _sl in seeds:
+            got, _a = search_resolve.anchored_variants(_seed, _sl)
+            aphrases.extend(got)
+        aphrases = [p for p in dict.fromkeys(aphrases) if p not in known]
+        ahits = _term_band_exprs(anchor, aphrases, allow_near=False) \
+            if aphrases else []
+        if ahits:
+            pairs = pairs + [(BAND_OTHER, expr) for _band, expr in ahits]
+            variants = list(dict.fromkeys(variants + aphrases))
+            if not also:
+                also = aphrases
 
     out = {"info": {"term": t, "variants": variants,
                     # The spellings the corpus ACTUALLY contains, biggest

@@ -40,6 +40,7 @@ import unicodedata
 from rapidfuzz import fuzz, process
 from rapidfuzz.distance import Levenshtein
 
+import db
 import matcher
 import suggest
 
@@ -109,11 +110,21 @@ def _token_phonetic(token, language):
     return [w for w in phon_map.get(matcher.phon(token), []) if w != token]
 
 
-def _token_fuzzy(token, language, min_score):
+def _token_fuzzy(token, language, min_score, limit=50, first_letter=True):
     """[(word, score)] for one token, best first, above min_score.
 
     Scored on phon() forms so a nukta/vowel-length difference costs nothing
     and the budget is spent on real character errors.
+
+    `limit` is the rapidfuzz scan width, and it BINDS long before min_score
+    does: the top 50 of a 22k vocabulary are near-identical spellings, so a
+    genuine garble at 50-77 never appears no matter how low the threshold
+    goes. Measured on जेमिनी: identical results from min_score 85 down to 50.
+    The anchored path raises it because a phrase pins the result anyway.
+
+    `first_letter` guards the opening consonant — see admit(). The anchored
+    path turns it off: चेमिना for जेमिनी is a real ASR confusion, and there
+    the phrase, not the initial, is what keeps it honest.
     """
     vocab = suggest.vocab_for(language)
     if not vocab:
@@ -134,13 +145,13 @@ def _token_fuzzy(token, language, min_score):
         # word length a leading edit is not a slip, it is a different name.
         # तरविंद्र -> रविंद्र is distance 1 and 93.3% similar and turns
         # Tarvinder into Ravinder, which is what an unconditional waiver buys.
-        if word[:1] != token[:1] and not (
+        if first_letter and word[:1] != token[:1] and not (
                 short and Levenshtein.distance(anchor, phon_words[i]) <= 1):
             return
         scored[word] = max(scored.get(word, 0.0), score)
 
     for _, score, i in process.extract(anchor, phon_words, scorer=fuzz.ratio,
-                                       score_cutoff=min_score, limit=50):
+                                       score_cutoff=min_score, limit=limit):
         admit(i, score)
     # Length correction, not a bypass of min_score: one edit in a short token
     # is proportionally far larger than in a long one, so a flat percentage
@@ -298,6 +309,209 @@ def fuzzy_variants(term, language, min_score=None):
         per_token.append(cands)
     best = min(cands[0][1] for cands in per_token)
     return _recombine(per_token, MAX_PHRASE_VARIANTS), best
+
+
+# --- anchored phrase resolution -------------------------------------------
+# A two-word name where the ASR reliably gets one half right and mangles the
+# other is invisible to everything above. "गूगल जेमिनी" is the measured case:
+# गूगल is written correctly in 1369 segments and wrongly in 4, while Gemini
+# comes out as जमीन, जेमीनार, जमुनाई, जेमेनाई, जमुना, जेमीन and ~18 more.
+# Searching the correct spelling finds 29 of 215 mentions — 13%.
+#
+# None of the three tiers reach the rest, for reasons that compound:
+#   * PER_TOKEN_VARIANTS caps each token at its best 3 spellings, and for
+#     जेमिनी those are जेमिनी/जमीनी/ज़मीनी — near-identical forms that crowd
+#     out every real garble. This is why lowering MIN_SCORE alone changes
+#     NOTHING: the cap binds first, measured identical from 85 down to 50.
+#   * the garbles score 50-73 on phon() forms, under MIN_SCORE 85.
+#
+# Loosening either globally is not an option: for a ONE-word query, spellings
+# 50% similar are junk (जमीन alone is "land", जमुना is the Yamuna).
+#
+# The phrase itself is what makes it safe. After the anchor गूगल, those same
+# words can only be Gemini. So: pin the token the corpus attests strongly,
+# and spend the loose budget on the token that actually varies. Precision
+# comes from the anchor, not from the threshold — measured ~95% on the Gemini
+# family (1 wrong in 24: जेवन, which is "गूगल जेवन आई" = Google Gen AI).
+#
+# Off unless SEARCH_ANCHORED=1. Callers put these in the bottom band, beside
+# the other "distant spellings", never ahead of what the operator typed.
+ANCHORED = os.environ.get("SEARCH_ANCHORED", "0") == "1"
+ANCHOR_MIN_SCORE = float(os.environ.get("SEARCH_ANCHOR_MIN_SCORE", "45"))
+# Each variant becomes one more FTS phrase probe on the segments table, and
+# THAT is the cost of this feature — not the neighbour lookup, which is 83 ms.
+# At 25 x 3 seeds a cold "tata motors" ran 75 probes and took 7.3 s. 12 keeps
+# the frequent spellings (they rank first) and the cold path near 2 s.
+ANCHOR_MAX_VARIANTS = int(os.environ.get("SEARCH_ANCHOR_MAX_VARIANTS", "12"))
+# A neighbour seen once is noise that happens to be close; the ASR repeats a
+# spelling it genuinely produces. This is what keeps जर्मनी and सेमिनार out.
+ANCHOR_MIN_COUNT = int(os.environ.get("SEARCH_ANCHOR_MIN_COUNT", "2"))
+# How much better attested the anchor must be than the token it licenses.
+# Both halves of a name are often attested; what matters is that one is the
+# STABLE one. 10x is the gap between "the ASR knows this word" and "the ASR is
+# guessing at this word" (गूगल 1369 vs जेमिनी 29 = 47x).
+ANCHOR_RATIO = float(os.environ.get("SEARCH_ANCHOR_RATIO", "10"))
+# The anchor itself is not always written correctly: Google is गूगल 1370 times
+# but गुगल 65 and गोगुल 4, and "गोगुल जमुना" — both halves wrong — is reachable
+# from neither the typed phrase nor the anchored expansion above. So the anchor
+# gets a few near spellings of its own, and each harvests its OWN neighbours.
+#
+# BUILT, MEASURED, AND LEFT OFF (2026-09-08). It does not pay:
+#   * the whole both-garbled class is 3 segments of ~220 for this name (1.4%),
+#     because the ASR gets Google right 1370 times out of 1374;
+#   * गोगुल scores only 66.7 against गूगल, so ranking anchor candidates by
+#     similarity puts गुगली ("googly", the cricket delivery) and four other
+#     near-identical spellings ahead of it — at SELF_MAX 4, 8 and 12 the
+#     target was still not reached, while the junk phrase "गुल लेकिन" was;
+#   * every extra anchor spelling multiplies the FTS phrase probes, which is
+#     what this feature actually costs.
+# Both halves garbled is better served by the offline route, where a human
+# confirms the pair: tools/anchor_discover.py -> name_findings -> /reports.
+# Set SEARCH_ANCHOR_SELF_MAX=2 to re-enable and re-measure.
+ANCHOR_SELF_MAX = int(os.environ.get("SEARCH_ANCHOR_SELF_MAX", "0"))
+ANCHOR_SELF_SCORE = float(os.environ.get("SEARCH_ANCHOR_SELF_SCORE", "60"))
+# Below this many total neighbours an anchor counts as RARE, and a single
+# occurrence beside it is admitted as evidence (see min_count below).
+ANCHOR_RARE = int(os.environ.get("SEARCH_ANCHOR_RARE", "20"))
+# Wide rapidfuzz scan: गोगुल sits far past the default top-50 of a 22k vocab.
+ANCHOR_SCAN = int(os.environ.get("SEARCH_ANCHOR_SCAN", "600"))
+# rapidfuzz scan width for the shaky token. 50 (the default elsewhere) returns
+# only near-identical spellings; the real garbles sit past rank 50.
+# Grammar that follows any anchor and is never the entity. The similarity
+# floor already rejects these; listing them keeps the ranking honest when a
+# short function word happens to score near a short name.
+STOP_NEXT = {"के", "का", "की", "को", "में", "से", "पर", "पे", "ने", "और",
+             "तो", "भी", "है", "हैं", "था", "थी", "कर", "करके", "जो", "ये",
+             "यह", "वो", "एक", "कि", "इस", "उस"}
+
+
+_neigh_cache = {}
+_neigh_stamp = None
+
+
+def _anchor_neighbours(anchor, language, offset, limit=5000):
+    """Words the corpus actually puts next to `anchor` (offset -1 or +1).
+
+    This is the whole trick, and it is why the vocabulary scan above cannot
+    do the job. Ranking 22k vocabulary words by similarity to जेमिनी buries
+    the real garbles: जमीन lands at rank 33, जेमीनार 55, चेमिना 378, and
+    जमुनाई/जमुना/जमाना never surface at all — hundreds of unrelated words
+    score higher. Reaching them by breadth would mean hundreds of FTS probes
+    per search.
+
+    Ask the corpus instead. Only ~300 distinct words ever follow गूगल, so the
+    garbles are competing against 300 candidates rather than 22,000 and rise
+    straight to the top. It costs one indexed FTS lookup: 27 ms, against
+    6.4 s for the LIKE scan the same question needs without the index.
+    """
+    global _neigh_cache, _neigh_stamp
+    stamp = suggest.vocab_stamp()
+    key = (anchor, language, offset)
+    with _lock:
+        if _neigh_stamp != stamp:
+            _neigh_cache, _neigh_stamp = {}, stamp
+        hit = _neigh_cache.get(key)
+    if hit is not None:
+        return hit
+    rows = db.query(
+        """SELECT text FROM segments
+            WHERE tsv @@ plainto_tsquery('hindi_fts', %s) LIMIT %s""",
+        (anchor, limit))
+    counts = {}
+    for r in rows:
+        toks = r["text"].split()
+        for i, w in enumerate(toks):
+            if w != anchor:
+                continue
+            j = i + offset
+            if 0 <= j < len(toks):
+                counts[toks[j]] = counts.get(toks[j], 0) + 1
+    with _lock:
+        _neigh_cache[key] = counts
+    return counts
+
+
+def anchored_variants(term, language, min_score=None):
+    """(phrase variants, anchor token) for a multi-word term, or ([], None).
+
+    Keeps the well-attested token fixed and re-spells only the shaky one from
+    the words the corpus actually places beside the anchor, so every variant
+    returned is pinned by a word the corpus agrees on.
+    """
+    if not language:
+        return [], None
+    tokens = term.split()
+    if len(tokens) < 2:
+        return [], None
+    vocab = suggest.vocab_for(language)
+    if not vocab:
+        return [], None
+    counts = [vocab.get(t, 0) for t in tokens]
+    ai = max(range(len(tokens)), key=lambda i: counts[i])
+    others = [c for i, c in enumerate(counts) if i != ai] or [0]
+    # An anchor must be both attested and decisively more attested than what
+    # it is vouching for; otherwise this is a loose search wearing a hat.
+    if counts[ai] == 0 or counts[ai] < ANCHOR_RATIO * max(others):
+        return [], None
+
+    floor = ANCHOR_MIN_SCORE if min_score is None else min_score
+    anchor = tokens[ai]
+    # The typed anchor first, then its own near spellings, so a phrase whose
+    # BOTH halves the ASR mangled ("गोगुल जमुना") is still reachable.
+    anchors = [anchor]
+    if ANCHOR_SELF_MAX:
+        for w, _s in _token_fuzzy(anchor, language, ANCHOR_SELF_SCORE,
+                                  limit=ANCHOR_SCAN, first_letter=False):
+            if w != anchor:
+                anchors.append(w)
+            if len(anchors) > ANCHOR_SELF_MAX:
+                break
+    out = []
+    for a in anchors:
+      for i, tok in enumerate(tokens):
+        if i == ai:
+            continue
+        neigh = _anchor_neighbours(a, language, i - ai)
+        target = matcher.phon(tok)
+        # Scale the evidence bar to the evidence available. A common anchor
+        # can afford to demand repetition; a RARE one cannot, and demanding it
+        # excludes precisely the case this loop exists for. गोगुल appears 4
+        # times and has two neighbours total — यमुना and जमुना, once each — so
+        # a flat min-count of 2 silently threw away every both-halves-garbled
+        # phrase. A one-off beside a 4-occurrence anchor is not noise; there is
+        # nothing else it could be.
+        min_count = ANCHOR_MIN_COUNT if sum(neigh.values()) >= ANCHOR_RARE \
+            else 1
+        # NO opening-consonant guard here, deliberately — user's call
+        # 2026-09-08 after seeing both numbers. `_token_fuzzy.admit()` enforces
+        # one because it ranks against 22k vocabulary words, where a leading
+        # edit really does mean a different word. Here the anchor has already
+        # cut the field to ~300 corpus neighbours, so the guard buys little and
+        # costs real mentions: it dropped चेमिना (7) and चेमिलाए (5), which are
+        # Gemini said with the ASR hearing *ch* for *j*, and took
+        # google gemini 204 -> 199 and adani power 298 -> 256.
+        scored = []
+        for w, n in neigh.items():
+            if w == tok or w in STOP_NEXT:
+                continue
+            if n < min_count:
+                continue
+            sc = fuzz.ratio(target, matcher.phon(w))
+            if sc >= floor:
+                scored.append((sc, n, w))
+        # Rank by HOW OFTEN the corpus puts the word here, not by how close
+        # it looks. Similarity is already satisfied by the floor, and past it
+        # frequency is the better evidence: जेमेनाई scores only 62 but the ASR
+        # produced it 16 times after गूगल, while जर्मनी (Germany) and सेमिनार
+        # score higher and appear once each. Ranking on score promotes the
+        # one-off lookalikes and buries the real spellings.
+        scored.sort(key=lambda t: (-t[1], -t[0]))
+        for _sc, _n, w in scored[:ANCHOR_MAX_VARIANTS]:
+            phrase = list(tokens)
+            phrase[ai] = a          # the anchor spelling this batch came from
+            phrase[i] = w
+            out.append(" ".join(phrase))
+    return list(dict.fromkeys(out)), anchor
 
 
 def inflected_forms(term, language):
