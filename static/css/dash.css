@@ -2092,7 +2092,18 @@ body.on-search { --srchbar-h: 58px; }
    and z-index sits under .srch-bar's 46 so the two stack in reading order
    rather than fighting. */
 body.on-search .srch-tabs {
-  position: sticky; top: calc(var(--nav-h) + var(--srchbar-h));
+  position: sticky;
+  /* THREE bars pin above this on Search, not two: masthead, then .srch-bar,
+     then .filterbar — which this page re-pins to nav+srchbar just below. Its
+     height is not a constant (chips wrap, the bar grows a second row), so read
+     the --filterbar-h that makeFilterBar() measures and publishes rather than
+     hard-coding one. Pinning at nav+srchbar alone put the tabs at exactly the
+     filter bar's own offset, where z-index 44 parked them permanently behind
+     it: the rule was live and correct-looking, and nothing appeared to happen.
+     No +14px breathing gap on purpose — a transparent stripe between two
+     pinned bars is a gap result rows scroll through, which is the mistake
+     .srch-bar's padding-bottom already exists to avoid. */
+  top: calc(var(--nav-h) + var(--srchbar-h) + var(--filterbar-h));
   z-index: 44;
 }
 body.on-search .filterbar { top: calc(var(--nav-h) + var(--srchbar-h)); }
