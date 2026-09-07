@@ -2116,7 +2116,17 @@ def _resolve_term_uncached(t, min_score, key):
             # first Hindi one is far down. Taking its head gave three Bengali
             # phrases, none of which anchor against a Hindi corpus — the
             # expansion silently did nothing and "google gemini" stayed at 98.
-            for v in matched:
+            # ...and take them in CORPUS-SIZE order, the same order the page
+            # reports "searched as" in. `matched` arrives grouped by script,
+            # and the group that leads is arbitrary — measured across eight
+            # names, the first two matched spellings were Tamil, Telugu,
+            # Punjabi or Gujarati for seven of them, and Hindi reached the cut
+            # only for "elon musk". So a Hindi archive was seeding its anchored
+            # expansion off languages holding a few hundred segments, and the
+            # feature quietly did nothing on almost every query. Ordering by
+            # how much of the archive a language actually holds puts the
+            # spelling worth expanding first.
+            for v in _by_corpus_size(matched):
                 if len(v.split()) < 2:
                     continue
                 vl = suggest.script_lang(v)
