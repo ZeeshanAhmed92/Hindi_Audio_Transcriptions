@@ -256,6 +256,49 @@ def _merge_translations(result, keyword):
             for lang in set(result) | set(extra) | set(syn)}
 
 
+def semantic_forms(keyword: str) -> set:
+    """Every form that came from MEANING rather than from the beam.
+
+    The variant map merges three sources into one list per language, and by
+    the time a caller reads it a translation is indistinguishable from the
+    beam's fortieth guess. Ranking needs them apart: a transliteration can be
+    checked by reading it back, and a translation cannot — बाढ़ is the right
+    answer for "flood" and reads "baadh", which scores like an unrelated word.
+    Scoring them together is how a search either trusts the beam's tail or
+    throws its translations away.
+
+    Returns TWO maps, ({form: langs} translated, {form: langs} synonym-only).
+
+    Kept apart because they are not equally trustworthy. A translation is one
+    hop — IndicTrans2 saying "this word means what you typed". A synonym is
+    two: IndoWordNet saying "this word means something like a word that means
+    what you typed", and the second hop is where the sense drifts. "ola"
+    translates to Marathi ओला, which means WET, whose synset yields आर्द्र
+    (moist); "modi" reaches ગાંધી the same way. Both are correct synonyms of
+    the wrong sense.
+
+    Each map says WHICH languages produced the form, not just that some
+    language did. The caller needs that to tell a translation
+    into a language the archive holds from one into a language it does not:
+    "ola" translates to अला in BODO, the archive has no Bodo at all, and that
+    spelling then matched 260 Hindi segments and led the exact tab. Same shape
+    as the Maithili एल leak in _beam_ranks, arriving by the other road.
+
+    Same two calls _merge_translations makes, so the answer is exactly the set
+    of forms it contributed, and both are memoised.
+    """
+    raw = translate.variants_for(keyword)
+    if not raw:
+        return {}, {}
+    direct, syn = {}, {}
+    for m, out in ((_postprocess(raw), direct),
+                   (_postprocess(synonyms.expand(raw)), syn)):
+        for lang, forms in m.items():
+            for f in forms or []:
+                out.setdefault(f, set()).add(lang)
+    return direct, {f: ls for f, ls in syn.items() if f not in direct}
+
+
 def variants_for(keyword: str, translate_ok: bool = True, split: bool = True):
     """Returns ({lang: [variant, ...]}, source) where source is
     'indicxlit' or 'rule-based'.

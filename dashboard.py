@@ -1305,6 +1305,23 @@ RANK_MAX_LANGS = int(os.environ.get("SEARCH_RANK_MAX_LANGS", "0"))
 # boundary separates them with room to spare.
 BEAM_EXACT_RANK = int(os.environ.get("SEARCH_BEAM_EXACT_RANK", "3"))
 
+# Query length at or below which the beam earns NO free pass and every
+# spelling must read back as the query to reach the exact tab.
+#
+# The pass exists for पुलिस — rank 2, 99,701 segments, reads back "pulis"
+# (55%) — so it cannot simply be tightened. But a three-letter query
+# exhausts the plausible spellings in a position or two and the beam then
+# emits ordinary short words of the language: "ola" ranks ओल — 3,511
+# segments of the ASR mishearing English "all"/"old" — SECOND, and the tab
+# an operator opens first is the one that says "exact".
+#
+# It costs nothing, and that is the point: measured on ola, jio, oyo, zee,
+# tata, bank, modi and uber, every rank-0 Hindi spelling reads back at 100,
+# so the round trip admits all of them unaided. The pass was only ever
+# carrying the rank-1 and rank-2 entries, which at this length are a
+# different word.
+SHORT_BEAM_LEN = int(os.environ.get("SEARCH_SHORT_BEAM_LEN", "4"))
+
 
 def _fold_roman(s):
     """Compare readings on letters alone — case, spaces and punctuation are
@@ -1330,7 +1347,7 @@ def _band(top_score, best_score=None):
 
 
 def _beam_ranks(term):
-    """{spelling: best rank} from the FORWARD transliteration of `term`.
+    """{(language, spelling): rank} from the FORWARD transliteration of `term`.
 
     The en->indic beam is the model answering "how is this word written?", and
     its top answers are that word by construction. Reading a spelling BACK asks
@@ -1350,6 +1367,15 @@ def _beam_ranks(term):
     and `is_acronym` is the line between them because an acronym's true
     spelling is looked up rather than generated.
 
+    KEYED BY LANGUAGE, and that is load-bearing. Nine of the transcribable
+    languages write Devanagari, so a rank earned in one of them used to vouch
+    for the spelling everywhere: "ola" put एल — the letter name L, Maithili's
+    FOURTEENTH reading — into the Hindi results, where it matched 23,535
+    segments of "डी एल एफ" and "एल के". Maithili holds 1,107 segments and so
+    survives _present_languages; the spelling it contributed was then searched
+    against Hindi's 2.1 million. A rank only says "this is how THIS language
+    writes the word", so it is only allowed to speak for that language.
+
     Free: variants_for is memoised in-process and in translit_cache, so this is
     a dictionary walk over an answer the search already fetched.
     """
@@ -1362,11 +1388,39 @@ def _beam_ranks(term):
     except Exception:
         return {}          # ranking is an addition, never a gate
     ranks = {}
-    for spellings in vmap.values():
+    for lang, spellings in vmap.items():
         for i, v in enumerate(spellings):
-            if i < ranks.get(v, 1 << 30):
-                ranks[v] = i
+            if i < ranks.get((lang, v), 1 << 30):
+                ranks[(lang, v)] = i
     return ranks
+
+
+def _translated_forms(term):
+    """Every spelling that is a TRANSLATION of `term`, in any language.
+
+    Banded apart from the transliterations because the round trip cannot judge
+    them: इस्तीफा is the right answer for "resign" and reads back "istifa",
+    33% — the score of an unrelated word. It has to be exempt from the reading
+    test rather than scored leniently, because leniency is exactly what let
+    the junk in.
+
+    Today they pass only by accident of list position. translate output is
+    appended after the transliterations, so इस्तीफा lands at index 1 of Dogri's
+    three-form list and ranks EXACT, while राजीनामा lands at index 38 of
+    Marathi's forty-three and ranks CLOSE — the same kind of word, banded
+    differently by how many spellings an unrelated language happened to emit.
+
+    SYNONYMS COUNT TOO, and forgetting them was measured: scoring जवान (6,709
+    segments), सिपाही, पुलिसकर्मी and पुलिस बल by how they READ demoted every
+    one of them out of a search for "police", and सैलाब — 10,948 segments, the
+    other Hindi word for flood — out of "flood". They reach the variant list
+    through synonyms.expand, which transliterate calls on the translations,
+    so transliterate is where the two sources are known apart.
+    """
+    try:
+        return transliterate.semantic_forms(term)
+    except Exception:
+        return {}, {}      # translation is an addition, never a gate
 
 
 def _by_corpus_size(variants):
@@ -1381,13 +1435,28 @@ def _by_corpus_size(variants):
                   key=lambda v: -counts.get(suggest.script_lang(v) or "", 1 << 62))
 
 
-def _variant_bands(term, variants):
-    """{variant: band} for the spellings `term` matched, best band = 0."""
+def _variant_bands(term, variants, why=None):
+    """{variant: band} for the spellings `term` matched, best band = 0.
+
+    Pass `why` (a dict) to have the REASON recorded alongside, as
+    {variant: {"reads": [...], "score": n, "why": "..."}}. The page shows it on
+    the expanded-query chips, because a band is a verdict without an argument:
+    an operator who sees ओल under a search for "ola" has no way to tell a bug
+    from a spelling that reads "oll", and the answer is one romanize call the
+    banding already made. Optional so the six other callers are untouched.
+    """
+    def _note(v, reads=None, score=None, note=""):
+        if why is not None:
+            why[v] = {"reads": list(reads or [])[:3],
+                      "score": None if score is None else round(score, 1),
+                      "why": note}
     if len(variants) < 2:
         # One spelling is its own order. Worth the check: reading a spelling
         # costs a model call, and a term the corpus writes exactly one way —
         # most native-script searches, and roman names like "kanodia" that the
         # transcript spells in roman too — never needs one.
+        for v in variants:
+            _note(v, note="the only spelling the corpus had")
         return {v: BAND_EXACT for v in variants}
     if suggest.script_lang(term):
         # Native-script query: both sides are already in one script, so the
@@ -1395,20 +1464,99 @@ def _variant_bands(term, variants):
         # which is exactly the difference tier 2 exists to bridge — a typed
         # बाज़ार and the corpus's बाजार are the SAME word and both rank exact.
         anchor = matcher.phon(term)
-        return {v: _band(100.0 if v == term else fuzz.ratio(anchor, matcher.phon(v)))
-                for v in variants}
+        bands = {}
+        for v in variants:
+            s = 100.0 if v == term else fuzz.ratio(anchor, matcher.phon(v))
+            _note(v, score=s, note="as typed" if v == term
+                  else "same script, compared directly")
+            bands[v] = _band(s)
+        return bands
 
     anchor, out = _fold_roman(term), {}
-    # What the forward beam already spelled is banded by WHERE it spelled it,
-    # which costs nothing and is the more reliable answer for ordinary words.
-    # Everything else — fuzzy candidates, inflections, acronym_index spellings —
-    # has no beam rank and falls through to the round trip below.
+    # What the beam spelled at the TOP of its own language is banded by where
+    # it spelled it, which costs nothing and is the more reliable answer for
+    # ordinary words. Everything else — the beam's tail, fuzzy candidates,
+    # inflections, acronym_index spellings — falls through to the round trip.
+    #
+    # The tail used to be waved through at BAND_CLOSE without being read back
+    # at all, and that was the whole defect behind "ola": एल scored 33% and
+    # ఎలా 57% against the query, both below CLOSE_MIN_SCORE, and neither was
+    # ever measured. A beam rank of 14 is not evidence that a spelling is the
+    # word — for a three-letter query the beam exhausts the plausible spellings
+    # within a few positions and then just emits short words of the language.
+    # So 57,000 segments of Marathi "आला" (came), the letter name एल and Telugu
+    # "ఇలా" (like this) ranked at or above the 471 segments that say ओला, and
+    # आला led the EXACT tab. Scoring the tail costs nothing extra: these are
+    # the same languages the round trip was already reading for.
     ranks = _beam_ranks(term)
+    translated = _translated_forms(term)
+    # A form that came from MEANING is an exact answer, not a near one. The
+    # operator's decision, 2026-09-09: searching "renewable" must put the
+    # Kannada ನವೀಕರಿಸಬಹುದಾದ in the FIRST tab, not the second — the word is
+    # what they were looking for, and the tab that says "exact" is the one
+    # they read. Same for बाढ़ under "flood" (39,196 segments, previously
+    # second tab) and इस्तीफा under "resign".
+    #
+    # Gated on the archive actually holding the language, and that gate is
+    # what makes the promotion safe. IndicTrans2 returns a full phrase AND a
+    # bare stem for some languages, and the stem is frequently a different
+    # word: "renewable" comes back from DOGRI as ['नवीनीकरण योग्य',
+    # 'नवीनीकरण'], and the stem alone means renovation — 77 segments of
+    # "रजिस्ट्रेशन का नवीनीकरण" and "नवीनीकरण फीस", none of them about energy.
+    # There is no Dogri in the archive, so the gate drops it; without the gate
+    # this promotion would have carried it to the top of the tab.
+    rank_cut = BEAM_EXACT_RANK if len(anchor) > SHORT_BEAM_LEN else 0
     by_lang = {}
+    keep = _present_languages()
+    translated, synonymous = translated
     for v in variants:
-        rank = ranks.get(v)
-        if rank is not None:
-            out[v] = BAND_EXACT if rank < BEAM_EXACT_RANK else BAND_CLOSE
+        if v in synonymous and v not in translated:
+            # Two hops from the query, and the second one drifts — band these
+            # where they already sat rather than promoting them with the
+            # translations. Measured: promoting them put ગાંધી (521 segments)
+            # in the exact tab for "modi" and आर्द्र ("moist") in it for "ola".
+            out[v] = BAND_CLOSE
+            _note(v, note="synonym via %s — two hops from what you typed"
+                  % ", ".join(sorted(synonymous[v])))
+            continue
+        if v in translated:
+            # ...but only a language the archive HOLDS may put a translation in
+            # the exact tab. _term_variants deliberately re-admits translations
+            # from absent languages, because the label is a model artifact and
+            # the word can still be real (नवीकरणीय came back under Nepali and
+            # matched Marathi). Re-admitting them to be SEARCHED is right;
+            # letting them lead the exact tab is not.
+            here = not keep or (translated[v] & keep)
+            langs = ", ".join(sorted(translated[v]))
+            if here:
+                out[v] = BAND_EXACT
+                note = "translation (%s)" % langs
+                # A word is often BOTH the translation and the top
+                # transliteration — ओला is Hindi for hail and the model's first
+                # spelling of "ola" — and saying only the first leaves the chip
+                # looking like a meaning-match when it is also a letter-match.
+                # Free: the rank is already in hand, no reading is fetched.
+                trank = ranks.get((suggest.script_lang(v), v))
+                if trank is not None and trank < BEAM_EXACT_RANK:
+                    note += ", and the model's #%d spelling" % (trank + 1)
+                _note(v, note=note)
+                continue
+            # A translation from a language the archive lacks is not
+            # DISQUALIFIED, only unvouched-for — so it FALLS THROUGH to the
+            # ordinary spelling route below rather than being demoted here.
+            # जेमिनी is the case: IndicTrans2 gives Hindi the ZODIAC sense
+            # (मिथुन) and only Dogri and Sindhi return जेमिनी, so the gate
+            # demoted the product's actual Hindi spelling — which is also the
+            # model's #1 reading of "gemini" and belongs in the exact tab on
+            # that ground alone. Returning early let the gate override a
+            # stronger signal; the rank check below is that signal.
+        # A transliteration, though, is a claim about SPELLING, and the beam
+        # only gets to make it for the language it made it in — and on a short
+        # query, not at all (see SHORT_BEAM_LEN).
+        rank = ranks.get((suggest.script_lang(v), v), 1 << 30)
+        if rank < rank_cut:
+            out[v] = BAND_EXACT
+            _note(v, note="the model's #%d spelling of this word" % (rank + 1))
             continue
         by_lang.setdefault(suggest.script_lang(v), []).append(v)
 
@@ -1431,7 +1579,10 @@ def _variant_bands(term, variants):
         if lang is None:
             # A roman variant is the query itself, matched against roman text
             # in the transcript — no reading needed to compare the two.
-            out.update({v: _band(fuzz.ratio(anchor, _fold_roman(v))) for v in words})
+            for v in words:
+                s = fuzz.ratio(anchor, _fold_roman(v))
+                out[v] = _band(s)
+                _note(v, reads=[v], score=s, note="roman, compared directly")
             continue
         readings, source = romanize.roman_map(words, lang)
         if source == "rule-based":
@@ -1440,11 +1591,15 @@ def _variant_bands(term, variants):
             # Rank nothing rather than rank wrongly: the page falls back to
             # newest-first, which is what it did before this existed.
             out.update({v: BAND_EXACT for v in words})
+            for v in words:
+                _note(v, note="transliteration service down — not ranked")
             continue
         for v in words:
-            scores = [fuzz.ratio(anchor, _fold_roman(f))
-                      for f in (readings.get(v) or [])]
+            reads = readings.get(v) or []
+            scores = [fuzz.ratio(anchor, _fold_roman(f)) for f in reads]
             out[v] = _band(scores[0], max(scores)) if scores else BAND_OTHER
+            _note(v, reads=reads, score=max(scores) if scores else 0.0,
+                  note="read back")
     return out
 
 
@@ -1729,7 +1884,7 @@ def _term_band_exprs(term, variants, allow_near=True):
     return _term_band_exprs_ex(term, variants, allow_near)[0]
 
 
-def _term_band_exprs_ex(term, variants, allow_near=True):
+def _term_band_exprs_ex(term, variants, allow_near=True, why=None):
     """(pairs, matched) — the same, plus WHICH spellings the corpus contained.
 
     The caller needs the second half to decide where to look for further
@@ -1741,7 +1896,7 @@ def _term_band_exprs_ex(term, variants, allow_near=True):
     near = _near_exprs(variants, have) if allow_near else []
     if not matched and not near:
         return [], matched
-    bands = _variant_bands(term, matched) if matched else {}
+    bands = _variant_bands(term, matched, why) if matched else {}
     out = []
     for band in (BAND_EXACT, BAND_CLOSE, BAND_OTHER):
         group = [v for v in matched if bands.get(v, BAND_OTHER) == band]
@@ -2025,6 +2180,7 @@ def _resolve_term_uncached(t, min_score, key):
                 "pairs": [], "excluded": [], "source": plan.source,
                 "error": plan.error}
 
+    why = {}
     boolean = len(plan.positive) > 1 or plan.negative
     # Tiers 1 and 2 are searched TOGETHER, not in sequence: the corpus holds
     # both spellings of many words, so stopping at the first exact hit for
@@ -2044,7 +2200,7 @@ def _resolve_term_uncached(t, min_score, key):
     if boolean:
         pairs = _boolean_band_exprs(plan)
     else:
-        pairs, matched = _term_band_exprs_ex(anchor, variants)
+        pairs, matched = _term_band_exprs_ex(anchor, variants, why=why)
     tier = ("exact" if search_resolve.attested(anchor, lang) else "phonetic") \
         if pairs else "none"
     score, fuzzy = (100.0 if pairs else 0.0), []
@@ -2161,6 +2317,10 @@ def _resolve_term_uncached(t, min_score, key):
                     # thing instead: nine languages were searched, and here are
                     # the spellings that exist, Hindi first.
                     "matched_variants": _by_corpus_size(matched),
+                    # Why each of those landed where it did — see
+                    # _variant_bands. Confined to the spellings the corpus
+                    # actually held, so this is at most a few dozen entries.
+                    "variant_why": why,
                     "translit_source": plan.source, "match_tier": tier,
                     "match_score": round(score, 1), "fuzzy_variants": fuzzy,
                     # Spellings searched UNDER an exact hit, not instead of
@@ -2247,6 +2407,13 @@ def api_search():
     variants = list(dict.fromkeys(v for ti in term_info for v in ti["variants"]))
     matched_variants = _by_corpus_size(
         [v for ti in term_info for v in ti.get("matched_variants") or []])
+    # Merged across the chips, first writer winning: two terms that matched the
+    # same spelling banded it the same way, since the band came from that
+    # spelling's reading either way.
+    variant_why = {}
+    for ti in term_info:
+        for v, w in (ti.get("variant_why") or {}).items():
+            variant_why.setdefault(v, w)
     excluded = [v for v in dict.fromkeys(excluded) if v not in set(variants)]
 
     # Saved keywords OR in on the same terms as a chip. Everything lands in one
@@ -2348,6 +2515,7 @@ def api_search():
                     "matched_segments": matched_total,
                     "collapse_sec": collapse_sec,
                     "rows": out, "variants": variants, "terms": term_info,
+                    "variant_why": variant_why,
                     # What to SAY was searched. `variants` stays the full
                     # generated set because highlighting matches against it.
                     "matched_variants": matched_variants,

@@ -2195,6 +2195,10 @@ body.on-search .filterbar .clear-filters { display: none; }
   color: var(--muted);
 }
 .eq-chip.is-typed { color: var(--text); border-color: var(--border-bright); }
+/* A chip carrying a tooltip says WHY that spelling is in the results — the
+   reading it round-tripped to and its score. Only chips that have one get the
+   cue, so the cursor is the affordance: without it the tooltip is a secret. */
+.eq-chip[title] { cursor: help; border-bottom-style: dotted; }
 /* A labelled pill, not a 26px chevron: it has to say how many more spellings
    there are, and — once open — that pressing it puts them away again. */
 .eq-more {

@@ -13,7 +13,10 @@ let state = { pageSize: 100, total: 0, matched: 0, variants: [],
               // Which group of readings the table is showing. null means "the
               // search has not answered yet, so we do not know which groups
               // exist"; after the first answer it is always a real band.
-              band: null, bandCounts: {} };
+              band: null, bandCounts: {},
+              // {spelling: {reads, score, why}} — why each matched spelling
+              // landed in the band it did, shown on hover. See _variant_bands.
+              why: {} };
 let bar;
 let suggestSeq = 0;
 
@@ -287,6 +290,25 @@ function eqPreview(all) {
   return out;
 }
 
+/* One line saying why a spelling is in the results, for the chip's tooltip.
+
+   A band is a verdict without an argument: an operator who sees ओल under a
+   search for "ola" cannot tell a bug from a spelling that genuinely reads
+   "oll", and the reading is already computed to decide the band. So it is
+   shown rather than kept — "reads as: oll, ol — 80%" answers the question the
+   chip otherwise raises. */
+function chipTitle(t) {
+  const w = (state.why || {})[t];
+  if (!w) return "";
+  const bits = [];
+  if ((w.reads || []).length) bits.push(`reads as: ${w.reads.join(", ")}`);
+  if (w.score != null) bits.push(`${Math.round(w.score)}% match`);
+  // The note explains itself when there is no reading to show (a translation,
+  // or a spelling the model ranked); beside a reading it would just repeat it.
+  if (w.why && w.why !== "read back") bits.push(w.why);
+  return bits.join(" · ");
+}
+
 function renderExpanded() {
   const wrap = document.getElementById("expanded-query");
   const chips = document.getElementById("eq-chips");
@@ -297,8 +319,11 @@ function renderExpanded() {
   wrap.classList.toggle("hidden", all.length < 2);
   if (all.length < 2) return;
   const shown = state.eqOpen ? all : eqPreview(all);
-  chips.innerHTML = shown.map((t, i) =>
-    `<span class="eq-chip${i === 0 ? " is-typed" : ""}">${esc(t)}</span>`).join("");
+  chips.innerHTML = shown.map((t, i) => {
+    const tip = chipTitle(t);
+    return `<span class="eq-chip${i === 0 ? " is-typed" : ""}"${
+      tip ? ` title="${esc(tip)}"` : ""}>${esc(t)}</span>`;
+  }).join("");
   // Against what the preview actually left out, not a fixed number: with one
   // chip per script the closed row can hold nine of eleven spellings, and an
   // expander offering "all 11" for two more is noise.
@@ -368,6 +393,7 @@ async function load() {
       Or pick a saved keyword, which searches it together with its sub-keywords.</td></tr>`;
     state.rows = []; state.total = 0; state.matched = 0;
     state.expanded = [];
+    state.why = {};
     renderStats(); renderExpanded();
     document.getElementById("pager").innerHTML = "";
     document.getElementById("range-label").textContent = "";
@@ -410,6 +436,7 @@ async function load() {
     // hid the half of the expansion that did the work. The roman READINGS are
     // still added below, so a desk working in English can read the row either
     // way.
+    state.why = d.variant_why || {};
     state.expanded = terms.concat(
       (d.matched_variants || []).filter(v => !terms.includes(v)));
     state.eqOpen = false;
