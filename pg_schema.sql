@@ -363,6 +363,14 @@ ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS source              TEXT;
 ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_undone_at     TEXT;
 ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS retro_undone_count  INTEGER;
 
+-- Upload checks (wordbank._check_rows). An uploaded row that fails a check is
+-- saved switched OFF with the reason here, so the pair waits for a person
+-- instead of rewriting transcripts on arrival. Measured on a 34,670-row sheet
+-- of generated variants: 86.5% of the changes it would have made were damage
+-- (ट्रेन -> ट्रेन्ट alone, 8,469 chunks). Cleared when someone switches the
+-- pair on, which is the review.
+ALTER TABLE word_bank ADD COLUMN IF NOT EXISTS review_note         TEXT;
+
 CREATE TABLE IF NOT EXISTS llm_review_jobs (
   job_id         TEXT PRIMARY KEY,
   label          TEXT,

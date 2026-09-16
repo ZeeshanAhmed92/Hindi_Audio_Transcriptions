@@ -958,11 +958,6 @@ body.on-wordbank .tbl thead th { white-space: normal; line-height: 1.3; }
 .imp-say { margin: 6px 0 0; font-size: 12px; color: var(--muted); max-width: 70ch; }
 .imp-say b { color: var(--text); font-weight: 600; }
 .imp-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.imp-lang {
-  display: flex; align-items: center; gap: 7px;
-  font-size: 12px; color: var(--muted);
-}
-.imp-lang select { height: 32px; padding: 2px 8px; min-height: 0; }
 
 .imp-report { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
 /* The counts, before the detail. An import is judged on four numbers and the
@@ -988,6 +983,10 @@ body.on-wordbank .tbl thead th { white-space: normal; line-height: 1.3; }
 .imp-rows .r-why { color: var(--muted); }
 .imp-rows tr.is-skipped { opacity: .6; }
 .imp-rows tr.is-warn td { background: rgba(226, 178, 74, .07); }
+.imp-rows td.r-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The chunks a held row would rewrite, quoted under its reasons: reading them
+   is the review, so they sit where the reason is read. */
+.imp-rows .r-ex { margin-top: 4px; color: var(--faint); font-size: 11px; }
 .imp-more { margin-top: 8px; font-size: 11.5px; color: var(--faint); }
 
 /* A switched-off pair reads as switched off — but only its data does. The
@@ -996,6 +995,13 @@ body.on-wordbank .tbl thead th { white-space: normal; line-height: 1.3; }
    controls for undoing it looked unavailable. Opacity cannot be raised back up
    on a child, so the actions cell is simply left out of it. */
 .tbl tbody tr.is-off td:not(:last-child) { opacity: .45; }
+/* Why an uploaded pair is switched off. In the actions cell because that is
+   the cell the opacity above leaves alone, and the reason is the thing to read
+   before pressing Enable. */
+.wb-hold {
+  margin-top: 6px; max-width: 46ch; white-space: normal;
+  font-size: 11px; line-height: 1.35; color: var(--gold);
+}
 
 /* ---- Word Bank: sweep every pair -------------------------------------- */
 

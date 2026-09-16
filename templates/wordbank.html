@@ -36,30 +36,27 @@
         <div>
           <a class="btn" id="imp-template" href="/api/dash/wordbank/template"
              download>{{ icons.arrow_down() }} Download template</a>
-          <p class="imp-say">Three columns — <b>Wrong Spelling</b>,
-             <b>Correct Spelling</b>, <b>English Spelling</b>. Paste your list
-             under the headers and save.</p>
+          <p class="imp-say">Four columns — <b>Wrong Spelling</b>,
+             <b>Correct Spelling</b>, <b>English Spelling</b>,
+             <b>Language</b>. Paste your list under the headers and save.</p>
         </div>
       </li>
       <li>
         <span class="imp-n">2</span>
         <div>
           <div class="imp-pick">
-            <label class="imp-lang">Language
-              <select class="input" id="imp-language">
-                {% for value, label in languages %}
-                <option value="{{ value }}" {% if value == default_language %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-              </select>
-            </label>
             <input type="file" id="imp-file" accept=".xlsx,.xlsm,.csv"
                    style="display:none">
             <button class="btn" id="imp-choose">Choose file…</button>
             <span class="imp-say" id="imp-name">No file chosen</span>
           </div>
-          <p class="imp-say">Every row is filed under this language. Add a
-             fourth <b>Language</b> column to the sheet only if one file mixes
-             several.</p>
+          <p class="imp-say">Each row is filed under the language in its own
+             <b>Language</b> column, so one file can mix Hindi, English and the
+             rest. A row with no Language is skipped.</p>
+          <p class="imp-say">Before anything is saved, every row is tried
+             against the transcripts. A row that fails a check is saved
+             <b>switched off</b> until someone reads its examples and switches
+             it on.</p>
         </div>
       </li>
     </ol>
@@ -79,6 +76,7 @@
         <option value="">Enabled and disabled</option>
         <option value="1">Enabled only</option>
         <option value="0">Disabled only</option>
+        <option value="held">Held for review</option>
       </select>
       <!-- Apply to past, for every enabled pair instead of one row at a time.
            Deliberately here and not on the import screen: upload, look at what

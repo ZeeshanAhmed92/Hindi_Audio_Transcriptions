@@ -146,17 +146,7 @@ def wordbank_page():
     """Its own page, not a panel under the review that filled it: a review job
     is a batch you work through once, the bank is standing configuration that
     keeps rewriting every new transcript until someone turns it off."""
-    # The languages the corpus actually holds lead the import picker, most
-    # recorded first — the full list is there, but nobody uploads a Bengali
-    # sheet to an archive that is 4,000 slots of Hindi.
-    present = [r["language"] for r in db.query(
-        "SELECT language, COUNT(*) AS n FROM slots WHERE language IS NOT NULL "
-        "GROUP BY language ORDER BY n DESC")]
-    langs = present + [l for l in LANGUAGES if l not in present]
-    return render_template("wordbank.html", active_page="wordbank",
-                           languages=[(l, languages.display_name(l))
-                                      for l in langs],
-                           default_language=wordbank.DEFAULT_IMPORT_LANGUAGE)
+    return render_template("wordbank.html", active_page="wordbank")
 
 
 @bp.route("/keywords")
@@ -2201,7 +2191,7 @@ def _resolve_term_uncached(t, min_score, key):
         pairs = _boolean_band_exprs(plan)
     else:
         pairs, matched = _term_band_exprs_ex(anchor, variants, why=why)
-    tier = ("exact" if search_resolve.attested(anchor, lang) else "phonetic") \
+    tier =("exact" if search_resolve.attested(anchor, lang) else "phonetic") \
         if pairs else "none"
     score, fuzzy = (100.0 if pairs else 0.0), []
     also, also_score = [], 0.0
@@ -3940,12 +3930,10 @@ def api_wordbank_import():
     f = request.files.get("file")
     if not f or not f.filename:
         return jsonify({"error": "no file was uploaded"}), 400
-    language = (request.form.get("language") or
-                wordbank.DEFAULT_IMPORT_LANGUAGE).strip().lower()
+    # No language field: every row carries its own (wordbank._plan).
     dry = (request.form.get("dry_run") or "1").lower() not in ("0", "false", "")
     try:
-        report = wordbank.import_pairs(f.read(), f.filename, language,
-                                       dry_run=dry)
+        report = wordbank.import_pairs(f.read(), f.filename, dry_run=dry)
     except wordbank.BadUpload as exc:
         return jsonify({"error": str(exc)}), 400
     except Exception:
@@ -3985,8 +3973,11 @@ def api_wordbank_update(wid):
     enabled = 1 if d.get("enabled", row["enabled"]) else 0
     if not correct:
         return jsonify({"error": "correct_word cannot be empty"}), 400
-    db.execute("UPDATE word_bank SET correct_word=%s, enabled=%s, updated_at=%s "
-               "WHERE id=%s", (correct, enabled, db.now_iso(), wid))
+    # Switching on a pair the upload checks held back is the review they asked
+    # for, so the reason it was held goes with it.
+    db.execute("UPDATE word_bank SET correct_word=%s, enabled=%s, updated_at=%s, "
+               "review_note = CASE WHEN %s = 1 THEN NULL ELSE review_note END "
+               "WHERE id=%s", (correct, enabled, db.now_iso(), enabled, wid))
     wordbank.invalidate()
     return jsonify(db.query("SELECT * FROM word_bank WHERE id=%s", (wid,), one=True))
 

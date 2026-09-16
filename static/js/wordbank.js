@@ -118,6 +118,10 @@ function bankRow(r) {
         <button class="btn ghost bank-del" data-id="${r.id}"
                 title="Delete this pair. Transcripts it already corrected stay corrected.">
           Remove</button>
+        <!-- Why an uploaded pair is off: the reason is what to read before
+             pressing Enable, so it sits beside the button. -->
+        ${!r.enabled && r.review_note
+           ? `<div class="wb-hold">Held for review — ${esc(r.review_note)}</div>` : ""}
       </td>
     </tr>`;
 }
@@ -125,7 +129,9 @@ function bankRow(r) {
 function visible() {
   const q = state.q.trim().toLowerCase();
   return state.rows.filter(r =>
-    (state.enabled === "" || String(r.enabled ? 1 : 0) === state.enabled) &&
+    (state.enabled === "" ||
+     (state.enabled === "held" ? (!r.enabled && !!r.review_note)
+                               : String(r.enabled ? 1 : 0) === state.enabled)) &&
     (!q || `${r.wrong_word} ${r.correct_word} ${r.english_spelling || ""} ${r.language}`
              .toLowerCase().includes(q)));
 }
@@ -236,9 +242,16 @@ function wire() {
     load();   // the totals and the ordering both moved
   });
   body.querySelectorAll(".bank-toggle").forEach(b => b.onclick = async () => {
+    const on = b.dataset.enabled !== "1";
+    const row = state.rows.find(x => x.id === Number(b.dataset.id)) || {};
+    // Switching on a pair the upload checks held back IS the review, so the
+    // reason is put in front of the person once more before it counts.
+    if (on && row.review_note && !confirm(
+      `This pair was held for review:\n\n${row.review_note}\n\n`
+      + `Switch “${row.wrong_word}” → “${row.correct_word}” on? Every new `
+      + `transcript is corrected with it from now on.`)) return;
     try {
-      await apiPatch(`/api/dash/wordbank/${b.dataset.id}`,
-                     { enabled: b.dataset.enabled !== "1" });
+      await apiPatch(`/api/dash/wordbank/${b.dataset.id}`, { enabled: on });
       load();
     } catch (e) { toast(e.message, "error"); }
   });
@@ -385,8 +398,8 @@ function wireSweep() {
 /* ---- bulk import ------------------------------------------------------
    The same file is posted twice: once to be read (dry_run), once to be
    written. Nothing about the first call touches the database, so the operator
-   can change the language, re-read, and walk away, and the bank is exactly as
-   they found it. */
+   can read the preview and walk away, and the bank is exactly as they found
+   it. Each row carries its own language; the form has none to send. */
 
 const imp = { file: null, report: null, busy: false };
 
@@ -407,65 +420,121 @@ function impTally(c) {
     const [cls, label] = ACTION_PILL[a];
     return `<span class="pill ${n ? cls : "st-off"}">${n} ${esc(label)}</span>`;
   }).join("")
-  + (c.warnings ? `<span class="pill sev-med" title="Rows worth a second look before they are applied to past transcripts">${c.warnings} to check</span>` : "");
+  + (c.warnings ? `<span class="pill sev-med" title="Rows worth a second look before they are applied to past transcripts">${c.warnings} to check</span>` : "")
+  + (c.held ? `<span class="pill sev-med" title="Failed a check against the transcripts: saved switched OFF until someone reads the examples and switches them on">${nfmt(c.held)} held for review</span>` : "");
 }
 
-function impRowsTable(rows) {
+/* The checks each row was tried against (wordbank._check_one). The codes only
+   exist to total them in the line above the table; every row carries its own
+   reason in words. */
+const CHECK_LABELS = {
+  common: "everyday word",
+  target: "correct spelling not in transcripts",
+  more_common: "wrong spelling more common than the correct one",
+  big: "would change 20+ chunks",
+  caps: "only the capitals differ",
+};
+
+// Counting stops at the server's cap, so anything past it reads "5,000+".
+function impCount(n, cap) {
+  if (n === undefined || n === null) return `<span class="faint">—</span>`;
+  return cap && n > cap ? `${nfmt(cap)}+` : nfmt(n);
+}
+
+// " — 1,433 Hindi · 1,214 English": each row is filed under its own Language.
+function impLangSplit(by) {
+  const parts = Object.entries(by || {}).sort((a, b) => b[1] - a[1])
+    .map(([l, n]) => `<b>${nfmt(n)}</b> ${esc(l.charAt(0).toUpperCase() + l.slice(1))}`);
+  return parts.length ? ` — ${parts.join(" · ")}` : "";
+}
+
+function impRowsTable(rows, cap) {
   // Problems first, then the sheet's own order. A 400-row upload is truncated
   // for the DOM's sake, and truncating it in sheet order would hide the one
-  // bad line on row 380 — which is the only line worth showing.
-  const rank = r => (r.action === "skipped" ? 0 : r.warn ? 1 : 2);
+  // bad line on row 380 — which is the only line worth showing. Held rows
+  // follow the skipped ones: they are what somebody now has to read.
+  const rank = r => (r.action === "skipped" ? 0 : r.hold ? 1 : r.warn ? 2 : 3);
   const sorted = [...rows].sort((a, b) => rank(a) - rank(b) || a.row - b.row);
   const LIMIT = 300;
   const shown = sorted.slice(0, LIMIT);
   const body = shown.map(r => {
     const [cls, label] = ACTION_PILL[r.action] || ["st-off", r.action];
+    const note = [r.reason, r.warn, ...(r.checks || [])].filter(Boolean).join(" · ");
+    const ex = (r.hold ? r.examples || [] : [])
+      .map(t => `<div class="r-ex">…${esc(t)}…</div>`).join("");
+    const inTitle = r.correct_in_transcripts === undefined ? ""
+      : `The correct spelling is in ${impCount(r.correct_in_transcripts, cap)} chunk(s)`;
     return `
-      <tr class="${r.action === "skipped" ? "is-skipped" : r.warn ? "is-warn" : ""}">
+      <tr class="${r.action === "skipped" ? "is-skipped" : (r.hold || r.warn) ? "is-warn" : ""}">
         <td class="r-no">${r.row}</td>
         <td class="mono">${esc(r.wrong)}</td>
         <td class="mono">${esc(r.correct)}</td>
         <td>${esc(r.english || "")}</td>
-        <td><span class="pill ${cls}">${esc(label)}</span></td>
-        <td class="r-why">${esc([r.reason, r.warn].filter(Boolean).join(" · "))}</td>
+        <td>${esc(r.language || "—")}</td>
+        <td class="r-num" title="${inTitle}">${impCount(r.in_transcripts, cap)}</td>
+        <td class="r-num">${impCount(r.would_change, cap)}</td>
+        <td><span class="pill ${cls}">${esc(label)}</span>
+            ${r.hold ? `<span class="pill-sub">saved switched off</span>` : ""}</td>
+        <td class="r-why">${esc(note)}${ex}</td>
       </tr>`;
   }).join("");
   return `
     <div class="imp-rows">
       <table>
-        <thead><tr><th>Row</th><th>Wrong</th><th>Correct</th><th>English</th>
+        <thead><tr><th>Row</th><th>Wrong</th><th>Correct</th><th>English</th><th>Language</th>
+                   <th title="Transcript chunks in this language that contain the wrong spelling, capitals ignored">In transcripts</th>
+                   <th title="Chunks the correction would actually change if it were applied to past transcripts">Would change</th>
                    <th>Action</th><th>Note</th></tr></thead>
         <tbody>${body}</tbody>
       </table>
     </div>
     ${sorted.length > LIMIT
-       ? `<p class="imp-more">Showing ${LIMIT} of ${sorted.length} rows — every
-          skipped row and every warning is in this list.</p>` : ""}`;
+       ? `<p class="imp-more">Showing ${LIMIT} of ${nfmt(sorted.length)} rows —
+          skipped rows first, then the ones held for review.</p>` : ""}`;
 }
 
 function renderReport(rep) {
   const box = $("imp-report");
   box.classList.remove("hidden");
-  if (!rep) { box.innerHTML = `<p class="imp-note">Reading the file…</p>`; return; }
+  if (!rep) {
+    box.innerHTML = `<p class="imp-note">Reading the file and trying every row
+      against the transcripts — a few hundred rows take seconds, a sheet of
+      30,000 about a minute and a half…</p>`;
+    return;
+  }
   const c = rep.counts, willWrite = (c.new || 0) + (c.update || 0);
+  const held = c.held || 0;
+  const why = Object.entries(rep.checks || {})
+    .sort((a, b) => b[1] - a[1])
+    .map(([k, n]) => `${esc(CHECK_LABELS[k] || k)} <b>${nfmt(n)}</b>`).join(" · ");
   box.innerHTML = `
     <div class="imp-tally">${impTally(c)}</div>
     <p class="imp-note">
-      ${c.rows} row${c.rows === 1 ? "" : "s"} read from
-      <b>${esc(rep.filename || "the file")}</b>, filed under
-      <b>${esc(rep.language)}</b>. Nothing has been saved yet.
+      ${nfmt(c.rows)} row${c.rows === 1 ? "" : "s"} read from
+      <b>${esc(rep.filename || "the file")}</b>${impLangSplit(rep.languages)}.
+      Nothing has been saved yet.
     </p>
-    ${willWrite ? `<p class="imp-note">Once saved, these correct every
-        transcript recorded from now on. Transcripts already in the archive are
-        untouched until you press <b>Apply to past</b> on a row.</p>` : ""}
+    ${rep.truncated_at ? `<p class="imp-note bad">The sheet has more than
+        ${nfmt(rep.truncated_at)} rows — only the first ${nfmt(rep.truncated_at)}
+        were read. Split it into smaller files.</p>` : ""}
+    ${held ? `<p class="imp-note warn">${nfmt(held)} row${held === 1 ? "" : "s"}
+        failed a check against the transcripts and will be saved <b>switched
+        off</b>. They change nothing until someone reads the examples and
+        switches them on — after saving, pick <b>Held for review</b> in the
+        filter above the pairs.${why ? `<br>${why}` : ""}</p>` : ""}
+    ${willWrite > held ? `<p class="imp-note">The rest correct every transcript
+        recorded from now on. Transcripts already in the archive are untouched
+        until you press <b>Apply to past</b>.</p>` : ""}
     ${c.warnings ? `<p class="imp-note warn">${c.warnings} row${c.warnings === 1 ? " is" : "s are"}
         worth a second look — see the Note column.</p>` : ""}
     ${!willWrite ? `<p class="imp-note bad">Nothing in this file would be added
         or changed.</p>` : ""}
-    ${impRowsTable(rep.rows || [])}
+    ${impRowsTable(rep.rows || [], rep.scan_cap)}
     <div class="imp-act">
       <button class="btn primary" id="imp-go" ${willWrite ? "" : "disabled"}>
-        ${willWrite ? `Add ${willWrite} pair${willWrite === 1 ? "" : "s"} to the Word Bank` : "Nothing to add"}</button>
+        ${willWrite ? `Add ${nfmt(willWrite)} pair${willWrite === 1 ? "" : "s"} to the Word Bank`
+                      + (held ? ` (${nfmt(held)} switched off)` : "")
+                    : "Nothing to add"}</button>
       <button class="btn ghost" id="imp-discard">Discard</button>
     </div>`;
   const go = $("imp-go");
@@ -484,7 +553,6 @@ function resetImport() {
 async function postImport(dry) {
   const fd = new FormData();
   fd.append("file", imp.file);
-  fd.append("language", $("imp-language").value);
   fd.append("dry_run", dry ? "1" : "0");
   const r = await fetch("/api/dash/wordbank/import", { method: "POST", body: fd });
   const d = await r.json().catch(() => ({}));
@@ -513,10 +581,13 @@ async function commitImport() {
   try {
     const done = await postImport(false);
     const c = done.counts;
-    toast(`${done.written} pair${done.written === 1 ? "" : "s"} added`
-          + (c.update ? ` (${c.update} updated)` : "") + ".", "ok");
+    toast(`${nfmt(done.written)} pair${done.written === 1 ? "" : "s"} added`
+          + (c.update ? ` (${nfmt(c.update)} updated)` : "")
+          + (c.held ? `; ${nfmt(c.held)} held for review, switched off` : "") + ".", "ok");
     resetImport();
     $("imp-panel").classList.add("hidden");
+    // Straight to the rows that now need a person, when there are any.
+    if (c.held) { state.enabled = "held"; $("state-filter").value = "held"; }
     load();
   } catch (e) {
     toast(e.message, "error");
@@ -540,10 +611,6 @@ function wireImport() {
     $("imp-name").textContent = f.name;
     previewImport();
   });
-  // Language decides which existing pairs this file collides with, so a
-  // change after the read has to re-read, not silently commit under the new
-  // one.
-  $("imp-language").addEventListener("change", () => { if (imp.file) previewImport(); });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
