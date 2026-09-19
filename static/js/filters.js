@@ -505,13 +505,26 @@ function makeFilterBar(container, cfg) {
       inp.value = "";
       renderChips(); fire();
     };
-    let deb;
-    inp.addEventListener("input", () => {
-      clearTimeout(deb);
-      deb = setTimeout(fire, 350);
-    });
+    // NOTHING fires while typing. This box used to run a whole search on a
+    // 350 ms pause, and `snapshot()` sends the half-typed value as a real
+    // term — so "brijesh kulkarni patil" launched full cold searches for
+    // "brij", "brijesh", "brijesh ku" … each one a novel term paying a beam
+    // decode in every decoded language, all contending for one transliteration
+    // service and one database. Measured on the live dashboard: the query
+    // alone 8.2 s, the same query with four typed prefixes in flight 71.3 s.
+    //
+    // And every one of those answers was thrown away — `search.js` numbers its
+    // requests and ignores any that is not the newest, so the page never
+    // showed a prefix result it waited for. Aborting on the client would not
+    // help either; Flask does not stop a request when the caller disconnects.
+    //
+    // Nothing is lost by removing it: Enter commits the word as a chip and
+    // searches, and the Search button's `commit` does the same for whatever is
+    // half-typed. The live-filtering sibling of this control is `searchBox`
+    // (Alerts, Reports), which keeps its debounce because it narrows rows that
+    // are already loaded.
     inp.addEventListener("keydown", e => {
-      if (e.key === "Enter") { clearTimeout(deb); addTerm(inp.value); }
+      if (e.key === "Enter") { addTerm(inp.value); }
       else if (e.key === "Backspace" && !inp.value && state.terms.length) {
         state.terms.pop(); renderChips(); fire();
       }

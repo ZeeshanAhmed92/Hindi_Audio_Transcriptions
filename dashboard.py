@@ -9,19 +9,23 @@ Every endpoint that returns a transcript runs it through corrections.py first,
 which adds a `display_*` copy carrying each corrected word next to the
 spelling it replaced — जीशान (जिशान). The stored text is never touched.
 """
+import contextlib
 import csv
 import io
 import json
 import os
 import re
+import tempfile
 import threading
 import time
 from array import array
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, time as dtime
 
 import requests
 from flask import (Blueprint, Response, abort, current_app, jsonify,
-                   render_template, request, stream_with_context, url_for)
+                   render_template, request, send_file, stream_with_context,
+                   url_for)
 from rapidfuzz import fuzz
 
 import acronym_index
@@ -39,6 +43,7 @@ import queue_jobs as qj
 import recorder_client as rec
 import romanize
 import search_resolve
+import spelling_check
 import suggest
 import sysinfo
 import translit_letters
@@ -317,12 +322,33 @@ def _keyword_payload(rows):
                           f"WHERE keyword_id IN ({ph}) ORDER BY language, id", ids):
             variants.setdefault(v["keyword_id"], {}).setdefault(v["language"], []).append(
                 {"variant": v["variant"], "custom": bool(v["custom"])})
+    plans, removed = {}, {}
+    if ids:
+        for p in db.query(f"SELECT * FROM keyword_plans WHERE keyword_id IN ({ph})", ids):
+            plans[p["keyword_id"]] = p
+        for r in db.query(f"SELECT keyword_id, spelling FROM keyword_removed_spellings "
+                          f"WHERE keyword_id IN ({ph}) ORDER BY spelling", ids):
+            removed.setdefault(r["keyword_id"], []).append(r["spelling"])
+    busy = matcher.pending_ids()
     out = []
     for r in rows:
         vmap = variants.get(r["id"], {})
+        p = plans.get(r["id"])
+        # What the keyword ALERTS on: its search's spellings by tab, tightest
+        # first, and the ones taken out. Distant is capped for the page — it
+        # can run to hundreds for a short name.
+        tabs = {"exact": [], "close": [], "distant": []}
+        if p:
+            for v, info in json.loads(p["spellings"] or "{}").items():
+                tabs[matcher.BAND_NAMES[min(2, int(info.get("band", 2)))]].append(
+                    {"spelling": v, "why": info.get("why") or "", "score": info.get("score")})
         out.append({**r, "enabled": bool(r["enabled"]),
                     "whole_word": bool(r["whole_word"]), "variants": vmap,
-                    "variant_count": sum(len(v) for v in vmap.values())})
+                    "variant_count": sum(len(v) for v in vmap.values()),
+                    "plan": {"tabs": tabs, "removed": removed.get(r["id"], []),
+                             "swept_at": p["swept_at"] if p else None,
+                             "counts": json.loads(p["sweep_counts"]) if p and p["sweep_counts"] else {},
+                             "working": r["id"] in busy}})
     return out
 
 
@@ -394,7 +420,9 @@ def api_keyword_create():
 
     matcher.invalidate_cache()
     if enabled:
-        threading.Thread(target=matcher.retro_match, args=(kid,), daemon=True).start()
+        # Resolved by the keyword's search and swept across the archive in the
+        # background (matcher.request_sweep) — seconds through the FTS index.
+        matcher.request_sweep(kid)
 
     row = db.query("SELECT * FROM keywords WHERE id=%s", (kid,), one=True)
     return jsonify({**_keyword_payload([row])[0], "translit_source": translit_source}), 201
@@ -415,6 +443,9 @@ def api_keyword_update(kid):
     whole_word = 1 if data.get("whole_word", row["whole_word"]) else 0
     db.execute("UPDATE keywords SET severity=%s, enabled=%s, whole_word=%s WHERE id=%s OR parent_id=%s",
                (severity, enabled, whole_word, kid, kid))
+    if enabled and not row["enabled"]:
+        for r in db.query("SELECT id FROM keywords WHERE id=%s OR parent_id=%s", (kid, kid)):
+            matcher.request_sweep(r["id"])
     # alerts.severity is a COPY, taken from the keyword when the alert was
     # raised, so that a deleted keyword does not take the severity of its
     # history with it. Nothing used to update those copies: promoting HFCL to
@@ -465,8 +496,11 @@ def api_keyword_variant_add(kid):
     db.execute("INSERT INTO keyword_variants (keyword_id, language, variant, custom) "
                "VALUES (%s,%s,%s,1) ON CONFLICT DO NOTHING",
                (kid, language, variant))
+    # Adding a spelling back is also how a removed one returns.
+    db.execute("DELETE FROM keyword_removed_spellings WHERE keyword_id=%s AND spelling=%s",
+               (kid, variant))
     matcher.invalidate_cache()
-    threading.Thread(target=matcher.retro_match, args=(kid,), daemon=True).start()
+    matcher.request_sweep(kid)
     row = db.query("SELECT * FROM keywords WHERE id=%s", (kid,), one=True)
     return jsonify(_keyword_payload([row])[0]), 201
 
@@ -484,10 +518,46 @@ def api_keyword_variant_delete(kid):
         return jsonify({"error": "language and variant required"}), 400
     db.execute("DELETE FROM keyword_variants WHERE keyword_id=%s AND language=%s AND variant=%s",
                (kid, language, variant))
+    _remove_spelling(kid, variant)
     _, deleted = db.execute("DELETE FROM alerts WHERE keyword_id=%s AND matched_variant=%s",
                             (kid, variant))
     matcher.invalidate_cache()
+    matcher.request_sweep(kid)
     return jsonify({"ok": True, "alerts_removed": deleted})
+
+
+def _remove_spelling(kid, spelling):
+    db.execute("INSERT INTO keyword_removed_spellings (keyword_id, spelling, created_at) "
+               "VALUES (%s,%s,%s) ON CONFLICT DO NOTHING", (kid, spelling, db.now_iso()))
+
+
+@bp.route("/api/dash/keywords/<int:kid>/spellings/remove", methods=["POST"])
+def api_keyword_spelling_remove(kid):
+    """Stop a keyword alerting on one of the spellings its search found — the
+    fix for the ones spelling rules cannot tell apart (लक्ष्मण नारायण under
+    "lakshmi narayanan", one letter away). Alerts that spelling alone produced
+    go at once; the background sweep then re-resolves the keyword without it."""
+    spelling = ((request.get_json() or {}).get("spelling") or "").strip()
+    if not spelling:
+        return jsonify({"error": "spelling required"}), 400
+    if not db.query("SELECT id FROM keywords WHERE id=%s", (kid,), one=True):
+        return jsonify({"error": "not found"}), 404
+    _remove_spelling(kid, spelling)
+    _, deleted = db.execute("DELETE FROM alerts WHERE keyword_id=%s AND matched_variant=%s",
+                            (kid, spelling))
+    matcher.request_sweep(kid)
+    return jsonify({"ok": True, "alerts_removed": deleted})
+
+
+@bp.route("/api/dash/keywords/<int:kid>/spellings/restore", methods=["POST"])
+def api_keyword_spelling_restore(kid):
+    spelling = ((request.get_json() or {}).get("spelling") or "").strip()
+    if not spelling:
+        return jsonify({"error": "spelling required"}), 400
+    db.execute("DELETE FROM keyword_removed_spellings WHERE keyword_id=%s AND spelling=%s",
+               (kid, spelling))
+    matcher.request_sweep(kid)
+    return jsonify({"ok": True})
 
 
 @bp.route("/api/dash/keywords/<int:kid>/suggestions")
@@ -656,14 +726,15 @@ _ALERT_JOIN = """
 """
 
 
-# How the keyword was found in the text, tightest first — matcher.py's three
-# tiers, which are the same idea the Search page calls bands: how far the
-# broadcast's spelling drifted from the word being watched. MIN() over a
-# segment's alerts gives the segment its best tier, the way severity takes the
-# max: a chunk holding one exact hit is an exact hit, whatever else it holds.
-ALERT_TIERS = ("exact", "phonetic", "fuzzy")
+# How the keyword was found in the text, tightest first — the Search page's
+# tabs, since alerts are now matched by the keyword's search (matcher.py):
+# exact / close / distant. MIN() over a segment's alerts gives the segment its
+# best tab, the way severity takes the max: a chunk holding one exact hit is an
+# exact hit, whatever else it holds. 'phonetic' and 'fuzzy' are the old
+# matcher's names for the same positions, until a sweep re-tabs those rows.
+ALERT_TIERS = ("exact", "close", "distant")
 ALERT_TIER_SQL = ("MIN(CASE a.match_type WHEN 'exact' THEN 0 "
-                  "WHEN 'phonetic' THEN 1 ELSE 2 END)")
+                  "WHEN 'close' THEN 1 WHEN 'phonetic' THEN 1 ELSE 2 END)")
 
 
 def _grouped_segments(where, params, status, order, limit=None, offset=None):
@@ -806,8 +877,8 @@ def api_alerts_by_keyword():
                MAX(a.air_time) AS last_at,
                COUNT(DISTINCT CASE WHEN a.status = 'new' THEN a.segment_id END) AS unread,
                COUNT(DISTINCT CASE WHEN a.match_type = 'exact' THEN a.segment_id END) AS tier_0,
-               COUNT(DISTINCT CASE WHEN a.match_type = 'phonetic' THEN a.segment_id END) AS tier_1,
-               COUNT(DISTINCT CASE WHEN a.match_type = 'fuzzy' THEN a.segment_id END) AS tier_2
+               COUNT(DISTINCT CASE WHEN a.match_type IN ('close', 'phonetic') THEN a.segment_id END) AS tier_1,
+               COUNT(DISTINCT CASE WHEN a.match_type IN ('distant', 'fuzzy') THEN a.segment_id END) AS tier_2
         {_ALERT_JOIN} WHERE {where}
         GROUP BY 1, 2, 3, 4
         ORDER BY chunks DESC, keyword ASC""", params)
@@ -880,7 +951,7 @@ def api_alerts_csv():
                                                     "variants": set(), "srcs": set(),
                                                     "sev": "low", "st": "viewed"})
             g["keywords"].add(r["keyword"])
-            g["variants"].add(("≈ " if r["match_type"] == "fuzzy" else "")
+            g["variants"].add(("≈ " if r["match_type"] in ("distant", "fuzzy") else "")
                               + r["matched_variant"])
             g["srcs"].add(r["match_source"])
             if SEV_RANK[r["severity"]] > SEV_RANK[g["sev"]]:
@@ -930,7 +1001,47 @@ def _fts_query(variants):
     return tsquery.spellings(variants)
 
 
-def _roman_variant_map(term, translate_ok=True, split=True):
+# Asking for a term's transliterations CONCURRENTLY was tried and is worse.
+# The forms are independent and the service does answer four at once about 20%
+# faster than four in a row (24.6 s -> 19.6 s measured), so it looks like free
+# parallelism. It is not: the same GPU runs the translation model and the four
+# ASR workers, and in the real path three cold phrase terms went 29.7 s
+# sequential -> 58.0 s prefetched, one of them alone taking 41 s. The service
+# is a queue in front of one device — moving the wait into it costs more than
+# the overlap saves. Measured 2026-09-18; do not rebuild without re-measuring
+# end to end rather than against the service alone.
+
+
+def _case_forms(term):
+    """The cases a term has to be transliterated in.
+
+    The service lowercases every token before the beam, so two cases differ
+    only when a token would be read as an initialism instead — which is what
+    makes NDF reach एनडीएफ and ndf reach nothing. Everything else resolves
+    once, in lowercase, and shares one cache entry.
+    """
+    tokens = term.split()
+    if any(translit_letters.is_acronym(t.upper()) for t in tokens):
+        # AS TYPED first, and it is the reading that usually wins. Folding a
+        # mixed-case term to its two extremes threw away the only case that
+        # says which tokens are initialisms and which are words — and for a
+        # name that mixes the two, both extremes are wrong:
+        #
+        #   rk puram   -> आरके पुरम          (RK read as a word)
+        #   RK PURAM   -> आरके पीयूआरएएम     (PURAM spelled P-U-R-A-M)
+        #   RK Puram   -> आर के पुरम         <- the corpus's spelling
+        #
+        # Measured 2026-09-19: आर के पुरम is in 192 segments, the most common
+        # spelling of the place by far, and NO roman query reached it — the
+        # one case form that generates it was the one never resolved.
+        #
+        # Costs a third beam call only for a mixed-case term carrying an
+        # acronym; an all-lower or all-caps term dedupes back to two.
+        return list(dict.fromkeys([term, term.lower(), term.upper()]))
+    return [term.lower()]
+
+
+def _roman_variant_map(term, translate_ok=True, split=True, langs=None):
     """({language: [variant, ...]}, source) for a roman term, merged across
     every CASE the term could have been typed in.
 
@@ -953,15 +1064,12 @@ def _roman_variant_map(term, translate_ok=True, split=True):
     "Kanodia", "KANODIA" and "kanodia" share one cache entry instead of
     burning a ~1.2 s beam call each.
     """
-    tokens = term.split()
-    if any(translit_letters.is_acronym(t.upper()) for t in tokens):
-        forms = list(dict.fromkeys([term.lower(), term.upper()]))
-    else:
-        forms = [term.lower()]
+    forms = _case_forms(term)
     merged, source = {}, "indicxlit"
     for form in forms:
-        vmap, src = transliterate.variants_for(form, translate_ok=translate_ok,
-                                               split=split)
+        with _stage("translit (beam)"):
+            vmap, src = transliterate.variants_for(
+                form, translate_ok=translate_ok, split=split, langs=langs)
         if src != "indicxlit":
             source = src
         for lang, vs in vmap.items():
@@ -989,6 +1097,115 @@ def _present_languages():
         return None
     return present | {languages.XLIT_PROXY[l] for l in present
                       if l in languages.XLIT_PROXY}
+
+
+# A language has to be worth a beam pass, not merely non-empty: decoding costs
+# ~110 ms per token per language whether that language holds three million
+# segments or eight hundred.
+#
+# The threshold is on the SCRIPT, not the language, and that distinction is the
+# whole correctness of this. A language's spellings match any language written
+# in the same script, so a tiny language sharing a big script earns its pass by
+# what it contributes to the BIG one. Measured 2026-09-19, the hard way:
+# thresholding per-language dropped Maithili (1,107 segments, 0.02%) and
+# `mahaveer jain and chandraprakash` fell from 3 results to 1 — because
+# Maithili is the ONLY language whose beam writes the conjunct चन्द्र प्रकाश,
+# and both segments it found were HINDI. Hindi and Marathi stop at the
+# anusvara चंद्र प्रकाश. Nine languages write Devanagari and their spellings
+# are indistinguishable from Hindi, which is why the per-language count is the
+# wrong question to ask.
+#
+# A SHARE, not a row count, so the threshold survives the archive growing. The
+# gap it sits in is wide — Tamil script 22,701 segments (0.42%) then Odia 1,535
+# (0.028%) — so the value is not delicate. What it drops here is the three
+# scripts nothing else is written in: Odia, Bengali and Arabic (Urdu), 3,283
+# segments between them, whose spellings can only ever match themselves.
+DECODE_MIN_SHARE = float(os.environ.get("SEARCH_DECODE_MIN_SHARE", "0.001"))
+
+# ---- search profiling -------------------------------------------------------
+# Black-box timing said what search is NOT slow for (not the database, not
+# connections, not the hardware) but could not say which STAGE spends a cold
+# query's minutes — the stages are nested and only the total is observable from
+# outside. This times them from the inside.
+#
+# Off unless SEARCH_PROFILE=1, and when off `_stage` is a bare yield: no clock
+# is read, so an unprofiled request pays nothing. Thread-local because the
+# dashboard serves requests threaded and two searches must not pool their
+# timings into each other.
+SEARCH_PROFILE = os.environ.get("SEARCH_PROFILE", "") == "1"
+_profile = threading.local()
+
+
+@contextlib.contextmanager
+def _stage(name):
+    """Accumulate wall time under `name` for the request being profiled."""
+    acc = getattr(_profile, "acc", None)
+    if acc is None:
+        yield
+        return
+    t0 = time.perf_counter()
+    try:
+        yield
+    finally:
+        slot = acc.setdefault(name, [0.0, 0])
+        slot[0] += time.perf_counter() - t0
+        slot[1] += 1
+
+
+@contextlib.contextmanager
+def _profiled(label):
+    """One request's breakdown, printed to the log when it finishes.
+
+    Stages NEST (a leaf's variants contain its transliteration), so the shares
+    deliberately do not sum to 100% — each line is "how long was spent inside
+    this", and the indented ones are already counted in the line above.
+    """
+    if not SEARCH_PROFILE:
+        yield
+        return
+    _profile.acc = {}
+    t0 = time.perf_counter()
+    try:
+        yield
+    finally:
+        acc, _profile.acc = _profile.acc, None
+        total = time.perf_counter() - t0
+        rows = sorted(acc.items(), key=lambda kv: -kv[1][0])
+        print(f"[search-profile] {label!r} total {total:.2f}s", flush=True)
+        for name, (secs, calls) in rows:
+            print(f"[search-profile]   {name:<26} {secs:7.2f}s "
+                  f"{secs / total * 100:5.1f}%  x{calls}", flush=True)
+
+
+def _decode_languages():
+    """Languages a roman term is worth DECODING into — `_present_languages()`
+    minus the tail that cannot pay for its own beam pass.
+
+    Deliberately separate from `_present_languages()`, which still decides what
+    is KEPT. Narrowing only the decode means a dropped script's spellings are
+    never generated rather than generated and discarded, and every other
+    consumer of "what does the archive hold" — banding, the translation
+    re-admission — keeps the inclusive answer it was written against.
+
+    Falls back to the inclusive set if the threshold would leave nothing, so a
+    small or lopsided archive degrades to slow-and-complete, never to empty.
+    """
+    present = _present_languages()
+    counts = suggest.lang_segments()
+    total = sum(counts.values())
+    if not present or not total:
+        return present
+    # Every language writing a script pools into that script's weight, so a
+    # small language is judged by the company its spellings can keep.
+    by_script = {}
+    for lang, n in counts.items():
+        script = languages.LANGUAGE_SCRIPTS.get(lang) if n else None
+        if script:
+            by_script[script] = by_script.get(script, 0) + n
+    keep = {l for l in present
+            if by_script.get(languages.LANGUAGE_SCRIPTS.get(l), 0) / total
+            >= DECODE_MIN_SHARE}
+    return keep or present
 
 
 def _acronym_spellings(term, min_score=None):
@@ -1066,7 +1283,16 @@ def _term_variants(term):
     बाज़ार never reaches the corpus's बाजार — the nukta is a token character
     for FTS and a plain byte difference for LIKE."""
     if term.isascii():
-        vmap, source = _roman_variant_map(term)
+        # Decode only what the archive can match, and only where it holds
+        # enough to be worth the beam pass. The filter was already here, a few
+        # lines down, running AFTER every language had been decoded and thrown
+        # away; handing it to the service instead is the same filter moved
+        # upstream of the work. The post-filter below stays exactly as it was —
+        # with the service honouring this it is a no-op, and it remains correct
+        # if the service is an older build, is down (the rule-based fallback
+        # answers in every language), or widens the set through XLIT_PROXY.
+        keep = _present_languages()
+        vmap, source = _roman_variant_map(term, langs=_decode_languages())
         joins = _join_forms(term)
         for form in joins:
             # A joined form is SYNTHESISED from this very term, so neither
@@ -1075,12 +1301,12 @@ def _term_variants(term):
             # can translate. Both were being paid on every multi-word search —
             # 32 s of a 49 s cold "chief minister".
             jmap, jsrc = _roman_variant_map(form, translate_ok=False,
-                                            split=False)
+                                            split=False,
+                                            langs=_decode_languages())
             if jsrc == "rule-based":
                 source = jsrc
             for lang, vs in jmap.items():
                 vmap.setdefault(lang, []).extend(vs)
-        keep = _present_languages()
         if keep:
             vmap = {l: vs for l, vs in vmap.items() if l in keep} or vmap
             # ...but that filter is about TRANSLITERATIONS, and applying it to
@@ -1103,8 +1329,13 @@ def _term_variants(term):
             for lang, forms in (translate.variants_for(term) or {}).items():
                 if lang not in keep and forms:
                     vmap.setdefault(lang, []).extend(forms)
+        # ...and the roman spellings the ENGLISH channels use. Transliteration
+        # answers "how do the Indic scripts write this", and nothing answered
+        # the same question for roman text, so a term reached English chunks
+        # only letter for letter — "cochin shipyard" missed the 57 chunks
+        # written "coaching shipyard". See search_resolve.roman_variants.
         out = ([term] + joins + [v for vl in vmap.values() for v in vl]
-               + _acronym_spellings(term))
+               + _acronym_spellings(term) + search_resolve.roman_variants(term))
         return _with_inflections(list(dict.fromkeys(out))), source
     variants = [term] + search_resolve.resolve_native(term, suggest.script_lang(term))
     return _with_inflections(variants), "verbatim"
@@ -1172,8 +1403,52 @@ MAX_FUZZY_ANCHORS = 4
 FUZZY_ALSO = os.environ.get("SEARCH_FUZZY_ALSO", "1") != "0"
 # How many transliterations of a roman query get anchored. The beam ranks them
 # best-first, so the first few carry the readings worth expanding; each is one
-# cached corpus-neighbour lookup (0.5 ms warm).
-ANCHOR_SEEDS = int(os.environ.get("SEARCH_ANCHOR_SEEDS", "2"))
+# cached corpus-neighbour lookup (0.5 ms warm). Five, not two: seeds that share
+# an anchor word share its lookup, and the misspelling a seed can reach depends
+# on how IT spells the shaky word — "cochin shipyard" only reaches the one
+# TimesNowNavbharat wrote (कोचिन शिपियाड) from its fifth spelling, कोचिन शिपयाड.
+ANCHOR_SEEDS = int(os.environ.get("SEARCH_ANCHOR_SEEDS", "5"))
+
+
+def _extra_band_exprs(term, spellings, close_ok, why=None, note=""):
+    """[(band, expr)] for spellings found by looking PAST the typed word — the
+    corpus's near spellings and the misspellings found beside an anchor.
+
+    Never the Exact tab: that one means the word's own spellings, and these are
+    other words that resemble it. A spelling that also reads back as the word
+    (_variant_bands, the test every spelling gets) is Close, but only when
+    close_ok says the part that changed is itself close — see
+    search_resolve.anchored_variants_scored for why the whole phrase cannot
+    decide it. Everything else is Distant.
+    """
+    matched, _have = _spelling_hits(spellings)
+    if not matched:
+        return []
+    bands = _variant_bands(term, matched, why)
+    groups = {BAND_CLOSE: [], BAND_OTHER: []}
+    for v in matched:
+        close = bands.get(v, BAND_OTHER) <= BAND_CLOSE and close_ok(v)
+        groups[BAND_CLOSE if close else BAND_OTHER].append(v)
+        if why is not None:
+            why.setdefault(v, {})["band"] = BAND_CLOSE if close else BAND_OTHER
+            if note:
+                why[v]["why"] = note
+    return [(band, expr) for band, vs in groups.items() if vs
+            for expr in [_fts_query(vs)] if expr]
+
+
+def _swapped_long(anchor, spelling):
+    """Is every word that differs from `anchor` at least
+    search_resolve.ANCHOR_CLOSE_MIN_LEN long on BOTH sides? One edit in a short
+    word is another word: स्वी ("swee", 75 chunks) is one edit from SWFI's
+    स्वफी, and टीआर from ITR's आईटीआर. A different word count (a split or a
+    join) counts as long — it is the same letters with a space moved."""
+    a, b = anchor.split(), spelling.split()
+    if len(a) != len(b):
+        return True
+    n = search_resolve.ANCHOR_CLOSE_MIN_LEN
+    return all(len(matcher.phon(x)) >= n and len(matcher.phon(y)) >= n
+               for x, y in zip(a, b) if x != y)
 
 
 def _fuzzy_anchors(term, variants):
@@ -1218,11 +1493,23 @@ def _corpus_has(words):
     words = [w for w in dict.fromkeys(words) if w]
     if not words:
         return {}
+    # Asked in the case the INDEX is written in, not the case that was typed.
+    # to_tsvector lowercases, so every term in segments_vocab — and every word
+    # ts_stat hands back — is lowercase. Asked about "HFCL" as the operator
+    # typed it, this used to answer "the corpus does not have that", while
+    # to_tsquery, which is case-insensitive, matched 119 segments for the very
+    # same word. The spelling that was actually typed got dropped before it
+    # was ever tried, and dropping it also took away the evidence its
+    # near-spellings are judged against, so every one of those went too: a
+    # capitalised term came back Exact-only. Devanagari and the other Indic
+    # scripts have no case, so this only ever changes roman words.
+    lowered = {w: w.lower() for w in words}
+    probe = list(dict.fromkeys(lowered.values()))
     with db.reader():
         rows = db.query("SELECT term FROM segments_vocab WHERE term = ANY(%s)",
-                        [words])
+                        [probe])
         found = {r["term"] for r in rows}
-        missing = [w for w in words if w not in found]
+        missing = [w for w in probe if w not in found]
         if missing:
             # ts_stat takes a query as TEXT, so the watermark is inlined — it
             # is an integer read from our own table, never user input.
@@ -1231,7 +1518,7 @@ def _corpus_has(words):
                 "SELECT word FROM ts_stat(%s) WHERE word = ANY(%s)",
                 [f"SELECT tsv FROM segments WHERE id > {int(high)}", missing])
             found |= {r["word"] for r in rows}
-    return {w: (w in found) for w in words}
+    return {w: (lo in found) for w, lo in lowered.items()}
 
 
 def _variant_hits(variant):
@@ -1601,12 +1888,12 @@ class QueryPlan:
     separate because a word the query EXCLUDED must never be highlighted on a
     row, offered in the "Matched:" strip, or sent to the reading model.
     """
-    __slots__ = ("expr", "positive", "negative", "variants",
-                 "excluded", "source", "error", "top", "node", "resolved")
+    __slots__ = ("expr", "positive", "negative", "variants", "excluded",
+                 "source", "error", "top", "node", "resolved", "left_out")
 
     def __init__(self, expr="", positive=None, negative=None, variants=None,
                  excluded=None, source="indicxlit", error=None, top=None,
-                 node=None, resolved=None):
+                 node=None, resolved=None, left_out=None):
         self.expr = expr
         self.positive = positive or []          # [(text, [variant, ...])]
         self.negative = negative or []
@@ -1620,6 +1907,43 @@ class QueryPlan:
         # which is what the Alerts page does with the keyword NAME.
         self.node = node
         self.resolved = resolved or {}
+        # {spelling: why it went} for the leaves, so a boolean query can say
+        # what it rejected the same way a single term does.
+        self.left_out = left_out or {}
+
+
+def _checked_leaf_variants(term, variants):
+    """(kept, dropped) — one leaf of a boolean query, judged as the term it is.
+
+    NEAR is deliberately off. A boolean expression is built by OR-ing each
+    leaf's spellings and combining the leaves (query_parse.to_fts), and a
+    loosened phrase never enters it — so probing for one would be paid for and
+    thrown away, and those probes are the expensive kind.
+
+    A leaf whose spellings are ALL junk keeps none of them, exactly as the same
+    word typed alone would: SWFI finds nothing on its own and must not start
+    finding things because something was AND-ed to it.
+    """
+    why = {}
+    try:
+        with _stage("leafcheck: bands"):
+            _term_band_exprs_ex(term, variants, allow_near=False, why=why)
+        if not why:
+            return variants, {}
+        with _stage("leafcheck: verify"):
+            dropped, _near = spelling_check.verify(
+                term, why,
+                None if spelling_check.letters_only(term)
+                else _beam_ranks(term.lower()))
+    except Exception as e:
+        # Unchecked beats broken: the leaf keeps every spelling, which is what
+        # it did before this existed.
+        print(f"[search] spelling check failed for leaf {term!r}: {e}",
+              flush=True)
+        return variants, {}
+    if not dropped:
+        return variants, {}
+    return [v for v in variants if v not in dropped], dropped
 
 
 def _plan_query(q, lenient=True):
@@ -1641,17 +1965,63 @@ def _plan_query(q, lenient=True):
     if node is None:
         return QueryPlan(error="nothing to search for")
 
-    resolved, source = {}, "indicxlit"
+    resolved, source, left_out = {}, "indicxlit", {}
+    searchable = {}   # leaf -> only the spellings the corpus holds
+    # A leaf IS a term, so it gets the term's junk filter. The single-leaf path
+    # runs that filter further down (on `anchor`), but a query with more than
+    # one leaf never reached it — `boolean` switched the whole check off, since
+    # `anchor` there is the raw chip text ("mahaveer jain and modi"), which is
+    # not a term and cannot be checked against anything.
+    #
+    # The hole was the size of every and/or/not query. Measured: `modi` alone
+    # rejects 55 spellings — ಮಾಡಿ (Kannada "do"), मादी, मदी, मूडी, मदि — and
+    # `mahaveer jain and modi` admitted every one of them again, which is how a
+    # Kannada sentence about doing something came back as a Modi result.
+    #
+    # Checking each leaf on its own is the same question the single-term path
+    # asks, asked once per term instead of once per chip, so a leaf now matches
+    # exactly what it matches when typed by itself.
+    multi_leaf = len({leaf.text for leaf, _n in query_parse.walk_leaves(node)}) > 1
     for leaf, negated in query_parse.walk_leaves(node):
         if leaf.text in resolved:
             continue
-        variants, src = _term_variants(leaf.text)
+        with _stage("term_variants (leaf)"):
+            variants, src = _term_variants(leaf.text)
         if src == "rule-based":
             source = src
+        if multi_leaf:
+            variants, dropped = _checked_leaf_variants(leaf.text, variants)
+            left_out.update(dropped)
         resolved[leaf.text] = variants
+        # ...and the same leaf again, narrowed to the spellings the corpus
+        # actually contains. See `searchable` below for why this is the only
+        # list the FTS expression may be built from.
+        with _stage("leaf: corpus-present spellings"):
+            searchable[leaf.text] = _spelling_hits(variants)[0]
 
     def expand(text):
-        return _fts_query(resolved.get(text) or [])
+        # The EXPRESSION gets only spellings the corpus has; `resolved` keeps
+        # every generated one because the page highlights against it.
+        #
+        # This is not a cap and loses nothing: a spelling absent from the
+        # corpus matches no segment by definition, so dropping it from an OR
+        # cannot drop a row. What it avoids is the planner giving up. Measured
+        # on this archive, against the tsquery an AND of two names builds:
+        #
+        #     200 spellings   Bitmap Index Scan      0.3 s   40 rows
+        #     600 spellings   Parallel Seq Scan     36.9 s   44 rows
+        #    1200 spellings   Parallel Seq Scan     71.4 s   47 rows
+        #
+        # Past a few hundred alternatives Postgres abandons idx_segments_tsv
+        # and sequentially scans all 5.4M segments, re-evaluating the whole
+        # tsquery per row — 1.09M rows removed by filter, per worker. That
+        # cliff was 81% of a cold boolean search (237 s of 291 s), and the
+        # thousand extra spellings buying it were worth seven rows.
+        #
+        # The single-leaf path never had this problem because
+        # `_term_band_exprs` builds its bands from `_spelling_hits` already;
+        # only the boolean path emitted the unnarrowed set.
+        return _fts_query(searchable.get(text) or [])
 
     try:
         expr = query_parse.to_fts(node, expand)
@@ -1671,7 +2041,7 @@ def _plan_query(q, lenient=True):
            "and" if isinstance(node, query_parse.And) else "leaf")
     return QueryPlan(expr=expr, positive=pos, negative=neg,
                      variants=pos_v, excluded=neg_v, source=source, top=top,
-                     node=node, resolved=resolved)
+                     node=node, resolved=resolved, left_out=left_out)
 
 
 def _keyword_group_variants(root_ids):
@@ -1821,17 +2191,61 @@ def _near_exprs(variants, have=None):
     unknown = {t for v in multi for t in v.split() if t not in present}
     if unknown:
         present.update(_corpus_has(unknown))
-    out = []
+    exprs = []
     for v in multi:
         if not all(present.get(t) for t in v.split()):
             continue
         expr = _near_query(v)
-        if expr and db.query("SELECT id FROM segments "
-                             "WHERE tsv @@ to_tsquery('hindi_fts', %s) "
-                             "LIMIT 1", [expr]):
-            out.append(expr)
-        if len(out) >= MAX_NEAR_EXPRS:
-            break
+        if expr:
+            exprs.append(expr)
+    return _probe_exprs(exprs, MAX_NEAR_EXPRS)
+
+
+# How many existence probes run at once. A NEAR probe is the expensive shape
+# of FTS question: two words the corpus HAS, asked whether they ever appear
+# near each other. When the answer is no, Postgres has to walk every segment
+# holding both to prove it — measured at 158 ms each on this archive, against
+# ~5 ms for one that hits. A phrase term asks it dozens of times and was
+# waiting for each in turn, which is where 8 of "bharat forge"'s 12 seconds
+# went. The probes are independent read-only questions, so they are asked
+# together instead; the answers are identical, only the waiting is shared.
+NEAR_PROBE_PARALLEL = int(os.environ.get("SEARCH_NEAR_PARALLEL", "4"))
+
+
+def _probe_exprs(exprs, limit):
+    """Which of these FTS expressions match anything — first `limit` of them.
+
+    Order is preserved and the cap still means what it did: probing runs in
+    waves and stops at the first wave that fills the quota, so a term whose
+    early candidates all hit pays for no more than the old code did, and one
+    whose candidates mostly miss pays for them a wave at a time instead of
+    singly.
+    """
+    def hit(expr):
+        try:
+            return bool(db.query("SELECT id FROM segments "
+                                 "WHERE tsv @@ to_tsquery('hindi_fts', %s) "
+                                 "LIMIT 1", [expr]))
+        except Exception:
+            return False
+
+    out = []
+    width = max(1, NEAR_PROBE_PARALLEL)
+    for i in range(0, len(exprs), width):
+        wave = exprs[i:i + width]
+        if width == 1 or len(wave) == 1:
+            results = [hit(e) for e in wave]
+        else:
+            # A worker thread opens its own connection: db.reader()'s is
+            # thread-local, so nothing is shared and no caller's transaction
+            # is touched.
+            with ThreadPoolExecutor(max_workers=len(wave)) as pool:
+                results = list(pool.map(hit, wave))
+        for expr, ok in zip(wave, results):
+            if ok:
+                out.append(expr)
+            if len(out) >= limit:
+                return out
     return out
 
 
@@ -1844,7 +2258,8 @@ def _spelling_hits(variants):
     makes it exact. That is a handful of probes instead of one per candidate.
     """
     toks = {t for v in variants for t in tsquery._SPLIT_RE.split(v) if t}
-    have = _corpus_has(toks)
+    with _stage("corpus_has (vocab)"):
+        have = _corpus_has(toks)
     matched = []
     for v in variants:
         ts = [t for t in tsquery._SPLIT_RE.split(v) if t]
@@ -1854,9 +2269,11 @@ def _spelling_hits(variants):
             matched.append(v)
             continue
         expr = tsquery.phrase(v)
-        if expr and db.query("SELECT id FROM segments "
-                             "WHERE tsv @@ to_tsquery('hindi_fts', %s) LIMIT 1",
-                             [expr]):
+        with _stage("phrase probes"):
+            hit = expr and db.query(
+                "SELECT id FROM segments "
+                "WHERE tsv @@ to_tsquery('hindi_fts', %s) LIMIT 1", [expr])
+        if hit:
             matched.append(v)
     return matched, have
 
@@ -1874,19 +2291,30 @@ def _term_band_exprs(term, variants, allow_near=True):
     return _term_band_exprs_ex(term, variants, allow_near)[0]
 
 
-def _term_band_exprs_ex(term, variants, allow_near=True, why=None):
+def _term_band_exprs_ex(term, variants, allow_near=True, why=None, near_out=None):
     """(pairs, matched) — the same, plus WHICH spellings the corpus contained.
 
     The caller needs the second half to decide where to look for further
     spellings: the languages a term matched in are the languages its other
     spellings will be in, and fuzzing the rest of the archive's scripts on the
     strength of a Hindi hit is work with no possible result.
+
+    `near_out`, when given, collects the loosened NEAR expressions, so a caller
+    that rebuilds the pairs from `why` can put them back.
     """
-    matched, have = _spelling_hits(variants)
-    near = _near_exprs(variants, have) if allow_near else []
+    with _stage("spelling_hits"):
+        matched, have = _spelling_hits(variants)
+    with _stage("near_exprs"):
+        near = _near_exprs(variants, have) if allow_near else []
+    if near_out is not None:
+        near_out.extend(near)
     if not matched and not near:
         return [], matched
-    bands = _variant_bands(term, matched, why) if matched else {}
+    with _stage("banding (read back)"):
+        bands = _variant_bands(term, matched, why) if matched else {}
+    if why is not None:
+        for v in matched:
+            why.setdefault(v, {})["band"] = bands.get(v, BAND_OTHER)
     out = []
     for band in (BAND_EXACT, BAND_CLOSE, BAND_OTHER):
         group = [v for v in matched if bands.get(v, BAND_OTHER) == band]
@@ -2132,22 +2560,28 @@ def _rows_for(ids, bands, folds, offset, limit):
     return out
 
 
-def _resolve_term(t, min_score):
+def _resolve_term(t, min_score, exclude=()):
     """{info, pairs, excluded, source} for one search chip.
 
     Ingest invalidates by way of the vocabulary stamp: new segments can make a
     spelling matchable that was not, and a cached "no such spelling" would
     outlive the transcript that disproved it.
+
+    `exclude` is spellings never to use — the ones an operator removed from a
+    saved keyword (matcher.resolve_plan). They are dropped before anything is
+    probed or banded, so a removed spelling cannot come back through a near
+    spelling or the anchored expansion either.
     """
-    key = (t, min_score)
+    exclude = frozenset(exclude or ())
+    key = (t, min_score, tuple(sorted(exclude)))
     cached = _resolve_cached(key)
     if cached is not None:
         return cached
     with db.reader():
-        return _resolve_term_uncached(t, min_score, key)
+        return _resolve_term_uncached(t, min_score, key, exclude)
 
 
-def _resolve_term_uncached(t, min_score, key):
+def _resolve_term_uncached(t, min_score, key, exclude=frozenset()):
     """The body of _resolve_term, on one shared read connection.
 
     Resolution asks the FTS index whether each candidate spelling appears at
@@ -2156,6 +2590,17 @@ def _resolve_term_uncached(t, min_score, key):
     so that per-question setup cost is exactly what grows when the machine is
     busy, which is when a search feels slowest.
     """
+    # Sampled BEFORE resolution, not only after it. `roman_variants` is
+    # consulted early, inside `_term_variants`, and gets whatever the roman
+    # index holds at that instant — nothing, on the first search after a
+    # restart. The `english_index` check at the bottom runs ~40 s later, by
+    # which time the background build has finished and reports ready, so a
+    # resolution missing every English spelling looked complete and was stored.
+    # Harmless while proper nouns were never cached at all; once they were, the
+    # thin answer stuck for the life of the entry — measured as `mahaveer jain`
+    # returning 49 segments from cache against 51 on a fresh resolve, the two
+    # missing ones being the English chunks that say "Mahavir Jain".
+    roman_cold = search_resolve.roman_pending()
     plan = _plan_query(t)
     if plan.error:
         # A half-typed expression reaches here on every keystroke (the filter
@@ -2185,12 +2630,13 @@ def _resolve_term_uncached(t, min_score, key):
     # worse order than "modi".
     anchor = plan.positive[0][0] if len(plan.positive) == 1 else t
     lang = suggest.script_lang(anchor)
-    variants = plan.variants
-    matched = []
+    variants = [v for v in plan.variants if v not in exclude]
+    matched, near_exprs = [], []
     if boolean:
         pairs = _boolean_band_exprs(plan)
     else:
-        pairs, matched = _term_band_exprs_ex(anchor, variants, why=why)
+        pairs, matched = _term_band_exprs_ex(anchor, variants, why=why,
+                                             near_out=near_exprs)
     tier =("exact" if search_resolve.attested(anchor, lang) else "phonetic") \
         if pairs else "none"
     score, fuzzy = (100.0 if pairs else 0.0), []
@@ -2198,7 +2644,10 @@ def _resolve_term_uncached(t, min_score, key):
     if not pairs and not boolean:
         for fanchor, alang in _fuzzy_anchors(anchor, variants):
             cands, cscore = search_resolve.fuzzy_variants(fanchor, alang, min_score)
-            hits = _term_band_exprs(fanchor, cands, allow_near=False) if cands else []
+            # `why` too, so these spellings carry a tab like every other one
+            # and spelling_check can judge them.
+            hits = (_term_band_exprs_ex(fanchor, cands, allow_near=False, why=why)[0]
+                    if cands else [])
             if hits:
                 pairs, fuzzy, score, tier = hits, cands, cscore, "fuzzy"
                 variants = list(dict.fromkeys(variants + cands))
@@ -2210,26 +2659,35 @@ def _resolve_term_uncached(t, min_score, key):
         # first, so the search stopped there and the other two mentions were
         # unreachable by any spelling the operator could type.
         #
-        # So the near spellings are searched TOO, at the bottom band: what was
-        # typed still sorts first and the looser reading arrives under a
-        # "Distant spellings" heading, which is the order an operator asked
-        # for and the order the bands already express. Confined to the
-        # languages that actually matched — a Hindi hit says nothing about
-        # where to look in Tamil — which is what keeps this to one vocabulary
-        # scan (~35 ms, warm) rather than one per script in the archive.
+        # So the near spellings are searched TOO: Close when they read like
+        # what was typed and the word that changed is not a short one, Distant
+        # otherwise, never Exact (_extra_band_exprs). They used to be pinned to
+        # Distant whatever they read as, which kept a near-identical misspelling
+        # out of the tabs alerts count. Confined to the languages that actually
+        # matched — a Hindi hit says nothing about where to look in Tamil — one
+        # vocabulary scan per such language (~35 ms, warm).
+        #
+        # Every matched language, not the first one to find something: for
+        # "cochin shipyard" Gujarati came first in the anchor list, found its
+        # near spellings, and the loop stopped before it reached Hindi.
         langs = {sl for sl in (suggest.script_lang(v) for v in matched) if sl}
-        known = set(variants)
+        known, done = set(variants), set()
         for fanchor, alang in _fuzzy_anchors(anchor, variants):
-            if alang not in langs:
+            if alang not in langs or alang in done:
                 continue
             cands, cscore = search_resolve.fuzzy_variants(fanchor, alang, min_score)
-            cands = [c for c in cands if c not in known]
-            hits = _term_band_exprs(fanchor, cands, allow_near=False) if cands else []
+            cands = [c for c in cands if c not in known and c not in exclude]
+            hits = (_extra_band_exprs(
+                        anchor, cands, lambda v, fa=fanchor: _swapped_long(fa, v),
+                        why=why, note="a near spelling in the transcripts")
+                     if cands else [])
             if hits:
-                pairs = pairs + [(BAND_OTHER, expr) for _band, expr in hits]
-                also, also_score = cands, cscore
+                done.add(alang)
+                known.update(cands)
+                pairs = pairs + hits
+                also = list(dict.fromkeys(also + cands))
+                also_score = max(also_score, cscore)
                 variants = list(dict.fromkeys(variants + cands))
-                break
 
     # Anchored phrase expansion. The tier above still misses the case where the
     # ASR writes one half of a name reliably and mangles the other: "गूगल
@@ -2241,9 +2699,10 @@ def _resolve_term_uncached(t, min_score, key):
     #
     # search_resolve.anchored_variants asks the corpus which words it actually
     # puts beside the anchor instead, so the shaky half competes against ~300
-    # neighbours rather than 22k vocabulary entries. Bottom band, like the
-    # other distant spellings: what was typed still sorts first. Measured
-    # 28 -> 219 segments, +0.5 ms warm. Off unless SEARCH_ANCHORED=1.
+    # neighbours rather than 22k vocabulary entries. Each phrase lands in the
+    # tab its reading earns, like the near spellings above; what was typed
+    # still sorts first. Measured 28 -> 219 segments, +0.5 ms warm. Off unless
+    # SEARCH_ANCHORED=1.
     if not boolean and search_resolve.ANCHORED:
         known = set(variants)
         # A ROMAN query never reaches the corpus directly: script_lang("google
@@ -2280,18 +2739,80 @@ def _resolve_term_uncached(t, min_score, key):
                     seeds.append((v, vl))
                 if len(seeds) >= ANCHOR_SEEDS:
                     break
-        aphrases = []
+        aclose = {}
         for _seed, _sl in seeds:
-            got, _a = search_resolve.anchored_variants(_seed, _sl)
-            aphrases.extend(got)
-        aphrases = [p for p in dict.fromkeys(aphrases) if p not in known]
-        ahits = _term_band_exprs(anchor, aphrases, allow_near=False) \
+            got, _a = search_resolve.anchored_variants_scored(_seed, _sl)
+            for phrase, close in got:
+                aclose[phrase] = aclose.get(phrase, False) or close
+        aphrases = [p for p in aclose if p not in known and p not in exclude]
+        # Close only when the swapped word itself is close; see
+        # search_resolve.anchored_variants_scored and _extra_band_exprs.
+        ahits = _extra_band_exprs(anchor, aphrases, lambda v: aclose.get(v, False),
+                                  why=why, note="spelled this way beside the rest of the name") \
             if aphrases else []
         if ahits:
-            pairs = pairs + [(BAND_OTHER, expr) for _band, expr in ahits]
+            pairs = pairs + ahits
             variants = list(dict.fromkeys(variants + aphrases))
             if not also:
                 also = aphrases
+
+    # Other words out of the Close and Distant tabs. Everything above collects
+    # spellings that READ like the term, and for a short word most of those are
+    # other words: है ("is", 2.1 million chunks) under NHAI, सभी ("all") under
+    # SWFI, पॉलिसी ("policy") under police. spelling_check keeps the ones that
+    # are the term — its own spelling in another script, a long name that reads
+    # alike, or a spelling the term is said near far more often than chance —
+    # and the tabs are rebuilt from those. Exact is never touched. Search and
+    # alerts both come through here (matcher.resolve_plan).
+    # A boolean query's leaves were already checked one by one in _plan_query,
+    # which is where a leaf is still a term; what it rejected is reported the
+    # same way a single term's rejects are.
+    left_out, near_out, check_failed = dict(plan.left_out), set(), False
+    if not boolean and pairs and (why or near_exprs):
+        # A loosened phrase ("the same words, not necessarily touching") is only
+        # the term when the words it loosens are the term's own Exact spelling.
+        # Loosening a guess compounds two guesses — राम बोला ("Ram said") read
+        # like "rambola", and "राम" a few words from "बोला" is "जय श्री राम बोलो".
+        own = {_near_query(v) for v in variants
+               if len(v.split()) >= 2
+               and (v == anchor or (why.get(v) or {}).get("band") == BAND_EXACT)}
+        near_out = {e for e in near_exprs if e not in own}
+        try:
+            left_out, near_checked = spelling_check.verify(
+                anchor, why,
+                None if spelling_check.letters_only(anchor)
+                else _beam_ranks(anchor.lower()),
+                [e for e in near_exprs if e in own])
+            near_out |= near_checked
+        except Exception as e:
+            # Unchecked is served, not cached: the next search tries again.
+            print(f"[search] spelling check failed for {t!r}: {e}", flush=True)
+            check_failed = True
+    # `not boolean`: a boolean query's expression is built from the leaves by
+    # query_parse.to_fts and its leaves were already filtered before that
+    # happened, so there is nothing here to rebuild — and rebuilding from
+    # `why`, which a boolean query never fills, would throw the expression away
+    # and return nothing at all.
+    if not boolean and (left_out or near_out):
+        kept = {v: w["band"] for v, w in why.items()
+                if w.get("band") is not None and v not in left_out}
+        rebuilt = []
+        for band in (BAND_EXACT, BAND_CLOSE, BAND_OTHER):
+            expr = _fts_query([v for v, b in kept.items() if b == band])
+            if expr:
+                rebuilt.append((band, expr))
+        near_keep = [e for e in near_exprs if e not in near_out]
+        if near_keep:
+            rebuilt.append((BAND_OTHER, tsquery.or_(near_keep)))
+        pairs = rebuilt
+        for v in left_out:
+            why.pop(v, None)
+        matched = [v for v in matched if v not in left_out]
+        also = [v for v in also if v not in left_out]
+        fuzzy = [v for v in fuzzy if v not in left_out]
+        variants = [v for v in variants if v not in left_out]
+        if not pairs:
+            tier = "none"
 
     out = {"info": {"term": t, "variants": variants,
                     # The spellings the corpus ACTUALLY contains, biggest
@@ -2317,6 +2838,17 @@ def _resolve_term_uncached(t, min_score, key):
                     # one. Reported separately because the sentence the page
                     # writes about them is a different sentence.
                     "also_fuzzy": also, "also_score": round(also_score, 1),
+                    # Spellings that read like the term but are other words,
+                    # with the reason — see spelling_check. "failed" means the
+                    # check could not run and nothing was left out.
+                    "left_out": left_out,
+                    "left_out_near_phrases": len(near_out),
+                    # "building" for the ~30 s after a restart while the roman
+                    # word index is filling: the answer holds no English
+                    # spellings yet, so it is served but never kept.
+                    "english_index": ("building" if search_resolve.roman_pending()
+                                      else "ready"),
+                    "spelling_check": "failed" if check_failed else "ok",
                     # The positive leaf texts, so the suggestion strip fuzzes
                     # real words instead of the whole expression.
                     "leaves": [txt for txt, _vs in plan.positive]},
@@ -2333,7 +2865,9 @@ def _resolve_term_uncached(t, min_score, key):
     # the operator who searches again ten seconds later (because the first
     # result looked wrong) gets exactly the same wrong result. Measured on
     # `rain`: बारिश, 12,983 segments, missing from both searches.
-    incomplete = any(translate.pending(txt) for txt, _vs in plan.positive)
+    incomplete = (any(translate.pending(txt) for txt, _vs in plan.positive)
+                  or check_failed or roman_cold
+                  or out["info"]["english_index"] == "building")
     if plan.source != "rule-based" and not incomplete:
         _resolve_store(key, out)
     return out
@@ -2341,6 +2875,14 @@ def _resolve_term_uncached(t, min_score, key):
 
 @bp.route("/api/dash/search")
 def api_search():
+    # The profile wraps the WHOLE request, so its total is the number the
+    # operator waits for in the browser rather than a sum of parts that misses
+    # whatever sits between them.
+    with _profiled(" | ".join(request.args.getlist("q")) or "(saved keywords)"):
+        return _api_search()
+
+
+def _api_search():
     args = request.args
     terms = list(dict.fromkeys(t for t in (s.strip() for s in args.getlist("q")) if t))
     # Saved keywords, same wire format the Alerts page already uses: a root id
@@ -2385,7 +2927,8 @@ def api_search():
     translit_source = "indicxlit"
     query_error = None
     for t in terms:
-        res = _resolve_term(t, min_score)
+        with _stage("resolve_term (total)"):
+            res = _resolve_term(t, min_score)
         term_info.append(res["info"])
         if res["error"]:
             query_error = res["error"]
@@ -2462,13 +3005,15 @@ def api_search():
         # one. Exact readings first, newest first within each band — the
         # operator still reads a broadcast log top-down, just no longer one in
         # which an unrelated word outranks the one they typed.
-        cte, cte_params = _band_pairs_to_sql(band_pairs)
+        with _stage("band_pairs -> sql"):
+            cte, cte_params = _band_pairs_to_sql(band_pairs)
         # collapse_sec belongs in the key: a different fold is a different set
         # of rows, not a different view of the same one.
         key = (tuple(band_pairs), extra, tuple(params), collapse_sec)
         got = _cache_get(_result_cache, key, follow_corpus=False)
         if got is None:
-            got = _materialise(cte, cte_params, extra, params, collapse_sec)
+            with _stage("MATERIALISE match set"):
+                got = _materialise(cte, cte_params, extra, params, collapse_sec)
             _cache_put(_result_cache, key, got, SEARCH_RESULT_CACHE_MAX)
         ids, bands, folds, band_counts, total, matched_total = got
         # One band only, when the page asks for one: the results are read a
@@ -2490,7 +3035,8 @@ def api_search():
             # figure is arrived at too.
             total = len(ids)
             matched_total = total + sum(folds)
-        rows = _rows_for(ids, bands, folds, offset, page_size)
+        with _stage("fetch rows"):
+            rows = _rows_for(ids, bands, folds, offset, page_size)
 
     names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
     out = corrections.annotate_rows(
@@ -3887,17 +4433,57 @@ def api_overview_wordbank():
 
 @bp.route("/api/dash/wordbank")
 def api_wordbank():
+    """One page of the bank, filtered and searched here rather than in the page.
+
+    The page used to fetch every pair and filter in the browser — 2.5 MB at
+    3,848 pairs; at a sheet of the Excel limit that is ~640 MB, which neither
+    the tab nor this process (also the transcription pipeline) should build.
+    Chunk counts come from the audit trail per pair on the page, through
+    idx_findings_pair, instead of aggregating every finding in the archive.
+
+    ?page=1&per=100&state=(1|0|held)&q=text
+    """
+    page = max(1, request.args.get("page", 1, type=int) or 1)
+    per = min(500, max(10, request.args.get("per", 100, type=int) or 100))
+    state = request.args.get("state") or ""
+    q = (request.args.get("q") or "").strip()
+    where, args = [], []
+    if state == "1":
+        where.append("enabled = 1")
+    elif state == "0":
+        where.append("enabled = 0")
+    elif state == "held":
+        where.append("enabled = 0 AND review_note IS NOT NULL")
+    if q:
+        # The same haystack the page searched: both spellings, the English one
+        # and the language, as one string — a literal substring, so % and _
+        # typed into the box mean themselves.
+        like = f"%{_like_escape(q)}%"
+        where.append("(wrong_word || ' ' || correct_word || ' ' || "
+                     "COALESCE(english_spelling, '') || ' ' || language) ILIKE %s")
+        args.append(like)
+    cond = ("WHERE " + " AND ".join(where)) if where else ""
+    total = db.query(f"SELECT COUNT(*) AS n FROM word_bank {cond}", args,
+                     one=True)["n"]
     rows = db.query(f"""
         SELECT w.*, COALESCE(f.segs, 0) AS segments_fixed, f.last_at AS last_fix_at
-          FROM word_bank w
-          LEFT JOIN ({_BANK_FIXED_SQL}) f
-                 ON f.language = w.language AND f.wrong_word = w.wrong_word
-                AND f.correct_word = w.correct_word
-         ORDER BY w.updated_at DESC, w.id DESC""")
+          FROM (SELECT * FROM word_bank {cond}
+                 ORDER BY updated_at DESC, id DESC LIMIT %s OFFSET %s) w
+          LEFT JOIN LATERAL (
+               SELECT COUNT(DISTINCT segment_id) AS segs, MAX(applied_at) AS last_at
+                 FROM name_findings
+                WHERE status = 'applied' AND wrong_word = w.wrong_word
+                  AND correct_word = w.correct_word AND language = w.language) f ON true
+         ORDER BY w.updated_at DESC, w.id DESC""", args + [per, (page - 1) * per])
     running = wordbank.retro_running()
     for r in rows:
         r["retro_running"] = r["id"] in running
-    return jsonify({"rows": rows})
+    counts = db.query("""SELECT COUNT(*) AS total, COALESCE(SUM(enabled), 0) AS enabled,
+                                COALESCE(SUM(CASE WHEN enabled = 0 AND review_note IS NOT NULL
+                                                  THEN 1 ELSE 0 END), 0) AS held
+                           FROM word_bank""", one=True)
+    return jsonify({"rows": rows, "total": total, "page": page, "per": per,
+                    "counts": counts})
 
 
 @bp.route("/api/dash/wordbank/template")
@@ -3919,27 +4505,88 @@ def api_wordbank_template():
 
 @bp.route("/api/dash/wordbank/import", methods=["POST"])
 def api_wordbank_import():
-    """Read a filled-in template; write it only when asked twice.
+    """Start checking an uploaded sheet; the page then follows the job.
 
-    The page posts the same file once with dry_run=1 to get the preview and
-    again with dry_run=0 to commit, rather than the server holding the parsed
-    rows between the two calls. Uploading twice costs a few hundred kilobytes
-    over localhost; server-side state between two requests costs a session,
-    an expiry policy, and a way for two operators to overwrite each other.
+    A sheet can be as long as Excel allows (1,048,575 rows), which takes
+    minutes to check — so this saves the file to disk, starts a job
+    (wordbank.start_import) and answers at once. GET the job for progress and,
+    when it is ready, the preview; POST …/save to write it; DELETE to drop it.
     """
+    limit = wordbank.IMPORT_MAX_BYTES
+    if (request.content_length or 0) > limit + 1024 * 1024:
+        return jsonify({"error": f"the file is larger than "
+                                 f"{limit // (1024 * 1024)} MB"}), 413
     f = request.files.get("file")
     if not f or not f.filename:
         return jsonify({"error": "no file was uploaded"}), 400
-    # No language field: every row carries its own (wordbank._plan).
-    dry = (request.form.get("dry_run") or "1").lower() not in ("0", "false", "")
+    fd, path = tempfile.mkstemp(prefix="wordbank-import-",
+                                suffix=os.path.splitext(f.filename)[1][:8])
+    os.close(fd)
     try:
-        report = wordbank.import_pairs(f.read(), f.filename, dry_run=dry)
+        f.save(path)
+        status = wordbank.start_import(path, f.filename)
     except wordbank.BadUpload as exc:
-        return jsonify({"error": str(exc)}), 400
+        _unlink_quiet(path)
+        return jsonify({"error": str(exc)}), 409
     except Exception:
+        _unlink_quiet(path)
         current_app.logger.exception("wordbank import failed")
         return jsonify({"error": "the file could not be read"}), 500
-    return jsonify(report)
+    return jsonify(status), 202
+
+
+def _unlink_quiet(path):
+    try:
+        os.unlink(path)
+    except OSError:
+        pass
+
+
+@bp.route("/api/dash/wordbank/import/<job_id>")
+def api_wordbank_import_status(job_id):
+    status = wordbank.import_status(job_id)
+    if not status:
+        return jsonify({"error": "this upload has expired — choose the file again"}), 404
+    return jsonify(status)
+
+
+@bp.route("/api/dash/wordbank/import/<job_id>/save", methods=["POST"])
+def api_wordbank_import_save(job_id):
+    """Write a checked upload to the bank. The pairs it switches on are then
+    applied to past transcripts automatically (the sweep bar follows that)."""
+    status, err = wordbank.save_import(job_id)
+    if err:
+        return jsonify({"error": err}), 409
+    return jsonify(status), 202
+
+
+@bp.route("/api/dash/wordbank/import/<job_id>", methods=["DELETE"])
+def api_wordbank_import_discard(job_id):
+    return jsonify({"ok": wordbank.discard_import(job_id)})
+
+
+@bp.route("/api/dash/wordbank/import/<job_id>/review.xlsx")
+def api_wordbank_import_review(job_id):
+    """Every row of the upload that needs a person, as a spreadsheet — the
+    preview can show 300, a big sheet can hold hundreds of thousands."""
+    status = wordbank.import_status(job_id)
+    if not status:
+        return jsonify({"error": "this upload has expired — choose the file again"}), 404
+    fd, path = tempfile.mkstemp(prefix="wordbank-review-", suffix=".xlsx")
+    os.close(fd)
+    try:
+        wordbank.write_review_xlsx(job_id, path)
+    except Exception:
+        _unlink_quiet(path)
+        current_app.logger.exception("wordbank review sheet failed")
+        return jsonify({"error": "the review sheet could not be built"}), 500
+    base = os.path.splitext(status["filename"] or "upload")[0]
+    resp = send_file(path, as_attachment=True,
+                     download_name=f"{base} - rows to review.xlsx",
+                     mimetype="application/vnd.openxmlformats-officedocument."
+                              "spreadsheetml.sheet")
+    resp.call_on_close(lambda: _unlink_quiet(path))
+    return resp
 
 
 @bp.route("/api/dash/wordbank/<int:wid>/status")
@@ -3979,7 +4626,16 @@ def api_wordbank_update(wid):
                "review_note = CASE WHEN %s = 1 THEN NULL ELSE review_note END "
                "WHERE id=%s", (correct, enabled, db.now_iso(), enabled, wid))
     wordbank.invalidate()
-    return jsonify(db.query("SELECT * FROM word_bank WHERE id=%s", (wid,), one=True))
+    # Switched on = applied everywhere: to the past now, as an upload's pairs
+    # are, and to new transcripts from here on. Its own thread rather than the
+    # bulk run, so the upload's "Undo this sweep" is not replaced by one pair.
+    sweeping = bool(enabled and not row["enabled"])
+    if sweeping:
+        threading.Thread(target=wordbank.retro_apply, args=(wid,),
+                         daemon=True).start()
+    out = db.query("SELECT * FROM word_bank WHERE id=%s", (wid,), one=True)
+    out["sweeping"] = sweeping
+    return jsonify(out)
 
 
 @bp.route("/api/dash/wordbank/<int:wid>", methods=["DELETE"])
@@ -4040,7 +4696,11 @@ def api_wordbank_retro_all():
 
 @bp.route("/api/dash/wordbank/retro_all/status")
 def api_wordbank_retro_all_status():
-    return jsonify(wordbank.bulk_state())
+    # How many pairs changed something, not the list of them: an upload's
+    # sweep can list thousands, and the page polls this every 1.5 s.
+    state = wordbank.bulk_state()
+    state["swept_count"] = len(state.pop("swept"))
+    return jsonify(state)
 
 
 @bp.route("/api/dash/wordbank/retro_all/cancel", methods=["POST"])

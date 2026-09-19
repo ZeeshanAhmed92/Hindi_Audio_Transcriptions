@@ -299,7 +299,8 @@ def semantic_forms(keyword: str) -> set:
     return direct, {f: ls for f, ls in syn.items() if f not in direct}
 
 
-def variants_for(keyword: str, translate_ok: bool = True, split: bool = True):
+def variants_for(keyword: str, translate_ok: bool = True, split: bool = True,
+                 langs=None):
     """Returns ({lang: [variant, ...]}, source) where source is
     'indicxlit' or 'rule-based'.
 
@@ -309,6 +310,11 @@ def variants_for(keyword: str, translate_ok: bool = True, split: bool = True):
     cache filled with `f`, `fl`, `floo`, `FLOO`, `prime m` — each one a real
     22-language model run, on the same GPU the ASR pool is saturating, for a
     term nobody searched for.
+
+    `langs` (an iterable of language NAMES) decodes only those, for a caller
+    that is going to discard the rest anyway — search, which keeps the
+    languages the archive actually holds. None means every language, which is
+    what every caller got before this existed.
     """
     # Case matters: ALL-CAPS tokens are initialisms (PM Modi -> पीएम मोदी),
     # so the raw keyword is sent and cached as typed.
@@ -316,8 +322,17 @@ def variants_for(keyword: str, translate_ok: bool = True, split: bool = True):
     raw_kw = keyword.strip()
     # `split` changes the answer, so it keys both caches — a joined form
     # resolved without splits must not be served to a caller that wanted them.
-    key = (raw_kw, split)
+    #
+    # `langs` keys them for the same reason and it matters MORE: a narrowed
+    # answer served to a caller that wanted all of them is silently missing
+    # languages, and the miss looks like the corpus not having the word. The
+    # key is the sorted set, so two callers asking for the same languages in a
+    # different order still share one entry.
+    lang_key = ",".join(sorted(langs)) if langs else ""
+    key = (raw_kw, split, lang_key)
     cache_params = CACHE_PARAMS if split else CACHE_PARAMS + ":nosplit"
+    if lang_key:
+        cache_params += ":langs=" + lang_key
     # What is memoised is the TRANSLITERATION ONLY, and translations are
     # merged onto it on every call. They must not be baked in: translate.py
     # answers a cold term with {} and fills its cache in the background, so a
@@ -346,6 +361,8 @@ def variants_for(keyword: str, translate_ok: bool = True, split: bool = True):
             params = {"word": raw_kw}
             if not split:
                 params["split"] = 0
+            if lang_key:
+                params["langs"] = lang_key
             if TOPK:
                 params["topk"] = TOPK
             r = requests.get(f"{SERVICE_URL}/transliterate",

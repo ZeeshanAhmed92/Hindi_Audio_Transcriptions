@@ -19,6 +19,7 @@ service is down this returns {} and search proceeds on transliteration alone —
 exactly the behaviour it had before this module existed.
 """
 import os
+import re
 import threading
 import time
 
@@ -68,6 +69,46 @@ CACHE_PARAMS = f"v{translit_cache.SCHEMA_VERSION}:gen{GEN}:model={MODEL}"
 
 _cache = {}
 _cache_lock = threading.Lock()
+
+# ONLY ORDINARY ENGLISH WORDS ARE TRANSLATED. A name or an acronym has no
+# meaning to carry across, so the model invents one, and what it invents is a
+# common word that matches everywhere (measured 2026-09-17):
+#
+#   SWFI    -> डब्ल्यू (the letter W)   1,554 chunks in the EXACT tab
+#   i brics -> मैं ब्रिक्स / میں برکس ("i" as the pronoun I)
+#   gemini  -> मिथुन (the zodiac sign), ola -> ओला (wet, in Marathi)
+#
+# The test is the system word list, lowercase entries only: it spells names
+# with a capital (Cochin, Gemini, Lakshmi, Modi) and has no entry at all for
+# SWFI, BRICS or Tata, while flood, renewable, police and prime minister are
+# there. Every word of the term must pass, and be at least 3 letters — the
+# translation cache held 1,295 terms, most of them half-typed search fragments
+# ("chat g", "b r e") and names; this keeps 243. A name that is also an English
+# word (trump, nifty) still passes, which is what removing a spelling is for.
+# No word list on the box means no gate — the old behaviour, not a silent loss.
+WORDLISTS = ("/usr/share/dict/american-english", "/usr/share/dict/british-english")
+MIN_WORD = 3
+_words = None
+
+
+def translatable(keyword: str) -> bool:
+    """Is `keyword` made only of ordinary English words? See WORDLISTS."""
+    global _words
+    if _words is None:
+        found = set()
+        for path in WORDLISTS:
+            try:
+                with open(path, encoding="utf-8", errors="ignore") as fh:
+                    found.update(w.strip() for w in fh if w.strip().islower())
+            except OSError:
+                pass
+        _words = found
+    if not _words:
+        return True
+    tokens = keyword.split()
+    return bool(tokens) and all(
+        len(t) >= MIN_WORD and re.fullmatch(r"[a-z]+", t) and t in _words
+        for t in (tok.lower() for tok in tokens))
 
 # Terms whose background translation is already running — see variants_for.
 _inflight = set()
@@ -130,7 +171,7 @@ def variants_for(keyword: str) -> dict:
     # for "flood" returned 12,299 results dominated by पानी. Folding the case
     # here fixes every caller at once and halves the cache besides.
     key = keyword.strip().lower()
-    if not key:
+    if not key or not translatable(key):
         return {}
 
     with _cache_lock:
@@ -173,6 +214,24 @@ def pending(keyword: str) -> bool:
         return False
     key = keyword.strip().lower()
     if not key:
+        return False
+    # A term `variants_for` will never translate is not "not yet" available,
+    # it is never available — and saying otherwise told every caller that
+    # caches to wait for something that was never coming.
+    #
+    # This gate is the same one variants_for applies, and leaving it out here
+    # was the whole of why the dashboard never felt warm. `translatable()`
+    # admits only real English dictionary words, so every PROPER NOUN answered
+    # False there (no fetch is scheduled, correctly — IndicTrans2 has nothing
+    # to say about "mahaveer jain") and True here, permanently. No xlate row
+    # can ever appear for it, so `pending` stayed true for the life of the
+    # process, `_resolve_term_uncached` scored the resolution `incomplete`,
+    # and it was never stored. Measured 2026-09-19: the same search re-ran its
+    # full resolution every time — 5-9 s per repeat and per band-tab click,
+    # with the match set already built and costing 0.03 s. Proper nouns are
+    # what this archive is searched for, so the terms that needed the cache
+    # most were exactly the ones excluded from it.
+    if not translatable(key):
         return False
     with _cache_lock:
         if key in _cache:

@@ -666,6 +666,25 @@ def transliterate():
     # at the price of two more beam decodes per language. Measured on this
     # box, that redundant work was 32 s of a 49 s cold search.
     do_split = request.args.get("split", "1") != "0"
+    # `langs` restricts the decode to the languages the CALLER can use, as a
+    # comma-separated list of the names this endpoint keys its answer by
+    # ("hindi,marathi,telugu"). Absent, every language is decoded, which is
+    # what every caller got before this existed.
+    #
+    # Search is the caller that needs it. A beam pass costs ~110 ms per token
+    # per language and this box decodes 19 of them, while the archive holds
+    # eight with any real content — so Assamese, Bodo, Kashmiri, Konkani,
+    # Manipuri, Malayalam, Nepali and Sanskrit spellings were generated,
+    # ranked, and then thrown away by dashboard._present_languages(). The
+    # filter was always there; it just ran after the work was paid for.
+    #
+    # An unknown or empty selection decodes EVERYTHING rather than nothing.
+    # That mirrors the `or vmap` fallback on the dashboard side, and it is the
+    # safe direction: a caller that names only languages this model cannot
+    # write should get a slow answer, never an empty one.
+    want = {s.strip().lower()
+            for s in (request.args.get("langs") or "").split(",") if s.strip()}
+    selected = {c: l for c, l in LANGS.items() if l in want} or LANGS
     if not word:
         return jsonify({"error": "word required"}), 400
     try:
@@ -675,7 +694,7 @@ def transliterate():
 
     tokens = word.split()
     out = {}
-    for code, lang in LANGS.items():
+    for code, lang in selected.items():
         try:
             # Beam decodes for this language, keyed by token: the splits of one
             # word overlap each other and the word itself.

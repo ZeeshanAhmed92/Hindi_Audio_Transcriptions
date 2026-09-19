@@ -278,14 +278,23 @@ const scriptOf = s => (SCRIPTS.find(([, re]) => re.test(s)) || ["latin"])[0];
    whole job is to say how wide the search went, and it was reporting the
    opposite. So the preview takes a spelling from each SCRIPT instead, and the
    expander still opens the full sixty. */
-function eqPreview(all) {
-  const per = {}, out = [];
-  for (const t of all) {
+function eqPreview(all, typed) {
+  // What was TYPED is never budgeted away. The per-script quota below is about
+  // how many SPELLINGS of a word to preview; a second chip is not a spelling
+  // of the first, it is half the query. Budgeting them together meant that
+  // searching "mahaveer jain" and "chandraprakash" showed the first term and
+  // silently dropped the second — one Latin item was the whole Latin quota —
+  // so the row read as if the second chip had never been searched. It had:
+  // the answer carried 894 spellings for it and matched five of them.
+  const out = all.slice(0, typed);
+  const per = {};
+  for (const t of out) per[scriptOf(t)] = (per[scriptOf(t)] || 0) + 1;
+  for (const t of all.slice(typed)) {
     const sc = scriptOf(t);
     per[sc] = (per[sc] || 0) + 1;
     // Devanagari twice: it is two of the languages named here, not one.
     if (per[sc] <= (sc === "deva" ? 2 : 1)) out.push(t);
-    if (out.length >= EQ_PREVIEW_MAX) break;
+    if (out.length >= EQ_PREVIEW_MAX + typed) break;
   }
   return out;
 }
@@ -318,10 +327,14 @@ function renderExpanded() {
   // above it — the row earns its space only when it says the query grew.
   wrap.classList.toggle("hidden", all.length < 2);
   if (all.length < 2) return;
-  const shown = state.eqOpen ? all : eqPreview(all);
+  // EVERY typed term is marked as typed, not just the first. With two chips
+  // the second one was drawn as though it were a generated spelling of the
+  // first, which is the same mistake the preview quota made.
+  const typed = state.typedCount || 1;
+  const shown = state.eqOpen ? all : eqPreview(all, typed);
   chips.innerHTML = shown.map((t, i) => {
     const tip = chipTitle(t);
-    return `<span class="eq-chip${i === 0 ? " is-typed" : ""}"${
+    return `<span class="eq-chip${i < typed ? " is-typed" : ""}"${
       tip ? ` title="${esc(tip)}"` : ""}>${esc(t)}</span>`;
   }).join("");
   // Against what the preview actually left out, not a fixed number: with one
@@ -361,7 +374,7 @@ function repaint() {
   body.innerHTML = renderRows(sortedRows(), true);
   state.grouped = wasGrouped;
   bindRows();
-  fillMatchedWords("#search-body");
+  fillMatchedWords("#search-body", state.asked);
   renderStats();
 }
 
@@ -439,6 +452,8 @@ async function load() {
     state.why = d.variant_why || {};
     state.expanded = terms.concat(
       (d.matched_variants || []).filter(v => !terms.includes(v)));
+    // How many leading entries of `expanded` are the query itself.
+    state.typedCount = terms.length;
     state.eqOpen = false;
     renderExpanded();
     addRomanChips(d, terms, seq);
@@ -501,7 +516,7 @@ async function load() {
       bindRows();
       // Not awaited: readings land after the rows are painted, so a slow
       // reading model never holds up the results themselves.
-      fillMatchedWords("#search-body");
+      fillMatchedWords("#search-body", state.asked);
       // Nothing is opened, and nothing plays, until a row is clicked. The panel
       // used to open the first hit on every answer — including every tab switch
       // and every re-search — which starts an hour-long recording playing at
@@ -599,7 +614,7 @@ async function loadMore(size) {
         document.getElementById("search-body")
           .insertAdjacentHTML("beforeend", renderRows(d.rows, false));
         bindRows();
-        fillMatchedWords("#search-body");
+        fillMatchedWords("#search-body", state.asked);
       } else {
         repaint();
       }
