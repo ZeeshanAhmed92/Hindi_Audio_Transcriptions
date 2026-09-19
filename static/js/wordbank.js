@@ -6,7 +6,10 @@
    Two ways in: approving a finding on the Reports page one at a time, or the
    Excel upload at the top of this page for a list prepared elsewhere. */
 
-const state = { rows: [], q: "", enabled: "" };
+/* One page of the bank at a time — the server filters, searches and pages
+   (a sheet at the Excel limit makes the bank a million rows, far past what a
+   tab can hold). `rows` is only the page on screen. */
+const state = { rows: [], q: "", enabled: "", page: 1, per: 100, total: 0, counts: {} };
 const $ = id => document.getElementById(id);
 
 const ENTITY_LABELS = { proper_noun: "Name", english_word: "English word" };
@@ -126,24 +129,15 @@ function bankRow(r) {
     </tr>`;
 }
 
-function visible() {
-  const q = state.q.trim().toLowerCase();
-  return state.rows.filter(r =>
-    (state.enabled === "" ||
-     (state.enabled === "held" ? (!r.enabled && !!r.review_note)
-                               : String(r.enabled ? 1 : 0) === state.enabled)) &&
-    (!q || `${r.wrong_word} ${r.correct_word} ${r.english_spelling || ""} ${r.language}`
-             .toLowerCase().includes(q)));
-}
-
 function render() {
-  const rows = visible();
-  const total = state.rows.length;
-  $("bank-count").textContent = total
-    ? `${rows.length === total ? total : `${rows.length} of ${total}`} pair${total === 1 ? "" : "s"}`
+  const rows = state.rows;
+  const all = state.counts.total || 0;
+  const filtered = state.q.trim() || state.enabled;
+  $("bank-count").textContent = all
+    ? `${filtered ? `${nfmt(state.total)} of ${nfmt(all)}` : nfmt(all)} pair${all === 1 ? "" : "s"}`
     : "";
   $("bank-body").innerHTML = rows.length ? rows.map(bankRow).join("")
-    : total
+    : all
       ? `<tr><td colspan="9" class="tbl-empty">No pair matches this filter.</td></tr>`
       : `<tr><td colspan="9" class="tbl-empty">Empty — approve a finding on the
            <a href="/reports">Reports</a> page, or upload a list with
@@ -154,12 +148,31 @@ function render() {
   // sits under the Devanagari in its own column and is no longer the fallback
   // for a missing English one.
   fillRomanSlots(rows, "#bank-body");
+  renderPager($("bank-pager"), {
+    page: state.page, total: state.total, pageSize: state.per,
+    onPage: p => { state.page = p; load(); },
+  });
+  const lo = state.total ? (state.page - 1) * state.per + 1 : 0;
+  $("bank-range").textContent =
+    `${nfmt(lo)} – ${nfmt(Math.min(state.page * state.per, state.total))} of ${nfmt(state.total)}`;
 }
 
+let loadSeq = 0;
 async function load() {
+  // Answers can arrive out of order while someone types; only the newest is drawn.
+  const seq = ++loadSeq;
+  const qs = new URLSearchParams({ page: state.page, per: state.per });
+  if (state.q.trim()) qs.set("q", state.q.trim());
+  if (state.enabled) qs.set("state", state.enabled);
   try {
-    const d = await apiGet("/api/dash/wordbank");
+    const d = await apiGet(`/api/dash/wordbank?${qs}`);
+    if (seq !== loadSeq) return;
     state.rows = d.rows || [];
+    state.total = d.total || 0;
+    state.counts = d.counts || {};
+    // The last page can empty under a filter change or a removal: step back.
+    const pages = Math.max(1, Math.ceil(state.total / state.per));
+    if (state.page > pages) { state.page = pages; return load(); }
   } catch (e) {
     $("bank-body").innerHTML =
       `<tr><td colspan="9" class="tbl-empty">${esc(e.message)}</td></tr>`;
@@ -243,17 +256,32 @@ function wire() {
   });
   body.querySelectorAll(".bank-toggle").forEach(b => b.onclick = async () => {
     const on = b.dataset.enabled !== "1";
-    const row = state.rows.find(x => x.id === Number(b.dataset.id)) || {};
-    // Switching on a pair the upload checks held back IS the review, so the
-    // reason is put in front of the person once more before it counts.
-    if (on && row.review_note && !confirm(
-      `This pair was held for review:\n\n${row.review_note}\n\n`
-      + `Switch “${row.wrong_word}” → “${row.correct_word}” on? Every new `
-      + `transcript is corrected with it from now on.`)) return;
+    const id = Number(b.dataset.id);
+    const row = state.rows.find(x => x.id === id) || {};
+    // Switching a pair on rewrites transcripts already recorded, straight
+    // away, so it is asked every time. For a pair the upload checks held back
+    // this IS the review, and the reason is put in front of the person again.
+    if (on && !confirm(
+      (row.review_note ? `This pair was held for review:\n\n${row.review_note}\n\n` : "")
+      + `Switch “${row.wrong_word}” → “${row.correct_word}” on?\n\n`
+      + `It is applied to past transcripts now, and to every new transcript `
+      + `from here on. Undo on its row puts the past back.`)) return;
+    let saved;
     try {
-      await apiPatch(`/api/dash/wordbank/${b.dataset.id}`, { enabled: on });
-      load();
-    } catch (e) { toast(e.message, "error"); }
+      saved = await apiPatch(`/api/dash/wordbank/${id}`, { enabled: on });
+    } catch (e) { toast(e.message, "error"); return; }
+    if (!saved.sweeping) { load(); return; }
+    const i = state.rows.findIndex(x => x.id === id);
+    if (i >= 0) state.rows[i] = { ...state.rows[i], ...saved, retro_running: true };
+    render();
+    toast("Switched on — applying to past transcripts…", "ok");
+    const done = await watchRetro(id, row.retro_last_at || null);
+    if (done && !done.retro_last_error)
+      toast(done.retro_last_segments
+        ? `“${done.wrong_word}” applied to ${nfmt(done.retro_last_segments)} past chunk${done.retro_last_segments === 1 ? "" : "s"}.`
+        : `“${done.wrong_word}” is on — nothing in past transcripts needed changing.`, "ok");
+    else if (done) toast(`Applying to past failed: ${done.retro_last_error}`, "error");
+    load();
   });
   body.querySelectorAll(".bank-undo").forEach(b => b.onclick = async () => {
     const id = Number(b.dataset.id);
@@ -288,7 +316,8 @@ function wire() {
 
 /* ---- sweep every pair through the archive -----------------------------
 
-   Apply to past, but for the whole bank. It is a long job — each pair is its
+   Apply to past, but for the whole bank — and the run an upload starts by
+   itself when it is saved, which is why the bar names the file. It is a long job — each pair is its
    own scan of the archive — so the page follows it rather than waiting on it,
    and picks it back up on reload: the run lives on the server, and this only
    ever reads its state. */
@@ -306,14 +335,18 @@ function sweepBar(s) {
   bar.classList.remove("hidden");
   if (s.running) {
     const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
-    const now = s.current
-      ? `<span class="mono">${esc(s.current.wrong)} → ${esc(s.current.correct)}</span>`
-      : "starting…";
+    const now = !s.current ? "starting…"
+      : s.current.checking
+        ? `looking for ${nfmt(s.current.checking)} spellings in the archive…`
+        : `<span class="mono">${esc(s.current.wrong)} → ${esc(s.current.correct)}</span>`;
     const n = s.undoing ? s.undone_segments : s.segments;
+    const doing = s.undoing ? "Putting back"
+      : s.origin === "upload" ? `Applying ${s.label ? `“${esc(s.label)}”` : "the upload"} to past transcripts —`
+      : "Sweeping";
     bar.innerHTML = `
       <div class="sweep-track"><div class="sweep-fill" style="width:${pct}%"></div></div>
       <div class="sweep-say">
-        <b>${s.undoing ? "Putting back" : "Sweeping"} ${s.done} of ${s.total}</b> — ${now}
+        <b>${doing} ${nfmt(s.done)} of ${nfmt(s.total)}</b> — ${now}
         · ${nfmt(n)} chunk${n === 1 ? "" : "s"} ${s.undoing ? "put back" : "changed"} so far
       </div>
       ${s.undoing ? "" : `<button class="btn ghost" id="sweep-cancel"
@@ -329,8 +362,10 @@ function sweepBar(s) {
     };
     return;
   }
-  const pairs = (s.swept || []).length;
-  const done = `Swept ${s.done} pair${s.done === 1 ? "" : "s"} — `
+  const pairs = s.swept_count ?? (s.swept || []).length;
+  const done = (s.origin === "upload"
+      ? `Applied ${s.label ? `“${s.label}”` : "the upload"} to past transcripts: ${nfmt(s.done)} pair${s.done === 1 ? "" : "s"} — `
+      : `Swept ${nfmt(s.done)} pair${s.done === 1 ? "" : "s"} — `)
     + (s.segments
         ? `${nfmt(s.segments)} chunk${s.segments === 1 ? "" : "s"} changed across ${pairs} pair${pairs === 1 ? "" : "s"}.`
         : "nothing in the archive needed changing.");
@@ -380,7 +415,7 @@ async function pollSweep() {
 
 function wireSweep() {
   $("sweep-all").onclick = async () => {
-    const on = state.rows.filter(r => r.enabled).length;
+    const on = state.counts.enabled || 0;
     if (!confirm(
       `Apply ${on} enabled pair${on === 1 ? "" : "s"} to transcripts already recorded?\n\n`
       + `Each pair is scanned across the whole archive, so this takes a few `
@@ -396,12 +431,13 @@ function wireSweep() {
 }
 
 /* ---- bulk import ------------------------------------------------------
-   The same file is posted twice: once to be read (dry_run), once to be
-   written. Nothing about the first call touches the database, so the operator
-   can read the preview and walk away, and the bank is exactly as they found
-   it. Each row carries its own language; the form has none to send. */
+   An upload is a job on the server: posting the file starts it reading and
+   checking, the page polls it, and nothing touches the bank until Save. A
+   sheet at the Excel limit (1,048,575 rows) takes minutes, so the panel shows
+   how far it has got rather than a spinner. Each row carries its own
+   language; the form has none to send. */
 
-const imp = { file: null, report: null, busy: false };
+const imp = { file: null, job: null, report: null, busy: false, timer: null };
 
 const ACTION_PILL = {
   new:       ["st-new",   "New"],
@@ -410,7 +446,7 @@ const ACTION_PILL = {
   skipped:   ["sev-high", "Skipped"],
 };
 
-function impTally(c) {
+function impTally(c, rep) {
   // Zeroes are dropped except for the two that matter when they ARE zero:
   // "nothing new" and "nothing skipped" are both answers.
   const order = ["new", "update", "unchanged", "skipped"];
@@ -418,10 +454,11 @@ function impTally(c) {
     const n = c[a] || 0;
     if (!n && a !== "new" && a !== "skipped") return "";
     const [cls, label] = ACTION_PILL[a];
-    return `<span class="pill ${n ? cls : "st-off"}">${n} ${esc(label)}</span>`;
+    return `<span class="pill ${n ? cls : "st-off"}">${nfmt(n)} ${esc(label)}</span>`;
   }).join("")
-  + (c.warnings ? `<span class="pill sev-med" title="Rows worth a second look before they are applied to past transcripts">${c.warnings} to check</span>` : "")
-  + (c.held ? `<span class="pill sev-med" title="Failed a check against the transcripts: saved switched OFF until someone reads the examples and switches them on">${nfmt(c.held)} held for review</span>` : "");
+  + (c.warnings ? `<span class="pill sev-med" title="Rows worth a second look before they are applied to past transcripts">${nfmt(c.warnings)} to check</span>` : "")
+  + (rep.live ? `<span class="pill sev-low" title="Pass every check: switched on and applied to past transcripts as soon as you save, and to every new transcript">${nfmt(rep.live)} applied on save</span>` : "")
+  + (c.held ? `<span class="pill sev-med" title="Failed a check against the transcripts: saved switched OFF — applied to nothing, past or new — until someone reads the examples and switches them on">${nfmt(c.held)} held — not applied</span>` : "");
 }
 
 /* The checks each row was tried against (wordbank._check_one). The codes only
@@ -448,21 +485,18 @@ function impLangSplit(by) {
   return parts.length ? ` — ${parts.join(" · ")}` : "";
 }
 
-function impRowsTable(rows, cap) {
-  // Problems first, then the sheet's own order. A 400-row upload is truncated
-  // for the DOM's sake, and truncating it in sheet order would hide the one
-  // bad line on row 380 — which is the only line worth showing. Held rows
+function impRowsTable(rep) {
+  // Problems first, then the sheet's own order — the server has already sorted
+  // and cut the list (PREVIEW_ROWS). Truncating in sheet order would hide the
+  // one bad line on row 380, which is the only line worth showing. Held rows
   // follow the skipped ones: they are what somebody now has to read.
-  const rank = r => (r.action === "skipped" ? 0 : r.hold ? 1 : r.warn ? 2 : 3);
-  const sorted = [...rows].sort((a, b) => rank(a) - rank(b) || a.row - b.row);
-  const LIMIT = 300;
-  const shown = sorted.slice(0, LIMIT);
+  const cap = rep.scan_cap, shown = rep.rows || [], all = rep.counts.rows || 0;
   const body = shown.map(r => {
     const [cls, label] = ACTION_PILL[r.action] || ["st-off", r.action];
     const note = [r.reason, r.warn, ...(r.checks || [])].filter(Boolean).join(" · ");
     const ex = (r.hold ? r.examples || [] : [])
       .map(t => `<div class="r-ex">…${esc(t)}…</div>`).join("");
-    const inTitle = r.correct_in_transcripts === undefined ? ""
+    const inTitle = r.correct_in_transcripts == null ? ""
       : `The correct spelling is in ${impCount(r.correct_in_transcripts, cap)} chunk(s)`;
     return `
       <tr class="${r.action === "skipped" ? "is-skipped" : (r.hold || r.warn) ? "is-warn" : ""}">
@@ -474,7 +508,8 @@ function impRowsTable(rows, cap) {
         <td class="r-num" title="${inTitle}">${impCount(r.in_transcripts, cap)}</td>
         <td class="r-num">${impCount(r.would_change, cap)}</td>
         <td><span class="pill ${cls}">${esc(label)}</span>
-            ${r.hold ? `<span class="pill-sub">saved switched off</span>` : ""}</td>
+            ${r.hold ? `<span class="pill-sub wb-held-sub">HELD — saved switched off, not applied</span>`
+              : r.goes_live ? `<span class="pill-sub">applied to past on save</span>` : ""}</td>
         <td class="r-why">${esc(note)}${ex}</td>
       </tr>`;
   }).join("");
@@ -488,18 +523,41 @@ function impRowsTable(rows, cap) {
         <tbody>${body}</tbody>
       </table>
     </div>
-    ${sorted.length > LIMIT
-       ? `<p class="imp-more">Showing ${LIMIT} of ${nfmt(sorted.length)} rows —
+    ${all > shown.length
+       ? `<p class="imp-more">Showing ${nfmt(shown.length)} of ${nfmt(all)} rows —
           skipped rows first, then the ones held for review.</p>` : ""}`;
 }
 
-function renderReport(rep) {
+/* How far a job has got, for the panel while it works. */
+function impProgress(j) {
+  const pct = (n, of) => of ? Math.min(100, Math.round((n / of) * 100)) : 0;
+  let say, fill;
+  if (j.phase === "reading") {
+    say = `Reading <b>${esc(j.filename)}</b> — ${nfmt(j.read)} rows so far`;
+    fill = null;
+  } else if (j.phase === "checking") {
+    say = j.to_check
+      ? `Trying rows against the transcripts — ${nfmt(j.checked)} of ${nfmt(j.to_check)}`
+      : `Comparing ${nfmt(j.read)} rows with the Word Bank…`;
+    fill = pct(j.checked, j.to_check);
+  } else {
+    say = `Saving — ${nfmt(j.saved)} of ${nfmt(j.save_total)} pairs`;
+    fill = pct(j.saved, j.save_total);
+  }
+  return `
+    <div class="sweep-track imp-track">${fill === null
+      ? `<div class="sweep-fill imp-indeterminate"></div>`
+      : `<div class="sweep-fill" style="width:${fill}%"></div>`}</div>
+    <p class="imp-note">${say} · ${nfmt(j.elapsed)} s. Closing this panel does
+      not stop it.</p>`;
+}
+
+function renderReport(rep, job) {
   const box = $("imp-report");
   box.classList.remove("hidden");
   if (!rep) {
-    box.innerHTML = `<p class="imp-note">Reading the file and trying every row
-      against the transcripts — a few hundred rows take seconds, a sheet of
-      30,000 about a minute and a half…</p>`;
+    box.innerHTML = job ? impProgress(job)
+      : `<p class="imp-note">Uploading the file…</p>`;
     return;
   }
   const c = rep.counts, willWrite = (c.new || 0) + (c.update || 0);
@@ -507,8 +565,9 @@ function renderReport(rep) {
   const why = Object.entries(rep.checks || {})
     .sort((a, b) => b[1] - a[1])
     .map(([k, n]) => `${esc(CHECK_LABELS[k] || k)} <b>${nfmt(n)}</b>`).join(" · ");
+  const live = rep.live || 0, liveChange = rep.live_would_change || 0;
   box.innerHTML = `
-    <div class="imp-tally">${impTally(c)}</div>
+    <div class="imp-tally">${impTally(c, rep)}</div>
     <p class="imp-note">
       ${nfmt(c.rows)} row${c.rows === 1 ? "" : "s"} read from
       <b>${esc(rep.filename || "the file")}</b>${impLangSplit(rep.languages)}.
@@ -517,47 +576,68 @@ function renderReport(rep) {
     ${rep.truncated_at ? `<p class="imp-note bad">The sheet has more than
         ${nfmt(rep.truncated_at)} rows — only the first ${nfmt(rep.truncated_at)}
         were read. Split it into smaller files.</p>` : ""}
-    ${held ? `<p class="imp-note warn">${nfmt(held)} row${held === 1 ? "" : "s"}
-        failed a check against the transcripts and will be saved <b>switched
-        off</b>. They change nothing until someone reads the examples and
-        switches them on — after saving, pick <b>Held for review</b> in the
-        filter above the pairs.${why ? `<br>${why}` : ""}</p>` : ""}
-    ${willWrite > held ? `<p class="imp-note">The rest correct every transcript
-        recorded from now on. Transcripts already in the archive are untouched
-        until you press <b>Apply to past</b>.</p>` : ""}
+    ${rep.review_rows && imp.job ? `<p class="imp-note">
+        <a class="btn ghost" href="/api/dash/wordbank/import/${imp.job}/review.xlsx">
+          Download the ${nfmt(rep.review_rows)} row${rep.review_rows === 1 ? "" : "s"} to review (.xlsx)</a>
+        Held, skipped and warned rows, every one, with reasons and example chunks.</p>` : ""}
+    ${held ? `<div class="imp-held">
+        <b>${nfmt(held)} row${held === 1 ? "" : "s"} held for review.</b>
+        ${held === 1 ? "It" : "They"} failed a check against the transcripts, so
+        saving files ${held === 1 ? "it" : "them"} <b>switched off</b>: applied
+        to nothing, past or new. They are listed first in the table below, each
+        with its reason and example chunks. After saving, the page opens on
+        <b>Held for review</b>; switch on the ones that are right, and each is
+        applied to past transcripts the moment you do.
+        ${why ? `<div class="imp-held-why">${why}</div>` : ""}</div>` : ""}
+    ${live ? `<p class="imp-note">${nfmt(live)} pair${live === 1 ? "" : "s"} pass
+        every check. Saving switches ${live === 1 ? "it" : "them"} on and
+        applies ${live === 1 ? "it" : "them"} to <b>past transcripts
+        straight away</b>${liveChange ? ` — about ${nfmt(liveChange)} chunk${liveChange === 1 ? "" : "s"} change` : " — nothing in the archive needs changing today"}
+        — and to every transcript recorded from now on.</p>` : ""}
     ${c.warnings ? `<p class="imp-note warn">${c.warnings} row${c.warnings === 1 ? " is" : "s are"}
         worth a second look — see the Note column.</p>` : ""}
     ${!willWrite ? `<p class="imp-note bad">Nothing in this file would be added
         or changed.</p>` : ""}
-    ${impRowsTable(rep.rows || [], rep.scan_cap)}
+    ${impRowsTable(rep)}
     <div class="imp-act">
       <button class="btn primary" id="imp-go" ${willWrite ? "" : "disabled"}>
-        ${willWrite ? `Add ${nfmt(willWrite)} pair${willWrite === 1 ? "" : "s"} to the Word Bank`
-                      + (held ? ` (${nfmt(held)} switched off)` : "")
+        ${willWrite ? (live ? `Save and apply ${nfmt(live)} pair${live === 1 ? "" : "s"} to past transcripts`
+                            : `Save ${nfmt(willWrite)} pair${willWrite === 1 ? "" : "s"}`)
+                      + (held ? ` · ${nfmt(held)} held, switched off` : "")
                     : "Nothing to add"}</button>
       <button class="btn ghost" id="imp-discard">Discard</button>
     </div>`;
   const go = $("imp-go");
   if (go) go.onclick = commitImport;
-  $("imp-discard").onclick = resetImport;
+  $("imp-discard").onclick = () => { if (!imp.busy) resetImport(); };
 }
 
 function resetImport() {
-  imp.file = null; imp.report = null;
+  clearTimeout(imp.timer);
+  // Drop the staged rows now rather than leaving them to expire. Not while a
+  // save is running: that one is already the bank's.
+  if (imp.job && !imp.busy) apiDelete(`/api/dash/wordbank/import/${imp.job}`).catch(() => {});
+  imp.file = null; imp.job = null; imp.report = null;
   $("imp-file").value = "";
   $("imp-name").textContent = "No file chosen";
   $("imp-report").classList.add("hidden");
   $("imp-report").innerHTML = "";
 }
 
-async function postImport(dry) {
-  const fd = new FormData();
-  fd.append("file", imp.file);
-  fd.append("dry_run", dry ? "1" : "0");
-  const r = await fetch("/api/dash/wordbank/import", { method: "POST", body: fd });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
-  return d;
+/* Poll a job until it leaves the phases in `working`; returns its last state. */
+async function followJob(id, working, onTick) {
+  for (;;) {
+    let j;
+    try { j = await apiGet(`/api/dash/wordbank/import/${id}`); }
+    catch (e) {
+      if (/expired/.test(e.message)) throw e;
+      await sleep(2000); continue;          // a blip must not abandon the job
+    }
+    if (imp.job !== id) return null;         // discarded or replaced meanwhile
+    if (!working.includes(j.phase)) return j;
+    onTick(j);
+    await sleep(1000);
+  }
 }
 
 async function previewImport() {
@@ -565,7 +645,17 @@ async function previewImport() {
   imp.busy = true;
   renderReport(null);
   try {
-    imp.report = await postImport(true);
+    const fd = new FormData();
+    fd.append("file", imp.file);
+    const r = await fetch("/api/dash/wordbank/import", { method: "POST", body: fd });
+    const started = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(started.error || `HTTP ${r.status}`);
+    imp.job = started.id;
+    const j = await followJob(started.id, ["reading", "checking"],
+                              jj => renderReport(null, jj));
+    if (!j) return;
+    if (j.phase === "failed") throw new Error(j.error || "the file could not be checked");
+    imp.report = j.report;
     renderReport(imp.report);
   } catch (e) {
     imp.report = null;
@@ -574,20 +664,36 @@ async function previewImport() {
 }
 
 async function commitImport() {
-  if (!imp.file || imp.busy) return;
-  const go = $("imp-go");
+  if (!imp.job || imp.busy) return;
+  const go = $("imp-go"), id = imp.job, rep = imp.report;
   imp.busy = true;
-  if (go) { go.disabled = true; go.textContent = "Adding…"; }
+  if (go) { go.disabled = true; go.textContent = "Saving…"; }
   try {
-    const done = await postImport(false);
-    const c = done.counts;
-    toast(`${nfmt(done.written)} pair${done.written === 1 ? "" : "s"} added`
+    await apiPost(`/api/dash/wordbank/import/${id}/save`);
+    const j = await followJob(id, ["saving"], jj => {
+      if (go) go.textContent = `Saving ${nfmt(jj.saved)} of ${nfmt(jj.save_total)}…`;
+    });
+    if (!j) return;
+    if (j.phase === "failed") throw new Error(j.error);
+    const c = rep.counts, res = j.result || {}, past = res.past || {};
+    toast(`${nfmt(res.written)} pair${res.written === 1 ? "" : "s"} saved`
           + (c.update ? ` (${nfmt(c.update)} updated)` : "")
-          + (c.held ? `; ${nfmt(c.held)} held for review, switched off` : "") + ".", "ok");
+          + (res.live ? ` — applying ${nfmt(res.live)} to past transcripts` : "")
+          + (c.held ? `; ${nfmt(c.held)} held for review, switched off` : "") + ".",
+          past.error ? "error" : "ok");
+    imp.busy = false;
+    imp.job = null;               // saved: nothing to discard
     resetImport();
     $("imp-panel").classList.add("hidden");
     // Straight to the rows that now need a person, when there are any.
+    state.page = 1;
     if (c.held) { state.enabled = "held"; $("state-filter").value = "held"; }
+    // The sweep bar above the table follows the run to its end.
+    if (res.live) {
+      sweep.dismissed = false;
+      sweep.watching = true;
+      pollSweep();
+    }
     load();
   } catch (e) {
     toast(e.message, "error");
@@ -602,11 +708,18 @@ function wireImport() {
     if (!panel.classList.contains("hidden"))
       panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
-  $("imp-close").onclick = () => { panel.classList.add("hidden"); resetImport(); };
-  $("imp-choose").onclick = () => $("imp-file").click();
+  // Closing while a job works only hides it: the job is the server's, and
+  // opening the panel again shows it still going.
+  $("imp-close").onclick = () => {
+    panel.classList.add("hidden");
+    if (!imp.busy) resetImport();
+  };
+  $("imp-choose").onclick = () => { if (!imp.busy) $("imp-file").click(); };
   $("imp-file").addEventListener("change", e => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
+    if (imp.job) apiDelete(`/api/dash/wordbank/import/${imp.job}`).catch(() => {});
+    imp.job = null; imp.report = null;
     imp.file = f;
     $("imp-name").textContent = f.name;
     previewImport();
@@ -616,11 +729,14 @@ function wireImport() {
 document.addEventListener("DOMContentLoaded", () => {
   wireImport();
   wireSweep();
+  let typing = null;
   $("bank-search").addEventListener("input", e => {
-    state.q = e.target.value; render();
+    state.q = e.target.value; state.page = 1;
+    clearTimeout(typing);
+    typing = setTimeout(load, 300);
   });
   $("state-filter").addEventListener("change", e => {
-    state.enabled = e.target.value; render();
+    state.enabled = e.target.value; state.page = 1; load();
   });
   rememberControl("bank-search", v => { state.q = v; });
   rememberControl("state-filter", v => { state.enabled = v; });

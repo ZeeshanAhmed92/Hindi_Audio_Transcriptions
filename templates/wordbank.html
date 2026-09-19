@@ -19,8 +19,9 @@
      an upload happens once in a while, not on every visit.
 
      Two steps on purpose — the file is read and shown back before anything is
-     saved. An enabled pair rewrites every transcript recorded after it, with
-     nobody watching, so the last chance to notice a bad line is here. -->
+     saved. Saving switches the passing pairs on and applies them to the whole
+     archive at once, with nobody watching, so the last chance to notice a bad
+     line is here. -->
 <section class="card wb-import hidden" id="imp-panel" aria-label="Import corrections">
   <div class="card-strip">
     <span class="strip-title">Import from Excel</span>
@@ -52,11 +53,15 @@
           </div>
           <p class="imp-say">Each row is filed under the language in its own
              <b>Language</b> column, so one file can mix Hindi, English and the
-             rest. A row with no Language is skipped.</p>
+             rest. A row with no Language is skipped. Up to
+             <b>1,048,575 rows</b> — a full Excel sheet; a big one takes a few
+             minutes to check.</p>
           <p class="imp-say">Before anything is saved, every row is tried
-             against the transcripts. A row that fails a check is saved
-             <b>switched off</b> until someone reads its examples and switches
-             it on.</p>
+             against the transcripts. A row that passes is switched on and,
+             when you save, <b>applied to past transcripts straight away</b>
+             and to every new one after. A row that fails a check is
+             <b>held</b>: saved switched off and applied to nothing until
+             someone reads its examples and switches it on.</p>
         </div>
       </li>
     </ol>
@@ -79,8 +84,8 @@
         <option value="held">Held for review</option>
       </select>
       <!-- Apply to past, for every enabled pair instead of one row at a time.
-           Deliberately here and not on the import screen: upload, look at what
-           landed, then decide to sweep. -->
+           An upload no longer needs it — saving a sheet sweeps the pairs it
+           switched on — so this is for pairs approved on the Reports page. -->
       <button class="btn" id="sweep-all"
               title="Run Apply to past for every enabled pair, one after another">
         Apply all to past</button>
@@ -115,9 +120,16 @@
       <tr><td colspan="9" class="tbl-empty">Loading…</td></tr>
     </tbody>
   </table>
+  <!-- The bank arrives a page at a time (a sheet at the Excel limit makes it a
+       million pairs); the same pager the Reports page uses. -->
+  <div class="tbl-foot">
+    <div class="pager" id="bank-pager"></div>
+    <div class="tbl-foot-right"><span id="bank-range"></span></div>
+  </div>
 </section>
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
 <script src="{{ url_for('static', filename='js/wordbank.js') }}"></script>
 {% endblock %}

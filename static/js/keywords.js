@@ -33,6 +33,49 @@ async function loadLanguages() {
 
 const SEV_LABEL = s => s[0].toUpperCase() + s.slice(1);
 
+/* ---- what a keyword alerts on ----
+   An alert is the keyword's SEARCH now (matcher.py): the spellings the
+   transcripts hold, in the Search page's three tabs. They are shown here
+   because this is where a wrong one gets taken out — spelling rules cannot
+   tell लक्ष्मण (Lakshman) from लक्ष्मी one letter away, a person can. */
+const PLAN_TABS = [["exact", "Exact match"], ["close", "Close spellings"],
+                   ["distant", "Distant spellings"]];
+const PLAN_DISTANT_SHOWN = 40;
+
+function planBlock(k) {
+  const p = k.plan || {};
+  const tabs = p.tabs || {};
+  const counts = p.counts || {};
+  const state = p.working ? `<span class="plan-state busy">matching past broadcasts…</span>`
+    : p.swept_at ? `<span class="plan-state">archive checked ${esc(p.swept_at.slice(0, 16))}</span>`
+    : `<span class="plan-state">not matched yet</span>`;
+  const chip = (kid, s, key) => `
+    <span class="term-chip plan-chip plan-${key}" data-kid="${kid}" data-spelling="${esc(s.spelling)}"
+          title="${esc(s.why || "")}${s.score != null ? ` — reads ${esc(String(s.score))}% like the keyword` : ""}">
+      <span class="chip-text">${esc(s.spelling)}</span
+      ><span class="chip-x plan-remove" title="Stop alerting on this spelling">&#10005;</span></span>`;
+  const groups = PLAN_TABS.map(([key, label]) => {
+    const list = tabs[key] || [];
+    if (!list.length) return "";
+    const shown = key === "distant" ? list.slice(0, PLAN_DISTANT_SHOWN) : list;
+    const n = counts[key];
+    return `<div class="plan-tab"><span class="plan-tab-label plan-${key}">${label}${
+        n != null ? ` · ${Number(n).toLocaleString()} chunks` : ""}</span>
+      ${shown.map(s => chip(k.id, s, key)).join("")}${
+        list.length > shown.length ? `<span class="faint"> +${list.length - shown.length} more</span>` : ""}</div>`;
+  }).join("");
+  const removed = (p.removed || []).map(sp => `
+    <span class="term-chip plan-chip plan-removed" data-kid="${k.id}" data-spelling="${esc(sp)}"
+          title="Removed — alerts no longer use it. ↺ puts it back.">
+      <span class="chip-text">${esc(sp)}</span
+      ><span class="chip-x plan-restore" title="Alert on this spelling again">&#8634;</span></span>`).join("");
+  return `<div class="plan-block">
+      <div class="plan-head"><b>${esc(k.keyword)}</b> ${state}</div>
+      ${groups || `<span class="faint">No spelling of it in the transcripts yet.</span>`}
+      ${removed ? `<div class="plan-tab"><span class="plan-tab-label">Removed</span>${removed}</div>` : ""}
+    </div>`;
+}
+
 /* Root ids whose corpus-suggestions panel is open — re-fetched after every
    list reload so accepting one suggestion doesn't close the panel. */
 const suggestOpen = new Set();
@@ -114,6 +157,10 @@ function keywordRow(k) {
                    title="A different spelling of the same word — transliterated into every language the archive holds; its alerts show under this keyword">
           </div>
         </div>
+        <div class="kw-plan">
+          <div class="section-label" title="The spellings this keyword's search finds in the transcripts, in the Search page's tabs. Exact and Close alerts count as new; Distant ones are listed but never counted.">Spellings alerts match</div>
+          ${planBlock(k)}${children.map(planBlock).join("")}
+        </div>
         <div class="kw-suggest" data-kid="${k.id}">
           <button class="btn kw-suggest-btn" title="Fuzzy-search all transcripts for spellings close to this group's variants">Find corpus spellings</button>
           <div class="kw-suggest-body"></div>
@@ -187,6 +234,12 @@ function render() {
   }
   body.innerHTML = rows.map(keywordRow).join("");
   bindKeywordRows(body);
+  // A sweep runs in the background; look again until it is done, so the tabs
+  // and counts on screen are the ones alerts are using.
+  const working = allKeywords.some(k => (k.plan || {}).working
+    || (k.children || []).some(c => (c.plan || {}).working));
+  clearTimeout(render.poll);
+  if (working) render.poll = setTimeout(() => loadKeywords(), 5000);
   suggestOpen.forEach(id => {
     const cont = body.querySelector(`.kw-suggest[data-kid="${id}"]`);
     if (cont && rowsOpen.has(String(id))) fetchSuggestions(id, cont);
@@ -266,6 +319,27 @@ function bindKeywordRows(body) {
         toast(`Whole-word matching ${e.target.checked ? "on" : "off"} — applies to new matches`, "ok");
       } catch (err) { toast(`Update failed: ${err.message}`, "error"); }
     });
+
+    /* Spellings the keyword alerts on */
+    vrow.querySelectorAll(".plan-remove").forEach(b => b.addEventListener("click", async () => {
+      const chip = b.closest(".plan-chip");
+      const sp = chip.dataset.spelling;
+      if (!confirm(`Stop alerting on “${sp}”?\n\nIts alerts are removed now, and the `
+                   + `keyword's search runs again without it.`)) return;
+      try {
+        const d = await apiPost(`/api/dash/keywords/${chip.dataset.kid}/spellings/remove`, { spelling: sp });
+        toast(`“${sp}” removed${d.alerts_removed ? ` with ${d.alerts_removed} alert${d.alerts_removed === 1 ? "" : "s"}` : ""} — re-checking past broadcasts…`, "ok");
+        loadKeywords();
+      } catch (e) { toast(`Remove failed: ${e.message}`, "error"); }
+    }));
+    vrow.querySelectorAll(".plan-restore").forEach(b => b.addEventListener("click", async () => {
+      const chip = b.closest(".plan-chip");
+      try {
+        await apiPost(`/api/dash/keywords/${chip.dataset.kid}/spellings/restore`, { spelling: chip.dataset.spelling });
+        toast(`“${chip.dataset.spelling}” back — re-checking past broadcasts…`, "ok");
+        loadKeywords();
+      } catch (e) { toast(`Restore failed: ${e.message}`, "error"); }
+    }));
 
     /* Variants */
     vrow.querySelectorAll(".subkw-del").forEach(b => b.addEventListener("click", async () => {

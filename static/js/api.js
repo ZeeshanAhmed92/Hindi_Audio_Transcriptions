@@ -378,26 +378,64 @@ function matchedRow(texts, variants, language) {
    first 50 already said. */
 const _matchedSeq = new Map();
 
-async function fillMatchedWords(scope) {
+/* Which of a word's readings to print.
+
+   The service answers with a BEAM, ranked by the model's own phonetic
+   likelihood and by nothing else:
+
+     गूगल      -> googal, google, googals, googall
+     जेमिनी     -> jemini, jamini, gemini, zemini
+     कोचिन     -> kochin, coachin, koechin, cochin
+
+   Printing rank 0 put "googal jemini" under a Hindi sentence that plainly
+   says Google Gemini, and "kochin shipyard" under one that says Cochin
+   Shipyard — so a correct match read like a matched typo, and the spelling
+   the search had actually resolved (गूगल जेमिनी, an EXACT spelling of the
+   typed term) was nowhere on the row.
+
+   The operator's own words settle it, because the beam already contains the
+   right answer and only the ranking is wrong: when one of a word's readings
+   IS a word they asked for, that is what the word says and it is printed the
+   way they wrote it.
+
+   Word by word, never phrase by phrase — that is what keeps a DISTANT
+   spelling honest. गूगल जेमी is not Google Gemini and must not be labelled as
+   it: गूगल reads back as a word that was typed and prints "google", जेमी does
+   not and keeps the model's own first guess, so the chip reads "google jemi"
+   and the row still says what it really is. */
+function _matchedReading(token, forms, asked) {
+  const list = forms || [];
+  // No reading at all: the word as written beats an empty "Matched:".
+  if (!list.length) return token;
+  return list.find(f => asked.has(f.toLowerCase())) || list[0];
+}
+
+async function fillMatchedWords(scope, asked) {
   const seq = (_matchedSeq.get(scope) || 0) + 1;
   _matchedSeq.set(scope, seq);
+  // What the operator typed, flattened to single words: a reading is one word
+  // and is compared against one word.
+  const askedWords = new Set([].concat(asked || [])
+    .flatMap(t => String(t || "").toLowerCase().split(/\s+/)).filter(Boolean));
   const rows = [...document.querySelectorAll(`${scope} .matched-row:not([data-mw])`)];
   rows.forEach(el => { el.dataset.mw = "1"; });
+  const parts = el => (el.dataset.words || "").split(MW_SEP).filter(Boolean)
+    .map(w => w.split(/\s+/).filter(Boolean));
   const byLang = new Map();
   for (const el of rows) {
     const lang = el.dataset.lang || "";
     if (!byLang.has(lang)) byLang.set(lang, new Set());
-    for (const w of (el.dataset.words || "").split(MW_SEP)) if (w) byLang.get(lang).add(w);
+    // Each WORD is asked about on its own, so that a phrase whose halves are
+    // read from different sources still reads correctly end to end.
+    for (const toks of parts(el)) for (const t of toks) byLang.get(lang).add(t);
   }
   for (const [lang, words] of byLang) {
     const map = await romanize([...words], lang);
     if (_matchedSeq.get(scope) !== seq) return false;      // reloaded under us
     for (const el of rows) {
       if ((el.dataset.lang || "") !== lang || !el.isConnected) continue;
-      // Fall back to the word as written when there is no reading — a native
-      // spelling beats an empty "Matched:".
-      const out = [...new Set((el.dataset.words || "").split(MW_SEP).filter(Boolean)
-        .map(w => (map[w] && map[w][0]) || w))];
+      const out = [...new Set(parts(el).map(toks => toks
+        .map(t => _matchedReading(t, map[t], askedWords)).join(" ")))];
       el.querySelector(".matched-list").innerHTML =
         out.map(w => `<span class="matched-word">${esc(w)}</span>`).join("");
     }

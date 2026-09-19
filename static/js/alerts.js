@@ -13,20 +13,18 @@ let state = { view: "keywords", keyword: null, page: 1, pageSize: 10,
               sort: "newest", total: 0, tier: "", tierCounts: {} };
 let bar;
 
-/* Tabs by how the keyword was found, the same three groups the Search page
-   splits its results into — because they are the same three: matcher.py's
-   exact / phonetic / fuzzy tiers are how far the broadcast's spelling drifted
-   from the word being watched.
+/* The Search page's three tabs, because an alert IS the keyword's search now
+   (matcher.py): the same spellings, sorted into the same tabs by how they
+   read as the keyword. What a keyword shows here is what typing it on Search
+   shows, filed under the time it aired.
 
-   It matters more here than on Search. A fuzzy alert is a guess the matcher
-   made and it is the operator's job to confirm it; mixed in with the exact
-   ones, the ≈ badge was the only thing separating "HFCL was said" from "some-
-   thing that might have been HFCL was said", and it was easy to read past. */
-const TIER_TAB = { 0: "Exact match", 1: "Close spellings", 2: "Near matches" };
+   Distant spellings are listed but never counted as new — for a short name
+   that tab is where ordinary words land (SWFI: सभी, "all", 81,024 chunks). */
+const TIER_TAB = { 0: "Exact match", 1: "Close spellings", 2: "Distant spellings" };
 const TIER_HINT = {
-  0: "The keyword as written, found in the transcript",
-  1: "Found through spelling equivalences ASR swaps freely — nukta, vowel length",
-  2: "Found by similarity, not spelling. These are the ones worth checking against the clip.",
+  0: "The keyword's own spellings, found in the transcript",
+  1: "Spellings that read almost the same as the keyword — often the ASR's misspelling of it",
+  2: "Spellings that only partly read like the keyword. Never counted as new; check against the clip.",
 };
 
 function renderTabs() {
@@ -55,14 +53,14 @@ function renderTabs() {
   });
 }
 
-// Keyword tag: ≈ marks a fuzzy (near-match) tier, ✎ marks a keyword found in
-// the ByT5-corrected transcript rather than the raw ASR text.
+// Keyword tag: ≈ marks a distant spelling (or an old near-match alert), ✎ a
+// keyword found in the corrected transcript rather than the raw ASR text.
 function kwTag(k) {
-  const fuzzy = k.match_type === "fuzzy";
+  const fuzzy = k.match_type === "distant" || k.match_type === "fuzzy";
   const corr = k.match_source === "corrected";
   const cls = "kw-tag" + (fuzzy ? " kw-fuzzy" : "") + (corr ? " kw-corrected" : "");
   const tips = [];
-  if (fuzzy) tips.push("Near-match (fuzzy) — verify against the clip");
+  if (fuzzy) tips.push("Distant spelling — verify against the clip");
   if (corr) tips.push("Matched in the ByT5-corrected transcript");
   const title = tips.length ? ` title="${esc(tips.join(" · "))}"` : "";
   const pre = (fuzzy ? "≈ " : "") + (corr ? "✎ " : "");
@@ -115,7 +113,7 @@ function foundBy(r) {
   const bits = [];
   if (r.tier_0) bits.push(`<span class="pill sev-low" title="${esc(TIER_HINT[0])}">${r.tier_0} exact</span>`);
   if (r.tier_1) bits.push(`<span class="pill st-new" title="${esc(TIER_HINT[1])}">${r.tier_1} close</span>`);
-  if (r.tier_2) bits.push(`<span class="pill sev-med" title="${esc(TIER_HINT[2])}">${r.tier_2} near</span>`);
+  if (r.tier_2) bits.push(`<span class="pill sev-med" title="${esc(TIER_HINT[2])}">${r.tier_2} distant</span>`);
   return bits.join(" ") || `<span class="faint">—</span>`;
 }
 
@@ -227,7 +225,11 @@ async function load() {
       bindRows(d.rows);
       // Not awaited: the roman readings arrive after the rows are already on
       // screen, so a slow reading model never delays the alerts themselves.
-      fillMatchedWords("#alerts-body");
+      // The watched words are this page's "what was typed": an alert row is a
+      // keyword's own search, so its spellings read back as the keyword the
+      // same way a search term's do.
+      fillMatchedWords("#alerts-body",
+                       d.rows.flatMap(r => (r.keywords || []).map(k => k.keyword)));
     }
     renderPager(document.getElementById("pager"), {
       page: state.page, total: d.total, pageSize: state.pageSize,

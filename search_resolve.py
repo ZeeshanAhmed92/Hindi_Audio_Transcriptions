@@ -69,8 +69,31 @@ MAX_PHRASE_VARIANTS = 6
 SHORT_TOKEN_LEN = 6
 
 _lock = threading.Lock()
-_index = {}     # {lang: (phon_map, words, phon_words)}
-_index_stamp = None
+_index = {}     # {lang: (stamp, (phon_map, words, phon_words, sorted_words))}
+_index_building = set()
+
+
+def _build_phon_data(language):
+    """The index itself. Pure: reads the vocabulary, touches no shared state."""
+    vocab = suggest.vocab_for(language)
+    words = sorted(vocab, key=lambda w: -vocab[w])
+    phon_words = [matcher.phon(w) for w in words]
+    phon_map = {}
+    for word, pw in zip(words, phon_words):
+        phon_map.setdefault(pw, []).append(word)
+    return (phon_map, words, phon_words, sorted(vocab))
+
+
+def _refresh_phon_data(language, stamp):
+    try:
+        data = _build_phon_data(language)
+        with _lock:
+            _index[language] = (stamp, data)
+    except Exception:
+        pass
+    finally:
+        with _lock:
+            _index_building.discard(language)
 
 
 def _phon_data(language):
@@ -81,27 +104,41 @@ def _phon_data(language):
     the same vocabulary in lexicographic order, which turns the prefix scan
     inflected_forms needs into a bisect.
 
-    All built once per vocab generation — phon() over the vocabulary costs
-    around a second, which is fine as a cache fill and far too slow per
-    candidate lookup (the compound-split path alone probes it once per split
-    position).
+    A STALE index is served while a fresh one builds behind it, and only a
+    language that has no index at all waits for one.
+
+    The build costs about a second and a half per language — two million
+    phon() calls across the archive's scripts — and the old code threw the
+    whole thing away, every language at once, the moment the vocabulary stamp
+    moved. That stamp is the segment count, so ingest moves it continuously:
+    the next search after each refresh rebuilt indexes that were still almost
+    entirely correct, which is where 9 of a cold search's seconds went.
+
+    Serving the stale one is right rather than merely fast. The vocabulary
+    only GROWS, so a stale index is never wrong about the words it has — it
+    can only be missing the handful ingest added in the last minute, and those
+    are reachable by the typed spelling in the meantime.
     """
-    global _index, _index_stamp
     stamp = suggest.vocab_stamp()
     with _lock:
-        if _index_stamp != stamp:
-            _index, _index_stamp = {}, stamp
-        data = _index.get(language)
-        if data is None:
-            vocab = suggest.vocab_for(language)
-            words = sorted(vocab, key=lambda w: -vocab[w])
-            phon_words = [matcher.phon(w) for w in words]
-            phon_map = {}
-            for word, pw in zip(words, phon_words):
-                phon_map.setdefault(pw, []).append(word)
-            data = (phon_map, words, phon_words, sorted(vocab))
-            _index[language] = data
-        return data
+        got = _index.get(language)
+        if got and got[0] == stamp:
+            return got[1]
+        if got and language not in _index_building:
+            # Stale but usable: refresh behind the caller, answer from what we
+            # have. The thread re-reads the vocabulary itself, so it picks up
+            # whatever is current when it actually runs.
+            _index_building.add(language)
+            threading.Thread(target=_refresh_phon_data, args=(language, stamp),
+                             daemon=True).start()
+        if got:
+            return got[1]
+    # Nothing at all for this language yet — this one has to wait. Built
+    # OUTSIDE the lock so a slow first build cannot block every other search.
+    data = _build_phon_data(language)
+    with _lock:
+        _index.setdefault(language, (stamp, data))
+        return _index[language][1]
 
 
 def _token_phonetic(token, language):
@@ -375,6 +412,28 @@ ANCHOR_SELF_SCORE = float(os.environ.get("SEARCH_ANCHOR_SELF_SCORE", "60"))
 ANCHOR_RARE = int(os.environ.get("SEARCH_ANCHOR_RARE", "20"))
 # Wide rapidfuzz scan: गोगुल sits far past the default top-50 of a 22k vocab.
 ANCHOR_SCAN = int(os.environ.get("SEARCH_ANCHOR_SCAN", "600"))
+# THE ONE-OFF MISSPELLING (2026-09-17). "cochin shipyard" found nothing on
+# TimesNowNavbharat, which wrote "कोचिन शिपियाड" once. Three rules above each
+# shut it out: neither कोचिन (100 chunks) nor शिपयार्ड is 10x the other, so
+# there was no anchor; a neighbour seen once needs a rare anchor; and the
+# ASR's "कोचीन शिप यार्ड" (10 chunks) is two words where one was typed.
+#
+# All three are relaxed ONLY for spellings that read almost the same as the
+# word they stand in for — ANCHOR_CLOSE_SCORE, the Close tab's own bar — and
+# are long enough for one edit not to make another word (अदानी पार, "across",
+# is one edit from पावर and scores 86). Measured on eight company names: the
+# loose version added टाटा ट्रस्ट to tata motors and अदानी पोर्ट्स to adani
+# power; this one adds only garbles and splits of the name itself
+# (कोचिन शिपियाड, मझगाँव डॉक, हिंदुस्तान एरनोटिक्स, अशोक ले लैंड).
+#   * a word attested ANCHOR_WEAK_MIN times anchors too, for close spellings;
+#   * a neighbour seen once is admitted at close similarity;
+#   * two words the ASR split out of one are joined and compared, at
+#     ANCHOR_SPLIT_SCORE — a split is the same letters with a space, so near
+#     100, and anything looser was "भारत का इलेक्ट्रिक".
+ANCHOR_WEAK_MIN = int(os.environ.get("SEARCH_ANCHOR_WEAK_MIN", "20"))
+ANCHOR_CLOSE_SCORE = float(os.environ.get("SEARCH_ANCHOR_CLOSE_SCORE", "85"))
+ANCHOR_CLOSE_MIN_LEN = int(os.environ.get("SEARCH_ANCHOR_CLOSE_MIN_LEN", "5"))
+ANCHOR_SPLIT_SCORE = float(os.environ.get("SEARCH_ANCHOR_SPLIT_SCORE", "95"))
 # rapidfuzz scan width for the shaky token. 50 (the default elsewhere) returns
 # only near-identical spellings; the real garbles sit past rank 50.
 # Grammar that follows any anchor and is never the entity. The similarity
@@ -389,7 +448,7 @@ _neigh_cache = {}
 _neigh_stamp = None
 
 
-def _anchor_neighbours(anchor, language, offset, limit=5000):
+def _anchor_neighbours(anchor, language, offset, limit=5000, span=1):
     """Words the corpus actually puts next to `anchor` (offset -1 or +1).
 
     This is the whole trick, and it is why the vocabulary scan above cannot
@@ -403,10 +462,13 @@ def _anchor_neighbours(anchor, language, offset, limit=5000):
     garbles are competing against 300 candidates rather than 22,000 and rise
     straight to the top. It costs one indexed FTS lookup: 27 ms, against
     6.4 s for the LIKE scan the same question needs without the index.
+
+    span=2 counts the TWO words on that side, as "w1 w2" — how a word the ASR
+    split in half (शिप यार्ड) is found.
     """
     global _neigh_cache, _neigh_stamp
     stamp = suggest.vocab_stamp()
-    key = (anchor, language, offset)
+    key = (anchor, language, offset, span)
     with _lock:
         if _neigh_stamp != stamp:
             _neigh_cache, _neigh_stamp = {}, stamp
@@ -424,8 +486,10 @@ def _anchor_neighbours(anchor, language, offset, limit=5000):
             if w != anchor:
                 continue
             j = i + offset
-            if 0 <= j < len(toks):
-                counts[toks[j]] = counts.get(toks[j], 0) + 1
+            lo, hi = (j, j + span) if offset > 0 else (j - span + 1, j + 1)
+            if 0 <= lo and hi <= len(toks):
+                w = " ".join(toks[lo:hi])
+                counts[w] = counts.get(w, 0) + 1
     with _lock:
         _neigh_cache[key] = counts
     return counts
@@ -437,6 +501,21 @@ def anchored_variants(term, language, min_score=None):
     Keeps the well-attested token fixed and re-spells only the shaky one from
     the words the corpus actually places beside the anchor, so every variant
     returned is pinned by a word the corpus agrees on.
+    """
+    scored, anchor = anchored_variants_scored(term, language, min_score)
+    return [p for p, _close in scored], anchor
+
+
+def anchored_variants_scored(term, language, min_score=None):
+    """([(phrase, close)], anchor token) — anchored_variants, plus whether each
+    phrase is a CLOSE spelling of the term.
+
+    Close is judged on the word that was swapped, never on the whole phrase: a
+    phrase that keeps the long anchor right reads like the term whatever sits
+    beside it — हुई ब्रिक्स ("happened BRICS", 218 chunks) and इन ब्रिक्स read
+    85.7% like "i brics" — so close means the swapped word itself reads at
+    ANCHOR_CLOSE_SCORE and is ANCHOR_CLOSE_MIN_LEN long (कोचिन शिपियाड), or is
+    the typed word split in two (कोचीन शिप यार्ड).
     """
     if not language:
         return [], None
@@ -451,28 +530,51 @@ def anchored_variants(term, language, min_score=None):
     others = [c for i, c in enumerate(counts) if i != ai] or [0]
     # An anchor must be both attested and decisively more attested than what
     # it is vouching for; otherwise this is a loose search wearing a hat.
-    if counts[ai] == 0 or counts[ai] < ANCHOR_RATIO * max(others):
+    dominant = counts[ai] > 0 and counts[ai] >= ANCHOR_RATIO * max(others)
+    # A merely well-attested word anchors too, but only for spellings that
+    # read almost the same (see ANCHOR_WEAK_MIN).
+    weak = [i for i in range(len(tokens))
+            if counts[i] >= ANCHOR_WEAK_MIN and not (dominant and i == ai)]
+    if not dominant and not weak:
         return [], None
 
     floor = ANCHOR_MIN_SCORE if min_score is None else min_score
-    anchor = tokens[ai]
-    # The typed anchor first, then its own near spellings, so a phrase whose
-    # BOTH halves the ASR mangled ("गोगुल जमुना") is still reachable.
-    anchors = [anchor]
+    anchor = tokens[ai] if dominant else tokens[weak[0]]
+    # (anchor index, anchor spelling, similarity floor). The typed anchor
+    # first, then its own near spellings, so a phrase whose BOTH halves the ASR
+    # mangled ("गोगुल जमुना") is still reachable.
+    plans = []
+    if dominant:
+        plans.append((ai, tokens[ai], floor))
+    plans.extend((i, tokens[i], ANCHOR_CLOSE_SCORE) for i in weak)
+    # EVERY word's own corpus spellings anchor too, not just the dominant
+    # word's. A chunk where the ASR mangled BOTH halves is reachable no other
+    # way: TimesNowNavbharat wrote Cochin Shipyard as "कोचिंग शिपियार्ड" (17
+    # chunks), and कोचिंग is only 80% of कोचिन — under the vocabulary floor —
+    # so it surfaces only by asking what stands in front of शिपियार्ड, which
+    # is itself a misspelling and so never an anchor before this.
     if ANCHOR_SELF_MAX:
-        for w, _s in _token_fuzzy(anchor, language, ANCHOR_SELF_SCORE,
-                                  limit=ANCHOR_SCAN, first_letter=False):
-            if w != anchor:
-                anchors.append(w)
-            if len(anchors) > ANCHOR_SELF_MAX:
-                break
-    out = []
-    for a in anchors:
+        for i, tok in enumerate(tokens):
+            n_self = 0
+            for w, _s in _token_fuzzy(tok, language, ANCHOR_SELF_SCORE,
+                                      limit=ANCHOR_SCAN, first_letter=False):
+                if w == tok:
+                    continue
+                plans.append((i, w, floor))
+                n_self += 1
+                if n_self >= ANCHOR_SELF_MAX:
+                    break
+    out = {}
+    for pai, a, plan_floor in plans:
+      strict = plan_floor >= ANCHOR_CLOSE_SCORE
       for i, tok in enumerate(tokens):
-        if i == ai:
+        if i == pai:
             continue
-        neigh = _anchor_neighbours(a, language, i - ai)
+        neigh = _anchor_neighbours(a, language, i - pai)
         target = matcher.phon(tok)
+        long_enough = len(target) >= ANCHOR_CLOSE_MIN_LEN
+        if strict and not long_enough:
+            continue
         # Scale the evidence bar to the evidence available. A common anchor
         # can afford to demand repetition; a RARE one cannot, and demanding it
         # excludes precisely the case this loop exists for. गोगुल appears 4
@@ -494,11 +596,25 @@ def anchored_variants(term, language, min_score=None):
         for w, n in neigh.items():
             if w == tok or w in STOP_NEXT:
                 continue
-            if n < min_count:
-                continue
             sc = fuzz.ratio(target, matcher.phon(w))
-            if sc >= floor:
-                scored.append((sc, n, w))
+            if sc < plan_floor:
+                continue
+            # A one-off is noise unless it reads almost the same (कोचिन
+            # शिपियाड, once, on TimesNowNavbharat).
+            if n < min_count and not (long_enough and sc >= ANCHOR_CLOSE_SCORE):
+                continue
+            scored.append((sc, n, w, long_enough and sc >= ANCHOR_CLOSE_SCORE))
+        # The ASR splitting the word in two (कोचीन शिप यार्ड): the two words
+        # on that side, joined, must read as the typed word.
+        if abs(i - pai) == 1 and long_enough:
+            for w, n in _anchor_neighbours(a, language, i - pai, span=2).items():
+                w1, w2 = w.split(" ", 1)
+                if w1 in STOP_NEXT or w2 in STOP_NEXT or matcher.phon(w1) == target \
+                        or matcher.phon(w2) == target:
+                    continue
+                sc = fuzz.ratio(target, matcher.phon(w1 + w2))
+                if sc >= ANCHOR_SPLIT_SCORE:
+                    scored.append((sc, n, w, True))
         # Rank by HOW OFTEN the corpus puts the word here, not by how close
         # it looks. Similarity is already satisfied by the floor, and past it
         # frequency is the better evidence: जेमेनाई scores only 62 but the ASR
@@ -506,12 +622,13 @@ def anchored_variants(term, language, min_score=None):
         # score higher and appear once each. Ranking on score promotes the
         # one-off lookalikes and buries the real spellings.
         scored.sort(key=lambda t: (-t[1], -t[0]))
-        for _sc, _n, w in scored[:ANCHOR_MAX_VARIANTS]:
+        for _sc, _n, w, close in scored[:ANCHOR_MAX_VARIANTS]:
             phrase = list(tokens)
-            phrase[ai] = a          # the anchor spelling this batch came from
+            phrase[pai] = a          # the anchor spelling this batch came from
             phrase[i] = w
-            out.append(" ".join(phrase))
-    return list(dict.fromkeys(out)), anchor
+            key = " ".join(phrase)
+            out[key] = out.get(key, False) or (close and a == tokens[pai])
+    return list(out.items()), anchor
 
 
 def inflected_forms(term, language):
@@ -581,3 +698,174 @@ def resolve_native(term, language, min_score=None):
     """Phonetic variants for a native-script term (no corpus scan when the
     term is already attested — the common case, and the hot path)."""
     return phonetic_variants(term, language)
+
+
+# --------------------------------------------------------------------------
+# roman (English-channel) matching
+# --------------------------------------------------------------------------
+# Everything above indexes Indic vocabulary only, so English transcripts were
+# reachable letter for letter and no other way: no phonetic fold, no fuzzy
+# neighbour, no anchored phrase. The English ASR misspells names exactly like
+# the Indic ones — measured 2026-09-17, English channels write Cochin Shipyard
+# as "coaching shipyard" in 57 chunks and "kochi shipyard" in 2, BRICS as
+# "bricks" in 1,874, Operation Sindoor as "sindhoor", "sindur", "sindhu" — so
+# a roman term missed all of them, and a roman term that was itself typed
+# loosely ("coachin shipyard") missed the correct English spelling too.
+#
+# The same three steps apply, with a phonetic CODE standing in for phon():
+# double metaphone folds the consonant classes the way phon() folds matras.
+# Candidates go back through the ordinary path — _spelling_hits proves they
+# exist, _variant_bands bands them by how they read, spelling_check drops the
+# ones that are other words — so this adds a source, not a second pipeline.
+ROMAN = os.environ.get("SEARCH_ROMAN", "1") != "0"
+# Similarity floor for a single word. Lower than MIN_SCORE because the
+# phonetic code has already vouched for the sound: "kochi"/"cochin" is 73.
+ROMAN_MIN_SCORE = float(os.environ.get("SEARCH_ROMAN_MIN_SCORE", "60"))
+ROMAN_PER_TOKEN = int(os.environ.get("SEARCH_ROMAN_PER_TOKEN", "8"))
+ROMAN_PHRASE_PER_TOKEN = int(os.environ.get("SEARCH_ROMAN_PHRASE_PER_TOKEN", "5"))
+ROMAN_MAX_VARIANTS = int(os.environ.get("SEARCH_ROMAN_MAX_VARIANTS", "60"))
+# Chunks read around a correctly-heard word to see what the transcripts put
+# beside it — the roman half of the anchored expansion.
+ROMAN_NEIGHBOUR_CHUNKS = int(os.environ.get("SEARCH_ROMAN_NEIGHBOUR_CHUNKS", "2000"))
+ROMAN_NEIGHBOUR_SCORE = float(os.environ.get("SEARCH_ROMAN_NEIGHBOUR_SCORE", "75"))
+ROMAN_MIN_WORD_CHUNKS = 3
+
+_roman = {"stamp": None, "words": {}, "keys": {}, "building": False}
+_roman_lock = threading.Lock()
+
+
+def _metaphone(word):
+    try:
+        from metaphone import doublemetaphone
+    except ImportError:
+        return ()
+    try:
+        return tuple(k for k in doublemetaphone(word) if k)
+    except Exception:
+        return ()
+
+
+def _roman_fold(s):
+    return "".join(ch for ch in (s or "").lower() if ch.isalnum())
+
+
+def _roman_index():
+    """({word: chunks}, {phonetic code: [word]}) over the roman words the
+    archive holds — 494k of them, ~30 s to build.
+
+    NEVER blocks a search. The first search after a restart (and any search
+    while ingest's new vocabulary is being folded in) gets what is in hand,
+    which at the very start is nothing, and starts the build behind it;
+    `roman_pending` tells the caller not to cache that answer."""
+    stamp = suggest.vocab_stamp()
+    with _roman_lock:
+        if _roman["stamp"] == stamp and _roman["words"]:
+            return _roman["words"], _roman["keys"]
+        if not _roman["building"]:
+            _roman["building"] = True
+            threading.Thread(target=_build_roman_index, args=(stamp,),
+                             daemon=True).start()
+        return _roman["words"], _roman["keys"]
+
+
+def roman_pending():
+    """True while the roman index is still being built — the answer a search
+    gives now would be missing its English spellings."""
+    if not ROMAN:
+        return False
+    with _roman_lock:
+        return bool(_roman["building"]) or not _roman["words"]
+
+
+def _build_roman_index(stamp):
+    try:
+        rows = db.query("SELECT term, doc FROM segments_vocab "
+                        "WHERE term ~ '^[a-z]{2,}$'")
+        words = {r["term"]: r["doc"] for r in rows}
+        keys = {}
+        for word in words:
+            for code in _metaphone(word):
+                keys.setdefault(code, []).append(word)
+        with _roman_lock:
+            _roman.update({"stamp": stamp, "words": words, "keys": keys})
+        return words, keys
+    finally:
+        with _roman_lock:
+            _roman["building"] = False
+
+
+def _roman_token(token, limit):
+    """The archive's roman words that SOUND like `token` (same phonetic code)
+    or are spelled within MIN_SCORE of it, best first."""
+    words, keys = _roman_index()
+    if not words:
+        return []
+    pool = {w for code in _metaphone(token) for w in keys.get(code, ())}
+    pool |= {w for w, _s, _i in process.extract(token, list(words), scorer=fuzz.ratio,
+                                                limit=15, score_cutoff=MIN_SCORE)}
+    scored = [(w, fuzz.ratio(token, w)) for w in pool if w != token]
+    scored = [(w, s) for w, s in scored if s >= ROMAN_MIN_SCORE]
+    scored.sort(key=lambda ws: (-ws[1], -words.get(ws[0], 0)))
+    return scored[:limit]
+
+
+def _roman_neighbours(tokens):
+    """Phrases the transcripts put where the term would be, read off the
+    chunks that contain one of its words in the right position.
+
+    This is what reaches "coaching shipyard": no per-word similarity brings
+    "coaching" near "cochin" (the sound differs by a whole syllable), but the
+    corpus says what stands in front of "shipyard"."""
+    import tsquery
+    words, _keys = _roman_index()
+    want = " ".join(tokens)
+    out = {}
+    for i, token in enumerate(tokens):
+        if words.get(token, 0) < ROMAN_MIN_WORD_CHUNKS:
+            continue
+        expr = tsquery.phrase(token)
+        if not expr:
+            continue
+        rows = db.query(
+            "SELECT text FROM (SELECT text FROM segments "
+            "WHERE tsv @@ to_tsquery('hindi_fts', %s) OFFSET 0) x LIMIT %s",
+            (expr, ROMAN_NEIGHBOUR_CHUNKS))
+        for row in rows:
+            said = [_roman_fold(w) for w in (row["text"] or "").lower().split()]
+            for j, word in enumerate(said):
+                if word != token:
+                    continue
+                start = j - i
+                if start < 0 or start + len(tokens) > len(said):
+                    continue
+                phrase = " ".join(said[start:start + len(tokens)])
+                if phrase == want or not all(said[start:start + len(tokens)]):
+                    continue
+                score = fuzz.ratio(_roman_fold(want), _roman_fold(phrase))
+                if score >= ROMAN_NEIGHBOUR_SCORE:
+                    out[phrase] = score
+    return sorted(out.items(), key=lambda ps: -ps[1])
+
+
+def roman_variants(term):
+    """Roman spellings of `term` the archive actually holds — the English
+    half of what transliteration does for the Indic scripts."""
+    if not ROMAN or not term or not term.isascii():
+        return []
+    tokens = [_roman_fold(t) for t in term.lower().split()]
+    tokens = [t for t in tokens if t]
+    if not tokens:
+        return []
+    if len(tokens) == 1:
+        return [w for w, _s in _roman_token(tokens[0], ROMAN_PER_TOKEN)]
+    per_token = [[w for w, _s in _roman_token(t, ROMAN_PHRASE_PER_TOKEN)] + [t]
+                 for t in tokens]
+    combos = [[]]
+    for options in per_token:
+        combos = [c + [w] for c in combos for w in options][:ROMAN_MAX_VARIANTS * 2]
+    out = {" ".join(c) for c in combos} - {" ".join(tokens)}
+    out |= {p for p, _s in _roman_neighbours(tokens)}
+    # Ranked by how they read, since _spelling_hits pays one probe each.
+    ranked = sorted(out, key=lambda p: -fuzz.ratio(_roman_fold(" ".join(tokens)),
+                                                   _roman_fold(p)))
+    return ranked[:ROMAN_MAX_VARIANTS]

@@ -51,8 +51,12 @@ At this scale (a few hundred keywords x ~10 variants vs ~12 segments per
 slot) the Python loops are fast enough; rapidfuzz does the tier-3 scans
 in C.
 """
+import collections
+import json
 import os
 import threading
+import time
+import traceback
 import unicodedata
 
 from rapidfuzz import process
@@ -404,45 +408,6 @@ def _insert_alert(con, seg, kid, severity, matched, match_type,
          db.now_iso())).rowcount
 
 
-def match_slot(slot_id: int) -> int:
-    """Match all enabled keyword variants against a slot's segments.
-    Returns the number of alert rows created."""
-    variants = _variants()
-    if not variants:
-        return 0
-    segs = db.query(
-        """SELECT seg.id, seg.slot_id, seg.start_sec, seg.text,
-                  seg.corrected_text, sl.channel_slug, sl.air_time, sl.language
-           FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
-           WHERE seg.slot_id = %s
-           ORDER BY seg.start_sec, seg.id""", (slot_id,))
-    created = 0
-    con = db.get_con()
-    try:
-        for seg in segs:
-            for kid, (severity, matched, mtype, source) in _seg_hits(
-                    seg, variants).items():
-                created += _insert_alert(con, seg, kid, severity,
-                                         matched, mtype, source)
-            # Committed per segment, not per slot. Inserting an alert takes a
-            # FK lock on the KEYWORD it names, and holding one transaction open
-            # for a whole slot means holding those locks for as long as the slot
-            # takes to match — measured at fifteen minutes on this archive,
-            # because the work between inserts is fuzzy-matching hundreds of
-            # spellings against hundreds of segments.
-            # For that whole time, deleting or editing any keyword the slot
-            # matched blocks: the dashboard's request never returns and the
-            # operator sees a Delete button that does nothing. Committing here
-            # holds each lock for one segment instead.
-            # Safe for _fuzzy_deduped, which reads committed rows as readily as
-            # in-flight ones — the segments are processed in air-time order
-            # either way.
-            con.commit()
-    finally:
-        con.close()
-    return created
-
-
 def _seg_hits(seg, variants, all_forms=None):
     """Match a segment against `variants` on BOTH its original and (when
     present and different) its corrected text, merged by tier. Returns
@@ -459,41 +424,352 @@ def _seg_hits(seg, variants, all_forms=None):
 
 
 def retro_match(keyword_id: int) -> int:
-    """Match one (new or changed) keyword against ALL existing segments, so
-    freshly created keywords also surface historical alerts. Runs in a
-    background thread. Pure-Python matching (not SQL LIKE) because the
-    boundary/phonetic/fuzzy rules can't be expressed in LIKE."""
-    kw = db.query("SELECT * FROM keywords WHERE id=%s AND enabled=1",
-                  (keyword_id,), one=True)
+    """Kept for callers of the old name: queue the keyword's archive sweep."""
+    request_sweep(keyword_id)
+    return 0
+
+
+# ===========================================================================
+# Alerts, matched the way the Search page matches (2026-09-17)
+# ===========================================================================
+#
+# The tiers above tried every spelling generated when a keyword was created —
+# ~633 per keyword, some beam junk — then fell back to edit-distance guesses.
+# Measured on the live alerts: 1,102 of 1,186 were those guesses (rambola:
+# राम लला 648 times, नाम बोल, हम बोला), and the historical sweep for 10 of 11
+# keywords never finished (a reboot killed the thread; retro_match loaded all
+# five million segments to run it).
+#
+# Now an alert is exactly what the Search page finds for the keyword's text:
+#   * the keyword is RESOLVED once by Search's own resolver
+#     (dashboard._resolve_term) into [(tab, FTS query)] and stored in
+#     keyword_plans, with the spellings behind each tab — plus the operator's
+#     own spellings as Exact, minus the ones they removed;
+#   * a new recording is matched by running those queries against its chunks;
+#   * the archive is swept with the same queries through the FTS index — the
+#     search page's own query, seconds, not a Python pass over every chunk;
+#   * the tab is the alert's match_type: exact / close / distant. Distant
+#     alerts are filed already seen, so they never count as new (SWFI's
+#     Distant tab holds सभी, "all", in 81,024 chunks).
+# A background worker re-resolves every keyword every ALERT_PLAN_REFRESH_SEC,
+# because the archive keeps producing new spellings, and sweeps again when a
+# plan changed. It also picks up any keyword whose sweep never finished, so a
+# reboot mid-sweep costs a delay, not the history.
+
+BAND_NAMES = ("exact", "close", "distant")
+ALERT_PLAN_REFRESH_SEC = float(os.environ.get("ALERT_PLAN_REFRESH_SEC", str(6 * 3600)))
+ALERT_WORKER_DELAY_SEC = float(os.environ.get("ALERT_WORKER_DELAY_SEC", "30"))
+_SWEEP_BATCH = 500
+
+_queue = []
+_queue_cv = threading.Condition()
+_worker = {"started": False, "current": None}
+
+
+def _log(msg):
+    print(f"[alerts] {msg}", flush=True)
+
+
+def _search():
+    # Lazy: dashboard imports ingest, which imports this module.
+    import dashboard
+    import search_resolve
+    return dashboard, search_resolve
+
+
+def load_plan(kid):
+    row = db.query("SELECT * FROM keyword_plans WHERE keyword_id=%s", (kid,), one=True)
+    if not row:
+        return None
+    return {"pairs": json.loads(row["pairs"] or "[]"),
+            "spellings": json.loads(row["spellings"] or "{}"),
+            "source": row["source"], "resolved_at": row["resolved_at"],
+            "swept_at": row["swept_at"]}
+
+
+def resolve_plan(kid, store=True):
+    """Resolve keyword `kid` the way Search resolves a typed term.
+
+    Returns the plan {pairs, spellings, removed, source}, or None for a keyword
+    that no longer exists. A plan built while the transliteration service was
+    down (the rule-based speller's guess) never replaces one built from the
+    model — alerts keep matching on the last good one.
+    """
+    dash, sr = _search()
+    kw = db.query("SELECT id, keyword FROM keywords WHERE id=%s", (kid,), one=True)
     if not kw:
+        return None
+    removed = [r["spelling"] for r in db.query(
+        "SELECT spelling FROM keyword_removed_spellings WHERE keyword_id=%s "
+        "ORDER BY spelling", (kid,))]
+    gone = set(removed)
+    customs = [r["variant"] for r in db.query(
+        "SELECT variant FROM keyword_variants WHERE keyword_id=%s AND custom=1 "
+        "ORDER BY id", (kid,)) if r["variant"] not in gone]
+    res = dash._resolve_term(kw["keyword"], sr.MIN_SCORE, exclude=gone)
+    pairs, spellings = [], {}
+    if not res.get("error"):
+        pairs = [[int(b), e] for b, e in res["pairs"]]
+        for v, w in (res["info"].get("variant_why") or {}).items():
+            if v not in gone and "band" in w:
+                spellings[v] = {"band": int(w["band"]), "why": w.get("why") or "",
+                                "score": w.get("score")}
+    if customs:
+        expr = dash._fts_query(customs)
+        if expr:
+            pairs.append([0, expr])
+        for v in customs:
+            spellings[v] = {"band": 0, "why": "added by you", "score": None}
+    plan = {"pairs": pairs, "spellings": spellings, "removed": removed,
+            "source": res.get("source") or ""}
+    info = res.get("info") or {}
+    unchecked = (info.get("spelling_check") == "failed"
+                 or info.get("english_index") == "building")
+    if store:
+        prev = load_plan(kid)
+        # Neither a rule-based guess nor a plan whose spelling check could not
+        # run (it would let other words back into the tabs) replaces a good one.
+        if prev and (unchecked or (plan["source"] == "rule-based"
+                                   and prev["source"] != "rule-based")):
+            prev["removed"] = removed
+            return prev
+        db.execute(
+            """INSERT INTO keyword_plans (keyword_id, pairs, spellings, source, resolved_at)
+               VALUES (%s,%s,%s,%s,%s)
+               ON CONFLICT (keyword_id) DO UPDATE SET pairs=excluded.pairs,
+                   spellings=excluded.spellings, source=excluded.source,
+                   resolved_at=excluded.resolved_at""",
+            (kid, json.dumps(pairs, ensure_ascii=False),
+             json.dumps(spellings, ensure_ascii=False), plan["source"], db.now_iso()))
+    return plan
+
+
+def _spelling_in(text, spellings, band, fallback):
+    """The spelling an alert shows: the longest one of this tab or a tighter
+    one that the chunk's text contains; the keyword when the index matched
+    something a plain substring test does not see (a NEAR phrase)."""
+    text = text or ""
+    for v in sorted((v for v, s in spellings.items() if s.get("band", 2) <= band),
+                    key=len, reverse=True):
+        if v in text:
+            return v
+    return fallback
+
+
+def _write_alerts(con, kid, keyword, severity, spellings, hits):
+    """Insert or re-tab alerts for {segment_id: band}. Returns rows written.
+
+    A new alert in the Exact or Close tab is unread; a Distant one is filed as
+    seen. An existing alert keeps its read state and only moves tab.
+    """
+    ids = list(hits)
+    written = 0
+    for k in range(0, len(ids), _SWEEP_BATCH):
+        chunk = ids[k:k + _SWEEP_BATCH]
+        segs = con.execute(
+            """SELECT seg.id, seg.slot_id, seg.start_sec, seg.text, sl.channel_slug,
+                      sl.air_time
+                 FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
+                WHERE seg.id = ANY(%s)""", (chunk,)).fetchall()
+        for seg in segs:
+            band = hits[seg["id"]]
+            written += con.execute(
+                """INSERT INTO alerts
+                     (segment_id, slot_id, keyword_id, matched_variant,
+                      channel_slug, air_time, offset_sec, severity,
+                      status, match_type, match_source, created_at)
+                   VALUES (%s,%s,%s,%s,%s,
+                           to_char((%s)::timestamp + make_interval(secs => trunc((%s)::numeric)::int), 'YYYY-MM-DD HH24:MI:SS'),
+                           %s,%s,%s,%s,'original',%s)
+                   ON CONFLICT (segment_id, keyword_id) DO UPDATE
+                      SET match_type = excluded.match_type,
+                          matched_variant = excluded.matched_variant
+                    WHERE alerts.match_type IS DISTINCT FROM excluded.match_type""",
+                (seg["id"], seg["slot_id"], kid,
+                 _spelling_in(seg["text"], spellings, band, keyword),
+                 seg["channel_slug"], seg["air_time"], seg["start_sec"],
+                 seg["start_sec"], severity, "new" if band < 2 else "viewed",
+                 BAND_NAMES[band], db.now_iso())).rowcount
+        con.commit()
+    return written
+
+
+def match_slot(slot_id: int) -> int:
+    """Alerts for one newly transcribed slot: every enabled keyword's Search
+    queries, run against this slot's chunks only. Returns rows written."""
+    ensure_worker()
+    plans = db.query("""SELECT k.id, k.keyword, k.severity, p.pairs, p.spellings
+                          FROM keywords k JOIN keyword_plans p ON p.keyword_id = k.id
+                         WHERE k.enabled = 1""")
+    values, params = [], [slot_id]
+    for p in plans:
+        for band, expr in json.loads(p["pairs"] or "[]"):
+            values.append("(%s::bigint, %s::int, %s::text)")
+            params.extend([p["id"], band, expr])
+    if not values:
         return 0
-    rows = db.query("SELECT variant, language FROM keyword_variants "
-                    "WHERE keyword_id=%s ORDER BY language, id", (keyword_id,))
-    variants, counts = [], {}
+    # The chunks are fenced into a subquery (OFFSET 0) so the planner tests the
+    # slot's ~200 rows against each query, rather than asking the FTS index for
+    # every chunk in the archive that says सभी and then keeping this slot's.
+    rows = db.query(
+        f"""SELECT seg.id AS segment_id, v.kid, MIN(v.band) AS band
+              FROM (SELECT id, tsv FROM segments WHERE slot_id = %s OFFSET 0) seg
+              JOIN (VALUES {",".join(values)}) AS v(kid, band, q)
+                ON seg.tsv @@ to_tsquery('hindi_fts', v.q)
+             GROUP BY seg.id, v.kid""", params)
+    if not rows:
+        return 0
+    by_kid = collections.defaultdict(dict)
     for r in rows:
-        rank = counts.get(r["language"], 0)
-        counts[r["language"]] = rank + 1
-        variants.append((keyword_id, kw["severity"], r["variant"],
-                         bool(kw["whole_word"]), rank))
-    if not variants:
-        return 0
-    # exact-beats-fuzzy guard needs every enabled keyword's variants, not
-    # just this one's (a segment saying HPCL must not fuzzy-alert HFCL)
-    all_forms = {row[2].replace(" ", "") for row in _variants() if row[2]}
-    segs = db.query(
-        """SELECT seg.id, seg.slot_id, seg.start_sec, seg.text,
-                  seg.corrected_text, sl.channel_slug, sl.air_time, sl.language
-           FROM segments seg JOIN slots sl ON sl.id = seg.slot_id
-           ORDER BY sl.air_time, seg.start_sec, seg.id""")
-    created = 0
+        by_kid[r["kid"]][r["segment_id"]] = r["band"]
+    info = {p["id"]: p for p in plans}
+    written = 0
     con = db.get_con()
     try:
-        for seg in segs:
-            hit = _seg_hits(seg, variants, all_forms=all_forms).get(keyword_id)
-            if hit:
-                created += _insert_alert(con, seg, keyword_id,
-                                         hit[0], hit[1], hit[2], hit[3])
+        for kid, hits in by_kid.items():
+            p = info[kid]
+            written += _write_alerts(con, kid, p["keyword"], p["severity"],
+                                     json.loads(p["spellings"] or "{}"), hits)
+    finally:
+        con.close()
+    return written
+
+
+def sweep_keyword(kid, dry_run=False, plan=None):
+    """Bring keyword `kid`'s alerts in line with its plan across the archive.
+
+    Every chunk the plan's queries find gets an alert in its tab; an alert the
+    plan no longer finds is removed (copied to alerts_removed first). Returns
+    {"found", "bands", "add", "retab", "remove"} — segment id lists, so a
+    preview can list them; with dry_run nothing is written.
+    """
+    dash, _sr = _search()
+    kw = db.query("SELECT id, keyword, severity FROM keywords WHERE id=%s", (kid,), one=True)
+    if not kw:
+        return None
+    plan = plan or load_plan(kid) or resolve_plan(kid)
+    found = {}
+    if plan["pairs"]:
+        cte, cparams = dash._band_pairs_to_sql([(b, e) for b, e in plan["pairs"]])
+        for r in db.query(f"{cte} SELECT id, band FROM matched", cparams):
+            found[r["id"]] = r["band"]
+    existing = {r["segment_id"]: r["match_type"] for r in db.query(
+        "SELECT segment_id, match_type FROM alerts WHERE keyword_id=%s", (kid,))}
+    add = [sid for sid in found if sid not in existing]
+    retab = [sid for sid in found
+             if sid in existing and existing[sid] != BAND_NAMES[found[sid]]]
+    remove = [sid for sid in existing if sid not in found]
+    out = {"found": len(found), "bands": collections.Counter(found.values()),
+           "add": add, "retab": retab, "remove": remove}
+    if dry_run:
+        return out
+    con = db.get_con()
+    try:
+        for k in range(0, len(remove), _SWEEP_BATCH):
+            chunk = remove[k:k + _SWEEP_BATCH]
+            con.execute(
+                """INSERT INTO alerts_removed
+                     (id, segment_id, slot_id, keyword_id, matched_variant, channel_slug,
+                      air_time, offset_sec, severity, status, match_type, match_source,
+                      created_at, removed_at, removed_reason)
+                   SELECT id, segment_id, slot_id, keyword_id, matched_variant, channel_slug,
+                          air_time, offset_sec, severity, status, match_type, match_source,
+                          created_at, %s, 'no longer found by the keyword''s search'
+                     FROM alerts WHERE keyword_id=%s AND segment_id = ANY(%s)""",
+                (db.now_iso(), kid, chunk))
+            con.execute("DELETE FROM alerts WHERE keyword_id=%s AND segment_id = ANY(%s)",
+                        (kid, chunk))
+            con.commit()
+        _write_alerts(con, kid, kw["keyword"], kw["severity"], plan["spellings"],
+                      {sid: found[sid] for sid in add + retab})
+        con.execute("UPDATE keyword_plans SET swept_at=%s, sweep_counts=%s WHERE keyword_id=%s",
+                    (db.now_iso(), json.dumps({BAND_NAMES[b]: n for b, n in out["bands"].items()}),
+                     kid))
         con.commit()
     finally:
         con.close()
-    return created
+    _log(f"swept '{kw['keyword']}': {len(found)} chunks "
+         f"({', '.join(f'{BAND_NAMES[b]} {n}' for b, n in sorted(out['bands'].items()))}); "
+         f"+{len(add)} new, {len(retab)} re-tabbed, -{len(remove)} removed")
+    return out
+
+
+# ---- the worker ------------------------------------------------------------
+
+def request_sweep(kid):
+    """Re-resolve keyword `kid` and sweep the archive, in the background."""
+    ensure_worker()
+    with _queue_cv:
+        if kid not in _queue:
+            _queue.append(kid)
+        _queue_cv.notify()
+
+
+def pending_ids():
+    with _queue_cv:
+        return set(_queue) | ({_worker["current"]} if _worker["current"] else set())
+
+
+def ensure_worker():
+    with _queue_cv:
+        if _worker["started"]:
+            return
+        _worker["started"] = True
+    threading.Thread(target=_run_worker, daemon=True, name="alert-plans").start()
+
+
+def _due():
+    """Enabled keywords whose plan is missing, stale, or never swept."""
+    stale = time.strftime("%Y-%m-%d %H:%M:%S",
+                          time.localtime(time.time() - ALERT_PLAN_REFRESH_SEC))
+    return [r["id"] for r in db.query(
+        """SELECT k.id FROM keywords k LEFT JOIN keyword_plans p ON p.keyword_id = k.id
+            WHERE k.enabled = 1
+              AND (p.keyword_id IS NULL OR p.swept_at IS NULL
+                   OR p.swept_at < p.resolved_at OR p.resolved_at < %s)
+            ORDER BY k.id""", (stale,))]
+
+
+def _process(kid):
+    kw = db.query("SELECT enabled FROM keywords WHERE id=%s", (kid,), one=True)
+    if not kw or not kw["enabled"]:
+        return
+    before = load_plan(kid)
+    plan = resolve_plan(kid)
+    if plan is None:
+        return
+    after = load_plan(kid)
+    # Judged on the PREVIOUS plan's stamps: resolving just now moved
+    # resolved_at, so "swept before resolved" would always be true of `after`.
+    if (before is None or before["swept_at"] is None
+            or (before["swept_at"] or "") < (before["resolved_at"] or "")
+            or json.dumps(before["pairs"]) != json.dumps(after["pairs"])):
+        sweep_keyword(kid, plan=after)
+    else:
+        # Same queries as the last sweep, and ingest has matched every slot
+        # since with them: nothing in the archive can have changed tab.
+        db.execute("UPDATE keyword_plans SET swept_at=%s WHERE keyword_id=%s",
+                   (db.now_iso(), kid))
+
+
+def _run_worker():
+    time.sleep(ALERT_WORKER_DELAY_SEC)
+    next_check = 0.0
+    while True:
+        with _queue_cv:
+            if not _queue and time.time() < next_check:
+                _queue_cv.wait(timeout=max(1.0, next_check - time.time()))
+            kid = _queue.pop(0) if _queue else None
+            _worker["current"] = kid
+        try:
+            if kid is not None:
+                _process(kid)
+            elif time.time() >= next_check:
+                next_check = time.time() + 600
+                for due in _due():
+                    request_sweep(due)
+        except Exception:
+            _log(f"keyword {kid}: " + traceback.format_exc())
+        finally:
+            with _queue_cv:
+                _worker["current"] = None

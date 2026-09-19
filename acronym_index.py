@@ -39,6 +39,7 @@ import transliterate
 # ingest would keep saying a word is not in the corpus after it arrived.
 _lock = threading.Lock()
 _index = {}          # language -> (vocab stamp, {reading: [word, ...]})
+_building = set()    # languages whose table is being refreshed right now
 _letters = {}        # language -> {letter: [name, ...]} or None
 
 # Letters, not text: a reading is an initialism and its language is irrelevant
@@ -130,13 +131,8 @@ def _read(word, by_first):
     return "".join(out).upper() if len(out) >= need else None
 
 
-def readings(lang):
-    """{'NHAI': ['एनएचएआई', ...]} for one language's vocabulary."""
-    stamp = suggest.vocab_stamp()
-    with _lock:
-        got = _index.get(lang)
-        if got and got[0] == stamp:
-            return got[1]
+def _build_readings(lang):
+    """The walk itself — every vocabulary word read as an initialism."""
     table = letter_names(lang)
     out = {}
     if table:
@@ -147,9 +143,48 @@ def readings(lang):
             read = _read(word, by_first)
             if read:
                 out.setdefault(read, []).append(word)
-    with _lock:
-        _index[lang] = (stamp, out)
     return out
+
+
+def _refresh(lang, stamp):
+    try:
+        out = _build_readings(lang)
+        with _lock:
+            _index[lang] = (stamp, out)
+    except Exception:
+        pass
+    finally:
+        with _lock:
+            _building.discard(lang)
+
+
+def readings(lang):
+    """{'NHAI': ['एनएचएआई', ...]} for one language's vocabulary.
+
+    A STALE table is served while a fresh one builds behind it; only a
+    language with no table at all waits for one. Reading every word in the
+    archive as an initialism is two million walks, and the vocabulary stamp
+    that invalidates it is the segment count, which ingest moves continuously
+    — so the table was being rebuilt from scratch on a search whose answer it
+    would have got right anyway. The vocabulary only grows, so the stale table
+    can be missing recent words but is never wrong about the ones it has.
+    """
+    stamp = suggest.vocab_stamp()
+    with _lock:
+        got = _index.get(lang)
+        if got and got[0] == stamp:
+            return got[1]
+        if got and lang not in _building:
+            _building.add(lang)
+            threading.Thread(target=_refresh, args=(lang, stamp),
+                             daemon=True).start()
+        if got:
+            return got[1]
+    # Built outside the lock: a first build must not block other languages.
+    out = _build_readings(lang)
+    with _lock:
+        _index.setdefault(lang, (stamp, out))
+        return _index[lang][1]
 
 
 def spellings(acronym, lang, min_score=100):
