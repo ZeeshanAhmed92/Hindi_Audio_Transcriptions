@@ -2411,8 +2411,8 @@ def _cache_put(store, key, payload, cap):
                       suggest.vocab_stamp(), payload)
 
 
-def _resolve_cached(key):
-    return _cache_get(_resolve_cache, key)
+def _resolve_cached(key, follow_corpus=True):
+    return _cache_get(_resolve_cache, key, follow_corpus=follow_corpus)
 
 
 def _resolve_store(key, payload):
@@ -2560,12 +2560,28 @@ def _rows_for(ids, bands, folds, offset, limit):
     return out
 
 
-def _resolve_term(t, min_score, exclude=()):
+def _resolve_term(t, min_score, exclude=(), pinned=False):
     """{info, pairs, excluded, source} for one search chip.
 
     Ingest invalidates by way of the vocabulary stamp: new segments can make a
     spelling matchable that was not, and a cached "no such spelling" would
     outlive the transcript that disproved it.
+
+    `pinned` suspends that for a CONTINUATION of a search already on screen —
+    a band tab or the next batch of rows. Those are views of an answer the
+    operator is already reading, not new questions, and re-resolving them is
+    both slow and wrong: the tab counts were computed from the first answer,
+    so a tab rebuilt against a corpus that grew two seconds ago can disagree
+    with the number printed on the tab the operator just clicked.
+
+    This is the rule `_result_cache` has always used (`follow_corpus=False`,
+    "rebuilding it under an operator who is scrolling would renumber every
+    row"); the resolve cache simply never got it. It matters because ingest
+    writes constantly: the stamp is (COUNT(*), MAX(id)) over segments, so it
+    moves every few seconds and took the resolution with it — measured
+    2026-09-19, 459 segments landed during one 51 s search, and the band click
+    after it paid the whole resolution again. A NEW query is never pinned, so
+    freshness is unchanged for the only request that asks a new question.
 
     `exclude` is spellings never to use — the ones an operator removed from a
     saved keyword (matcher.resolve_plan). They are dropped before anything is
@@ -2574,7 +2590,7 @@ def _resolve_term(t, min_score, exclude=()):
     """
     exclude = frozenset(exclude or ())
     key = (t, min_score, tuple(sorted(exclude)))
-    cached = _resolve_cached(key)
+    cached = _resolve_cached(key, follow_corpus=not pinned)
     if cached is not None:
         return cached
     with db.reader():
@@ -2600,7 +2616,7 @@ def _resolve_term_uncached(t, min_score, key, exclude=frozenset()):
     # thin answer stuck for the life of the entry — measured as `mahaveer jain`
     # returning 49 segments from cache against 51 on a fresh resolve, the two
     # missing ones being the English chunks that say "Mahavir Jain".
-    roman_cold = search_resolve.roman_pending()
+    roman_cold = search_resolve.roman_index_empty()
     plan = _plan_query(t)
     if plan.error:
         # A half-typed expression reaches here on every keystroke (the filter
@@ -2865,9 +2881,13 @@ def _resolve_term_uncached(t, min_score, key, exclude=frozenset()):
     # the operator who searches again ten seconds later (because the first
     # result looked wrong) gets exactly the same wrong result. Measured on
     # `rain`: बारिश, 12,983 segments, missing from both searches.
+    # `english_index` stays "building" during a refresh because that is what
+    # the page reports, but it must NOT gate caching: see
+    # search_resolve.roman_index_empty — on a live archive the index is
+    # refreshing far more often than not, so gating on it stored almost
+    # nothing. `roman_cold` is the real question, and it is narrower.
     incomplete = (any(translate.pending(txt) for txt, _vs in plan.positive)
-                  or check_failed or roman_cold
-                  or out["info"]["english_index"] == "building")
+                  or check_failed or roman_cold)
     if plan.source != "rule-based" and not incomplete:
         _resolve_store(key, out)
     return out
@@ -2908,6 +2928,14 @@ def _api_search():
     if offset is None or offset < 0:
         offset = (page - 1) * page_size
 
+    # A CONTINUATION of the search already on screen rather than a new one: a
+    # band tab, or the next batch of rows. The page sends `band` only once it
+    # has an answer to filter and a non-zero offset only once it has rows, so
+    # neither can be the first request of a query. Both pin the resolution —
+    # see _resolve_term. The operator gets a fresh resolution by searching
+    # again or reloading, which is exactly when they expect one.
+    continuation = args.get("band") not in (None, "") or offset > 0
+
     # Fuzzy floor, as a percentage. Exposed per-request so an operator can
     # tighten a noisy term (min_score=90) without a restart.
     min_score = args.get("min_score", type=float) or search_resolve.MIN_SCORE
@@ -2928,7 +2956,7 @@ def _api_search():
     query_error = None
     for t in terms:
         with _stage("resolve_term (total)"):
-            res = _resolve_term(t, min_score)
+            res = _resolve_term(t, min_score, pinned=continuation)
         term_info.append(res["info"])
         if res["error"]:
             query_error = res["error"]

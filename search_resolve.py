@@ -777,6 +777,29 @@ def roman_pending():
         return bool(_roman["building"]) or not _roman["words"]
 
 
+def roman_index_empty():
+    """True only while the index has NOTHING to answer with.
+
+    Different from `roman_pending`, and the difference decides whether an
+    answer may be CACHED. `roman_pending` is also true throughout a refresh
+    over existing content, and on this archive a refresh is close to
+    permanent: the index is keyed on the same (COUNT, MAX id) stamp as the
+    vocabulary, rebuilding takes ~30 s over 506k words, and ingest moves that
+    stamp every few seconds — so "building" is the normal state, not an
+    exceptional one. Treating it as "the answer is incomplete, do not store
+    it" meant almost nothing was ever cached.
+
+    An index that is merely refreshing still answers with the whole corpus as
+    of a few seconds ago, which is what every other search cache already
+    accepts. An EMPTY one answers [] and silently drops every English
+    spelling — that is the only state worth refusing to cache.
+    """
+    if not ROMAN:
+        return False
+    with _roman_lock:
+        return not _roman["words"]
+
+
 def _build_roman_index(stamp):
     try:
         rows = db.query("SELECT term, doc FROM segments_vocab "
