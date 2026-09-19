@@ -1041,7 +1041,8 @@ def _case_forms(term):
     return [term.lower()]
 
 
-def _roman_variant_map(term, translate_ok=True, split=True, langs=None):
+def _roman_variant_map(term, translate_ok=True, split=True, langs=None,
+                       initialisms=True):
     """({language: [variant, ...]}, source) for a roman term, merged across
     every CASE the term could have been typed in.
 
@@ -1069,7 +1070,8 @@ def _roman_variant_map(term, translate_ok=True, split=True, langs=None):
     for form in forms:
         with _stage("translit (beam)"):
             vmap, src = transliterate.variants_for(
-                form, translate_ok=translate_ok, split=split, langs=langs)
+                form, translate_ok=translate_ok, split=split, langs=langs,
+                initialisms=initialisms)
         if src != "indicxlit":
             source = src
         for lang, vs in vmap.items():
@@ -1208,7 +1210,23 @@ def _decode_languages():
     return keep or present
 
 
-def _acronym_spellings(term, min_score=None):
+# How many spellings per language stand in for "the term itself" when judging
+# a derived initialism. A handful is enough — the nearby test asks whether the
+# TERM is said near the candidate, and the term's commonest spellings answer
+# that as well as all of them would, for a fraction of the tsquery.
+ACRONYM_REF_PER_LANG = 2
+ACRONYM_REF_MAX = 12
+
+
+def _acronym_refs(term, vmap):
+    """Spellings that stand for `term` when gating its derived initialisms."""
+    refs = [term]
+    for vs in (vmap or {}).values():
+        refs.extend(list(vs)[:ACRONYM_REF_PER_LANG])
+    return list(dict.fromkeys(r for r in refs if r))[:ACRONYM_REF_MAX]
+
+
+def _acronym_spellings(term, min_score=None, references=()):
     """Corpus words that spell this term's initialisms, in every language.
 
     Generating an acronym's spelling is a cross-product over letter-name
@@ -1219,21 +1237,66 @@ def _acronym_spellings(term, min_score=None):
     differently: Hindi एनएचएआई was generated and Odia ଏନ୍ଏଚ୍ଏଆଇ never could be.
     """
     tokens = term.split()
-    heads = [t.upper() for t in tokens if translit_letters.is_acronym(t.upper())]
-    heads += translit_letters.initialisms(tokens)
-    if not heads:
+    # AS TYPED. `is_acronym` tests `letters.isupper()` because an initialism is
+    # something the operator CAPITALISED; asking it about `t.upper()` answers a
+    # question it was not built for, since every 2-6 letter word is an acronym
+    # once you uppercase it first. Measured 2026-09-19 on
+    # "Rabiola Alam choudhury": "Alam" became ALAM and the search went looking
+    # for एएलएम and एएलए.
+    typed = [t.upper() for t in tokens if translit_letters.is_acronym(t)]
+    # DERIVED from the phrase's initials — a guess, not something the operator
+    # wrote, and gated below.
+    derived = [h for h in translit_letters.initialisms(tokens) if h not in typed]
+    if not typed and not derived:
         return []
     if min_score is None:
         min_score = search_resolve.MIN_SCORE
     langs = _present_languages() or set()
-    out = []
-    for lang in langs:
-        for head in dict.fromkeys(heads):
-            try:
-                exact, near = acronym_index.spellings(head, lang, min_score)
-            except Exception:
-                continue            # an index is an addition, never a gate
-            out.extend(exact + near)
+
+    def _spellings_of(heads):
+        got = []
+        for lang in langs:
+            for head in dict.fromkeys(heads):
+                try:
+                    exact, near = acronym_index.spellings(head, lang, min_score)
+                except Exception:
+                    continue        # an index is an addition, never a gate
+                got.extend(exact + near)
+        return list(dict.fromkeys(got))
+
+    out = _spellings_of(typed)
+    if not derived:
+        return out
+    # A derived initialism has to EARN its place. `initialisms` exists because
+    # broadcasts speak the short form — CNBC says एमओयू for "Memorandum of
+    # Understanding" — but it cannot tell an organisation, which is abbreviated,
+    # from a person's name, which is not. Measured on "Rabiola Alam choudhury":
+    # RAC contributed आर ए सी (79 segments) and आरएसी (24) against ONE segment
+    # for the person, so the query returned the wrong entity 100 to 1.
+    #
+    # The test is the one spelling_check already uses for exactly this question:
+    # is the term itself said near the candidate, above the base rate for its
+    # script? एमओयू passes it beside "memorandum of understanding"; आर ए सी does
+    # not, beside Rabiola. No references (a term the corpus does not hold at
+    # all) keeps the old behaviour rather than silently narrowing.
+    cands = [v for v in _spellings_of(derived) if v not in set(out)]
+    refs = [r for r in dict.fromkeys(references) if r]
+    if not cands or not refs:
+        return out + cands
+    try:
+        rates = spelling_check.nearby_rates(cands, refs)
+        bases = spelling_check.base_rates(
+            {spelling_check._script_of(v) for v in cands}, refs)
+        for v in cands:
+            near = rates.get(v, 0.0)
+            base = bases.get(spelling_check._script_of(v), 0.0)
+            lift = near / base if base else (99.0 if near else 0.0)
+            if near >= spelling_check.MIN_NEAR and lift >= spelling_check.MIN_LIFT:
+                out.append(v)
+    except Exception as e:
+        # Unchecked beats broken, as everywhere else this filter is used.
+        print(f"[search] acronym check failed for {term!r}: {e}", flush=True)
+        return out + cands
     return list(dict.fromkeys(out))
 
 
@@ -1292,7 +1355,8 @@ def _term_variants(term):
         # if the service is an older build, is down (the rule-based fallback
         # answers in every language), or widens the set through XLIT_PROXY.
         keep = _present_languages()
-        vmap, source = _roman_variant_map(term, langs=_decode_languages())
+        vmap, source = _roman_variant_map(term, langs=_decode_languages(),
+                                          initialisms=False)
         joins = _join_forms(term)
         for form in joins:
             # A joined form is SYNTHESISED from this very term, so neither
@@ -1302,7 +1366,8 @@ def _term_variants(term):
             # 32 s of a 49 s cold "chief minister".
             jmap, jsrc = _roman_variant_map(form, translate_ok=False,
                                             split=False,
-                                            langs=_decode_languages())
+                                            langs=_decode_languages(),
+                                            initialisms=False)
             if jsrc == "rule-based":
                 source = jsrc
             for lang, vs in jmap.items():
@@ -1335,7 +1400,8 @@ def _term_variants(term):
         # only letter for letter — "cochin shipyard" missed the 57 chunks
         # written "coaching shipyard". See search_resolve.roman_variants.
         out = ([term] + joins + [v for vl in vmap.values() for v in vl]
-               + _acronym_spellings(term) + search_resolve.roman_variants(term))
+               + _acronym_spellings(term, references=_acronym_refs(term, vmap))
+               + search_resolve.roman_variants(term))
         return _with_inflections(list(dict.fromkeys(out))), source
     variants = [term] + search_resolve.resolve_native(term, suggest.script_lang(term))
     return _with_inflections(variants), "verbatim"

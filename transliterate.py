@@ -300,7 +300,7 @@ def semantic_forms(keyword: str) -> set:
 
 
 def variants_for(keyword: str, translate_ok: bool = True, split: bool = True,
-                 langs=None):
+                 langs=None, initialisms: bool = True):
     """Returns ({lang: [variant, ...]}, source) where source is
     'indicxlit' or 'rule-based'.
 
@@ -329,10 +329,14 @@ def variants_for(keyword: str, translate_ok: bool = True, split: bool = True,
     # key is the sorted set, so two callers asking for the same languages in a
     # different order still share one entry.
     lang_key = ",".join(sorted(langs)) if langs else ""
-    key = (raw_kw, split, lang_key)
+    key = (raw_kw, split, lang_key, initialisms)
     cache_params = CACHE_PARAMS if split else CACHE_PARAMS + ":nosplit"
     if lang_key:
         cache_params += ":langs=" + lang_key
+    # Keyed like `split`: an answer without the derived initialisms must never
+    # be served to a caller that wanted them.
+    if not initialisms:
+        cache_params += ":noini"
     # What is memoised is the TRANSLITERATION ONLY, and translations are
     # merged onto it on every call. They must not be baked in: translate.py
     # answers a cold term with {} and fills its cache in the background, so a
@@ -363,6 +367,8 @@ def variants_for(keyword: str, translate_ok: bool = True, split: bool = True,
                 params["split"] = 0
             if lang_key:
                 params["langs"] = lang_key
+            if not initialisms:
+                params["initialisms"] = 0
             if TOPK:
                 params["topk"] = TOPK
             r = requests.get(f"{SERVICE_URL}/transliterate",

@@ -666,6 +666,10 @@ def transliterate():
     # at the price of two more beam decodes per language. Measured on this
     # box, that redundant work was 32 s of a 49 s cold search.
     do_split = request.args.get("split", "1") != "0"
+    # initialisms=0 suppresses the derived-initialism extras — see
+    # _spoken_extras. Absent, they are produced, which is what every caller
+    # got before this existed.
+    do_ini = request.args.get("initialisms", "1") != "0"
     # `langs` restricts the decode to the languages the CALLER can use, as a
     # comma-separated list of the names this endpoint keys its answer by
     # ("hindi,marathi,telugu"). Absent, every language is decoded, which is
@@ -712,11 +716,11 @@ def transliterate():
                     per_tok.append(cands)
             if any(not p for p in per_tok):
                 out[lang] = _spoken_extras(engine, tokens, per_tok, lang,
-                                           code, [])
+                                           code, [], do_ini)
                 continue
             out[lang] = _phrase_variants(per_tok, topk)
             out[lang] = _spoken_extras(engine, tokens, per_tok, lang, code,
-                                       out[lang])
+                                       out[lang], do_ini)
             # A single typed token may be two words in the transcript
             # ("penthouse" -> पेंट हाउस). Appended last, so every spelling
             # that existed before this ran keeps its place and its rank.
@@ -735,7 +739,8 @@ def transliterate():
     return jsonify(out)
 
 
-def _spoken_extras(engine, tokens, per_tok, lang, code, base):
+def _spoken_extras(engine, tokens, per_tok, lang, code, base,
+                   do_initialisms=True):
     """Append spoken-form variants AFTER the beam output, so existing
     variants and their order never change (additive by construction):
 
@@ -779,8 +784,18 @@ def _spoken_extras(engine, tokens, per_tok, lang, code, base):
         # with ऑफ AND a number word both applied, etc.)
         if any_sub and len(tokens) > 2:
             extras.append(" ".join(all_sub))
-    for ini in initialisms(tokens):
-        extras.extend(_acronym_forms(engine, ini, lang, code))
+    # Initialisms DERIVED from the phrase's initials, e.g. "Memorandum of
+    # Understanding" -> MOU, because broadcasts speak the short form. Opt-out,
+    # because this service cannot tell an organisation (abbreviated on air)
+    # from a person's name (never abbreviated): "Rabiola Alam choudhury" -> RAC
+    # put आर ए सी (79 segments) and आरएसी (24) in front of the one segment
+    # about the person. The caller that can judge is search, which asks the
+    # CORPUS whether the initialism is said near the term (dashboard.
+    # _acronym_spellings) and passes initialisms=0 here so it is not handed a
+    # second, ungated copy of the same guess.
+    if do_initialisms:
+        for ini in initialisms(tokens):
+            extras.extend(_acronym_forms(engine, ini, lang, code))
     return list(dict.fromkeys(base + extras))
 
 
