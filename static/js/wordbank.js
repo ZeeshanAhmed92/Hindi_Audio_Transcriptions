@@ -1,15 +1,19 @@
-/* Word Bank: the approved wrong->right pairs that are replayed free on every
-   new transcript. Its own page because it outlives the review that produced
-   it — a review job is a batch of suggestions you work through once, the bank
-   is standing configuration that keeps rewriting transcripts for months.
+/* Word Bank: the approved wrong->right pairs, ready to be replayed over the
+   transcripts — standing configuration, added by hand or from an Excel upload.
 
-   Two ways in: approving a finding on the Reports page one at a time, or the
-   Excel upload at the top of this page for a list prepared elsewhere. */
+   Nothing here rewrites a transcript by itself. A pair is written, checked and
+   counted; it changes text when somebody presses "Apply to past" on its row or
+   "Apply all to past" over the bank. `state.auto` carries the server switches
+   that can put the old unattended behaviour back (wordbank.auto_flags), and
+   every line of copy below that promises a rewrite reads them first.
+
+   Pairs come in through the Excel upload at the top of this page. */
 
 /* One page of the bank at a time — the server filters, searches and pages
    (a sheet at the Excel limit makes the bank a million rows, far past what a
    tab can hold). `rows` is only the page on screen. */
-const state = { rows: [], q: "", enabled: "", page: 1, per: 100, total: 0, counts: {} };
+const state = { rows: [], q: "", enabled: "", page: 1, per: 100, total: 0, counts: {},
+                auto: { ingest: false, upload_sweep: false, enable_sweep: false } };
 const $ = id => document.getElementById(id);
 
 const ENTITY_LABELS = { proper_noun: "Name", english_word: "English word" };
@@ -109,7 +113,11 @@ function bankRow(r) {
                 title="Replace this word everywhere it appears in past transcripts">
           Apply to past</button>
         <button class="btn ghost bank-toggle" data-id="${r.id}" data-enabled="${r.enabled}"
-                title="${r.enabled ? "Stop applying to new transcripts" : "Resume applying"}">
+                title="${r.enabled
+                  ? (state.auto.ingest ? "Stop applying to new transcripts"
+                     : "Take this pair out of Apply all to past")
+                  : (state.auto.ingest ? "Resume applying"
+                     : "Put this pair back into Apply all to past")}">
           ${r.enabled ? "Disable" : "Enable"}</button>
         <!-- Undo is the only control here that reaches back into transcripts
              that have already been written; it is offered only when there is
@@ -139,10 +147,10 @@ function render() {
   $("bank-body").innerHTML = rows.length ? rows.map(bankRow).join("")
     : all
       ? `<tr><td colspan="9" class="tbl-empty">No pair matches this filter.</td></tr>`
-      : `<tr><td colspan="9" class="tbl-empty">Empty — approve a finding on the
-           <a href="/reports">Reports</a> page, or upload a list with
-           <b>Upload Excel</b> above. Every future transcript is then corrected
-           with it for free.</td></tr>`;
+      : `<tr><td colspan="9" class="tbl-empty">Empty — upload a list with
+           <b>Upload Excel</b> above. ${state.auto.ingest
+             ? `Every future transcript is then corrected with it for free.`
+             : `Pairs collect here and change nothing until you apply them.`}</td></tr>`;
   wire();
   // Every row now, not just the ones without an English spelling: the reading
   // sits under the Devanagari in its own column and is no longer the fallback
@@ -170,6 +178,7 @@ async function load() {
     state.rows = d.rows || [];
     state.total = d.total || 0;
     state.counts = d.counts || {};
+    state.auto = d.auto || state.auto;
     // The last page can empty under a filter change or a removal: step back.
     const pages = Math.max(1, Math.ceil(state.total / state.per));
     if (state.page > pages) { state.page = pages; return load(); }
@@ -229,7 +238,8 @@ async function watchUndo(id, btn, baseline) {
 function wire() {
   const body = $("bank-body");
   // "Apply to past" rewrites the whole archive for this pair, so it says so
-  // plainly first — the button beside it only affects future transcripts.
+  // plainly first. It is also the only button here that rewrites anything:
+  // the one beside it just switches the pair on and off.
   body.querySelectorAll(".bank-retro").forEach(b => b.onclick = async () => {
     const id = Number(b.dataset.id);
     const row = state.rows.find(x => x.id === id) || {};
@@ -258,19 +268,32 @@ function wire() {
     const on = b.dataset.enabled !== "1";
     const id = Number(b.dataset.id);
     const row = state.rows.find(x => x.id === id) || {};
-    // Switching a pair on rewrites transcripts already recorded, straight
-    // away, so it is asked every time. For a pair the upload checks held back
-    // this IS the review, and the reason is put in front of the person again.
+    // For a pair the upload checks held back, switching it on IS the review,
+    // so the reason is put in front of the person again. What follows depends
+    // on the server switches: on by default the toggle only arms the pair.
     if (on && !confirm(
       (row.review_note ? `This pair was held for review:\n\n${row.review_note}\n\n` : "")
       + `Switch “${row.wrong_word}” → “${row.correct_word}” on?\n\n`
-      + `It is applied to past transcripts now, and to every new transcript `
-      + `from here on. Undo on its row puts the past back.`)) return;
+      + (state.auto.enable_sweep
+         ? `It is applied to past transcripts now, and ` +
+           (state.auto.ingest ? `to every new transcript from here on. ` : `stays ready for new ones. `) +
+           `Undo on its row puts the past back.`
+         : `No transcript changes yet` +
+           (state.auto.ingest ? `, past; new transcripts are corrected with it from here on. `
+                              : ` — past or new. `) +
+           `Press “Apply to past” on its row when you want the archive swept.`))) return;
     let saved;
     try {
       saved = await apiPatch(`/api/dash/wordbank/${id}`, { enabled: on });
     } catch (e) { toast(e.message, "error"); return; }
-    if (!saved.sweeping) { load(); return; }
+    if (!saved.sweeping) {
+      // Armed, not applied — say so, or the row just quietly flips and the
+      // operator is left thinking the archive has been rewritten.
+      if (on) toast(`“${row.wrong_word}” is on. Press “Apply to past” on its `
+                    + `row to sweep transcripts already recorded.`, "ok");
+      load();
+      return;
+    }
     const i = state.rows.findIndex(x => x.id === id);
     if (i >= 0) state.rows[i] = { ...state.rows[i], ...saved, retro_running: true };
     render();
@@ -292,8 +315,9 @@ function wire() {
     if (!confirm(
       `Put back ${n} transcript chunk${n === 1 ? "" : "s"}?\n\n`
       + `“${row.correct_word}” goes back to “${row.wrong_word}” everywhere this `
-      + `pair changed it, and the pair is switched off so it stops correcting `
-      + `new transcripts.\n\nChanges other pairs made are left alone.`)) return;
+      + `pair changed it, and the pair is switched off`
+      + (state.auto.ingest ? ` so it stops correcting new transcripts` : ``)
+      + `.\n\nChanges other pairs made are left alone.`)) return;
     b.disabled = true;
     b.textContent = "Undoing…";
     try {
@@ -378,7 +402,7 @@ function sweepBar(s) {
     </div>
     ${s.segments && !s.undone_at
        ? `<button class="btn ghost" id="sweep-undo"
-                  title="Put the archive back exactly as this sweep found it. The pairs stay on for new transcripts.">
+                  title="Put the archive back exactly as this sweep found it. The pairs themselves stay switched on.">
             Undo this sweep</button>` : ""}
     <button class="btn ghost" id="sweep-dismiss">Dismiss</button>`;
   $("sweep-dismiss").onclick = () => { sweep.dismissed = true; sweepBar(s); };
@@ -386,8 +410,9 @@ function sweepBar(s) {
   if (u) u.onclick = async () => {
     if (!confirm(
       `Put back ${nfmt(s.segments)} transcript chunk${s.segments === 1 ? "" : "s"}?\n\n`
-      + `Only what THIS sweep changed is reversed. The pairs stay switched on, `
-      + `so new transcripts are still corrected with them.`)) return;
+      + `Only what THIS sweep changed is reversed. The pairs stay switched on`
+      + (state.auto.ingest ? `, so new transcripts are still corrected with them.`
+                           : ` and can be applied again.`))) return;
     u.disabled = true;
     try {
       await apiPost("/api/dash/wordbank/retro_all/undo");
@@ -457,8 +482,10 @@ function impTally(c, rep) {
     return `<span class="pill ${n ? cls : "st-off"}">${nfmt(n)} ${esc(label)}</span>`;
   }).join("")
   + (c.warnings ? `<span class="pill sev-med" title="Rows worth a second look before they are applied to past transcripts">${nfmt(c.warnings)} to check</span>` : "")
-  + (rep.live ? `<span class="pill sev-low" title="Pass every check: switched on and applied to past transcripts as soon as you save, and to every new transcript">${nfmt(rep.live)} applied on save</span>` : "")
-  + (c.held ? `<span class="pill sev-med" title="Failed a check against the transcripts: saved switched OFF — applied to nothing, past or new — until someone reads the examples and switches them on">${nfmt(c.held)} held — not applied</span>` : "");
+  + (rep.live ? (state.auto.upload_sweep
+      ? `<span class="pill sev-low" title="Pass every check: switched on and applied to past transcripts as soon as you save">${nfmt(rep.live)} applied on save</span>`
+      : `<span class="pill sev-low" title="Pass every check: saved switched ON and ready, changing no transcript until you press Apply to past">${nfmt(rep.live)} on, ready to apply</span>`) : "")
+  + (c.held ? `<span class="pill sev-med" title="Failed a check against the transcripts: saved switched OFF until someone reads the examples and switches them on">${nfmt(c.held)} held</span>` : "");
 }
 
 /* The checks each row was tried against (wordbank._check_one). The codes only
@@ -509,7 +536,7 @@ function impRowsTable(rep) {
         <td class="r-num">${impCount(r.would_change, cap)}</td>
         <td><span class="pill ${cls}">${esc(label)}</span>
             ${r.hold ? `<span class="pill-sub wb-held-sub">HELD — saved switched off, not applied</span>`
-              : r.goes_live ? `<span class="pill-sub">applied to past on save</span>` : ""}</td>
+              : r.goes_live ? `<span class="pill-sub">${state.auto.upload_sweep ? "applied to past on save" : "on, ready to apply"}</span>` : ""}</td>
         <td class="r-why">${esc(note)}${ex}</td>
       </tr>`;
   }).join("");
@@ -586,14 +613,19 @@ function renderReport(rep, job) {
         saving files ${held === 1 ? "it" : "them"} <b>switched off</b>: applied
         to nothing, past or new. They are listed first in the table below, each
         with its reason and example chunks. After saving, the page opens on
-        <b>Held for review</b>; switch on the ones that are right, and each is
-        applied to past transcripts the moment you do.
+        <b>Held for review</b>; switch on the ones that are right${state.auto.enable_sweep
+          ? `, and each is applied to past transcripts the moment you do`
+          : `, then press <b>Apply to past</b> on a row to sweep it through the archive`}.
         ${why ? `<div class="imp-held-why">${why}</div>` : ""}</div>` : ""}
-    ${live ? `<p class="imp-note">${nfmt(live)} pair${live === 1 ? "" : "s"} pass
+    ${live ? (state.auto.upload_sweep ? `<p class="imp-note">${nfmt(live)} pair${live === 1 ? "" : "s"} pass
         every check. Saving switches ${live === 1 ? "it" : "them"} on and
         applies ${live === 1 ? "it" : "them"} to <b>past transcripts
-        straight away</b>${liveChange ? ` — about ${nfmt(liveChange)} chunk${liveChange === 1 ? "" : "s"} change` : " — nothing in the archive needs changing today"}
-        — and to every transcript recorded from now on.</p>` : ""}
+        straight away</b>${liveChange ? ` — about ${nfmt(liveChange)} chunk${liveChange === 1 ? "" : "s"} change` : " — nothing in the archive needs changing today"}.</p>`
+      : `<p class="imp-note">${nfmt(live)} pair${live === 1 ? "" : "s"} pass
+        every check. Saving switches ${live === 1 ? "it" : "them"} on and
+        <b>changes no transcript</b>${liveChange ? ` — the ${nfmt(liveChange)} chunk${liveChange === 1 ? "" : "s"} the Would change column counts stay as they are` : " — and nothing in the archive needs changing today anyway"}.
+        Use <b>Apply all to past</b>, or Apply to past on a row, when you have
+        read what ${live === 1 ? "it" : "they"} would change.</p>`) : ""}
     ${c.warnings ? `<p class="imp-note warn">${c.warnings} row${c.warnings === 1 ? " is" : "s are"}
         worth a second look — see the Note column.</p>` : ""}
     ${!willWrite ? `<p class="imp-note bad">Nothing in this file would be added
@@ -678,7 +710,9 @@ async function commitImport() {
     const c = rep.counts, res = j.result || {}, past = res.past || {};
     toast(`${nfmt(res.written)} pair${res.written === 1 ? "" : "s"} saved`
           + (c.update ? ` (${nfmt(c.update)} updated)` : "")
-          + (res.live ? ` — applying ${nfmt(res.live)} to past transcripts` : "")
+          + (res.live ? (past.skipped
+              ? ` — ${nfmt(res.live)} switched on, no transcript changed yet`
+              : ` — applying ${nfmt(res.live)} to past transcripts`) : "")
           + (c.held ? `; ${nfmt(c.held)} held for review, switched off` : "") + ".",
           past.error ? "error" : "ok");
     imp.busy = false;
@@ -689,7 +723,7 @@ async function commitImport() {
     state.page = 1;
     if (c.held) { state.enabled = "held"; $("state-filter").value = "held"; }
     // The sweep bar above the table follows the run to its end.
-    if (res.live) {
+    if (res.live && !past.skipped) {
       sweep.dismissed = false;
       sweep.watching = true;
       pollSweep();

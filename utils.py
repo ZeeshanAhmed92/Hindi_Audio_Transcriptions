@@ -202,6 +202,12 @@ ASR_OVERLAP_SEC = int(os.environ.get("ASR_OVERLAP_SEC", "5"))
 # its own venv on :5006): the TDT v2/v3 checkpoints need NeMo >= 2.2, which
 # the AI4Bharat fork this venv is pinned to cannot load.
 ENGLISH_ASR_URL = os.environ.get("ENGLISH_ASR_URL", "http://127.0.0.1:5006").rstrip("/")
+INDIC_ASR_URL   = os.environ.get("INDIC_ASR_URL", "http://127.0.0.1:5007").rstrip("/")
+# Which engine transcribes the non-English languages. "indic" routes to the
+# indic-transcribe service on :5007; "nemo" keeps the per-language
+# IndicConformer checkpoints loaded inside the worker. Flipping this back to
+# "nemo" is the whole rollback.
+ASR_ENGINE      = os.environ.get("ASR_ENGINE", "indic").strip().lower()
 
 VIDEO_EXTS = (".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv", ".m4v", ".mpeg", ".ts")
 AUDIO_EXTS = (".wav", ".mp3", ".aac", ".ogg", ".flac", ".wma", ".m4a")
@@ -377,6 +383,36 @@ def transcribe_english_remote(
     data = r.json()
     if "segments" not in data:
         raise RuntimeError(f"english ASR service error: {data.get('error', data)}")
+    return data["segments"]
+
+
+def transcribe_indic_remote(path: str, lang: str, mode: str = None) -> List[Dict[str, Any]]:
+    """Offload one non-English file to the indic-transcribe service (:5007).
+
+    Same segment schema as chunk_and_transcribe_batched, and the same failure
+    policy as transcribe_english_remote: raise on anything other than 200 so a
+    bad slot takes the normal retry path instead of storing an empty transcript.
+
+    `lang` is the ISO code from languages.py and is REQUIRED — the service
+    refuses to guess, because this checkpoint's own language ID is 0.26 top-1
+    on Hindi and a wrong guess yields confidently wrong script rather than
+    obvious noise.
+    """
+    payload = {"path": os.path.abspath(path), "lang": lang}
+    if mode:
+        payload["mode"] = mode
+    r = requests.post(f"{INDIC_ASR_URL}/transcribe", json=payload,
+                      timeout=int(os.environ.get("INDIC_ASR_TIMEOUT", "1800")))
+    if r.status_code != 200:
+        try:
+            detail = (r.json().get("error") or r.text)
+        except ValueError:
+            detail = r.text
+        raise RuntimeError(f"indic ASR service returned {r.status_code} for "
+                           f"{path} ({lang}): {detail.strip()[-500:]}")
+    data = r.json()
+    if "segments" not in data:
+        raise RuntimeError(f"indic ASR service error: {data.get('error', data)}")
     return data["segments"]
 
 def _plan_chunks(duration_ms: int, chunk_ms: int, step_ms: int) -> List[tuple]:

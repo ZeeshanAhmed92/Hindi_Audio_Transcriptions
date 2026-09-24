@@ -402,8 +402,7 @@ ANCHOR_RATIO = float(os.environ.get("SEARCH_ANCHOR_RATIO", "10"))
 #     target was still not reached, while the junk phrase "गुल लेकिन" was;
 #   * every extra anchor spelling multiplies the FTS phrase probes, which is
 #     what this feature actually costs.
-# Both halves garbled is better served by the offline route, where a human
-# confirms the pair: tools/anchor_discover.py -> name_findings -> /reports.
+# Both halves garbled is better served by a human-confirmed word-bank pair.
 # Set SEARCH_ANCHOR_SELF_MAX=2 to re-enable and re-measure.
 ANCHOR_SELF_MAX = int(os.environ.get("SEARCH_ANCHOR_SELF_MAX", "0"))
 ANCHOR_SELF_SCORE = float(os.environ.get("SEARCH_ANCHOR_SELF_SCORE", "60"))

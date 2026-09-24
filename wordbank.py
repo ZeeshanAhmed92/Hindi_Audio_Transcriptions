@@ -1,11 +1,11 @@
 """The word bank: approved wrong->right spellings, replayed for free.
 
-A finding the operator approves on the Reports page becomes a word_bank row.
-From then on the pair is applied to every newly transcribed segment at ingest
-time (apply_to_segments) and, on request, to the whole archive
-(retro_apply) — so the paid model is never asked the same question twice.
-Pairs that arrive by upload, or are switched on by hand, are applied to the
-archive without the request.
+Pairs are added on the Word Bank page, by hand or from an Excel upload. Since
+2026-09-22 no pair rewrites a transcript unless somebody asks it to, with
+"Apply to past" on its row or "Apply all to past" over the bank. The three
+paths that used to run unattended — ingest (apply_to_segments), saving an
+upload, and switching a pair on (retro_apply) — are each behind a switch that
+defaults to off; see "the automatic-apply switches" below.
 
 Every text mutation in the project goes through replace_in_segment() here.
 That is deliberate: segments_fts is an external-content FTS5 table with no
@@ -19,8 +19,8 @@ four-column Excel template and import_pairs() reads a filled-in one back
 (see the "Excel template + bulk import" section at the foot of this file).
 Every row names its own language; there is no file-wide one.
 
-Kept separate from llm_review.py so ingest.py can import it without pulling in
-the LLM client or anything dashboard-shaped.
+Kept separate from dashboard.py so ingest.py can import it without pulling in
+anything dashboard-shaped.
 """
 import codecs
 import csv
@@ -48,6 +48,35 @@ _stamp = None    # staleness key of the word_bank table
 _retro_running = set()
 _retro_lock = threading.Lock()
 _sweep_lock = threading.Lock()   # one archive sweep writes at a time (retro_apply)
+
+
+# --------------------------------------------------------------------------
+# the automatic-apply switches
+# --------------------------------------------------------------------------
+# Three paths used to rewrite transcripts with nobody reading the result:
+# every freshly transcribed slot (apply_to_segments, called by ingest), every
+# pair an upload switched on (start_bulk_retro, called by _run_save), and
+# every pair switched on by hand (retro_apply, from the PATCH endpoint).
+#
+# All three are OFF. The bank still collects pairs, still checks an upload row
+# by row, still counts what each pair WOULD change — it just does not write
+# until a person presses a button. What that buys is the thing the sweeps kept
+# costing: one pair rewrote 395,847 segments before anyone read it, and a sheet
+# of generated spellings measured 86.5% harm with 1% of its rows matching
+# anything (2026-09-12). A button can be pressed on 20 chunks first; a sweep
+# that starts by itself cannot.
+#
+# Set one to 1 to put that path back. Read once at import, so the stack has to
+# be restarted for a change to take.
+AUTO_INGEST = os.environ.get("WORDBANK_AUTO_INGEST", "0") == "1"
+AUTO_UPLOAD_SWEEP = os.environ.get("WORDBANK_AUTO_UPLOAD_SWEEP", "0") == "1"
+AUTO_ENABLE_SWEEP = os.environ.get("WORDBANK_AUTO_ENABLE_SWEEP", "0") == "1"
+
+
+def auto_flags():
+    """What the page tells the operator about these three, in one place."""
+    return {"ingest": AUTO_INGEST, "upload_sweep": AUTO_UPLOAD_SWEEP,
+            "enable_sweep": AUTO_ENABLE_SWEEP}
 
 
 def _log(msg):
@@ -391,7 +420,13 @@ def apply_to_segments(inserted, language):
     the normal case until an operator approves something. Pairs are found by
     looking each chunk's words up (_Index), so a bank of a million costs about
     what one of a thousand does.
+
+    Does nothing at all unless WORDBANK_AUTO_INGEST=1 (see the switches at the
+    head of this file). A new transcript is stored as the ASR emitted it, and
+    the bank is replayed over it only when somebody presses Apply to past.
     """
+    if not AUTO_INGEST:
+        return 0
     index = index_for(language)
     if not len(index) or not inserted:
         return 0
@@ -495,16 +530,17 @@ def retro_apply(bank_id):
     """Apply one approved pair to the whole archive. Runs in a background
     thread (dashboard.py's retro_match pattern).
 
-    Started by hand for a pair approved on the Reports page — the LLM flags a
-    spelling in one sentence, and the same string can be a legitimate word
-    elsewhere in the archive. Started automatically when an upload switches a
-    pair on, or an operator switches one on: those pairs have passed the
-    upload checks or been read by a person. Every rewrite writes an audit
+    Started by hand, always: the Apply to past button on a pair's row, or
+    Apply all to past over the bank. The LLM flags a spelling in one sentence,
+    and the same string can be a legitimate word elsewhere in the archive, so
+    nothing decides on its own that the archive should be rewritten — not an
+    upload, not switching a pair on (WORDBANK_AUTO_UPLOAD_SWEEP and
+    WORDBANK_AUTO_ENABLE_SWEEP put those back). Every rewrite writes an audit
     finding carrying the original segment text, so a sweep is reversible.
 
     Sweeps take turns (_sweep_lock). replace_in_segment writes what it read
     without re-checking, so two sweeps rewriting one segment at once would
-    lose one of the two corrections — and they now start on their own.
+    lose one of the two corrections — and Apply all runs a queue of them.
     """
     with _retro_lock:
         if bank_id in _retro_running:
@@ -989,7 +1025,7 @@ def backfill_markers():
     spelling forever, since retro cannot find a word it already removed.
 
     Driven by name_findings, the audit trail every replacement writes, so it
-    reaches word-bank and Reports-approved corrections alike. Idempotent: a
+    reaches every correction that writes one. Idempotent: a
     segment that already carries the marker is left alone.
 
     Brackets EVERY whole-word occurrence of the corrected spelling in the
@@ -1045,11 +1081,8 @@ def backfill_markers():
 # Excel template + bulk import
 # --------------------------------------------------------------------------
 #
-# Until now a pair could only be born on the Reports page: the LLM flags a
-# spelling, an operator reads it against the chunk it came from, approves, and
-# one row appears. That is the careful path and it stays. It is also one row at
-# a time, and a list of two hundred known ASR manglings prepared away from the
-# dashboard had no way in at all.
+# A list of known ASR manglings is prepared away from the dashboard and
+# uploaded here in one go.
 #
 # So: a fixed three-column sheet, the columns the operator asked for and no
 # others. Wrong Spelling, Correct Spelling, English Spelling. Everything else a
@@ -1907,7 +1940,9 @@ def _run_check(job):
 
 
 def _run_save(job, apply_to_past=True, keep_ids=False):
-    """Save a checked upload; then apply what it switched on to the past.
+    """Save a checked upload. The pairs it switches on change nothing until
+    somebody sweeps them (WORDBANK_AUTO_UPLOAD_SWEEP=1 restores the sweep on
+    save); result["past"]["skipped"] says so, and the page repeats it.
     keep_ids keeps the switched-on ids on the job (import_pairs returns them);
     a page-started job does not hold a million ids for two hours."""
     try:
@@ -1917,9 +1952,14 @@ def _run_save(job, apply_to_past=True, keep_ids=False):
         finally:
             con.close()
         past = None
-        if live and apply_to_past:
+        if live and apply_to_past and AUTO_UPLOAD_SWEEP:
             n, err = start_bulk_retro(live, origin="upload", label=job["filename"])
             past = {"pairs": n, "error": err}
+        elif live and apply_to_past:
+            # Switched on, past left alone: the pairs are in the bank and the
+            # operator sweeps them when they have read what the check said
+            # each one would change. See the switches at the head of the file.
+            past = {"pairs": 0, "error": None, "skipped": True}
         c = job["report"]["counts"]
         _log(f"import: {job['saved']} pair(s) written from {job['filename']} "
              f"({c['new']} new, {c['update']} updated, {c['skipped']} skipped, "
@@ -2048,12 +2088,13 @@ def import_pairs(data, filename="", dry_run=True, apply_to_past=True):
     """Read a filled-in template and (unless dry_run) add it to the bank —
     the whole job in the caller's thread, for the command line and tests.
 
-    Saving also applies the upload to past transcripts (start_bulk_retro):
-    every new or changed pair that ends up switched on is swept through the
-    archive. Rows held by the checks are saved off and are not swept;
-    switching one on later sweeps it then. New transcripts need nothing —
-    ingest applies every switched-on pair to them already. apply_to_past=False
-    leaves the sweep to the caller and returns the ids as live_ids.
+    Saving writes pairs and nothing else. A pair that ends up switched on is
+    ready to be swept through the archive (start_bulk_retro) and is not swept
+    until somebody asks — nor are new transcripts corrected with it, unless
+    the switches at the head of this file have been turned back on. Rows held
+    by the checks are saved off, and switching one on later still only marks
+    it enabled. apply_to_past=False also returns the switched-on ids as
+    live_ids, for a caller that means to sweep them itself.
 
     Raises BadUpload when the file itself is unreadable or has no Language
     column. Anything wrong with an individual ROW is reported, never raised:
@@ -2112,13 +2153,14 @@ _HOW_TO_USE = [
      "spelling never appears in transcripts; the wrong spelling is more "
      "common than the correct one; the pair would change 20 or more chunks; "
      "only the capitals differ.", False),
-    ("• A row that passes starts enabled. Saving applies it to transcripts "
-     "already recorded straight away, and every transcript recorded from then "
-     "on is corrected with it automatically. “Undo this sweep” on the Word "
-     "Bank page takes the past back.", False),
-    ("• A row that fails a check is applied to nothing until someone switches "
-     "it on; switching it on applies it to the past at that moment. The page "
-     "lists held rows first, and all of them can be downloaded as a sheet.", False),
+    ("• A row that passes starts enabled. Enabled means ready, not applied: "
+     "no transcript is changed until someone presses “Apply to past” on the "
+     "row, or “Apply all to past” over the bank. The check has already "
+     "counted what each row would change, so read that first. “Undo this "
+     "sweep” takes the past back afterwards.", False),
+    ("• A row that fails a check is saved switched OFF, and switching it on "
+     "still changes no transcript by itself. The page lists held rows first, "
+     "and all of them can be downloaded as a sheet.", False),
     ("• Up to 1,048,575 rows — as many as one Excel sheet holds. A big sheet "
      "takes minutes to check; the page shows how far it has got.", False),
     ("• Uploading a wrong spelling that is already in the bank updates it. A "
@@ -2226,8 +2268,16 @@ if __name__ == "__main__":
         with open(path, "rb") as fh:
             rep = import_pairs(fh.read(), path, dry_run="--apply" not in sys.argv,
                                apply_to_past=False)
-        for bid in rep["live_ids"]:          # in the foreground: see import_pairs
-            retro_apply(bid)
+        # --apply writes the pairs. Sweeping the archive is a second, louder
+        # ask: --sweep. One flag used to do both, and the difference between
+        # "2,000 rows written" and "2,000 rows rewriting 400,000 segments" is
+        # not something a reader of the command line should have to know.
+        if "--sweep" in sys.argv:
+            for bid in rep["live_ids"]:      # in the foreground: see import_pairs
+                retro_apply(bid)
+        elif rep["live_ids"]:
+            print(f"{len(rep['live_ids'])} pair(s) switched on, archive "
+                  f"untouched — add --sweep, or use Apply to past on the page.")
         c = rep["counts"]
         print(f"{c['rows']} row(s): {c['new']} new, {c['update']} update, "
               f"{c['unchanged']} unchanged, {c['skipped']} skipped, "
@@ -2240,4 +2290,4 @@ if __name__ == "__main__":
     else:
         print("usage: python wordbank.py backfill\n"
               "       python wordbank.py template [out.xlsx]\n"
-              "       python wordbank.py import <file.xlsx> [--apply]")
+              "       python wordbank.py import <file.xlsx> [--apply] [--sweep]")

@@ -16,7 +16,7 @@
 
 /* Date + time range as a single popover control.
 
-   Extracted from the filter bar so the Reports and Queue forms can use the
+   Extracted from the filter bar so the Queue form can use the
    same thing instead of two bare <input type="datetime-local"> boxes. Picking
    a range is the same act on every page and should not look like three
    different applications; the summary text ("6 Aug 2026 10:00 – …") is also
@@ -521,7 +521,7 @@ function makeFilterBar(container, cfg) {
     // Nothing is lost by removing it: Enter commits the word as a chip and
     // searches, and the Search button's `commit` does the same for whatever is
     // half-typed. The live-filtering sibling of this control is `searchBox`
-    // (Alerts, Reports), which keeps its debounce because it narrows rows that
+    // (Alerts), which keeps its debounce because it narrows rows that
     // are already loaded.
     inp.addEventListener("keydown", e => {
       if (e.key === "Enter") { addTerm(inp.value); }

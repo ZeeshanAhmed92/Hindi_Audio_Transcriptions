@@ -455,34 +455,6 @@ CREATE UNLOGGED TABLE IF NOT EXISTS word_bank_import_rows (
 CREATE INDEX IF NOT EXISTS idx_word_bank_import_key
     ON word_bank_import_rows (job_id, language, wrong);
 
-CREATE TABLE IF NOT EXISTS llm_review_jobs (
-  job_id         TEXT PRIMARY KEY,
-  label          TEXT,
-  language       TEXT,
-  spec           TEXT,
-  provider       TEXT,
-  model          TEXT,
-  status         TEXT NOT NULL DEFAULT 'queued',
-  segments_total INTEGER NOT NULL DEFAULT 0,
-  segments_done  INTEGER NOT NULL DEFAULT 0,
-  findings_count INTEGER NOT NULL DEFAULT 0,
-  input_tokens   INTEGER NOT NULL DEFAULT 0,
-  output_tokens  INTEGER NOT NULL DEFAULT 0,
-  cost_usd       DOUBLE PRECISION,
-  error_msg      TEXT,
-  created_at     TEXT,
-  started_at     TEXT,
-  finished_at    TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_llm_jobs_created ON llm_review_jobs(created_at);
-
-CREATE TABLE IF NOT EXISTS llm_reviewed (
-  segment_id  BIGINT PRIMARY KEY REFERENCES segments(id) ON DELETE CASCADE,
-  job_id      TEXT,
-  model       TEXT,
-  reviewed_at TEXT
-);
-
 
 -- ---------------------------------------------------------------------------
 -- segments_vocab: the term list suggest.py reads
@@ -496,7 +468,7 @@ CREATE TABLE IF NOT EXISTS llm_reviewed (
 -- corpus change through vocab_stamp() — COUNT(*)/MAX(id) of segments, read
 -- from the live table, not from here. So a stale matview costs recall of very
 -- recent words in the fuzzy tiers and nothing else. db.refresh_vocab() drives
--- the REFRESH; ingest calls it after a batch.
+-- the REFRESH; ingest calls it on a 10-minute timer when segments are new.
 CREATE MATERIALIZED VIEW IF NOT EXISTS segments_vocab AS
   SELECT word AS term, ndoc AS doc FROM ts_stat('SELECT tsv FROM segments');
 CREATE UNIQUE INDEX IF NOT EXISTS ux_segments_vocab_term ON segments_vocab(term);
@@ -520,3 +492,22 @@ CREATE TABLE IF NOT EXISTS vocab_state (
 );
 INSERT INTO vocab_state (only_row, max_segment_id, refreshed_at)
   VALUES (TRUE, 0, NULL) ON CONFLICT DO NOTHING;
+
+-- ---------------------------------------------------------------------------
+-- Hybrid cross-script search (hybrid_search.py, hsearch_app.py on :5010)
+-- ---------------------------------------------------------------------------
+-- Created and owned by their build tools (DDL lives there, not here, so the
+-- two cannot drift). None of them changes segments or any transcript.
+--
+--   search_vocab       one row per distinct archive word (from segments_vocab)
+--                      with script, phoneme sequence, coarse keys k1/k2,
+--                      keys[] (GIN), trigram (GIN), prefix btrees, and English
+--                      capitalization stats (cap_ratio = name, upper_ratio =
+--                      acronym).                  tools/build_search_vocab.py
+--   asr_confusions     observed ASR form -> expected form, from word-bank
+--                      pairs whose wrong form really occurs in the corpus.
+--   search_aliases     english_spelling -> correct / observed forms.
+--   asr_phoneme_costs  learned phoneme substitution costs.
+--                                              tools/build_asr_confusions.py
+-- The semantic channel's vectors are files, not tables (Postgres 12 here has
+-- no pgvector): Models/semantic_index/, tools/build_semantic_index.py.

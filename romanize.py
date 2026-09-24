@@ -2,7 +2,7 @@
 
 The mirror image of transliterate.py. That module answers "an operator typed
 Modi, what might the ASR have written?"; this one answers the question the
-Search and Reports pages ask — "the transcript says मोदी, what does that say
+Search page asks — "the transcript says मोदी, what does that say
 in English letters?" — for an operator who cannot read the script.
 
 Primary: the IndicXlit microservice's /romanize (translit_service/, its own

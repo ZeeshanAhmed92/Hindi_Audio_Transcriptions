@@ -10,8 +10,6 @@ calls, and writes nothing anywhere:
                  generated combination
   search         a multi-word roman term must produce its joined re-spacings,
                  and a multi-word spelling must loosen to a NEAR query
-  LLM review     a split or merged name must survive the guardrails, and an
-                 insertion must still be rejected
 
     python scripts/verify_fixes.py
 """
@@ -20,7 +18,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import llm_correct
 import translit_letters
 import wordbank
 
@@ -175,63 +172,10 @@ def boolean():
             check_that(f"{q!r} is refused", True)
 
 
-def llm_review():
-    print("LLM review — split and merged names")
-    orig = "मंत्री ज्योतिर आदित्य सिंधिया ने कहा"
-    fixed = "मंत्री ज्योतिरादित्य सिंधिया ने कहा"
-    declared = [{"wrong_word": "ज्योतिर आदित्य",
-                 "right_word": "ज्योतिरादित्य", "type": "proper_noun"}]
-    pairs = llm_correct._pairs_for(orig, fixed, declared, language="hindi")
-    check("a split name survives as one pair",
-          [(p["wrong_word"], p["correct_word"], p["entity_type"]) for p in pairs],
-          [("ज्योतिर आदित्य", "ज्योतिरादित्य", "proper_noun")])
-
-    # The same edit reported the other way round: the model quotes only the
-    # joined form, and the type must still be found.
-    pairs = llm_correct._pairs_for(
-        orig, fixed, [{"wrong_word": "ज्योतिरआदित्य",
-                       "right_word": "ज्योतिरादित्य", "type": "proper_noun"}],
-        language="hindi")
-    check_that("a loosely quoted name still carries its type",
-               len(pairs) == 1, str(pairs))
-
-    merged = llm_correct._pairs_for(
-        "मंत्री ज्योतिरादित्य सिंधिया", "मंत्री ज्योतिर आदित्य सिंधिया",
-        [{"wrong_word": "ज्योतिरादित्य", "right_word": "ज्योतिर आदित्य",
-          "type": "proper_noun"}], language="hindi")
-    check_that("a merged name survives too", len(merged) == 1, str(merged))
-
-    check("an added word is still rejected",
-          llm_correct._pairs_for("मंत्री सिंधिया ने कहा",
-                                 "मंत्री ज्योतिरादित्य सिंधिया ने कहा",
-                                 [{"wrong_word": "सिंधिया",
-                                   "right_word": "ज्योतिरादित्य सिंधिया",
-                                   "type": "proper_noun"}],
-                                 language="hindi"), [])
-    check("a dropped word is still rejected",
-          llm_correct._pairs_for("मंत्री ज्योतिरादित्य सिंधिया ने कहा",
-                                 "मंत्री सिंधिया ने कहा",
-                                 [{"wrong_word": "ज्योतिरादित्य सिंधिया",
-                                   "right_word": "सिंधिया",
-                                   "type": "proper_noun"}],
-                                 language="hindi"), [])
-    check("an unchanged sentence yields nothing",
-          llm_correct._pairs_for("मंत्री सिंधिया ने कहा",
-                                 "मंत्री सिंधिया ने कहा", [],
-                                 language="hindi"), [])
-    check("a rewritten sentence is still rejected",
-          llm_correct._pairs_for(
-              "मंत्री सिंधिया ने कहा कि सड़क बनेगी",
-              "आज दिल्ली में बारिश हुई और लोग परेशान",
-              [{"wrong_word": "मंत्री", "right_word": "आज",
-                "type": "proper_noun"}], language="hindi"), [])
-
-
 def main():
     import db
     db.init_dashboard_db()
-    for block in (word_bank, letters, acronym_reading, search, boolean,
-                  llm_review):
+    for block in (word_bank, letters, acronym_reading, search, boolean):
         block()
         print()
     if FAILED:

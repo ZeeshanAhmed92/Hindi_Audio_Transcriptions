@@ -115,4 +115,11 @@ echo "--- helpers: translit, translate, english (waiting for each to answer)"
 echo "--- dashboard + transcription engine"
 ./run_all.sh start dashboard
 
+# The Search page's engine (hsearch_app.py, :5010). After the helpers, because
+# it transliterates and translates through them. If it is down the page falls
+# back to the dashboard's own search, so a failure here is not fatal.
+echo "--- word search (:5010)"
+./run_all.sh start search \
+  || echo "  word search did not start — the Search page falls back to the previous engine (Logs/hsearch.log)"
+
 echo "=== boot_start: done"

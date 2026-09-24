@@ -105,9 +105,8 @@ const CLUSTER_TAIL = `(?:[${VIRAMAS}]\\p{L}|\\p{M})*`;
 /* The same problem at the other end: a variant that begins with a combining
    mark (or with the consonant half of a conjunct) opens <mark> on a character
    that has no base to attach to. Search variants are script-validated before
-   they get here, but the Reports page highlights words straight out of the
-   LLM diff, so the renderer guarantees this itself rather than trusting every
-   producer. Walks back to the start of the syllable the match landed in. */
+   they get here, but the renderer guarantees this itself rather than trusting
+   every producer. Walks back to the start of the syllable the match landed in. */
 function clusterStart(s, i) {
   while (i > 0 && (/\p{M}/u.test(s[i]) || VIRAMAS.includes(s[i - 1]))) i--;
   return i;
@@ -249,7 +248,7 @@ function matchRangesLoose(src, variants) {
 
 /* ---- roman ("English") readings of native-script words ----
    Devanagari on screen is unreadable to an operator who works in English, so
-   Search and Reports label the words they highlight with a roman spelling
+   Search labels the words it highlights with a roman spelling
    from the transliteration service (मोदी -> modi, कांग्रेस -> congress).
    Answers are cached for the life of the page: the same names recur on every
    page of results and each one costs the model ~80 ms. */
@@ -538,7 +537,7 @@ const DD_SEARCH_MIN_ITEMS = 8;
 
    `.card` carries a backdrop-filter, which makes every card its own stacking
    context: a menu inside one is confined to it however high its z-index, so
-   the Reports channel picker opened UNDER the review-jobs table below it. A
+   a channel picker opened UNDER the table in the card below it. A
    z-index on the menu cannot cross that boundary; only the card can, so the
    card is raised while it holds an open menu and drops back afterwards. It
    stays below the sticky top nav (z-index 50), which should keep covering it.

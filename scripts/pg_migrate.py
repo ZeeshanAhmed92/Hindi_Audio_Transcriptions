@@ -52,8 +52,6 @@ TABLES = [
     "name_findings",
     "translit_cache",
     "word_bank",
-    "llm_review_jobs",
-    "llm_reviewed",
 ]
 
 # Sequences to fast-forward after an explicit-id load, or the next INSERT
@@ -170,9 +168,6 @@ def check_orphans(pg):
         ("name_findings.segment_id -> segments",
          "SELECT COUNT(*) FROM name_findings n LEFT JOIN segments x "
          "ON x.id=n.segment_id WHERE x.id IS NULL"),
-        ("llm_reviewed.segment_id -> segments",
-         "SELECT COUNT(*) FROM llm_reviewed l LEFT JOIN segments x "
-         "ON x.id=l.segment_id WHERE x.id IS NULL"),
         ("transcriptions.job_id -> jobs",
          "SELECT COUNT(*) FROM transcriptions t LEFT JOIN jobs x "
          "ON x.job_id=t.job_id WHERE x.job_id IS NULL"),

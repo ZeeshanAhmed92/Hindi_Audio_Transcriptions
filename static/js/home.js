@@ -293,10 +293,6 @@ function renderNotices(d) {
       `<button class="btn ghost" id="requeue-all">Re-queue all of them</button> ` +
       `<span class="faint">or open a channel's “failed” below to see the hours.</span>`]);
   }
-  if (!d.review.llm.ok) {
-    out.push(["", "⚠",
-      `<b>Name review is unavailable.</b> ${esc(d.review.llm.reason || "no model configured")}`]);
-  }
   $("ov-notices").innerHTML = out.map(([cls, icon, html]) =>
     `<div class="ov-notice ${cls}"><span class="n-icon">${icon}</span><div>${html}</div></div>`
   ).join("");
@@ -386,7 +382,7 @@ function sparkline(values, color) {
 }
 
 function renderKpis(d) {
-  const c = d.coverage, ch = d.channels, al = d.alerts, rv = d.review;
+  const c = d.coverage, ch = d.channels, al = d.alerts, wb = d.word_bank;
   const daily = d.daily || [];
   const alertSpark = sparkline(daily.map(x => x.alerts), "var(--viz-2)");
 
@@ -404,8 +400,8 @@ function renderKpis(d) {
         ? `<span class="bad">${compact(al.high_7d)} high severity</span> in the last 7 days`
         : `${compact(al.last_7d)} raised in the last 7 days` },
     { icon: "bank", accent: "#8b5cf6", label: "Word bank",
-      value: compact(rv.bank_enabled),
-      sub: `${compact(rv.bank_total)} pair${rv.bank_total === 1 ? "" : "s"} in the bank` },
+      value: compact(wb.enabled),
+      sub: `${compact(wb.total)} pair${wb.total === 1 ? "" : "s"} in the bank` },
     // Filled in by its own 30-minute fetch, not from this payload — see
     // loadWordbankCard. Rendered here as a placeholder so the row of tiles
     // does not reflow when the slower request lands.
@@ -640,46 +636,6 @@ function renderQueue(d) {
   }).join("");
 }
 
-function renderReview(d) {
-  const jobs = d.review.jobs || [];
-  $("review-note").textContent = d.review.running
-    ? "1 running" : `${esc(d.review.llm.model || "")}`;
-  $("review-foot").innerHTML = d.review.pending
-    ? `<b>${d.review.pending.toLocaleString()}</b> name(s) awaiting approval`
-    : `Nothing awaiting approval · ${d.review.applied.toLocaleString()} applied to date`;
-
-  if (!jobs.length) {
-    $("review-body").innerHTML =
-      `<div class="tbl-empty">No review jobs yet — a review proposes corrected
-        spellings for names, which a person approves before anything changes.</div>`;
-    return;
-  }
-
-  $("review-body").innerHTML = jobs.map(j => {
-    const total = j.segments_total || 0;
-    const pct = total ? Math.round(100 * (j.segments_done || 0) / total) : 0;
-    const cls = j.status === "error" ? "bad"
-      : j.status === "completed" ? "done"
-      : j.status === "cancelled" ? "idle" : "";
-    return `
-      <div class="job-row">
-        <div>
-          <div class="job-name">${esc(j.label || j.job_id)}</div>
-          <div class="job-sub">${esc(j.language || "—")} ·
-            ${(j.findings_count || 0).toLocaleString()} name(s) found${
-              j.cost_usd ? ` · $${Number(j.cost_usd).toFixed(2)}` : ""} ·
-            ${esc(ago(j.created_at) || "")}</div>
-        </div>
-        <div class="job-meter">
-          <div class="meter ${cls}"><i style="width:${pct}%"></i></div>
-          <div class="job-sub">${(j.segments_done || 0).toLocaleString()} of
-            ${total.toLocaleString()} segments · ${pct}%</div>
-        </div>
-        <div class="job-right">${statusPill(j.status)}</div>
-      </div>`;
-  }).join("");
-}
-
 /* ---------------- load ---------------- */
 
 let loading = false;
@@ -712,7 +668,6 @@ async function load() {
   if (trendView === "table") drawTrendTable();
   renderChannels(d);
   renderQueue(d);
-  renderReview(d);
   $("ov-stamp").textContent = `Updated ${new Date().toLocaleTimeString()}`;
 }
 

@@ -269,7 +269,7 @@ def purge_slot_segments(con, slot_id):
 
     One DELETE is the whole job: segments.tsv is a GENERATED column, so the
     full-text index goes when the row goes, and alerts / segment_corrections /
-    name_findings / llm_reviewed follow via ON DELETE CASCADE.
+    name_findings follow via ON DELETE CASCADE.
 
     Callers must go through here rather than resetting slots.status by hand —
     without the purge, the re-insert hits ux_segments_slot_seg and the whole

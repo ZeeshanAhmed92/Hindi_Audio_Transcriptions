@@ -61,6 +61,32 @@ function searchExtras(extra) {
                        state.band === null ? {} : { band: state.band },
                        extra);
 }
+/* Plain terms are searched by the cross-script word search (hsearch_app.py,
+   same host, port 5010), which answers in this page's own response format --
+   the term itself in any language, spelling or sound. Saved keywords and
+   and / or / not expressions are evaluated there too. If the service cannot
+   be reached, the dashboard's
+   search answers instead (for a minute, then the service is tried again), so
+   the page never goes dark because a second process is down. */
+const WORD_SEARCH = `${location.protocol}//${location.hostname}:5010/api/dash/search`;
+let wordSearchDownUntil = 0;
+function usesWordSearch(st) {
+  // Every search -- words, phrases, and/or/not expressions, saved keywords.
+  return Date.now() > wordSearchDownUntil;
+}
+async function searchGet(st, params) {
+  if (usesWordSearch(st)) {
+    try { return await apiGet(`${WORD_SEARCH}?${params}`); }
+    catch (e) {
+      if (!(e instanceof TypeError)) throw e;     // it answered with an error: show that
+      wordSearchDownUntil = Date.now() + 60000;
+      toast("Word search is not reachable, so this search used the previous engine. "
+            + "It will be tried again in a minute.", "error");
+    }
+  }
+  return apiGet(`/api/dash/search?${params}`);
+}
+
 /* Every redraw of the table is numbered and only the newest may write to it.
    A search's latency is wildly uneven — a warm term answers in milliseconds, a
    cold one waits on the transliteration service and a vocabulary scan — so two
@@ -74,10 +100,10 @@ let loadSeq = 0;
    air-time-descending WITHIN each of those groups. Without a marker the date
    column looks broken where the groups meet — 24 Jul, 24 Jul, 7 Aug — so the
    change of group is announced. Band 0 needs no label: it is what was typed. */
-const BAND_LABEL = { 1: "Close spellings", 2: "Distant spellings" };
+const BAND_LABEL = { 1: "Close", 2: "Partial", 3: "Distant" };
 /* The same groups as tab names. Band 0 is the word as typed; the rest are how
    far the corpus spelling drifts from it. Short, because they sit in a row. */
-const BAND_TAB = { 0: "Exact match", 1: "Close spellings", 2: "Distant spellings" };
+const BAND_TAB = { 0: "Exact", 1: "Close", 2: "Partial", 3: "Distant" };
 
 /* One tab per group the search actually found, with the size of each.
    The groups used to be headings inside one long table, which meant reaching
@@ -422,7 +448,7 @@ async function load() {
   const params = filterParams(st, searchExtras({ page: 1 }));
   const seq = ++loadSeq;
   try {
-    const d = await apiGet(`/api/dash/search?${params}`);
+    const d = await searchGet(st, params);
     if (seq !== loadSeq) return;      // a newer search is already on screen
     state.total = d.total;
     state.matched = d.matched_segments || d.total;
@@ -462,6 +488,8 @@ async function load() {
     // tab row keeps stating what else this search found. Only the first answer
     // of a query carries it; a band-filtered answer describes the same set.
     if (state.band === null) state.bandCounts = d.bands || {};
+    // Named by whichever engine answered, before the tabs are drawn from them.
+    if (d.band_labels) state.bandLabels = d.band_labels;
     // First answer for this query: open the tightest group it found. If that is
     // the only group, the answer in hand IS that group and asking again would
     // fetch the same rows under a narrower name.
@@ -596,7 +624,7 @@ async function loadMore(size) {
     do {
       const params = filterParams(bar.getState(),
         searchExtras({ offset: state.shown, page_size: want }));
-      const d = await apiGet(`/api/dash/search?${params}`);
+      const d = await searchGet(bar.getState(), params);
       if (seq !== loadSeq) return;     // the operator searched something else
       state.shown += d.rows.length;
       // A short batch is the end of what can be paged to, and it is the only

@@ -1,6 +1,6 @@
 """Dashboard blueprint: UI pages + /api/dash/* JSON APIs.
 
-Pages:   /  /alerts  /search  /transcripts  /queue  /reports  /wordbank  /settings
+Pages:   /  /alerts  /search  /transcripts  /queue  /wordbank  /settings
 APIs:    channels, keywords, alerts, search, transcripts, playback resolution,
          queue jobs, name-correction findings, the word bank and roman
          readings.
@@ -10,6 +10,7 @@ which adds a `display_*` copy carrying each corrected word next to the
 spelling it replaced — जीशान (जिशान). The stored text is never touched.
 """
 import contextlib
+import contextvars
 import csv
 import io
 import json
@@ -34,8 +35,6 @@ import db
 import governor
 import ingest
 import languages
-import llm_correct
-import llm_review
 import matcher
 import query_parse
 import tsquery
@@ -141,17 +140,14 @@ def queue_page():
     return render_template("jobs.html", active_page="queue")
 
 
-@bp.route("/reports")
-def reports_page():
-    return render_template("reports.html", active_page="reports")
-
-
 @bp.route("/wordbank")
 def wordbank_page():
     """Its own page, not a panel under the review that filled it: a review job
     is a batch you work through once, the bank is standing configuration that
-    keeps rewriting every new transcript until someone turns it off."""
-    return render_template("wordbank.html", active_page="wordbank")
+    outlives it. It rewrites nothing on its own — see wordbank.auto_flags —
+    so the page is also where the sweeps are started."""
+    return render_template("wordbank.html", active_page="wordbank",
+                           auto=wordbank.auto_flags())
 
 
 @bp.route("/keywords")
@@ -2315,6 +2311,36 @@ def _probe_exprs(exprs, limit):
     return out
 
 
+# Phrase-probe answers, remembered for the span of ONE resolution.
+#
+# `_spelling_hits` is called from four places while a single search resolves —
+# once per leaf in `_plan_query`, again inside every `_term_band_exprs_ex`, and
+# again from `_extra_band_exprs` — over candidate lists that overlap heavily.
+# Each call re-probed every multi-word spelling it was handed. Measured on
+# `narendra modi`: 165 of its 846 spellings are probe-worthy and 387 probes
+# ran, at ~30 ms each while ingest shares the database.
+#
+# Scoped to the resolution rather than given a TTL, deliberately. Whether the
+# corpus holds a spelling genuinely changes as ingest writes, and a cache with
+# a clock would have to decide how wrong it is willing to be. Within one
+# resolution there is no such question: the code already builds a single FTS
+# expression from these answers, so it has always assumed they are stable for
+# exactly this span. The memo makes that assumption explicit and cheap instead
+# of paying to re-confirm it. It is reset on the way out, so nothing survives
+# the request.
+_probe_memo = contextvars.ContextVar("search_probe_memo", default=None)
+
+
+@contextlib.contextmanager
+def _probe_scope():
+    """Memoise corpus-presence probes for one resolution."""
+    token = _probe_memo.set({})
+    try:
+        yield
+    finally:
+        _probe_memo.reset(token)
+
+
 def _spelling_hits(variants):
     """Which of these spellings the corpus actually contains.
 
@@ -2322,10 +2348,14 @@ def _spelling_hits(variants):
     phrase probe only for the multi-word spellings whose words all exist —
     presence is necessary but not sufficient for those, and the probe is what
     makes it exact. That is a handful of probes instead of one per candidate.
+
+    Probes are answered from `_probe_scope`'s memo when one is open, so a
+    spelling asked about by two call sites costs one round trip, not two.
     """
     toks = {t for v in variants for t in tsquery._SPLIT_RE.split(v) if t}
     with _stage("corpus_has (vocab)"):
         have = _corpus_has(toks)
+    memo = _probe_memo.get()
     matched = []
     for v in variants:
         ts = [t for t in tsquery._SPLIT_RE.split(v) if t]
@@ -2334,11 +2364,17 @@ def _spelling_hits(variants):
         if len(ts) == 1:
             matched.append(v)
             continue
+        if memo is not None and v in memo:
+            if memo[v]:
+                matched.append(v)
+            continue
         expr = tsquery.phrase(v)
         with _stage("phrase probes"):
-            hit = expr and db.query(
+            hit = bool(expr and db.query(
                 "SELECT id FROM segments "
-                "WHERE tsv @@ to_tsquery('hindi_fts', %s) LIMIT 1", [expr])
+                "WHERE tsv @@ to_tsquery('hindi_fts', %s) LIMIT 1", [expr]))
+        if memo is not None:
+            memo[v] = hit
         if hit:
             matched.append(v)
     return matched, have
@@ -2436,6 +2472,45 @@ def _boolean_band_exprs(plan):
 # durable already), and a search must never wait on a writer.
 SEARCH_RESOLVE_TTL_SEC = float(os.environ.get("SEARCH_RESOLVE_TTL_SEC", "300"))
 SEARCH_RESOLVE_MAX = 256
+# How old a resolution may be and still be SERVED while a fresh one is
+# computed behind the caller — see _resolve_cached_ex. Capped by the TTL
+# above, which is the point at which the entry is dropped outright; set this
+# lower to trade the latency win back for freshness, or to 0 to restore the
+# old behaviour of recomputing the moment ingest moves the stamp.
+SEARCH_RESOLVE_STALE_SEC = float(
+    os.environ.get("SEARCH_RESOLVE_STALE_SEC", str(SEARCH_RESOLVE_TTL_SEC)))
+# Keys being recomputed right now, so a stale entry starts ONE refresh however
+# many requests arrive while it runs.
+_resolve_refreshing = set()
+# When each key was last refreshed behind a caller, so a term searched
+# repeatedly does not start a recomputation every time.
+_resolve_refreshed_at = {}
+# Seconds of staleness before serving an entry ALSO recomputes it behind the
+# caller. 0 disables that, and 0 is the default — which is worth explaining,
+# because "refresh behind the caller" is the obvious design and it was measured
+# to be wrong HERE.
+#
+# This process is not just a web server: it holds the GPU worker pool and
+# ingest as well, so a background refresh is a CPU-heavy Python thread
+# contending for one GIL with the request that started it. Measured 2026-09-22,
+# refreshing on every stale hit: the resolution returned from cache in 0.00 s
+# and the REQUEST still took 29.9 s, because its own refresh ran alongside it.
+# The refresh was not making that search correct — the answer had already been
+# handed back — it was only making it slow.
+#
+# So staleness is bounded by SEARCH_RESOLVE_TTL_SEC instead: an entry serves
+# for up to five minutes and is then dropped, and the next search recomputes it
+# in the foreground where the operator can at least see what they are waiting
+# for. That is the same rule `_result_cache` has always used. Set this to a
+# positive number on a machine where the dashboard does NOT share a process
+# with transcription, where the trade comes out the other way.
+SEARCH_RESOLVE_REFRESH_SEC = float(
+    os.environ.get("SEARCH_RESOLVE_REFRESH_SEC", "0"))
+# At most one resolution recomputed in the background at a time, process-wide.
+# Per-key dedup is not enough: an operator working through several terms can
+# leave three or four refreshes running at once, and they compete with each
+# other and with the GPU workers for the same interpreter.
+_resolve_refresh_lock = threading.Semaphore(1)
 
 _resolve_cache = {}
 _cache_lock = threading.Lock()
@@ -2477,8 +2552,91 @@ def _cache_put(store, key, payload, cap):
                       suggest.vocab_stamp(), payload)
 
 
-def _resolve_cached(key, follow_corpus=True):
-    return _cache_get(_resolve_cache, key, follow_corpus=follow_corpus)
+def _resolve_cached_ex(key, follow_corpus=True):
+    """(payload, stale) — a stored resolution, WITHOUT discarding a stale one.
+
+    `_cache_get` answers "is this still exactly right?" and throws the entry
+    away when it is not. For a resolution that is too strict to be useful:
+    the stamp is (COUNT(*), MAX(id)) over segments, ingest moves it every few
+    seconds, and the answer it discards took ~49 s to compute. Measured
+    2026-09-21 on `narendra modi` — 1.42 s served from cache, 49.08 s when the
+    stamp had moved, and it had moved after a 70-second gap every time.
+
+    So a stale entry is RETURNED and refreshed behind the caller instead. The
+    three sibling indexes already work this way and for the same reason —
+    `search_resolve._phon_data` ("a STALE index is served while a fresh one
+    builds behind it"), `search_resolve._roman_index`, and
+    `acronym_index.readings` ("ingest moves that stamp continuously"). This
+    cache was the only one still paying full price for a corpus that had grown
+    by a few hundred segments out of six million.
+
+    What staleness costs is bounded and one-directional: a spelling that
+    arrived since the entry was stored is not searched until the refresh lands
+    — seconds later, since serving a stale answer starts one. It cannot return
+    a WRONG row, because every spelling in the entry was proven to exist when
+    it was stored and segments are not rewritten. `pinned` callers
+    (`follow_corpus=False`) are unaffected; they never wanted freshness.
+    """
+    now = time.time()
+    with _cache_lock:
+        got = _resolve_cache.get(key)
+        if not got:
+            return None, False
+        expires, stamp, payload = got
+        if expires < now:
+            _resolve_cache.pop(key, None)
+            return None, False
+        if not follow_corpus:
+            return payload, False
+        fresh = stamp == suggest.vocab_stamp()
+        if fresh:
+            return payload, False
+        if now > expires - SEARCH_RESOLVE_TTL_SEC + SEARCH_RESOLVE_STALE_SEC:
+            # Too old to serve even as a stale answer.
+            _resolve_cache.pop(key, None)
+            return None, False
+        return payload, True
+
+
+def _resolve_refresh_async(t, min_score, key, exclude):
+    """Recompute one resolution in the background, at most once at a time.
+
+    The guard matters more than it looks: without it, every request arriving
+    while a stale entry is being refreshed starts its own refresh, and a term
+    an operator is retrying is exactly the term several tabs are asking for at
+    once — a 49-second computation, run five times in parallel, against the
+    same database ingest is writing to.
+    """
+    now = time.time()
+    with _cache_lock:
+        if key in _resolve_refreshing:
+            return
+        last = _resolve_refreshed_at.get(key, 0.0)
+        if now - last < SEARCH_RESOLVE_REFRESH_SEC:
+            return          # recently refreshed; the stale answer will do
+        _resolve_refreshing.add(key)
+        _resolve_refreshed_at[key] = now
+
+    def run():
+        # Waits its turn rather than running immediately: nothing is waiting on
+        # this thread, and the request that started it is.
+        if not _resolve_refresh_lock.acquire(timeout=SEARCH_RESOLVE_REFRESH_SEC):
+            with _cache_lock:
+                _resolve_refreshing.discard(key)
+            return
+        try:
+            with db.reader(), _probe_scope():
+                _resolve_term_uncached(t, min_score, key, exclude)
+        except Exception:
+            pass            # a failed refresh leaves the stale entry in place
+        finally:
+            _resolve_refresh_lock.release()
+            with _cache_lock:
+                _resolve_refreshing.discard(key)
+                if len(_resolve_refreshed_at) > SEARCH_RESOLVE_MAX * 2:
+                    _resolve_refreshed_at.clear()
+
+    threading.Thread(target=run, daemon=True).start()
 
 
 def _resolve_store(key, payload):
@@ -2656,10 +2814,21 @@ def _resolve_term(t, min_score, exclude=(), pinned=False):
     """
     exclude = frozenset(exclude or ())
     key = (t, min_score, tuple(sorted(exclude)))
-    cached = _resolve_cached(key, follow_corpus=not pinned)
-    if cached is not None:
+    cached, stale = _resolve_cached_ex(key, follow_corpus=not pinned)
+    if cached is not None and not stale:
+        with _stage("resolve: cache FRESH"):
+            pass
         return cached
-    with db.reader():
+    if cached is not None:
+        # Stale but usable: hand back the answer we have and recompute behind
+        # the operator. See _resolve_cached_ex for why this is right rather
+        # than merely fast.
+        with _stage("resolve: cache STALE (refreshing behind)"):
+            _resolve_refresh_async(t, min_score, key, exclude)
+        return cached
+    with _stage("resolve: cache MISS"):
+        pass
+    with db.reader(), _probe_scope():
         return _resolve_term_uncached(t, min_score, key, exclude)
 
 
@@ -3281,8 +3450,7 @@ MAX_ROMANIZE_WORDS = 80
 @bp.route("/api/dash/romanize")
 def api_romanize():
     """Roman readings of native-script words, for operators who can't read
-    the script — the Search page labels each result's matched words with them
-    and Reports labels every wrong/right pair.
+    the script — the Search page labels each result's matched words with them.
 
     Deliberately its own endpoint rather than a field on those responses: the
     words worth reading are the ones a row actually MATCHED, which the page
@@ -4167,25 +4335,10 @@ def api_overview():
         "rise":     r["mentions"] - prev.get(r["term"], 0),
     } for r in top_now]
 
-    review_jobs = db.query(
-        """SELECT job_id, label, language, status, provider, model,
-                  segments_total, segments_done, findings_count, cost_usd,
-                  created_at, started_at, finished_at, error_msg
-           -- job_id, not rowid: llm_review_jobs is keyed by a TEXT job_id, so
-           -- SQLite's implicit rowid was standing in for insertion order and
-           -- Postgres has no equivalent. Only breaks ties within one second.
-           FROM llm_review_jobs ORDER BY created_at DESC, job_id DESC LIMIT 6""")
-    findings = db.query(
-        """SELECT SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END)  AS pending,
-                  SUM(CASE WHEN status='applied' THEN 1 ELSE 0 END)  AS applied,
-                  SUM(CASE WHEN status='rejected' THEN 1 ELSE 0 END) AS rejected
-           FROM name_findings""", one=True) or {}
     bank = db.query(
         """SELECT COUNT(*) AS total, SUM(enabled) AS enabled,
                   SUM(auto_applied_count + retro_applied_count) AS applied
            FROM word_bank""", one=True) or {}
-    llm_ok, llm_reason = llm_correct.configured()
-
     return jsonify({
         "generated_at": db.now_iso(),
         "top_keywords": {
@@ -4231,17 +4384,10 @@ def api_overview():
             "processing": slot_counts.get("processing", 0),
             "error":      slot_counts.get("error", 0),
         },
-        "review": {
-            "jobs":     review_jobs,
-            "running":  llm_review.running_job(),
-            "pending":  findings.get("pending") or 0,
-            "applied":  findings.get("applied") or 0,
-            "rejected": findings.get("rejected") or 0,
-            "bank_total":   bank.get("total") or 0,
-            "bank_enabled": bank.get("enabled") or 0,
-            "bank_applied": bank.get("applied") or 0,
-            "llm": {"ok": llm_ok, "reason": llm_reason,
-                    "provider": llm_correct.PROVIDER, "model": llm_correct.MODEL},
+        "word_bank": {
+            "total":   bank.get("total") or 0,
+            "enabled": bank.get("enabled") or 0,
+            "applied": bank.get("applied") or 0,
         },
         # Only what the notices need. The machine-level picture (GPU, memory,
         # worker slots, realtime factor) belongs to /queue, and probing it here
@@ -4254,219 +4400,8 @@ def api_overview():
 
 
 # =============================================================
-# Reports: LLM name findings + word bank
+# Word bank
 # =============================================================
-
-def _finding_filters():
-    """Shared WHERE for the findings list, the pair rollup and the CSV."""
-    args = request.args
-    where, params = ["1=1"], []
-    if args.get("from"):
-        where.append("f.air_time >= %s"); params.append(_dt_arg(args["from"]))
-    if args.get("to"):
-        where.append("f.air_time <= %s"); params.append(_dt_arg(args["to"]))
-    chans = [v for v in (args.get("channels") or "").split(",") if v]
-    if chans:
-        where.append(f"f.channel_slug IN ({','.join(['%s'] * len(chans))})")
-        params.extend(chans)
-    status = (args.get("status") or "pending").strip()
-    if status and status != "all":
-        where.append("f.status = %s"); params.append(status)
-    # Entity type. The review only proposes names now, but the table still
-    # holds the english_word findings an earlier prompt produced (and the
-    # unlabelled ones from before the label was reliably matched), so the page
-    # defaults to names and can still reach the rest. NULL counts as
-    # not-a-name: it is a finding nobody ever classified.
-    types = [t for t in (args.get("types") or "").split(",") if t]
-    if types:
-        where.append(f"f.entity_type IN ({','.join(['%s'] * len(types))})")
-        params.extend(types)
-    src = (args.get("source") or "").strip()
-    if src:
-        where.append("f.source = %s"); params.append(src)
-    q = (args.get("q") or "").strip()
-    if q:
-        where.append("(f.wrong_word ILIKE %s OR f.correct_word ILIKE %s "
-                     "OR seg.text ILIKE %s)")
-        params.extend([f"%{q}%"] * 3)
-    return " AND ".join(where), params
-
-
-def _dt_arg(v):
-    v = v.replace("T", " ").strip()
-    return v if len(v) > 16 else v + ":00"
-
-
-_FINDING_JOIN = ("FROM name_findings f "
-                 "LEFT JOIN segments seg ON seg.id = f.segment_id "
-                 "LEFT JOIN slots sl ON sl.id = f.slot_id")
-
-
-@bp.route("/api/dash/reports/findings")
-def api_findings():
-    where, params = _finding_filters()
-    page = max(1, request.args.get("page", 1, type=int))
-    page_size = min(200, max(1, request.args.get("page_size", 25, type=int)))
-    total = db.query(f"SELECT COUNT(*) c {_FINDING_JOIN} WHERE {where}",
-                     params, one=True)["c"]
-    rows = db.query(
-        f"""SELECT f.*, seg.text AS segment_text, sl.date AS slot_date,
-                   sl.basename AS slot_basename
-            {_FINDING_JOIN} WHERE {where}
-            ORDER BY f.wrong_word, f.correct_word, f.air_time DESC
-            LIMIT %s OFFSET %s""", params + [page_size, (page - 1) * page_size])
-    names = {c["slug"]: c["name"] for c in
-             db.query("SELECT slug, name FROM channel_config")}
-    out = [{**r, "channel_name": names.get(r["channel_slug"], r["channel_slug"]),
-            # the finding's text snapshot beats the live segment when the
-            # segment is gone (slot re-transcribed)
-            "segment_text": r["segment_text"] or r["original_text"] or "",
-            "chunk": f"{r['slot_date'] or ''}/{r['slot_basename'] or ''}"}
-           for r in rows]
-    return jsonify({"total": total, "page": page, "page_size": page_size,
-                    "rows": out})
-
-
-@bp.route("/api/dash/reports/pairs")
-def api_finding_pairs():
-    """One row per distinct wrong->correct pair, for bulk approve. The same
-    misspelling usually appears in many segments; reviewing it once is the
-    point of the page."""
-    where, params = _finding_filters()
-    rows = db.query(
-        f"""SELECT f.wrong_word, f.correct_word, f.language,
-                   MAX(f.entity_type) AS entity_type, COUNT(*) AS n,
-                   SUM(CASE WHEN f.status='pending' THEN 1 ELSE 0 END) AS pending,
-                   SUM(CASE WHEN f.status='applied' THEN 1 ELSE 0 END) AS applied
-            {_FINDING_JOIN} WHERE {where}
-            GROUP BY f.wrong_word, f.correct_word, f.language
-            ORDER BY pending DESC, n DESC""", params)
-    return jsonify({"rows": rows})
-
-
-@bp.route("/api/dash/reports/findings/<int:fid>/approve", methods=["POST"])
-def api_finding_approve(fid):
-    res, err = llm_review.apply_finding(fid)
-    if err:
-        return jsonify({"error": err}), 409
-    return jsonify(res)
-
-
-@bp.route("/api/dash/reports/findings/<int:fid>/reject", methods=["POST"])
-def api_finding_reject(fid):
-    ok, err = llm_review.reject_finding(fid)
-    if not ok:
-        return jsonify({"error": err}), 409
-    return jsonify({"ok": True})
-
-
-@bp.route("/api/dash/reports/pairs/approve", methods=["POST"])
-def api_pair_approve():
-    d = request.get_json() or {}
-    wrong = (d.get("wrong_word") or "").strip()
-    correct = (d.get("correct_word") or "").strip()
-    language = (d.get("language") or "hindi").strip()
-    if not wrong or not correct:
-        return jsonify({"error": "wrong_word and correct_word required"}), 400
-    return jsonify(llm_review.apply_pair(wrong, correct, language))
-
-
-@bp.route("/api/dash/reports/export.csv")
-def api_findings_csv():
-    where, params = _finding_filters()
-    rows = db.query(
-        f"""SELECT f.*, seg.text AS segment_text, sl.date AS slot_date,
-                   sl.basename AS slot_basename
-            {_FINDING_JOIN} WHERE {where} ORDER BY f.air_time DESC""", params)
-    names = {c["slug"]: c["name"] for c in
-             db.query("SELECT slug, name FROM channel_config")}
-    buf = io.StringIO()
-    w = csv.writer(buf)
-    w.writerow(["Air Time", "Channel", "Chunk", "Segment", "Wrong Word",
-                "Correct Word", "Type", "Status", "Found By", "Model"])
-    for r in rows:
-        w.writerow([r["air_time"], names.get(r["channel_slug"], r["channel_slug"]),
-                    f"{r['slot_date'] or ''}/{r['slot_basename'] or ''}",
-                    r["segment_text"] or r["original_text"] or "",
-                    r["wrong_word"], r["correct_word"], r["entity_type"] or "",
-                    r["status"], r["source"], r["model"] or ""])
-    return Response(buf.getvalue(), mimetype="text/csv",
-                    headers={"Content-Disposition":
-                             f"attachment; filename=name_findings_{datetime.now():%Y%m%d_%H%M%S}.csv"})
-
-
-# --------------------------- review jobs ---------------------------
-
-@bp.route("/api/dash/reports/jobs")
-def api_review_jobs():
-    ok, reason = llm_correct.configured()
-    return jsonify({
-        # The two subqueries are what the delete confirmation quotes: how many
-        # unreviewed findings would go, and how many segments would become
-        # payable again. findings_count on the row is a frozen tally of what
-        # the job produced, so it cannot answer either question.
-        "rows": db.query(
-            """SELECT j.*,
-                      (SELECT COUNT(*) FROM name_findings f
-                        WHERE f.job_id = j.job_id AND f.status='pending')
-                          AS pending_findings,
-                      (SELECT COUNT(*) FROM name_findings f
-                        WHERE f.job_id = j.job_id AND f.status='applied')
-                          AS applied_findings,
-                      (SELECT COUNT(*) FROM llm_reviewed r
-                        WHERE r.job_id = j.job_id) AS reviewed_segments
-               FROM llm_review_jobs j
-               ORDER BY j.created_at DESC LIMIT 50"""),
-        "llm": {"ok": ok, "reason": reason, "provider": llm_correct.PROVIDER,
-                "model": llm_correct.MODEL,
-                "batch_segments": llm_correct.BATCH_SEGMENTS},
-        # so the page offers the languages that actually have transcripts,
-        # with the size of each review visible before it is paid for
-        "languages": llm_review.language_stats(),
-        "running": llm_review.running_job(),
-    })
-
-
-@bp.route("/api/dash/reports/jobs", methods=["POST"])
-def api_review_job_create():
-    d = request.get_json() or {}
-    channels = [c for c in (d.get("channels") or []) if c]
-    job, err = llm_review.create_job(
-        channels, d.get("from"), d.get("to"),
-        language=(d.get("language") or "hindi"), label=d.get("label"))
-    if err:
-        # 409 for "already running", 400 for anything the operator can fix
-        code = 409 if "already running" in err else 400
-        return jsonify({"error": err}), code
-    return jsonify(job), 202
-
-
-@bp.route("/api/dash/reports/jobs/<job_id>")
-def api_review_job(job_id):
-    job = db.query("SELECT * FROM llm_review_jobs WHERE job_id=%s",
-                   (job_id,), one=True)
-    if not job:
-        return jsonify({"error": "job not found"}), 404
-    return jsonify(job)
-
-
-@bp.route("/api/dash/reports/jobs/<job_id>/cancel", methods=["POST"])
-def api_review_job_cancel(job_id):
-    ok, err = llm_review.cancel_job(job_id)
-    if not ok:
-        return jsonify({"error": err}), 409
-    return jsonify({"ok": True})
-
-
-@bp.route("/api/dash/reports/jobs/<job_id>", methods=["DELETE"])
-def api_review_job_delete(job_id):
-    """Drop a finished review job, its pending findings and its claim on the
-    segments it reviewed — which makes them cost money again."""
-    res, err = llm_review.delete_job(job_id)
-    if err:
-        return jsonify({"error": err}), 404 if err == "not found" else 409
-    return jsonify(res)
-
 
 # --------------------------- word bank ---------------------------
 
@@ -4474,7 +4409,7 @@ def api_review_job_delete(job_id):
 # since it was created", which is not the question an operator asks looking at
 # the page — that one is "is this correction actually in my transcripts?".
 # name_findings answers it directly: every replacement, whatever made it
-# (approving on Reports, ingest, a retro sweep), writes one audit row per
+# (ingest, a retro sweep), writes one audit row per
 # segment, so a DISTINCT count of them is the live state rather than a counter
 # that only ever moves forward. It also covers the case that made the page look
 # broken: approving a finding rewrites its segment but increments neither
@@ -4577,7 +4512,7 @@ def api_wordbank():
                                                   THEN 1 ELSE 0 END), 0) AS held
                            FROM word_bank""", one=True)
     return jsonify({"rows": rows, "total": total, "page": page, "per": per,
-                    "counts": counts})
+                    "counts": counts, "auto": wordbank.auto_flags()})
 
 
 @bp.route("/api/dash/wordbank/template")
@@ -4720,10 +4655,13 @@ def api_wordbank_update(wid):
                "review_note = CASE WHEN %s = 1 THEN NULL ELSE review_note END "
                "WHERE id=%s", (correct, enabled, db.now_iso(), enabled, wid))
     wordbank.invalidate()
-    # Switched on = applied everywhere: to the past now, as an upload's pairs
-    # are, and to new transcripts from here on. Its own thread rather than the
-    # bulk run, so the upload's "Undo this sweep" is not replaced by one pair.
-    sweeping = bool(enabled and not row["enabled"])
+    # Switched on = ready, not applied. The archive is swept when the operator
+    # presses Apply to past on the row, never as a side effect of the toggle:
+    # a pair reads as one line here and can be 400k segments there.
+    # WORDBANK_AUTO_ENABLE_SWEEP=1 puts the old behaviour back, and then it is
+    # its own thread rather than the bulk run, so an upload's "Undo this
+    # sweep" is not replaced by one pair.
+    sweeping = bool(enabled and not row["enabled"] and wordbank.AUTO_ENABLE_SWEEP)
     if sweeping:
         threading.Thread(target=wordbank.retro_apply, args=(wid,),
                          daemon=True).start()

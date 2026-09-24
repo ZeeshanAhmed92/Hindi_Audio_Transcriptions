@@ -257,7 +257,7 @@ def run_task(task):
         return {"status": "cancelled", "file": task['file'],
                 "channel": task['channel'], "date": task['date'], "segments": []}
 
-    if target_lang != "english":
+    if target_lang != "english" and utils.ASR_ENGINE != "indic":
         _ensure_model(target_lang)
 
     t0    = time.perf_counter()
@@ -273,6 +273,10 @@ def run_task(task):
             # Offloaded to the Parakeet service (see utils.ENGLISH_ASR_URL) —
             # its NeMo 2.x checkpoints can't load in this venv's forked 1.23.
             segments = utils.transcribe_english_remote(wav)
+        elif utils.ASR_ENGINE == "indic":
+            # Same reason as English: this checkpoint's code needs transformers
+            # >= 4.54, which cannot live in the venv NeMo 1.23 pins to 4.46.
+            segments = utils.transcribe_indic_remote(wav, LANG_ID_MAP[target_lang])
         else:
             segments = utils.chunk_and_transcribe_batched(
                 wav, asr_model, LANG_ID_MAP[target_lang], job_id, cancelled_jobs,
@@ -354,7 +358,12 @@ def run_slot_task(task):
                 **stats}
 
     try:
-        if target_lang != "english":
+        # Only load a local .nemo when this worker will actually decode with
+        # one. Under ASR_ENGINE=indic the decode happens in the service on
+        # :5007, so loading here would pin ~1.4 GB of VRAM per worker for a
+        # model nothing calls — and would reintroduce the reload stall on a
+        # language change that a single multilingual checkpoint removes.
+        if target_lang != "english" and utils.ASR_ENGINE != "indic":
             _ensure_model(target_lang)
 
         if task.get('is_wav'):
@@ -369,6 +378,9 @@ def run_slot_task(task):
 
         if target_lang == "english":
             segments = utils.transcribe_english_remote(wav)
+        elif utils.ASR_ENGINE == "indic":
+            segments = utils.transcribe_indic_remote(
+                wav, LANG_ID_MAP[target_lang])
         else:
             chunk_dir = os.path.join(BASE_OUTPUT_PATH, "ingest_chunks")
             segments  = utils.chunk_and_transcribe_batched(

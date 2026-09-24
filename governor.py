@@ -72,16 +72,32 @@ def plan_workers(requested, batch_size=1):
     keeps its own copy of the model resident. Returns (workers, explanation).
     """
     per_worker = WORKER_VRAM_MIB + batch_size * BATCH_VRAM_MIB
-    _, total = sysinfo.gpu_memory()
+    # FREE, not total. The card is never empty when this runs: english_asr,
+    # translate and translit are all started before the dashboard and were
+    # holding 5.4 GB of the 12 GB when this was measured (2026-09-19). Sizing
+    # the pool against `total` planned 4 workers into room for 3, and the
+    # damage was not only the ASR OOMs in the ingest log — the last ~2 GB is
+    # what /romanize needs to load its indic->en checkpoint lazily, and with
+    # the card full it answered "engine unavailable: CUDA out of memory".
+    # _variant_bands then takes its "transliteration service down — not
+    # ranked" path and bands EVERY spelling BAND_EXACT, so a full GPU quietly
+    # turns banding off across the whole product and the Exact tab stops
+    # meaning anything.
+    #
+    # sysinfo.gpu_memory() has always returned (free, total) — the free half
+    # was read and thrown away here.
+    free, total = sysinfo.gpu_memory()
     if not total:
         return requested, ("no GPU detected; leaving workers at "
                            f"{requested} (CPU inference)")
-    usable = total - VRAM_RESERVE_MIB
+    have = min(free if free is not None else total, total)
+    usable = max(0, have - VRAM_RESERVE_MIB)
     fits = max(1, usable // per_worker)
     workers = max(1, min(requested, fits))
-    why = (f"{total} MiB VRAM - {VRAM_RESERVE_MIB} reserve = {usable} usable; "
-           f"~{per_worker} MiB per worker at batch {batch_size} -> room for "
-           f"{fits}; requested {requested} -> using {workers}")
+    why = (f"{have} MiB free of {total} - {VRAM_RESERVE_MIB} reserve = "
+           f"{usable} usable; ~{per_worker} MiB per worker at batch "
+           f"{batch_size} -> room for {fits}; requested {requested} -> "
+           f"using {workers}")
     return workers, why
 
 

@@ -16,7 +16,7 @@
 </div>
 
 <!-- Anything standing between the pipeline and the air: a dead recorder, a
-     throttled GPU, an unconfigured review model. Empty on a healthy day. -->
+     throttled GPU. Empty on a healthy day. -->
 <div class="ov-notices" id="ov-notices"></div>
 
 <!-- ============ The headline numbers ============ -->
@@ -118,8 +118,8 @@
   </div>
 </section>
 
-<!-- ============ The two job queues ============ -->
-<div class="ov-cols">
+<!-- ============ The job queue ============ -->
+<div class="ov-cols ov-cols-1">
   <section class="card">
     <div class="card-strip">
       <span class="strip-title">Transcription queue</span>
@@ -134,19 +134,6 @@
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-strip">
-      <span class="strip-title">Name review jobs</span>
-      <div class="strip-tools"><span class="muted" id="review-note"></span></div>
-    </div>
-    <div class="job-list" id="review-body">
-      <div class="tbl-empty">Loading…</div>
-    </div>
-    <div class="card-foot">
-      <span id="review-foot"></span>
-      <a href="/reports" class="link-cta">Review findings →</a>
-    </div>
-  </section>
 </div>
 {% endblock %}
 

@@ -285,16 +285,19 @@ def _fetch_audio(slot):
 # and runs CONCURRENTLY, so it costs CPU rather than availability.
 VOCAB_REFRESH_SEC = float(os.environ.get("VOCAB_REFRESH_SEC", "600"))
 _last_vocab_refresh = 0.0
+_vocab_lock = threading.Lock()
 
 
 def _maybe_refresh_vocab():
     """Rebuild segments_vocab if it has been long enough. Never fatal."""
     global _last_vocab_refresh
-    now = time.time()
-    if now - _last_vocab_refresh < VOCAB_REFRESH_SEC:
-        return
-    _last_vocab_refresh = now
+    if not _vocab_lock.acquire(blocking=False):
+        return                     # one is already running
     try:
+        now = time.time()
+        if now - _last_vocab_refresh < VOCAB_REFRESH_SEC:
+            return
+        _last_vocab_refresh = now
         t0 = time.time()
         high = db.refresh_vocab()
         _log(f"segments_vocab refreshed to segment {high} in {time.time()-t0:.1f}s")
@@ -302,6 +305,25 @@ def _maybe_refresh_vocab():
         # A stale vocabulary costs search speed, never correctness — the live
         # tail check covers whatever the matview has not seen.
         _log("vocab refresh error:\n" + traceback.format_exc())
+    finally:
+        _vocab_lock.release()
+
+
+def _vocab_loop():
+    """Refresh segments_vocab on a clock, whenever segments arrived since the last
+    one. It used to run only after a slot's post-processing, so the slots that
+    finish after ~:13 each hour waited ~45 min for the next hour's first slot
+    (1,464 segments at 12:13 on 2026-09-24) -- and the ~100 s refresh sat inside
+    the post-processing thread, holding up alert matching for the next slot."""
+    while True:
+        time.sleep(60)
+        try:
+            row = db.query("SELECT (SELECT COALESCE(MAX(id), 0) FROM segments) AS top, "
+                           "(SELECT max_segment_id FROM vocab_state) AS seen", one=True)
+            if row and row["top"] > (row["seen"] or 0):
+                _maybe_refresh_vocab()
+        except Exception:
+            _log("vocab loop error:\n" + traceback.format_exc())
 
 
 def _post_worker():
@@ -316,9 +338,12 @@ def _post_worker():
         item = _post_q.get()
         try:
             slot_id, inserted, language = item
-            # Word bank BEFORE the matcher, so alerts see the corrected
-            # names. Its own try/except: an empty or broken word bank must
-            # never cost a slot its alerts.
+            # Word bank BEFORE the matcher, so alerts see whatever it
+            # corrects. It corrects nothing unless WORDBANK_AUTO_INGEST=1 —
+            # off by default, so a new transcript keeps the words the ASR
+            # emitted and the matcher reads those. Its own try/except either
+            # way: an empty or broken word bank must never cost a slot its
+            # alerts.
             try:
                 fixed = wordbank.apply_to_segments(inserted, language)
                 if fixed:
@@ -331,7 +356,6 @@ def _post_worker():
                     _log(f"slot {slot_id}: {created} alert(s) created")
             except Exception:
                 _log("matcher error:\n" + traceback.format_exc())
-            _maybe_refresh_vocab()
         except Exception:
             _log("post-processing error:\n" + traceback.format_exc())
         finally:
@@ -697,6 +721,8 @@ def start(worker_pool, run_slot_task, cancel_list=None):
                          name=f"ingest-post-{i}").start()
     threading.Thread(target=_reaper_loop, daemon=True,
                      name="ingest-reaper").start()
+    threading.Thread(target=_vocab_loop, daemon=True,
+                     name="ingest-vocab").start()
     cap = f" cap={MAX_INFLIGHT}" if MAX_INFLIGHT else ""
     _log(f"started (poll={POLL_SEC}s backfill={BACKFILL_DAYS}d "
          f"target={target_inflight()}{cap} fetch_threads={FETCH_THREADS} "

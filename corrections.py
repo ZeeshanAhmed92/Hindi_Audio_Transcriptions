@@ -24,10 +24,10 @@ That is not dead code. It covers the two cases the store cannot:
 `annotate` is a no-op the moment the text already reads `correct (wrong)`, so
 running it over stored markers cannot nest them.
 
-Both kinds of replacement are covered, because both write an audit row to
-name_findings with status='applied': the ones an operator approves on the
-Reports page (source 'llm') and the ones the word bank replays unattended on
-every new slot (source 'auto', wordbank.record_finding).
+Every word-bank replacement is covered, because each writes an audit row to
+name_findings with status='applied' (sources 'auto' and 'retro',
+wordbank.record_finding). Rows from the removed LLM name review (source 'llm')
+are kept: those corrections are still in the transcripts.
 """
 import db
 import wordbank

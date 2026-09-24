@@ -2,10 +2,10 @@
 
 Everything else derives from here — the ASR checkpoint paths, the queue's
 accepted `language` values, the script ranges search uses to tell what was
-typed, and the script name the LLM review prompt states. Before this module
+typed. Before this module
 the same facts were written out separately in app.py, dashboard.py,
-transliterate.py, llm_correct.py and translit_service/app.py, and adding a
-language meant finding all five.
+transliterate.py and translit_service/app.py, and adding a
+language meant finding all of them.
 
 The script of each language is NOT folklore: it was read out of the
 checkpoints' own `model_config.yaml`, whose per-language `vocab_path` says

@@ -28,7 +28,7 @@ set -a; [ -f .env ] && . ./.env; set +a
 # Each service: port, health path, log, how long to wait for it to answer, and
 # the interpreters to try in order. Model-loading services get long waits
 # because a first start downloads the checkpoint.
-ORDER=(translit translate english dashboard)
+ORDER=(translit translate english indic dashboard search)
 
 declare -A PORT HEALTH LOG WAIT DESC
 declare -A PY_CANDIDATES SCRIPT REQUIRE_DIR SELF_DETACH SETUP
@@ -65,12 +65,36 @@ SCRIPT[english]="english_asr_service/app.py"
 SETUP[english]="english_asr_service/setup.sh"
 PY_CANDIDATES[english]="english_asr_service/.venv/bin/python $HOME/.pyenv/versions/english_transcription/bin/python"
 
+PORT[indic]=5007
+HEALTH[indic]="/health"
+LOG[indic]="Logs/indic_asr.log"
+WAIT[indic]=900                         # first start downloads ~4.9 GB
+DESC[indic]="Indic ASR (indic-transcribe-core) — every non-English language"
+SCRIPT[indic]="indic_asr_service/app.py"
+SETUP[indic]="indic_asr_service/setup.sh"
+# Its own venv: the checkpoint's code needs transformers >= 4.54, and the pool
+# env is pinned at 4.46 for NeMo 1.23. Same split as english/translate.
+PY_CANDIDATES[indic]="indic_asr_service/.venv/bin/python"
+
 PORT[dashboard]=5003
 HEALTH[dashboard]="/alerts"
 LOG[dashboard]="Logs/dashboard.log"
 WAIT[dashboard]=120
 DESC[dashboard]="Dashboard + transcription engine + ingest"
 SELF_DETACH[dashboard]="./run_dashboard.sh"   # keeps all the tuning knobs in one place
+
+# The dashboard's Search page sends every query here (static/js/search.js) and
+# falls back to the dashboard's own search only while this is unreachable. Last
+# in the order: it transliterates and translates through :5004/:5008, and a
+# stop takes it down first. Health answers only once the engine has loaded its
+# sound keys (~10 s).
+PORT[search]="${HSEARCH_PORT:-5010}"
+HEALTH[search]="/api/health"
+LOG[search]="Logs/hsearch.log"
+WAIT[search]=120
+DESC[search]="Word search (hsearch) — engine behind the dashboard Search page"
+SCRIPT[search]="hsearch_app.py"
+PY_CANDIDATES[search]="${HSEARCH_PY:-} $HOME/.pyenv/versions/intelli_search/bin/python"
 
 RECORDER_BASE_URL="${RECORDER_BASE_URL:-http://192.168.39.7:5005}"
 
@@ -289,7 +313,7 @@ status_table() {
       "$(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader 2>/dev/null | head -1)" "$c_off"
   fi
   say ""
-  say "dashboard:  http://127.0.0.1:${PORT[dashboard]}/     queue: http://127.0.0.1:${PORT[dashboard]}/queue"
+  say "dashboard:  http://127.0.0.1:${PORT[dashboard]}/     queue: http://127.0.0.1:${PORT[dashboard]}/queue     search engine: :${PORT[search]}"
 }
 
 do_setup() {

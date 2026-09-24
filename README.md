@@ -92,64 +92,25 @@ alertable or playable. Its responses now carry `"deprecated": true`.
    still tell what a hit says — see below. Search is **case-insensitive**: a
    term resolves through every case it could have been typed in, so `ndf`,
    `NDF` and `Ndf` return the same rows.
-6. **Reports page** (`/reports`): ASR writes names and code-switched English
-   phonetically and often gets them wrong. Send a range of transcripts to a
-   paid LLM, review what it flags, and bank the spellings you approve so the
-   same mistake is fixed for free from then on — see below.
+## The word bank (`/wordbank`)
 
-## Name corrections and the word bank (`/reports`)
+The ASR writes names and code-switched English phonetically and often gets them
+wrong. The word bank holds wrong→right spelling pairs, added on the Word Bank
+page one at a time or from an Excel upload, and applies them:
 
-A three-step loop, deliberately split so the paid model is only ever asked a
-question once and never changes a transcript on its own:
+- **New transcripts.** Every enabled pair is applied to each newly transcribed
+  slot inside `ingest._post_worker`, before keyword matching, so alerts see the
+  corrected name — only while `WORDBANK_AUTO_INGEST=1` (off by default).
+- **The archive.** *Apply to past* runs a pair over the whole archive on
+  request — deliberately a button, not automatic, because a spelling that is
+  wrong in one sentence can be a real word elsewhere.
+- **Undo.** Every replacement writes an audit row in `name_findings` carrying
+  the original text, which is what makes *Undo* possible.
 
-1. **Review (paid, on demand).** Pick channels, an air-time range and a
-   language, and hit *Send for review*. `llm_review.py` batches the segments to
-   the configured model, which returns each segment with only its misspelled
-   names fixed;
-   `correct.diff_words` turns that into wrong→right pairs. Segments that have
-   been reviewed once are recorded in `llm_reviewed` and never re-sent, so
-   re-running an overlapping range costs nothing. One job runs at a time, and
-   it can be cancelled between batches. Nothing here touches a transcript.
-2. **Approve (manual).** Findings are listed grouped by pair — channel, chunk,
-   date/time, the sentence, wrong word, right word — with ✓ / ✕ per row and
-   *Approve all pending* per pair. Approving rewrites `segments.text` and the
-   FTS index so search finds the corrected name, snapshots the original
-   sentence in the finding for revert, and adds the pair to the **word bank**.
-   This is the *only* way a pair enters the bank: there is exactly one
-   `INSERT INTO word_bank` in the codebase and it sits inside `apply_finding`.
-3. **Replay (free, forever).** Every enabled word-bank pair is applied to each
-   newly transcribed slot inside `ingest._post_worker`, before keyword
-   matching, so alerts see the corrected name. *Apply to past* runs the same
-   pair over the whole archive on request — deliberately a button, not
-   automatic, because a spelling that is wrong in one sentence can be a real
-   word elsewhere. Every automatic replacement writes an audit row carrying
-   the original text.
-
-**All five languages** are supported — hindi, tamil, telugu, kannada and
-english. A review job covers one language at a time, because the prompt names
-that language and its script (`llm_correct.LANGUAGE_SCRIPTS`); the page offers
-only the languages that actually have transcripts and shows how many segments
-are still unreviewed for each, so the size of the bill is visible before you
-start. Word-bank pairs are language-scoped too, so a Tamil spelling can never
-fire on a Hindi transcript.
-
-Because broadcasts code-switch, the prompt explicitly tells the model that an
-English name written phonetically in the native script (`Reliance` →
-`रिलायंस`) is *correct as it stands*, and that a fix must be written in the
-same script. Otherwise a model asked to "correct names in Hindi" happily
-transliterates them back into Latin.
-
-### The word bank has its own page (`/wordbank`)
-
-A review job is a batch of suggestions you work through once; the bank is
-standing configuration that keeps rewriting every new transcript until someone
-turns it off. They belong on different pages. `/wordbank` lists every approved
-pair with its language, roman reading, how many times it has fired on new
-transcripts and on past ones, and the same *Apply to past* / *Disable* /
-*Remove* actions. Deleting a review job never touches it — `delete_job` only
-writes to `name_findings`, `llm_reviewed` and `llm_review_jobs`, and
-`word_bank.source_finding_id` has no foreign key, so no cascade can reach it
-either.
+Pairs are language-scoped, so a Tamil spelling can never fire on a Hindi
+transcript. The page lists every pair with its language, roman reading, how
+many times it has fired on new transcripts and on past ones, and *Apply to
+past* / *Undo* / *Disable* / *Remove*.
 
 ### A correction shows the spelling it replaced
 
@@ -180,13 +141,9 @@ Storing it costs three things, all handled:
 - **The verbatim record.** `segments.text` is no longer exactly what the ASR
   emitted. `name_findings.original_text` is, on every replacement, which is
   what makes a sweep reversible.
-- **Readers that need prose.** The LLM review strips the markers back out
-  (`llm_review._as_prose`) or it spends the batch correcting a bracket it was
-  never meant to see.
 
-Both kinds of replacement are covered, because both write an audit row with
-`status='applied'`: the ones approved by hand and the ones the bank replays
-unattended (`wordbank.record_finding`). `corrections.py` survives as the
+Every replacement is covered, because each writes an audit row with
+`status='applied'` (`wordbank.record_finding`). `corrections.py` survives as the
 display-time fallback for anything whose stored text does not already carry its
 marker, and is a no-op the moment it does.
 
@@ -203,104 +160,15 @@ Keyword matching now sees the misspelling as well as the fix. That is additive
 segment) and it is the point: a keyword that only ever matched the ASR's
 spelling keeps matching it.
 
-### Names only — and what that excludes
-
-The review proposes **one** kind of edit: a misspelled proper noun. A company,
-brand, person, party, place or product — something that *names* one specific
-thing. Ordinary vocabulary is out of scope however oddly the ASR spelled it,
-and that includes every English word a broadcast code-switches into: *majority,
-actual, announce, underlying, intelligence, important, impact, idea, user*.
-
-This is a deliberate narrowing. The prompt used to ask for misspelled English
-words as a second category, and it swamped the thing the page is for — one
-219-segment job returned 233 findings of which 136 were ordinary words and 28
-were names. Those words are not errors; they are how the ASR writes a
-code-switched word, and restyling the archive's English spelling is a
-different project from getting company names right.
-
-It is enforced in three places, not just requested:
-
-- `llm_correct.ENTITY_TYPES` is `("proper_noun",)`, and it is the JSON-schema
-  enum every provider is held to — so `english_word` cannot come back over
-  the wire at all.
-- `_pairs_for` drops any pair the model did not itself report as a name,
-  which also catches an edit smuggled in beside a declared one.
-- The findings table defaults to **Names only**. Findings from earlier jobs
-  are still in the database and still reachable through *All types*; nothing
-  was deleted.
-
 Replacements are **whole-word only** (`wordbank.replace_word`), so banking
-`शा → शाह` never rewrites `शाहरुख`. Guardrails in `llm_correct._pairs_for`
-drop any "correction" that rewrites the sentence rather than spot-fixing a
-name: word count must be preserved, sentence similarity ≥ 0.85, no insertions
-or deletions, at most 5 changed words per segment, and — per pair — the two
-words must sound at least `LLM_MIN_PAIR_SIMILARITY` (40%) alike on
-`matcher.phon` forms.
+`शा → शाह` never rewrites `शाहरुख`.
 
-That last one is what stops a "name correction" that is really a guess at what
-the anchor meant: सिर्फ ("only") → ज़ी scores 29 and is dropped, while every
-genuine fix in the same job scored 50 or more (बिस्ले → बिज़नेस, ग्रोलटो →
-ग्लोबट्रॉटर, सबी → एसबीआई). There is no clean cut higher than that — सिटी → टी
-at 67 is junk and डावर → डाबर at 75 is real, and only a human can tell those
-apart, which is what step 2 is for.
-
-### The word being corrected has to be wrong in the first place
-
-The failure that survives every rule above is the model deciding that a
-perfectly ordinary word is a garbled brand. A second review produced जी (the
-honorific "ji") → ज़ी (Zee), सिंह (Singh) → सिंघवी, लॉस ("loss") → लॉज,
-बॉस ("boss") → बॉश (Bosch). Each is a correctly transcribed word, each was
-labelled a proper noun, and each — approved into the word bank — becomes a
-**global find-and-replace on a real word**, running unattended on every future
-transcript. जी alone appears in 10,270 Hindi segments.
-
-So `_is_real_word` asks the corpus instead of the model: a word that already
-appears in a meaningful share of that language's segments is a word, not an
-ASR garble, and cannot be "corrected" into a name. Measured on Hindi, the two
-classes separate with an empty band between them:
-
-| | segments | share |
-|---|---|---|
-| real garbles (ऑटोकॉम, नेट्रैक्ट, डावर, निपट, सेवी, महेंद्र) | 0 – 23 | ≤ 0.020% |
-| ordinary words (बॉस, मृत्यु, जीबी, लॉ, लॉस, मेरा, सिंह, जी) | 61 – 10,270 | ≥ 0.052% |
-
-`LLM_REAL_WORD_RATE` (0.035%) sits in that band. It is a **rate**, not a
-count, plus a floor (`LLM_REAL_WORD_MIN_SEGMENTS`) for archives too small to
-judge — the languages here differ by orders of magnitude (111,360 Hindi
-segments against 6,581 Gujarati and 137 English), and a flat count tuned on
-one would be meaningless on another. A language with no corpus yet makes the
-guard abstain rather than guess.
-
-Nothing about this is per-language: no word lists, no dictionaries, no
-examples in any script. Each language is judged against its own transcripts,
-and adding a language needs no code change here.
-
-The cost is a name the ASR garbles the *same way* often enough to look like a
-word. That is the right trade — a missed correction is one row on a report,
-while a bad word-bank pair silently rewrites the archive and cannot be undone
-from the UI.
-
-Every text rewrite — approve, ingest replay, retro sweep — goes through
+Every text rewrite — ingest replay, retro sweep, undo — goes through
 `wordbank.replace_in_segment`. `segments_fts` is an external-content FTS5
 table with no triggers, so an `UPDATE` that doesn't hand FTS the *old* text
 first leaves the old spelling permanently MATCH-able and corrupts the index.
-One helper means that discipline can't drift between the three callers; don't
-add a fourth that writes `segments.text` directly.
-
-**Configure it** in a `.env` file next to `run_all.sh` (gitignored; both
-launcher scripts source it). Copy `.env.example`:
-
-```
-LLM_PROVIDER=anthropic          # anthropic | openai | gemini
-LLM_MODEL=claude-opus-5         # openai: gpt-5.1  ·  gemini: gemini-2.5-pro
-LLM_API_KEY=sk-...
-```
-
-The Reports page says which model it will use, or exactly which variable is
-missing, before you can start a job. Switching provider is the two env vars —
-`llm_correct.py` speaks all three wire formats over plain `requests` (no
-vendor SDKs, which would drag conflicting deps into the NeMo venv) and asks
-each for schema-constrained JSON.
+One helper means that discipline can't drift between the callers; don't add
+one that writes `segments.text` directly.
 
 ## Environment variables (defaults)
 
@@ -317,16 +185,6 @@ TRANSLATE_SERVICE_URL=http://127.0.0.1:5008
 TRANSLATE_DEVICE=                          # blank = cuda if the card has room, else cpu
 TRANSLATE_MIN_FREE_MIB=3500                # below this much free VRAM, use the CPU
 MATCHER_FUZZY_DEDUP_SEC=180                # per channel+keyword fuzzy de-dup
-LLM_PROVIDER=anthropic                     # /reports name review: anthropic|openai|gemini
-LLM_MODEL=claude-opus-5                    # put these three in .env, not here
-LLM_API_KEY=                               # unset = the Reports page says so and refuses
-LLM_BATCH_SEGMENTS=20                      # segments per API call
-LLM_MIN_PAIR_SIMILARITY=40                 # % phonetic floor for one wrong->right pair
-LLM_REAL_WORD_RATE=0.00035                 # a word in this share of a language's
-LLM_REAL_WORD_MIN_SEGMENTS=20              # segments is a word, not a garble
-LLM_EFFORT=low                             # anthropic only: low|medium|high|xhigh|max
-LLM_COST_IN_PER_MTOK=0                     # optional, per-job cost display only
-LLM_COST_OUT_PER_MTOK=0
 INGEST_POLL_SEC=30
 INGEST_BACKFILL_DAYS=2
 INGEST_MAX_ATTEMPTS=3
@@ -387,7 +245,7 @@ The same service runs IndicXlit **backwards** on `/romanize`, and
 | Page | What is glossed |
 |---|---|
 | Search | the words each result actually matched — मोदी · modi, शेयर · share |
-| Reports | every finding's wrong/right word, and each word-bank pair |
+| Word Bank | each word-bank pair's wrong/right word |
 
 It is a second, separate checkpoint (~120 MB, downloaded on the **first**
 `/romanize` call, not at startup) — so a box that never opens those pages
@@ -430,8 +288,7 @@ which is why both the service and the dashboard cache per word.
 
 Two spellings that differ only in a mark the reading cannot carry (कनोड़िया
 vs कनोडिया — a nukta) gloss identically, which is a fact about the pair, not
-a bug: the Reports group header states such a reading once rather than twice
-so the pair does not read as a change to nothing.
+a bug.
 
 ## One-token word splits (`penthouse` → पेंट हाउस)
 
@@ -567,8 +424,7 @@ is the only evidence of what was said, so a text model can only replace an
 unlikely-but-correct token (a name, a brand, an acronym) with a likelier wrong
 one. That is why the strategy here is to **search around** garbles — the
 exact/phonetic/fuzzy tiers — rather than rewrite them, and why the one
-sanctioned correction path (`/reports`) is proper-nouns-only and
-human-approved.
+sanctioned correction path (the word bank) is human-curated pairs.
 
 ## Postgres (the database, since 2026-08-11)
 
@@ -922,8 +778,7 @@ It affects only the bottom-ranked search band.
   the raw ASR in `segments.text` (which is never overwritten). Hits are merged
   per keyword by tier (exact < phonetic < fuzzy; original wins ties) and the
   alert records `match_source` = `original` | `corrected`.
-  - **Who writes `corrected_text`:** the word bank (`wordbank.py`) and the
-    human-approved `/reports` name-correction loop. Nothing writes it
+  - **Who writes `corrected_text`:** the word bank (`wordbank.py`). Nothing writes it
     automatically — see the removed-ByT5 note above for why.
   - **Strictly additive:** because the original is always matched too, a bad
     rewrite can never drop an existing alert — correction can only *add*

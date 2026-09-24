@@ -47,6 +47,14 @@ PY="$HOME/.pyenv/versions/3.10.12/envs/hindi_transcription/bin/python"
 : "${ASR_TARGET_UTIL:=1.0}"
 : "${INGEST_BACKFILL_DAYS:=2}"
 : "${RECORDER_BASE_URL:=http://192.168.39.7:5005}"
+# Which engine decodes the non-English languages.
+#   indic  one multilingual indic-transcribe-core behind the service on :5007
+#   nemo   the per-language IndicConformer .nemo files, loaded in each worker
+# Set to nemo and restart to roll back; no code change is involved. ASR_FEED and
+# ASR_BATCH below apply to the nemo path only — the service does its own
+# pause-splitting and batching.
+: "${ASR_ENGINE:=indic}"
+: "${INDIC_ASR_URL:=http://127.0.0.1:5007}"
 # Decode path. mem feeds samples straight to the model instead of writing a wav
 # per chunk; batch 4 decodes four chunks per call. Both were A/B'd against the
 # one-chunk-per-file path and produced byte-identical transcripts, for ~2.2x.
@@ -68,6 +76,7 @@ PY="$HOME/.pyenv/versions/3.10.12/envs/hindi_transcription/bin/python"
 : "${MATCHER_FUZZY_FIRST_LETTER:=0}"
 : "${MATCHER_FUZZY_LEN_DIFF:=3}"
 export TRANSCRIPTION_WORKERS INGEST_BACKFILL_DAYS RECORDER_BASE_URL
+export ASR_ENGINE INDIC_ASR_URL
 export ASR_FEED ASR_BATCH ASR_OVERLAP_SEC ASR_TARGET_UTIL
 export MATCHER_FUZZY_FIRST_LETTER MATCHER_FUZZY_LEN_DIFF
 mkdir -p Logs

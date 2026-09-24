@@ -1948,6 +1948,7 @@ body { background: var(--bg); }
 
 /* ---- job cards ---- */
 .ov-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+.ov-cols.ov-cols-1 { grid-template-columns: 1fr; }
 .job-list { padding: 4px 0; }
 .job-row {
   display: grid; grid-template-columns: 1fr 190px 90px; gap: 14px;
