@@ -871,13 +871,28 @@ def api_alerts_by_keyword():
                COUNT(DISTINCT a.channel_slug) AS channels,
                COUNT(DISTINCT a.matched_variant) AS variants,
                MAX(a.air_time) AS last_at,
-               COUNT(DISTINCT CASE WHEN a.status = 'new' THEN a.segment_id END) AS unread,
-               COUNT(DISTINCT CASE WHEN a.match_type = 'exact' THEN a.segment_id END) AS tier_0,
-               COUNT(DISTINCT CASE WHEN a.match_type IN ('close', 'phonetic') THEN a.segment_id END) AS tier_1,
-               COUNT(DISTINCT CASE WHEN a.match_type IN ('distant', 'fuzzy') THEN a.segment_id END) AS tier_2
+               COUNT(DISTINCT CASE WHEN a.status = 'new' THEN a.segment_id END) AS unread
         {_ALERT_JOIN} WHERE {where}
         GROUP BY 1, 2, 3, 4
         ORDER BY chunks DESC, keyword ASC""", params)
+    # The "found by" pills count each chunk once, in its BEST tab (the
+    # segment's MIN tier, as the drilled-in tabs and the Excel sheets file it).
+    # Counted per alert type, a chunk holding an exact and a close hit was in
+    # both pills, so they summed past the chunk count and disagreed with the
+    # tabs (Balrampur Chini: 37 close here, 36 in the tab).
+    tiers = db.query(f"""
+        SELECT group_id, tier, COUNT(*) AS n FROM (
+            SELECT COALESCE(pk.id, k.id) AS group_id, a.segment_id, {ALERT_TIER_SQL} AS tier
+            {_ALERT_JOIN} WHERE {where}
+            GROUP BY 1, 2) t
+        GROUP BY 1, 2""", params)
+    for r in rows:
+        for t in range(3):
+            r[f"tier_{t}"] = 0
+    by_id = {r["group_id"]: r for r in rows}
+    for t in tiers:
+        if t["group_id"] in by_id:
+            by_id[t["group_id"]][f"tier_{t['tier']}"] = t["n"]
     return jsonify({"rows": rows,
                     "total_chunks": sum(r["chunks"] for r in rows)})
 
@@ -970,6 +985,122 @@ def api_alerts_csv():
     return Response(buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition":
                              f"attachment; filename=alerts_{datetime.now():%Y%m%d_%H%M%S}.csv"})
+
+
+# The Alerts table as an Excel workbook, the way the Search page exports it
+# (user, 2026-09-28): a sheet per tab, each holding EVERY alert chunk of that
+# tab under the current filters -- not just the page on screen -- in the
+# table's own columns. Each sheet has as many rows as its tab's count, and the
+# rows are what the table shows for them: every keyword and spelling on the
+# chunk, its highest severity, "New" if any of its alerts is unread.
+ALERT_EXPORT_SHEETS = ((0, "Exact match"), (1, "Close spellings"), (2, "Distant spellings"))
+
+
+@bp.route("/api/dash/alerts/export.xlsx")
+def api_alerts_xlsx():
+    from openpyxl import Workbook
+    from openpyxl.cell import WriteOnlyCell
+    from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+    try:
+        where, params = _alert_filters()
+    except QueryProblem as e:
+        return jsonify({"error": f"{e} — fix the search box, then export"}), 400
+    args = request.args
+    order = "ASC" if args.get("sort") == "oldest" else "DESC"
+    segs = _grouped_segments(where, params, args.get("status", ""), order)
+    seg_ids = [r["segment_id"] for r in segs]
+
+    by_seg = {}
+    for i in range(0, len(seg_ids), 1000):
+        chunk = seg_ids[i:i + 1000]
+        for r in db.query(f"""
+                SELECT a.segment_id, a.channel_slug, a.severity, a.status, a.matched_variant,
+                       seg.text, seg.corrected_text, sl.language,
+                       COALESCE(pk.keyword, k.keyword) AS keyword
+                {_ALERT_JOIN} WHERE a.segment_id IN ({','.join(['%s'] * len(chunk))})""", chunk):
+            g = by_seg.setdefault(r["segment_id"], {**r, "keywords": set(), "variants": set(),
+                                                    "sev": "low", "st": "viewed"})
+            g["keywords"].add(r["keyword"])
+            g["variants"].add(r["matched_variant"])
+            if SEV_RANK[r["severity"]] > SEV_RANK[g["sev"]]:
+                g["sev"] = r["severity"]
+            if r["status"] == "new":
+                g["st"] = "new"
+    pairs_by_seg = corrections.for_segments(seg_ids)
+    names = {c["slug"]: c["name"] for c in db.query("SELECT slug, name FROM channel_config")}
+    clean = lambda s: ILLEGAL_CHARACTERS_RE.sub("", s or "")
+
+    # The table shows a corrected transcript only where there is one, so the
+    # workbook has that column only if some chunk has one.
+    corrected = any((g["corrected_text"] or "") not in ("", g["text"]) for g in by_seg.values())
+    columns = [("Date", 13), ("Time", 12), ("Severity", 10), ("Transcript", 90)]
+    if corrected:
+        columns.append(("Corrected Transcript", 90))
+    columns += [("Matched", 28), ("Keywords", 22), ("Channel", 24), ("Language", 11), ("Status", 9)]
+
+    wb = Workbook(write_only=True)
+    top = Alignment(vertical="top")
+    wrap = Alignment(vertical="top", wrap_text=True)
+    head_font, head_fill = Font(bold=True), PatternFill("solid", fgColor="DDE3EA")
+    edge = Side(style="thin")
+    head_border = Border(left=edge, right=edge, top=edge, bottom=edge)
+    counts = {}
+    for code, name in ALERT_EXPORT_SHEETS:
+        rows = [r for r in segs if (r["tier"] if r["tier"] is not None else 2) == code
+                and r["segment_id"] in by_seg]
+        ws = wb.create_sheet(name)
+        for i, (_title, width) in enumerate(columns, 1):
+            ws.column_dimensions[get_column_letter(i)].width = width
+        ws.freeze_panes = "A2"
+        ws.auto_filter.ref = f"A1:{get_column_letter(len(columns))}{max(len(rows), 1) + 1}"
+
+        def cell(value, align=top, fmt=None, ws=ws):
+            c = WriteOnlyCell(ws, value=value)
+            c.alignment = align
+            if fmt:
+                c.number_format = fmt
+            return c
+        head = []
+        for title, _w in columns:
+            c = cell(title)
+            c.font, c.fill, c.border = head_font, head_fill, head_border
+            head.append(c)
+        ws.append(head)
+        for r in rows:                           # already in the page's sort order
+            g = by_seg[r["segment_id"]]
+            said = datetime.strptime(str(r["air_time"])[:19], "%Y-%m-%d %H:%M:%S")
+            pairs = pairs_by_seg.get(r["segment_id"]) or []
+            line = [cell(said, fmt="d mmm yyyy"), cell(said, fmt="h:mm:ss AM/PM"),
+                    cell(g["sev"].capitalize()),
+                    cell(clean(corrections.annotate(g["text"], pairs)), wrap)]
+            if corrected:
+                corr = g["corrected_text"] or ""
+                line.append(cell(clean(corrections.annotate(corr, pairs))
+                                 if corr != g["text"] else "", wrap))
+            line += [cell(clean(", ".join(sorted(g["variants"])))),
+                     cell(clean(", ".join(sorted(g["keywords"])))),
+                     cell(names.get(g["channel_slug"], g["channel_slug"])),
+                     cell((g["language"] or "").capitalize()),
+                     cell("New" if g["st"] == "new" else "Viewed")]
+            ws.append(line)
+        counts[name] = len(rows)
+    buf = io.BytesIO()
+    wb.save(buf)
+
+    # Named for what it holds: the keyword drilled into, and the dates set.
+    kw_ids = [v for v in (args.get("keywords") or "").split(",") if v.isdigit()]
+    kw = db.query("SELECT keyword FROM keywords WHERE id = %s", (kw_ids[0],), one=True) \
+        if len(kw_ids) == 1 else None
+    stem = "alerts" + ("_" + re.sub(r"[^A-Za-z0-9]+", "_", kw["keyword"]).strip("_") if kw else "")
+    today = f"{datetime.now():%Y-%m-%d}"
+    frm, to = (args.get("from") or "")[:10], (args.get("to") or "")[:10]
+    span = f"{frm or 'start'}_to_{to or today}" if frm or to else today
+    print(f"[alerts] export {dict(args)}: {counts} ({len(buf.getvalue()) // 1024} KB)", flush=True)
+    return Response(buf.getvalue(),
+                    mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="{stem}_{span}.xlsx"'})
 
 
 # =============================================================
@@ -3674,6 +3805,19 @@ def _slot_seconds_of_day(basename: str):
     raise ValueError(f"bad slot basename {basename!r}")
 
 
+def _file_start_sec(slug: str, date_dash: str, secs: int) -> float:
+    """Seconds after the top of the hour at which the recorder's file for that
+    hour begins (the recorder's start_offset); 0 if the recorder cannot say."""
+    try:
+        slots = rec.recording_slots(slug, date_dash)
+        idx = next((s["slot_idx"] for s in slots if s["slot_start_sec"] == secs), None)
+        if idx is None:
+            return 0.0
+        return float(rec.recording_playback(slug, date_dash, idx).get("start_offset") or 0)
+    except RecorderUnavailable:
+        return 0.0
+
+
 @bp.route("/api/dash/play/<int:segment_id>")
 def api_play(segment_id):
     seg = db.query("""SELECT seg.*, sl.channel_slug, sl.date, sl.basename,
@@ -3734,6 +3878,12 @@ def api_play(segment_id):
         "seek_sec": seg["start_sec"],
         "seg_start": seg["start_sec"], "seg_end": seg["end_sec"],
         "slot_seconds_of_day": secs,
+        # Where the hour's FILE begins, in seconds after the top of the hour. Not
+        # always 0: the 05:00 file starts at ~05:53 every day (the recorder is
+        # off before that), and a channel that dropped starts late too. Video
+        # position t is broadcast time slot + file_start_sec + t -- the time the
+        # recorder cuts a clip by.
+        "file_start_sec": float(play.get("start_offset") or 0),
         "recorder_base": RECORDER_PUBLIC_URL,
         "metadata": {
             "channel": names.get(seg["channel_slug"], seg["channel_slug"]),
@@ -3796,14 +3946,21 @@ def api_export_clip():
     if not seg:
         return jsonify({"error": "unknown segment"}), 404
     secs = _slot_seconds_of_day(seg["basename"])
+    date_dash = f"{seg['date'][:4]}-{seg['date'][4:6]}-{seg['date'][6:]}"
 
     def hms(x):
-        x = int(x)
+        # Rounded, not truncated: the recorder takes whole seconds only, and
+        # int() moved every cut up to a second earlier than the mark shown.
+        x = int(round(x))
         return f"{x // 3600:02d}:{(x % 3600) // 60:02d}:{x % 60:02d}"
 
-    start = secs + seg["start_sec"]
-    end = secs + seg["end_sec"]
-    if data.get("start_sec") is not None and data.get("end_sec") is not None:
+    if data.get("start_sec") is None or data.get("end_sec") is None:
+        # The chunk itself. start_sec is a position in the hour's file, and the
+        # file need not begin on the hour (see file_start_sec in api_play).
+        off = _file_start_sec(seg["channel_slug"], date_dash, secs)
+        start = secs + off + seg["start_sec"]
+        end = secs + off + seg["end_sec"]
+    else:
         try:
             start, end = float(data["start_sec"]), float(data["end_sec"])
         except (TypeError, ValueError):
@@ -3814,7 +3971,6 @@ def api_export_clip():
             return jsonify({"error": f"a clip cannot be longer than "
                                      f"{CLIP_MAX_SEC // 60} minutes"}), 400
 
-    date_dash = f"{seg['date'][:4]}-{seg['date'][4:6]}-{seg['date'][6:]}"
     try:
         job = rec.range_build(seg["channel_slug"], date_dash, hms(start), hms(end))
     except RecorderUnavailable as e:

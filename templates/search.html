@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% import "_icons.html" as icons %}
 {% block title %}Search · Monitoring{% endblock %}
 {% block body_class %}on-search{% endblock %}
 {% block content %}
@@ -66,7 +67,7 @@
     <span class="stat-ico">&#8635;</span>
     <span><b id="st-repeats">—</b><span class="stat-label">Repeated Mentions</span></span>
   </div>
-  <div class="stat" title="Channels among the results loaded so far">
+  <div class="stat" title="Channels across every result of this search">
     <span class="stat-ico">&#9635;</span>
     <span><b id="st-channels">—</b><span class="stat-label">Channels</span></span>
   </div>
@@ -88,13 +89,20 @@
       </span>
       Group repeats
     </label>
-    <label class="sort-by">Sort by:
-      <select class="input" id="sort-by">
-        <option value="best">Best match</option>
-        <option value="new">Newest</option>
-        <option value="old">Oldest</option>
-      </select>
+    <!-- On: AND / OR / NOT in a query are operators. Off: the query is one
+         phrase, so a name that contains "and" is searched as written. -->
+    <label class="strip-toggle" title="On: AND, OR and NOT in your query combine words (modi AND yogi). Off: the whole query is searched as one phrase, e.g. insurance regulatory and development authority of india">
+      <span class="switch">
+        <input type="checkbox" id="ops-toggle" checked>
+        <span class="track"></span>
+      </span>
+      AND / OR / NOT
     </label>
+    <!-- The whole search as a workbook: a sheet per tab, all of each tab's
+         rows (grouped or not, as the switch says), not just the rows loaded. -->
+    <button class="btn primary" id="export-xlsx"
+            title="Download every result of this search as an Excel file: one sheet per tab (Exact, Close, Partial, Distant). Follows Group repeats: on, one row per mention with a Repeats column; off, every matching chunk on its own row">
+      {{ icons.arrow_down(15) }} Export Excel</button>
   </div>
 </div>
 
@@ -104,6 +112,9 @@
     <div class="srch-tabs" id="srch-tabs">
       <button class="active">Results</button>
     </div>
+    <!-- Partial tab only: its rows split by the name the transcript writes
+         next to the matched word, filled in by search.js (renderWho). -->
+    <div class="who-chips hidden" id="who-chips"></div>
     <!-- The geometry lives here, not on the first row's cells. With
          table-layout: fixed the browser measures the FIRST row and applies it
          to the rest — and the first row is a band heading ("Close spellings

@@ -2295,9 +2295,6 @@ body.on-search .filterbar .clear-filters { display: none; }
   margin-left: auto; flex: 0 0 auto;
   display: flex; align-items: center; gap: 16px;
 }
-.sort-by { display: flex; align-items: center; gap: 8px; white-space: nowrap;
-           color: var(--faint); font-size: 12px; font-weight: 600; }
-.sort-by select { height: 30px; padding: 2px 8px; min-height: 0; }
 
 /* ---- results ---- */
 .srch-tabs {
@@ -2321,6 +2318,26 @@ body.on-search .filterbar .clear-filters { display: none; }
   font-size: 10.5px; font-weight: 700; letter-spacing: 0;
 }
 .srch-tabs button.active .tab-count { background: var(--accent-soft); color: var(--accent); }
+/* The Partial tab, split by WHO the transcript names next to the matched word
+   (Vivek Joshi, Pralhad Joshi...). A filter, not a fold: "All" is the default,
+   and every row is in exactly one chip. */
+.who-chips {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 10px 18px; border-bottom: 1px solid var(--border);
+}
+.who-chips .who-label {
+  color: var(--faint); font-size: 11px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; margin-right: 4px;
+}
+.who-chips button {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 4px 10px; border-radius: 999px; font: inherit; font-size: 12px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+}
+.who-chips button:hover { border-color: var(--border-strong); color: var(--head); }
+.who-chips button.active { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-line); }
+.who-chips button .tab-count { font-size: 10px; }
+.who-chips button.who-more { background: none; border-style: dashed; color: var(--accent-ink); }
 /* The query's furniture lives in the results column, so it ends where the
    results end — the three rows used to run the full width of the page while
    the card under them stopped at 63%, and the player could not start until

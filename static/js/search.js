@@ -6,14 +6,22 @@ let state = { pageSize: 100, total: 0, matched: 0, variants: [],
               shown: 0, prevBand: 0, grouped: false, asked: [],
               bandLabels: null, busy: false, done: false, autoFrom: 0,
               collapse: true,
-              // Rows are kept, not just painted: the summary counts channels
-              // and the date span from them, and Sort by re-orders what is
-              // already loaded rather than re-running the search.
-              rows: [], sort: "best", expanded: [], eqOpen: false,
+              // The "AND / OR / NOT" switch. Off, each typed chip is searched
+              // as one phrase (see searchState).
+              ops: true,
+              rows: [], expanded: [], eqOpen: false,
+              // {results, repeats, channels} for the WHOLE search, every tab
+              // together. Set by the first answer of a query, and again when
+              // Group repeats is switched (countedCollapse records which way it
+              // was counted), so "load more" and tab clicks never move it.
+              summary: null, countedCollapse: null,
               // Which group of readings the table is showing. null means "the
               // search has not answered yet, so we do not know which groups
               // exist"; after the first answer it is always a real band.
               band: null, bandCounts: {},
+              // On the Partial tab: the name group picked (null = All) and the
+              // groups the server found, e.g. Vivek Joshi 801 (renderWho).
+              group: null, whoGroups: [], whoOpen: false,
               // {spelling: {reads, score, why}} — why each matched spelling
               // landed in the band it did, shown on hover. See _variant_bands.
               why: {} };
@@ -59,8 +67,20 @@ function searchExtras(extra) {
                        // ten thousand rows down and no amount of paging in the
                        // browser reaches them.
                        state.band === null ? {} : { band: state.band },
+                       state.band === PARTIAL_BAND && state.group ? { group: state.group } : {},
                        extra);
 }
+/* The filter state a search request is built from. With the AND / OR / NOT
+   switch off, every typed chip goes out in double quotes -- one phrase to both
+   engines' parsers -- so "insurance regulatory and development authority of
+   india" is not split at its "and". Quotes inside a chip are dropped first; the
+   chips on screen stay as typed. */
+function searchState(st) {
+  if (state.ops) return st;
+  const phrase = t => `"${String(t).replace(/"/g, "").trim()}"`;
+  return Object.assign({}, st, { terms: (st.terms || []).map(phrase) });
+}
+
 /* Plain terms are searched by the cross-script word search (hsearch_app.py,
    same host, port 5010), which answers in this page's own response format --
    the term itself in any language, spelling or sound. Saved keywords and
@@ -85,6 +105,53 @@ async function searchGet(st, params) {
     }
   }
   return apiGet(`/api/dash/search?${params}`);
+}
+
+/* Export Excel: the whole search as a workbook -- a sheet per tab (Exact,
+   Close, Partial, Distant), all of each tab's rows, not just the ones loaded
+   (hsearch_app.dash_export). Built from the same filter state as the table,
+   the AND / OR / NOT and Group repeats switches included, so each sheet has
+   as many rows as its tab says: grouped, one row per mention with its +N;
+   ungrouped, every matching chunk. Fetched rather than linked so the button
+   can say it is working: a big search takes as long to export as to run. */
+async function exportExcel(btn) {
+  const st = bar.getState();
+  if (!(st.terms || []).length) {
+    toast("Nothing to export — search for something first.", "error");
+    return;
+  }
+  const label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Exporting…";
+  try {
+    const url = WORD_SEARCH.replace("/api/dash/search", "/api/dash/export.xlsx")
+      + "?" + filterParams(searchState(st), state.collapse ? {} : { collapse: 0 });
+    const r = await fetch(url);
+    if (!r.ok) {
+      let msg = `HTTP ${r.status}`;
+      try { msg = (await r.json()).error || msg; } catch (e) { /* not JSON */ }
+      throw new Error(msg);
+    }
+    const blob = await r.blob();
+    const cd = r.headers.get("Content-Disposition") || "";
+    const name = (cd.match(/filename="([^"]+)"/) || [])[1] || "search.xlsx";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Revoked later: revoking at once can cancel the save in some browsers.
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    toast(`Exported ${name}`, "ok");
+  } catch (e) {
+    toast(e instanceof TypeError
+      ? "Export needs the word search service, which is not reachable right now."
+      : `Export failed: ${e.message}`, "error");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = label;
+  }
 }
 
 /* Every redraw of the table is numbered and only the newest may write to it.
@@ -130,6 +197,51 @@ function renderTabs() {
       const b = Number(btn.dataset.band);
       if (b === state.band) return;
       state.band = b;
+      state.group = null;
+      load();
+    });
+  });
+}
+
+/* The Partial tab holds rows where only part of the query matched, and for a
+   name that is mostly OTHER people: "dk joshi" -> Vivek Joshi 801, Pralhad
+   Joshi 55. The server groups them by the name the transcript writes next to
+   the matched word (hybrid_search.label_partials); a chip filters the tab to
+   one group. All is the default and nothing is hidden by it. */
+const PARTIAL_BAND = 2;
+const WHO_SHOWN = 10;
+function renderWho() {
+  const host = document.getElementById("who-chips");
+  if (!host) return;
+  const groups = state.whoGroups || [];
+  if (state.band !== PARTIAL_BAND || groups.length < 2) {
+    host.classList.add("hidden");
+    host.innerHTML = "";
+    return;
+  }
+  const n = x => (x || 0).toLocaleString();
+  const all = state.bandCounts[String(PARTIAL_BAND)];
+  // The biggest WHO_SHOWN groups, Others, and the one picked; the rest behind
+  // "+N more" -- a common surname has 30 groups, five lines of chips.
+  const others = groups.filter(g => g.key === "_others");
+  const named = groups.filter(g => g.key !== "_others");
+  const shown = state.whoOpen ? named
+    : named.filter((g, i) => i < WHO_SHOWN || g.key === state.group);
+  const hidden = named.length - shown.length;
+  host.innerHTML = `<span class="who-label">Who</span>`
+    + `<button data-key=""${state.group ? "" : ' class="active"'}>All<span class="tab-count">${n(all)}</span></button>`
+    + shown.concat(others).map(g => `<button data-key="${esc(g.key)}"${g.key === state.group ? ' class="active"' : ""}
+        title="${esc(g.label)}">${esc(g.label)}<span class="tab-count">${n(g.n)}</span></button>`).join("")
+    + (hidden > 0 || state.whoOpen
+      ? `<button class="who-more" title="Show every name group">${state.whoOpen ? "Fewer" : `+${hidden} more`}</button>` : "");
+  host.classList.remove("hidden");
+  const more = host.querySelector(".who-more");
+  if (more) more.addEventListener("click", () => { state.whoOpen = !state.whoOpen; renderWho(); });
+  host.querySelectorAll("button[data-key]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key || null;
+      if (key === state.group) return;
+      state.group = key;
       load();
     });
   });
@@ -165,7 +277,10 @@ function resultRow(r) {
   // `apart` means the row was reached by proximity rather than by the phrase
   // (see matchRangesLoose): the words are here, not next to each other, and
   // the highlight is of the words. Left unsaid it looks like a false positive.
-  const { ranges, apart } = matchRangesLoose(txt, state.variants);
+  // r.hl: what THIS row matched, from the server -- the phrase as written
+  // here ("मुख्यमंत्री योगी"), not every spelling of the search wherever it
+  // stands in the row (user: "CM yogi" lit up each "minister" and योगी).
+  const { ranges, apart } = matchRangesLoose(txt, (r.hl && r.hl.length) ? r.hl : state.variants);
   const apartTag = apart
     ? `<span class="apart-tag" title="These words appear in this segment but not next to each other — the loosest way a search matches.">words found apart</span>`
     : "";
@@ -192,22 +307,21 @@ function resultRow(r) {
 }
 
 /* ---- the summary above the results ----
-   Results and repeats are the server's own numbers for the whole match set.
-   Channels and the date span are counted from the rows actually loaded — the
-   page pulls 500 of them without being asked, and saying "18 channels" about
-   a set nobody has read is worse than saying it about the part on screen, so
-   both carry that in their tooltip. */
+   The server's own figures for the whole search (state.summary), not counts of
+   the rows loaded so far: the user wants them to stay put while "load more"
+   adds rows. */
 function renderStats() {
   const n = x => (x || 0).toLocaleString();
   const set = (id, v) => { document.getElementById(id).textContent = v; };
   renderDateStat();
-  if (!state.total) {
+  const s = state.summary;
+  if (!s || !s.results) {
     ["st-results", "st-repeats", "st-channels"].forEach(i => set(i, "—"));
     return;
   }
-  set("st-results", n(state.total));
-  set("st-repeats", n(Math.max(0, state.matched - state.total)));
-  set("st-channels", n(new Set(state.rows.map(r => r.channel_slug)).size));
+  set("st-results", n(s.results));
+  set("st-repeats", s.repeats == null ? "—" : n(s.repeats));
+  set("st-channels", s.channels == null ? "—" : n(s.channels));
 }
 
 /* The date stat states the FILTER, and so exists only while one is set. Read
@@ -265,18 +379,28 @@ const isRoman = s => /^[\x20-\x7EÀ-ɏ]+$/.test(String(s || ""));
    Language comes from the results themselves rather than from the query: a
    roman term is spelled into every language the archive holds, and the one
    that actually matched is the one the rows are in. */
+/* {spelling as written: "IRDA"} for the abbreviations the server matched as
+   letter names (आई आर डी ए). Shown as the letters, in the chips and under each
+   row, instead of a romanization of each letter name ("aaee aar dee aeye"). */
+const abbrLetters = () => Object.fromEntries(Object.entries(state.why || {})
+  .filter(([, w]) => w && w.letters).map(([k, w]) => [k, w.letters]));
+
 async function addRomanChips(d, terms, seq) {
   const native = (d.matched_variants || []).filter(v => !isRoman(v)).slice(0, 12);
   if (!native.length) return;
   const lang = ((d.rows || [])[0] || {}).language || "hindi";
-  let map;
-  try { map = await romanize(native, lang); }
-  catch (e) { return; }                    // no readings, chips stay as typed
+  const letters = abbrLetters();
+  const toRead = native.filter(v => !letters[v]);
+  let map = {};
+  if (toRead.length) {
+    try { map = await romanize(toRead, lang); }
+    catch (e) { if (toRead.length === native.length) return; }   // no readings, chips stay as typed
+  }
   if (seq !== loadSeq) return;             // a newer search owns the page
   const seen = new Set(state.expanded.map(t => t.toLowerCase()));
   const extra = [];
   native.forEach(v => {
-    const r = (map[v] || [])[0];
+    const r = letters[v] || (map[v] || [])[0];
     if (!r || seen.has(r.toLowerCase())) return;
     seen.add(r.toLowerCase());
     extra.push(r);
@@ -378,32 +502,8 @@ function renderExpanded() {
     : `Show all ${all.length} matched spellings`;
 }
 
-/* Sort applies to the rows already loaded. It cannot be a server order: the
-   result set arrives in bands (exactly what you typed, then looser spellings)
-   and re-sorting the whole match set by time would throw that away — which is
-   why "Best match" is the default and says what it is. */
-function sortedRows() {
-  const rows = [...state.rows];
-  if (state.sort === "new") rows.sort((a, b) => (b.air_time || "").localeCompare(a.air_time || ""));
-  else if (state.sort === "old") rows.sort((a, b) => (a.air_time || "").localeCompare(b.air_time || ""));
-  return rows;
-}
-
-/* Repaint the table from the rows in hand — no request. Band separators are
-   dropped once sorted by time, since the groups no longer run in order. */
-function repaint() {
-  const body = document.getElementById("search-body");
-  state.prevBand = 0;
-  const timeSorted = state.sort !== "best";
-  const wasGrouped = state.grouped;
-  if (timeSorted) state.grouped = false;
-  body.innerHTML = renderRows(sortedRows(), true);
-  state.grouped = wasGrouped;
-  bindRows();
-  fillMatchedWords("#search-body", state.asked);
-  renderStats();
-}
-
+/* Row order is the server's: each tab newest said-time first (user: "always
+   show recent date and recent slots first"), so batches only ever append. */
 async function load() {
   const body = document.getElementById("search-body");
   const st = bar.getState();
@@ -412,12 +512,20 @@ async function load() {
   // are reading. Fingerprinted rather than flagged at the call sites, because
   // load() is reached from the filter bar, two toggles, a saved search and the
   // tabs themselves, and any one of them could be missed.
-  const qkey = JSON.stringify([st.terms, st.keywords, st.from, st.to, st.channels]);
+  const qkey = JSON.stringify([st.terms, st.keywords, st.from, st.to, st.channels, state.ops]);
   if (qkey !== state.queryKey) {
     state.queryKey = qkey;
     state.band = null;
     state.bandCounts = {};
+    state.group = null;
   }
+  // Group repeats changes the figures but not the question: the open tab
+  // stays, and the counts are read again from this answer. Every answer's
+  // `bands` (and hsearch's `summary`) describe the whole search, whatever tab
+  // it was asked for, so a tab's answer can supply them. Without this the
+  // switch changed the rows but left Results Found and the tab counts as they
+  // were.
+  const recount = state.band === null || state.collapse !== state.countedCollapse;
   const terms = st.terms || [];
   // A saved keyword is a search on its own — it carries the spellings that
   // were worked out when it was created, so it needs no typed word beside it.
@@ -428,9 +536,9 @@ async function load() {
     // every language the archive actually holds (_present_languages), which is
     // nine today and changes with the channel list. What a search resolved to
     // is reported per search, under the results, where it is always true.
-    body.innerHTML = `<tr><td colspan="3" class="tbl-empty">Type a word above to search all transcripts — Enter adds it as a chip, so you can search several words at once.
-      Or pick a saved keyword, which searches it together with its sub-keywords.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="3" class="tbl-empty">Type a word above to search all transcripts — Enter adds it as a chip, so you can search several words at once.</td></tr>`;
     state.rows = []; state.total = 0; state.matched = 0;
+    state.summary = null;
     state.expanded = [];
     state.why = {};
     renderStats(); renderExpanded();
@@ -445,7 +553,7 @@ async function load() {
   state.prevBand = 0;
   state.done = false;
   state.autoFrom = 0;
-  const params = filterParams(st, searchExtras({ page: 1 }));
+  const params = filterParams(searchState(st), searchExtras({ page: 1 }));
   const seq = ++loadSeq;
   try {
     const d = await searchGet(st, params);
@@ -453,6 +561,16 @@ async function load() {
     state.total = d.total;
     state.matched = d.matched_segments || d.total;
     state.shown = (d.rows || []).length;
+    // The first answer of a query is unfiltered by tab, so its figures are the
+    // whole search's. The previous engine sends no `summary` and no channel
+    // count; its first answer's totals stand in.
+    if (recount) {
+      const whole = Object.values(d.bands || {}).reduce((a, b) => a + b, 0);
+      state.summary = d.summary || (state.band === null
+        ? { results: d.total, repeats: Math.max(0, state.matched - d.total), channels: null }
+        : { results: whole, repeats: null, channels: null });
+      state.countedCollapse = state.collapse;
+    }
     state.variants = d.variants || [];
     // Two numbers, and the difference between them is the whole point of the
     // grouping: how many moments to look at, out of how many segments matched.
@@ -487,7 +605,7 @@ async function load() {
     // `bands` counts the WHOLE match set however narrow the open tab is, so the
     // tab row keeps stating what else this search found. Only the first answer
     // of a query carries it; a band-filtered answer describes the same set.
-    if (state.band === null) state.bandCounts = d.bands || {};
+    if (recount) state.bandCounts = d.bands || {};
     // Named by whichever engine answered, before the tabs are drawn from them.
     if (d.band_labels) state.bandLabels = d.band_labels;
     // First answer for this query: open the tightest group it found. If that is
@@ -499,6 +617,9 @@ async function load() {
       if (present.length > 1) { load(); return; }
     }
     renderTabs();
+    state.whoGroups = state.band === PARTIAL_BAND ? (d.who_groups || []) : [];
+    if (state.group && !state.whoGroups.some(g => g.key === state.group)) state.group = null;
+    renderWho();
     // The "Searched as: बीसीआई · बीसीआर · बीएसआई …" strip that used to run
     // along the top of the results is gone: it listed up to ten native-script
     // spellings of every term, which is the noisiest possible way to say
@@ -540,11 +661,11 @@ async function load() {
       state.grouped = state.band === null && Object.keys(d.bands || {}).length > 1;
       state.bandLabels = d.band_labels;
       state.asked = terms.concat((d.keywords || []).map(k => k.keyword));
-      body.innerHTML = renderRows(sortedRows(), true);
+      body.innerHTML = renderRows(state.rows, true);
       bindRows();
       // Not awaited: readings land after the rows are painted, so a slow
       // reading model never holds up the results themselves.
-      fillMatchedWords("#search-body", state.asked);
+      fillMatchedWords("#search-body", state.asked, abbrLetters());
       // Nothing is opened, and nothing plays, until a row is clicked. The panel
       // used to open the first hit on every answer — including every tab switch
       // and every re-search — which starts an hour-long recording playing at
@@ -622,7 +743,7 @@ async function loadMore(size) {
   let want = size || AUTO_BATCH;
   try {
     do {
-      const params = filterParams(bar.getState(),
+      const params = filterParams(searchState(bar.getState()),
         searchExtras({ offset: state.shown, page_size: want }));
       const d = await searchGet(bar.getState(), params);
       if (seq !== loadSeq) return;     // the operator searched something else
@@ -633,20 +754,13 @@ async function loadMore(size) {
       // millions the rows run out first, and without this the footer would go
       // on offering more and delivering nothing.
       if (d.rows.length < want) state.done = true;
-      // A row count can shrink under a running ingest; trust the newest.
-      state.total = d.total;
+      // More rows and nothing else: the counts stay those of the first answer
+      // (the server pages the same match set, see hsearch_app.dash_search).
       state.rows.push(...d.rows);
-      if (state.sort === "best") {
-        // Appending is what makes the batches cheap; only a time sort has to
-        // put a late arrival in the middle, and only then is the table redrawn.
-        document.getElementById("search-body")
-          .insertAdjacentHTML("beforeend", renderRows(d.rows, false));
-        bindRows();
-        fillMatchedWords("#search-body", state.asked);
-      } else {
-        repaint();
-      }
-      renderStats();
+      document.getElementById("search-body")
+        .insertAdjacentHTML("beforeend", renderRows(d.rows, false));
+      bindRows();
+      fillMatchedWords("#search-body", state.asked, abbrLetters());
       renderFoot();
       want = AUTO_BATCH;
     } while (!state.done && state.shown - state.autoFrom < autoBudget());
@@ -747,7 +861,8 @@ async function refreshSaved(open) {
 
 document.addEventListener("DOMContentLoaded", () => {
   bar = makeFilterBar(document.getElementById("filterbar"), {
-    dateRange: true, channels: true, keywords: true,
+    // No saved-keyword picker (user, 2026-09-28): the page searches what is typed.
+    dateRange: true, channels: true, keywords: false,
     // The range is a stat above the results here, so the control names it
     // instead of spelling it out and stays the width of its neighbours.
     compactDate: true,
@@ -774,12 +889,6 @@ document.addEventListener("DOMContentLoaded", () => {
     state.eqOpen = !state.eqOpen; renderExpanded();
   });
 
-  const sortSel = document.getElementById("sort-by");
-  sortSel.addEventListener("change", () => {
-    state.sort = sortSel.value;
-    if (state.rows.length) repaint();
-  });
-  rememberControl("sort-by", v => { state.sort = v; });
   document.getElementById("page-size").addEventListener("change", e => {
     state.pageSize = parseInt(e.target.value, 10); load();
   });
@@ -795,6 +904,19 @@ document.addEventListener("DOMContentLoaded", () => {
   if (savedCollapse !== null) collapseBox.checked = savedCollapse;
   state.collapse = collapseBox.checked;
   collapseBox.addEventListener("change", () => collapseStore.save(collapseBox.checked));
+  const exportBtn = document.getElementById("export-xlsx");
+  exportBtn.addEventListener("click", () => exportExcel(exportBtn));
+  // Remembered the same way as Group repeats.
+  const opsBox = document.getElementById("ops-toggle");
+  const opsStore = stateStore("ops");
+  const savedOps = opsStore.load();
+  if (savedOps !== null) opsBox.checked = savedOps;
+  state.ops = opsBox.checked;
+  opsBox.addEventListener("change", () => {
+    state.ops = opsBox.checked;
+    opsStore.save(opsBox.checked);
+    load();
+  });
   // This page had no initial load — with an empty bar there is nothing to
   // search, so the first request only ever came from a keystroke. A restored
   // chip is a search nobody typed, so the results have to be asked for. With

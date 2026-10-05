@@ -265,10 +265,62 @@ function bindRows(rows) {
   });
 }
 
+/* Export Excel, the way the Search page exports: a sheet per tab (Exact match,
+   Close spellings, Distant spellings), each with every alert chunk of that
+   tab under the current filters -- the keyword drilled into, or every keyword
+   when standing on the list -- in the table's columns
+   (dashboard.api_alerts_xlsx). All tabs, whichever one is open, so each
+   sheet's rows equal its tab's count. Fetched rather than linked so the button
+   can say it is working.
+
+   A dashboard started before the route existed answers 404; it then gets the
+   old one-tab CSV rather than an error, until the dashboard is restarted. */
+async function exportExcel(btn) {
+  const params = filterParams(bar.getState(), {
+    sort: state.sort,
+    keywords: state.keyword ? state.keyword.id : "",
+  });
+  const label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Exporting…";
+  try {
+    const r = await fetch(`/api/dash/alerts/export.xlsx?${params}`);
+    if (r.status === 404) {
+      params.set("match_tier", state.view === "alerts" ? state.tier : "");
+      window.open(`/api/dash/alerts/export.csv?${params}`, "_blank");
+      toast("Excel export starts working after the dashboard restarts — this is the old CSV.", "error");
+      return;
+    }
+    if (!r.ok) {
+      let msg = `HTTP ${r.status}`;
+      try { msg = (await r.json()).error || msg; } catch (e) { /* not JSON */ }
+      throw new Error(msg);
+    }
+    const blob = await r.blob();
+    const cd = r.headers.get("Content-Disposition") || "";
+    const name = (cd.match(/filename="([^"]+)"/) || [])[1] || "alerts.xlsx";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Revoked later: revoking at once can cancel the save in some browsers.
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    toast(`Exported ${name}`, "ok");
+  } catch (e) {
+    toast(`Export failed: ${e.message}`, "error");
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = label;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   bar = makeFilterBar(document.getElementById("filterbar"), {
-    dateRange: true, keywords: true, channels: true,
-    searchBox: "Search alerts…", severity: true, status: true,
+    // No search box (user, 2026-09-28): the page lists each keyword's chunks
+    // and the operator does not search within them.
+    dateRange: true, keywords: true, channels: true, severity: true, status: true,
     onChange: () => { state.page = 1; load(); },
   });
 
@@ -282,16 +334,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // on the first paint rather than after a second request.
   rememberControl("sort-select", v => { state.sort = v; });
   rememberControl("page-size", v => { state.pageSize = parseInt(v, 10); });
-  // Exports what is on screen: the keyword drilled into and the tab within
-  // it, or everything the filters allow when standing on the keyword list.
-  document.getElementById("btn-export").addEventListener("click", () => {
-    const params = filterParams(bar.getState(), {
-      sort: state.sort,
-      match_tier: state.view === "alerts" ? state.tier : "",
-      keywords: state.keyword ? state.keyword.id : "",
-    });
-    window.open(`/api/dash/alerts/export.csv?${params}`, "_blank");
-  });
+  const exportBtn = document.getElementById("btn-export");
+  exportBtn.addEventListener("click", () => exportExcel(exportBtn));
   document.getElementById("btn-mark-all").addEventListener("click", async () => {
     // Confirm FIRST, naming the number and saying plainly when nothing narrows
     // it. This button used to fire on a single unguarded click, and with an
@@ -299,7 +343,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 10 Aug because a double-click landed on it with no filter set.
     const st = bar.getState();
     const narrowed = Boolean(
-      st.q || st.from || st.to ||
+      st.from || st.to ||
       (st.keywords || []).length || (st.channels || []).length ||
       (st.severities || []).length || (st.statuses || []).length);
     const n = (state.total || 0).toLocaleString();

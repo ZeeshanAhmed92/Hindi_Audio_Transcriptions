@@ -27,10 +27,12 @@ and cached the thin answer.
 """
 import collections
 import itertools
+import json
 import os
 import re
 import threading
 import time
+import types
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 
@@ -80,7 +82,17 @@ WORDS_PER_SLOT = int(os.environ.get("HSEARCH_WORDS_PER_SLOT", "150"))      # sou
 VETTED_PER_SLOT = int(os.environ.get("HSEARCH_VETTED_PER_SLOT", "400"))    # known spellings + inflections
 PHONETIC_ROWS = int(os.environ.get("HSEARCH_PHONETIC_ROWS", "20000"))
 DP_CANDIDATES = int(os.environ.get("HSEARCH_DP_CANDIDATES", "1500"))
-CAP = {"phrase": 8000, "all": 8000, "partial": 2500, "single": 8000}
+# The newest N segments a plan scores. 30000 (user, 2026-09-27: 50000 took 11-15 s
+# on boolean searches once the full archive was back behind the 14-day search
+# floor; was 8000, which cut "modi" to its last 4 days of 59,624 matches).
+CAP = {"phrase": 30000, "all": 30000, "partial": 2500, "single": 30000}
+# Scoring is pure Python on one core: 8.9 of 11.4 s for "modi" at 60k segments.
+# A pool of SCORE_WORKERS processes splits it, results identical (all 25 searches).
+# Only a set of SCORE_POOL_MIN_ROWS or more goes to the pool; below that it costs
+# more than it saves. 8 workers: 12 were no faster, 4 slower.
+SCORE_WORKERS = int(os.environ.get("HSEARCH_SCORE_WORKERS", "8"))
+SCORE_POOL_MIN_ROWS = 3000
+SCORE_POOL_TIMEOUT = 120
 # A slot may retrieve on its own ("Trump" said without "Donald") only if its
 # words are not everyday vocabulary: at most this share of all segments.
 PARTIAL_MAX_SHARE = float(os.environ.get("HSEARCH_PARTIAL_MAX_SHARE", "0.02"))
@@ -141,12 +153,26 @@ def _or(parts):
 # An abbreviation typed as the whole query (MRAI, NHAI, RK, M R A I, M.R.A.I., gst)
 # is searched as its LETTERS, in order and touching, in every script: the ASR writes
 # a spoken abbreviation as letter names, spaced (एम आर ए आई), joined (एनएचएआई) or
-# part-joined, and the English channels as MRAI / M.R.A.I. Nothing partial: MRI
-# (एम आर आई) and MRAP (एम आर ए पी) are other abbreviations, not near misses of MRAI.
+# part-joined, and the English channels as MRAI / M.R.A.I. MRI (एम आर आई) and
+# MRAP (एम आर ए पी) are other abbreviations, not near misses of MRAI.
 # Measured 2026-09-24: typed MRAI found 0 (matched as typed only); "M R A I" made
 # the letters separate words with "a" optional, so MRI and MRAP were Exact and the
 # real एम आर ए आई was Distant "[words apart]".
 ACRONYM_MAX = 6
+# Partial (user, 2026-09-27: "IRDAI came in ET Now as IRDA"): the letters with ONE
+# dropped from either end, at least this many left -- IRDAI -> IRDA, RDAI; HFCL ->
+# HFC, FCL; nothing for GST or BJP. Measured over 14 days: IRDA +183, all the
+# regulator; but a shorter run is often another name -- HFC is "HFC Bank" (HDFC
+# misheard), BMC for BMCL is Mumbai's corporation, UPS for UPSC. Kept anyway
+# (user's choice over "only when the full one is said nearby", which lost half of
+# IRDA: ETNowSwadesh says आई आर डी ए and hardly ever IRDAI).
+ACRONYM_PARTIAL_MIN = 3
+# Who a Partial row is about (label_partials): a word in more than this share of
+# all segments is an ordinary word (और, के, the, मंत्री, Mr), never part of a
+# name; a matched word scoring under WHO_SPELLING is only a sound-alike (जोश).
+WHO_COMMON_SHARE = 0.005
+WHO_SPELLING = 0.9
+WHO_LETTER_WORD_DOC = 300000     # a letter name more common than this is a word too (जी, के)
 # Letter names per SCRIPT. Devanagari/Kannada/Tamil/Telugu are the hand-checked
 # tables in translit_letters; Gujarati and Gurmukhi are the Devanagari names moved
 # letter for letter (the Unicode blocks are parallel). The translit service's own
@@ -204,11 +230,159 @@ def _groupings(n):
         yield cuts
 
 
+def _acronym_shorter(letters):
+    """The Partial runs of an abbreviation: one letter off either end."""
+    if len(letters) - 1 < ACRONYM_PARTIAL_MIN:
+        return []
+    return list(dict.fromkeys([letters[:-1], letters[1:]]))
+
+
 def _word_edge(text, a, b):
     """True if text[a:b] is not glued to a letter, mark or digit on either side."""
     def glued(ch):
         return unicodedata.category(ch)[0] in "LMN"
     return not (a > 0 and glued(text[a - 1])) and not (b < len(text) and glued(text[b]))
+
+
+_LAST_WORD = re.compile(r"[\wऀ-෿‌‍]+$")
+_FIRST_WORD = re.compile(r"^[\wऀ-෿‌‍]+")
+
+
+def _neighbours(text, a, b):
+    """The words either side of text[a:b], past spaces and dots."""
+    left = _LAST_WORD.search(text[:a].rstrip(" .-/'’"))
+    right = _FIRST_WORD.search(text[b:].lstrip(" .-/'’"))
+    return (left.group(0) if left else "", right.group(0) if right else "")
+
+
+# -- abbreviation full forms ------------------------------------------------------------
+# The user's approved list (search_lists/abbreviations.json, built from the Yes rows of
+# their sheet by tools/build_abbreviations.py; a search-only list, never the word bank):
+# an abbreviation in the query also searches its full forms -- CM finds मुख्यमंत्री,
+# चीफ मिनिस्टर, chief minister and the other languages' translations -- for EVERY
+# meaning the list gives it (user, 2026-10-04: "if abbreviations stands for multiple
+# forms then it is correct"). Only the forms the sheet showed and counted: never the
+# abbreviation translated (MP -> सांसद only, AAP -> AIADMK). A full form is the term
+# itself, so it ranks like a translation: Exact when typed alone; beside other words
+# ("cm yogi") it must sit next to them, like any phrase. Rows marked "Both ways" also
+# work in reverse: the full form (two words or more) typed as the whole query finds the
+# abbreviation's letters. One way where the abbreviation has another meaning (CM = centimeter) or is
+# a word (IT, US) -- and "in" typed in lower case is the word, never Indian Navy.
+USE_FULL_FORMS = os.environ.get("HSEARCH_FULL_FORMS", "1") == "1"
+FULL_FORMS_PATH = os.environ.get("HSEARCH_FULL_FORMS_PATH") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "search_lists", "abbreviations.json")
+FULL_FORM_MAX_TOKENS = 3            # the longest abbreviation, in words: Dy. Speaker, Maj Gen
+FULL_FORMS_RECHECK_SEC = 5
+
+
+class _LazyPositions(dict):
+    """{lexeme: [positions]} from a tsvector's text, each list parsed on first
+    use: a row has ~100 lexemes and a match looks at two or three of them."""
+
+    def __init__(self, pairs):
+        super().__init__((lex.replace("''", "'"), p) for lex, p in pairs)
+
+    def __getitem__(self, w):
+        v = dict.__getitem__(self, w)
+        if isinstance(v, str):
+            v = [int(x.rstrip("ABCD")) for x in v.split(",")]
+            dict.__setitem__(self, w, v)
+        return v
+
+    def get(self, w, default=None):
+        return self[w] if w in self else default
+
+
+class FullForms:
+    """The list in memory, reloaded when its file changes."""
+
+    def __init__(self, path):
+        self.path, self.mtime, self.checked, self.n = path, None, 0.0, 0
+        self.by_abbr, self.by_form = {}, {}
+        self.lock = threading.Lock()
+
+    def get(self):
+        now = time.time()
+        if now - self.checked >= FULL_FORMS_RECHECK_SEC:
+            self.checked = now
+            try:
+                mtime = os.path.getmtime(self.path)
+            except OSError:
+                mtime = None
+            if mtime != self.mtime:
+                with self.lock:
+                    if mtime != self.mtime:
+                        self._load(mtime)
+        return self.by_abbr, self.by_form
+
+    @staticmethod
+    def key(text):
+        return tuple(t.lower() if t.isascii() else t for t in _TOKEN.findall(unicodedata.normalize("NFC", text or "")))
+
+    def _load(self, mtime):
+        by_abbr, by_form, n = collections.defaultdict(list), collections.defaultdict(list), 0
+        if mtime is not None:
+            try:
+                with open(self.path, encoding="utf-8") as fh:
+                    data = json.load(fh)
+            except Exception as e:           # keep the list already loaded; retried on the next change
+                print(f"full forms: cannot read {self.path}: {e!r}", flush=True)
+                return
+            for e in data.get("entries", []):
+                forms = [{"kind": f["kind"], "lang": f["lang"], "text": f["text"],
+                          "groups": [tuple(g) for g in f["words"]]}
+                         for f in e.get("forms", []) if f.get("words") and all(f["words"])]
+                key = self.key(e.get("abbr"))
+                if not forms or not key:
+                    continue
+                phrases = [" <-> ".join(_or([_lex(w) for w in g]) for g in f["groups"]) for f in forms]
+                entry = {"abbr": e["abbr"], "full": e["full"], "both_ways": bool(e.get("both_ways")),
+                         "forms": forms, "expr": _or(["(" + p + ")" for p in phrases])}
+                n += 1
+                by_abbr[key].append(entry)
+                if len(key) > 1 and all(len(t) == 1 for t in key):
+                    by_abbr[("".join(key),)].append(entry)          # A&N typed as AN
+                if entry["both_ways"]:
+                    # Two words or more: "junior" or मुख्यालय typed alone is the
+                    # word, and its letters (J R) are mostly someone's initials.
+                    for f in forms:
+                        fk = tuple(g[0] for g in f["groups"])
+                        if len(fk) >= 2 and entry not in by_form[fk]:
+                            by_form[fk].append(entry)
+        self.by_abbr, self.by_form, self.n, self.mtime = dict(by_abbr), dict(by_form), n, mtime
+        print(f"full forms: {n} loaded from {self.path}", flush=True)
+
+    @staticmethod
+    def in_tsv(tsv, forms):
+        """(entry, form, words) of the first full form whose every word is in the
+        segment; cheap, for highlighting rows the tsquery already matched."""
+        for e, f in forms:
+            got = []
+            for g in f["groups"]:
+                w = next((w for w in g if "'" + w.replace("'", "''") + "':" in tsv), None)
+                if w is None:
+                    break
+                got.append(w)
+            else:
+                return e, f, got
+        return None
+
+    @staticmethod
+    def spans(pos, forms):
+        """Every place a full form is said: (entry, form, words, first, last position)."""
+        out = []
+        for e, f in forms:
+            g0 = f["groups"][0]
+            for p in sorted({p for w in g0 for p in pos.get(w, ())}):
+                got = []
+                for k, g in enumerate(f["groups"]):
+                    w = next((w for w in g if p + k in pos.get(w, ())), None)
+                    if w is None:
+                        break
+                    got.append(w)
+                else:
+                    out.append((e, f, got, p, p + len(got) - 1))
+        return out
 
 
 def phon_threshold(ph):
@@ -252,6 +426,48 @@ class Slot:
             self.readings.append((ph, conf, kind, form))
 
 
+# The scoring pool. Only the search service starts it (start_score_pool), so
+# nothing else that imports this module starts processes. Spawned, not forked:
+# the engine holds a DB connection pool and threads, and a forked child can
+# inherit a lock some other thread was holding.
+_score_pool = None
+_score_pool_on = False
+_score_pool_lock = threading.Lock()
+
+
+def start_score_pool():
+    global _score_pool_on
+    _score_pool_on = SCORE_WORKERS > 1
+    _get_score_pool()
+
+
+def _get_score_pool():
+    global _score_pool
+    with _score_pool_lock:
+        if _score_pool is None and _score_pool_on:
+            import multiprocessing
+            _score_pool = multiprocessing.get_context("spawn").Pool(SCORE_WORKERS)
+        return _score_pool
+
+
+def _drop_score_pool():
+    global _score_pool
+    with _score_pool_lock:
+        if _score_pool is not None:
+            _score_pool.terminate()
+            _score_pool = None
+
+
+def _score_chunk(args):
+    """One worker's share: (result, the segment's lexemes) per row, in order."""
+    items, req = args
+    out = []
+    for r, lvl in items:
+        pos = Engine._positions(r[2])
+        out.append((Engine._score_segment(r, lvl, req, pos), list(pos)))
+    return out
+
+
 class Engine:
     def __init__(self, dsn=None, minconn=2, maxconn=24):
         self.pool = psycopg2.pool.ThreadedConnectionPool(minconn, maxconn, dsn or os.environ["PG_DSN"])
@@ -266,6 +482,9 @@ class Engine:
             cur.execute("SELECT sl.language, count(*) FROM segments s JOIN slots sl ON sl.id = s.slot_id GROUP BY 1")
             self.lang_segments = {l: n for l, n in cur.fetchall() if l}
         self.reload_keys()
+        self.full_forms = FullForms(FULL_FORMS_PATH)
+        if USE_FULL_FORMS:
+            self.full_forms.get()
         self.sem = None
         if USE_SEMANTIC:            # off (user: no meaning search); loaded only if switched on
             try:
@@ -388,10 +607,13 @@ class Engine:
                 s.name_like = r >= NAME_CAP_RATIO if n >= 5 else True
                 s.acronym = s.typed_acronym or (n >= 5 and u >= ACRONYM_UPPER_RATIO) \
                     or any(x[2] == "letters" for x in s.readings)
+            # A query holding an abbreviation is never translated (below), so it
+            # does not wait for the translator either: the service is serial,
+            # and "cm fadnavis" queued behind its own discarded translation.
             with ThreadPoolExecutor(2) as ex:
                 ft = ex.submit(self._service, "translit", " ".join(s.token for s in slots))
                 fl = ex.submit(self._service, "translate", " ".join(s.token for s in slots)) \
-                    if USE_TRANSLATE and not sound_only else None
+                    if USE_TRANSLATE and not sound_only and not any(s.acronym for s in slots) else None
                 translit, w1 = ft.result()
                 translation, w2 = fl.result() if fl else ({}, None)
             warnings += [w for w in (w1, w2) if w]
@@ -757,25 +979,41 @@ class Engine:
         filters: {"channels": [...], "from": "...", "to": "..."} -- the
         dashboard filter bar. Times are the moment the words were SAID (slot
         air_time + segment offset), exactly as the dashboard's own search."""
-        where, args, join = "s.tsv @@ to_tsquery('hindi_fts', %s)", [expr], ""
+        where, args = "s.tsv @@ to_tsquery('hindi_fts', %s)", [expr]
         if restrict is not None:
             where += " AND s.id = ANY(%s)"
             args.append(restrict)
         f = filters or {}
-        if f.get("channels") or f.get("from") or f.get("to"):
-            join = " JOIN slots fl ON fl.id = s.slot_id"
-            said = ("to_char((fl.air_time)::timestamp + make_interval(secs => trunc((s.start_sec)::numeric)::int), "
-                    "'YYYY-MM-DD HH24:MI:SS')")
-            if f.get("channels"):
-                where += " AND fl.channel_slug = ANY(%s)"
-                args.append(list(f["channels"]))
-            if f.get("from"):
-                where += f" AND {said} >= %s"
-                args.append(f["from"])
-            if f.get("to"):
-                where += f" AND {said} <= %s"
-                args.append(f["to"])
-        sql = (f"WITH m AS MATERIALIZED (SELECT s.id FROM segments s{join} WHERE {where}), "
+        if f.get("min_id"):
+            # Lets the planner use the partial GIN index over recent segments
+            # (idx_segments_tsv_recent, "WHERE id >= N"): the literal must imply
+            # the index predicate, so it is inlined, never a server-side param.
+            where += f" AND s.id >= {int(f['min_id'])}"
+        conds = []
+        said = ("to_char((fl.air_time)::timestamp + make_interval(secs => trunc((h.start_sec)::numeric)::int), "
+                "'YYYY-MM-DD HH24:MI:SS')")
+        if f.get("channels"):
+            conds.append("fl.channel_slug = ANY(%s)")
+            args.append(list(f["channels"]))
+        if f.get("from"):
+            conds.append(f"{said} >= %s")
+            args.append(f["from"])
+        if f.get("to"):
+            conds.append(f"{said} <= %s")
+            args.append(f["to"])
+        if conds:
+            # The word match FIRST, through the GIN index and fenced off by
+            # MATERIALIZED; the filters after, on that set. Joined into one
+            # query the planner misjudges the tsquery (2.28M rows expected, 30k
+            # real), walks all 37k slots and reads every segment of each: 42 s
+            # for "kishan reddy" against 0.3 s (2026-09-27, 6.5M segments, the
+            # 14-day search floor on).
+            m = ("hits AS MATERIALIZED (SELECT s.id, s.slot_id, s.start_sec FROM segments s WHERE " + where + "), "
+                 "m AS MATERIALIZED (SELECT h.id FROM hits h JOIN slots fl ON fl.id = h.slot_id WHERE "
+                 + " AND ".join(conds) + ")")
+        else:
+            m = f"m AS MATERIALIZED (SELECT s.id FROM segments s WHERE {where})"
+        sql = (f"WITH {m}, "
                "top AS (SELECT id FROM m ORDER BY id DESC LIMIT %s) "
                "SELECT s.id, s.text, s.tsv::text, s.start_sec, sl.language, sl.channel_slug, sl.air_time, "
                "(SELECT count(*) FROM m) "
@@ -786,9 +1024,16 @@ class Engine:
             # and seq-scan 6.2M rows: "modi" counted in 33.4 s that way and in
             # 1.9 s through the GIN index.
             cur.execute("SET enable_seqscan = off")
+            if f.get("min_id"):
+                # With an id range the planner walks the primary key and checks
+                # every row's words (48-56 s); bitmap scans only make it read the
+                # recent partial GIN index instead: modi 3.0 -> 1.0 s, stock
+                # market 7.0 -> 1.5 s, identical rows (2026-09-27).
+                cur.execute("SET enable_indexscan = off")
             cur.execute(sql, args + [cap])
             rows = cur.fetchall()
             cur.execute("RESET enable_seqscan")
+            cur.execute("RESET enable_indexscan")
         total = rows[0][-1] if rows else 0
         return [r[:-1] for r in rows], total
 
@@ -809,7 +1054,53 @@ class Engine:
             pos[lexeme.replace("''", "'")] = [int(re.sub(r"[A-D]", "", x)) for x in p.split(",")]
         return pos
 
-    def _score_segment(self, row, level, req, pos):
+    def _score_all(self, rows, req):
+        """Score every fetched segment. Returns (results, {id: lexemes}) for
+        _context. A big set goes to the pool in contiguous chunks and comes back
+        in order: _context takes the top 500 Exact by score, and a stable sort
+        breaks score ties by list order."""
+        items = list(rows.values())
+        pool = _get_score_pool() if len(items) >= SCORE_POOL_MIN_ROWS else None
+        if pool is not None:
+            size = -(-len(items) // (SCORE_WORKERS * 3))
+            try:
+                parts = pool.map_async(_score_chunk, [(items[i:i + size], req)
+                                                      for i in range(0, len(items), size)]).get(SCORE_POOL_TIMEOUT)
+            except Exception as e:
+                # A worker that died takes its tasks with it and every later map
+                # would wait forever; start a fresh pool next time, score here now.
+                print(f"scoring pool failed ({e!r}); scored in-process", flush=True)
+                _drop_score_pool()
+            else:
+                results, parsed = [], {}
+                for part in parts:
+                    for res, lex in part:
+                        results.append(res)
+                        parsed[res["id"]] = lex
+                return results, parsed
+        parsed = {r[0]: self._positions(r[2]) for r, _l in items}
+        return [self._score_segment(r, lvl, req, parsed[r[0]]) for r, lvl in items], parsed
+
+    def _score_rows(self, rows, req):
+        """_score_all for a few slots over many rows, the other way round: each
+        row's words (~100) are looked up in the slots' word lists (up to 550)
+        instead of every listed word in the row. The same best match per slot
+        (ties in list order), the same bands -- "pm modi"'s 14,386 full-form
+        rows scored in ~1 s instead of 5 s on the pool."""
+        rank = [{w: i for i, w in enumerate(s.words)} for s in req]
+        level = "single" if len(req) == 1 else "all"
+        results, parsed = [], {}
+        for row in rows:
+            pos = parsed[row[0]] = _LazyPositions(_TSV.findall(row[2]))
+            lite = [types.SimpleNamespace(token=s.token, latin=s.latin,
+                                          words={w: s.words[w] for w in sorted((w for w in pos if w in rk),
+                                                                               key=rk.get)})
+                    for s, rk in zip(req, rank)]
+            results.append(self._score_segment(row, level, lite, pos))
+        return results, parsed
+
+    @staticmethod
+    def _score_segment(row, level, req, pos):
         sid, text, tsv, start, lang, channel, air = row
         matched = []
         for i, s in enumerate(req):
@@ -877,17 +1168,23 @@ class Engine:
         """Alternative spacings of a Latin query: a long word split into two
         common words (chandraprakash -> chandra prakash, mahaveer -> maha veer)
         and a 2-3 word query joined, if the joined sound exists in the archive
-        (chandra prakash -> chandraprakash)."""
+        (chandra prakash -> chandraprakash) or the transcripts write the joined
+        word itself (smart works -> smartworks, pay tm -> paytm)."""
         toks = _TOKEN.findall(unicodedata.normalize("NFC", query or ""))
         if not toks or len(toks) > 3 or not all(phoneme.script_of(t) == "latin" for t in toks):
             return []
         low = [t.lower() for t in toks]
         typed_acr = [t.isupper() and len(t) >= 2 for t in toks]
         alts = []
-        if 2 <= len(low) <= 3 and all(len(t) >= 3 and t not in STOP for t in low) and not any(typed_acr):
+        if 2 <= len(low) <= 3 and all(len(t) >= 2 and t not in STOP for t in low) and not any(typed_acr):
             joined = "".join(low)
-            k = phoneme.key1(phoneme.phones(joined))
-            if self.k1_doc.get(k):
+            if self._sound_join(low):
+                alts.append(joined)
+            elif self._written(joined):
+                # k1_doc holds only Indic sounds, so a name the English channels
+                # write as one word was never joined: "smart works" missed all
+                # 42 SmartWorks chunks, "pay tm" 879 paytm (user, 2026-09-30).
+                # Written attests the spelling itself, so a 2-letter part is fine.
                 alts.append(joined)
         best = None
         for i, t in enumerate(low):
@@ -906,6 +1203,18 @@ class Engine:
         if best:
             alts.append(best[1])
         return [a for a in dict.fromkeys(alts) if a != " ".join(low)][:2]
+
+    def _sound_join(self, parts):
+        """Joined by SOUND: every part 3+ letters and the joined sound an Indic word."""
+        return all(len(t) >= 3 for t in parts) and \
+            bool(self.k1_doc.get(phoneme.key1(phoneme.phones("".join(parts)))))
+
+    def _written(self, term):
+        """Is `term` a word some transcript writes (segments_vocab)?"""
+        with self.conn() as con:
+            cur = con.cursor()
+            cur.execute("SELECT 1 FROM segments_vocab WHERE term = %s AND doc > 0", (term,))
+            return cur.fetchone() is not None
 
     @staticmethod
     def acronym_letters(query):
@@ -952,50 +1261,443 @@ class Engine:
                                                  for c in letters)))
         return _or(clauses), pats, len(clauses)
 
+    # -- who a Partial row is about -------------------------------------------------
+    def label_partials(self, res, query):
+        """r["who"] = {"key", "label"} on every Partial result: the name the
+        transcript writes next to the matched word. A Partial row of a name
+        matched only part of it, and that is mostly OTHER people: "dk joshi"
+        found Vivek Joshi 801 times and Pralhad Joshi 55 (user, 2026-10-04:
+        group them, offline, nothing hidden). The ONE rare word next to the
+        match -- or a run of letter names, डी के -- is the group, merged across
+        scripts by sound (विवेक = Vivek); a match that only sounds like the
+        query word (जोश for joshi) is grouped by that word. Transcripts and
+        word counts only. Rows it cannot place get no "who" (shown as Others)."""
+        part = [r for r in res.get("results", []) if r.get("band") == "partial"]
+        slots = _TOKEN.findall(unicodedata.normalize("NFC", query or "").lower())
+        if not part or not slots:
+            return
+        letters = self._letter_names_once()
+        placed, need = [], set()
+        for r in part:
+            m = max(r.get("matched") or [], key=lambda x: x["score"], default=None)
+            toks = _TOKEN.findall(r.get("text") or "")
+            pos = None
+            if m:
+                w = m["word"].lower()
+                pos = next((i for i, t in enumerate(toks) if t.lower() == w), None)
+            if pos is not None:
+                placed.append((r, m, toks, pos))
+                need.update(t.lower() for t in toks[max(0, pos - 2):pos + 3])
+        docs = self._word_docs(need)
+        common = WHO_COMMON_SHARE * max(1, self.n_segments)
+        # One group per name across scripts: the sound key without h or a final y,
+        # so सोनिया (suniy) meets Sonia (suni) and प्रहलाद (prhld) Pralhad (prlhd).
+        sound = lambda w: re.sub("h", "", phoneme.key1(phoneme.phones(w.lower()))).rstrip("y") or w.lower()
+        for r, m, toks, pos in placed:
+            if m["score"] < WHO_SPELLING:
+                r["who"] = {"key": "~" + sound(m["word"]), "label": f"Only sounds like it: {m['word']}"}
+                continue
+            # the surname looks left for a first name, a first name right for a surname
+            step = -1 if (m["slot"] == slots[-1] or m["slot"] not in slots[:1]) else 1
+            run, j = [], pos + step
+            while 0 <= j < len(toks) and len(run) < 2 and toks[j] in letters:
+                run.append(toks[j])
+                j += step
+            near = []
+            # Two letter names are initials (डी के जोशी) unless both are everyday
+            # words: जी के after राहुल is "ji's", not G.K. (डी 122k segments,
+            # जी 460k, के 2.5M).
+            if len(run) == 2 and min(docs.get(w.lower(), 0) for w in run) < WHO_LETTER_WORD_DOC:
+                near = run[::-1] if step < 0 else run
+            elif 0 <= pos + step < len(toks) and not toks[pos + step].isdigit() \
+                    and docs.get(toks[pos + step].lower(), 0) <= common:
+                near = [toks[pos + step]]
+            if near:
+                words = near + [toks[pos]] if step < 0 else [toks[pos]] + near
+                r["who"] = {"key": "|".join(sound(w) for w in near), "label": " ".join(words)}
+            else:
+                r["who"] = {"key": "-" + m["slot"],
+                            "label": f"{toks[pos]} (no {'first' if step < 0 else 'other'} name)"}
+
+    def _letter_names_once(self):
+        if getattr(self, "_letters_cache", None) is None:
+            self._letters_cache = self._letter_names()
+        return self._letters_cache
+
+    def _word_docs(self, words):
+        """{word: segments holding it}, from segments_vocab, remembered."""
+        cache = self.__dict__.setdefault("_doc_cache", {})
+        need = [w for w in words if w not in cache]
+        if need:
+            with self.conn() as con:
+                cur = con.cursor()
+                cur.execute("SELECT term, doc FROM segments_vocab WHERE term = ANY(%s)", (need,))
+                got = dict(cur.fetchall())
+            if len(cache) > 500000:
+                cache.clear()
+            for w in need:
+                cache[w] = got.get(w) or 0
+        return {w: cache.get(w, 0) for w in words}
+
+    def _letter_names(self):
+        """Every letter name in the archive's scripts."""
+        scripts = {_ACR_SCRIPTS[l] for l in self.archive_languages() if l in _ACR_SCRIPTS}
+        return {n for sc in scripts for v in (_acronym_table(sc) or {}).values() for n in v}
+
+    @staticmethod
+    def _acronym_span(text, pats, strict, names):
+        """The letters as written in text, or None. strict (a Partial run): in
+        English only in capitals -- "Rai" and "hai" are words, not R-A-I, H-A-I --
+        and not running on into another letter: आई आर डी ए followed by आई is
+        IRDAI, and पी एस सी after यू is UPSC, not PSC."""
+        for i, pat in enumerate(pats):
+            for m in pat.finditer(text):
+                if not _word_edge(text, m.start(), m.end()):
+                    continue
+                span = m.group(0).strip(" .-/'’")
+                if strict:
+                    if i == 0 and not re.sub(r"[\s.\-/'’]", "", span).isupper():
+                        continue
+                    if any(w in names or (len(w) == 1 and w.isupper())
+                           for w in _neighbours(text, m.start(), m.end()) if w):
+                        continue
+                return span
+        return None
+
     def _search_acronym(self, letters, restrict=None, limit=None, filters=None):
-        """An abbreviation: its letters in order and touching, in any script.
-        Every hit is Exact; there are no near misses to band."""
+        """An abbreviation: its letters in order and touching, in any script, is
+        Exact. The same with one letter off either end (_acronym_shorter) is
+        Partial."""
         t0 = time.time()
-        expr, pats, n_forms = self._acronym_forms(letters)
-        rows, total = self._fetch(expr, CAP["all"], restrict, filters)
+        runs = [letters] + _acronym_shorter(letters)
+
+        def fetch(run):
+            expr, pats, n = self._acronym_forms(run)
+            rows, total = self._fetch(expr, CAP["all"], restrict, filters)
+            return pats, n, rows, total
+
+        with ThreadPoolExecutor(len(runs)) as ex:
+            fetched = list(ex.map(fetch, runs))
         name = letters.upper()
-        results, spans = [], collections.Counter()
-        for sid, text, tsv, start, lang, channel, air in rows:
-            span = None
-            for pat in pats:
-                for m in pat.finditer(text):
-                    if _word_edge(text, m.start(), m.end()):
-                        span = m.group(0).strip(" .-/'’")
-                        break
-                if span:
-                    break
-            span = span or name
-            spans[span] += 1
-            results.append({"id": sid, "band": "exact", "score": 1.0,
-                            "scores": {"exact": 1.0, "spelling": 1.0, "phoneme": 1.0, "context": 1.0, "semantic": 0.0},
-                            "phrase_context": 1.0, "language": lang, "channel": channel, "air_time": air,
-                            "start_sec": start, "text": text,
-                            "matched": [{"slot": name, "word": span, "kind": "letters", "score": 1.0}],
-                            "highlight": [span], "reason": f"{name} → {span} (letters in order)"})
-        results.sort(key=lambda r: -r["id"])
+        names = self._letter_names() if len(runs) > 1 else set()
+        results, seen, spans = [], set(), collections.Counter()
+        n_forms, by_plan = 0, {}
+        for run, (pats, n, rows, total) in zip(runs, fetched):
+            partial = run != letters
+            n_forms += n
+            by_plan[run.upper() if partial else "abbreviation"] = total
+            band, kind = ("partial", "shorter letters") if partial else ("exact", "letters")
+            score = round(len(run) / len(letters), 2)
+            for sid, text, tsv, start, lang, channel, air in rows:
+                if sid in seen:
+                    continue
+                span = self._acronym_span(text, pats, partial, names)
+                if span is None:
+                    if partial:
+                        continue
+                    span = name
+                seen.add(sid)
+                spans[(span, kind)] += 1
+                results.append({"id": sid, "band": band, "score": score,
+                                "scores": {"exact": score, "spelling": score, "phoneme": score, "context": 1.0,
+                                           "semantic": 0.0},
+                                "phrase_context": 1.0, "language": lang, "channel": channel, "air_time": air,
+                                "start_sec": start, "text": text,
+                                "matched": [{"slot": name, "word": span, "kind": kind, "score": score,
+                                             "letters": run.upper()}],
+                                "highlight": [span],
+                                "reason": f"{name} → {span} (one letter short)" if partial
+                                          else f"{name} → {span} (letters in order)"})
+        order = {b: i for i, b in enumerate(BANDS)}
+        results.sort(key=lambda r: (order[r["band"]], -r["id"]))
+        counts = collections.Counter(r["band"] for r in results)
         return {"query": name, "took_ms": round(1000 * (time.time() - t0)), "timing_ms": {},
-                "warnings": [], "total": len(results), "matched_by_plan": {"abbreviation": total},
-                "semantic": False, "counts": {b: (len(results) if b == "exact" else 0) for b in BANDS},
+                "warnings": [], "total": len(results), "matched_by_plan": by_plan,
+                "semantic": False, "counts": {b: counts.get(b, 0) for b in BANDS},
                 "understanding": [{"token": name, "optional": False, "did_you_mean": None, "name_like": False,
-                                   "acronym": True, "forms": [w for w, _ in spans.most_common(12)],
-                                   "words": [{"word": w, "kind": "letters", "doc": n} for w, n in spans.most_common(25)],
+                                   "acronym": True,
+                                   "forms": [w for (w, k), _ in spans.most_common() if k == "letters"][:12],
+                                   "words": [{"word": w, "kind": k, "doc": n} for (w, k), n in spans.most_common(25)],
                                    "n_words": len(spans)}],
                 "phrase_variants": [], "abbreviation_forms": n_forms,
                 "results": results[:limit] if limit else results}
 
     def search(self, query, restrict=None, limit=None, filters=None):
+        """The query as typed and its alternative spacings (_search_spacings).
+        A query that starts with initials (DK Joshi, R K Puram, CM Yogi) also
+        gets those initials written as letters right before the rest, in any
+        script (_search_initials): डी के जोशी, ડીકે જોશી, D.K. Joshi. A query
+        holding an abbreviation of the approved list also gets its full forms
+        (_search_full_forms): cm yogi -> मुख्यमंत्री योगी. Both only ADD rows or
+        raise their band; nothing the typed query finds is lost."""
+        letters = self.acronym_letters(query)
+        init = None if letters else self._initials(query)
+        ff = self._full_form_query(query) if USE_FULL_FORMS else None
+        if init is None and ff is None:
+            return self._search_acronym(letters, restrict, limit, filters) if letters \
+                else self._search_spacings(query, restrict, limit, filters)
+        # The words beside the initials or the abbreviation are understood ONCE:
+        # "cm yogi" needs "yogi" for both, and the translate service is serial.
+        rests = list(dict.fromkeys(x for x in (init and init[1], ff and ff.get("rest")) if x))
+        with ThreadPoolExecutor(3 + len(rests)) as ex:
+            prepared = {rest: ex.submit(self._rest_slots, rest) for rest in rests}
+            fb = ex.submit(self._search_acronym, letters, restrict, None, filters) if letters \
+                else ex.submit(self._search_spacings, query, restrict, None, filters)
+            fi = ex.submit(self._search_initials, init[0], init[1], restrict, filters,
+                           prepared[init[1]]) if init else None
+            ffut = ex.submit(self._search_full_forms, ff, restrict, filters,
+                             prepared.get(ff.get("rest"))) if ff else None
+            base = fb.result()
+            extras = [("initials", fi.result() if fi else None), ("full_forms", ffut.result() if ffut else None)]
+        order = {b: i for i, b in enumerate(BANDS)}
+        by_id = {r["id"]: r for r in base["results"]}
+        took = [base["took_ms"]]
+        for what, extra in extras:
+            if extra is None:
+                continue
+            added = 0
+            for r in extra["results"]:
+                cur = by_id.get(r["id"])
+                if cur is None or order[r["band"]] < order[cur["band"]]:
+                    by_id[r["id"]] = r
+                    added += 1
+            base["warnings"] = list(dict.fromkeys(base["warnings"] + extra["warnings"]))
+            took.append(extra["took_ms"])
+            if what == "initials":
+                base["initials"] = {"letters": init[0].upper(), "found": len(extra["results"]), "added": added,
+                                    "took_ms": extra["took_ms"]}
+            else:
+                base["full_forms"] = dict(extra["info"], found=len(extra["results"]), added=added,
+                                          took_ms=extra["took_ms"])
+        results = sorted(by_id.values(), key=lambda r: (order[r["band"]], -r["score"], -r["id"]))
+        counts = collections.Counter(r["band"] for r in results)
+        base.update(results=results[:limit] if limit else results, total=len(results),
+                    counts={b: counts.get(b, 0) for b in BANDS}, took_ms=max(took))
+        return base
+
+    def _rest_slots(self, rest):
+        """(required slots with their words, warnings) for the words beside
+        initials or an abbreviation."""
+        slots, _phrases, warnings = self.understand(rest)
+        req = [s for s in slots if not s.optional]
+        if req:
+            with ThreadPoolExecutor(min(4, len(req))) as ex:
+                list(ex.map(self._slot_words_con, req))
+        return req, warnings
+
+    # -- abbreviation full forms (the approved list, FullForms) ------------------------
+    def _abbr_typed_ok(self, tok):
+        """May a typed word be read as a listed abbreviation? Not when it is an
+        everyday English word typed as one: "in" is the word, IN the Indian Navy.
+        The test understand() uses: capitals or no vowel is an abbreviation; else
+        it is one unless the English channels write it in lower case."""
+        if not tok.isascii() or tok.isupper() or not re.search(r"[aeiouy]", tok, re.I):
+            return True
+        with self.conn() as con:
+            cur = con.cursor()
+            cur.execute("SELECT cap_n, upper_ratio FROM search_vocab WHERE term = %s", (tok.lower(),))
+            row = cur.fetchone()
+        return not (row and (row[0] or 0) >= 5 and (row[1] or 0.0) < ACRONYM_UPPER_RATIO)
+
+    def _full_form_query(self, query):
+        """What the approved list says about a query, or None:
+          {"mode": "abbr", "entries", "name", "rest"} -- it holds a listed
+            abbreviation (the first one; rest = the other words, "" if none);
+          {"mode": "reverse", "entries", "name"} -- the whole query is the full
+            form of a "both ways" abbreviation."""
+        by_abbr, by_form = self.full_forms.get()
+        raw = _TOKEN.findall(unicodedata.normalize("NFC", query or ""))
+        if not by_abbr or not raw:
+            return None
+        low = FullForms.key(query)
+        if low in by_form:
+            ents = by_form[low]
+            return {"mode": "reverse", "entries": ents, "name": " ".join(raw),
+                    "rest": "", "abbr": "/".join(dict.fromkeys(e["abbr"] for e in ents))}
+        if 2 <= len(low) <= ACRONYM_MAX and all(len(t) == 1 and t.isascii() and t.isalpha() for t in low):
+            ents = by_abbr.get(("".join(low),))           # C M, C.M.
+            if ents:
+                return {"mode": "abbr", "entries": ents, "name": ents[0]["abbr"], "rest": ""}
+        for i in range(len(low)):
+            for n in range(min(FULL_FORM_MAX_TOKENS, len(low) - i), 0, -1):
+                ents = by_abbr.get(low[i:i + n])
+                if not ents or (n == 1 and not self._abbr_typed_ok(raw[i])):
+                    continue
+                rest = raw[:i] + raw[i + n:]
+                # a word of one or two letters beside it: see _search_full_forms
+                if any(t.isascii() and len(t) <= 2 and t.lower() not in STOP for t in rest):
+                    return None
+                return {"mode": "abbr", "entries": ents, "name": ents[0]["abbr"], "rest": " ".join(rest),
+                        "at": "start" if i == 0 else "end" if i + n == len(raw) else "middle"}
+        return None
+
+    def _search_full_forms(self, ff, restrict=None, filters=None, prepared=None):
+        """Segments that say a full form of the abbreviation (ff from
+        _full_form_query). Alone: every one is Exact. With other words: one
+        query, the full forms AND the words, banded by how well the words
+        matched where the full form touches them in the order typed
+        (मुख्यमंत्री योगी for "cm yogi"); anywhere else in the segment is
+        Distant. Reverse (a both-ways full form typed alone): the
+        abbreviation's letters, as if typed (_search_acronym's Exact)."""
+        t0 = time.time()
+        entries, name = ff["entries"], ff["name"]
+        info = {"abbreviation": ff.get("abbr") or name, "mode": ff["mode"],
+                "meanings": [e["full"] for e in entries]}
+        forms = [(e, f) for e in entries for f in e["forms"]]
+        expr = _or([e["expr"] for e in entries])
+        out, warnings = [], []
+        if ff["mode"] == "reverse":
+            for e in entries:
+                letters = e["abbr"].lower()
+                if letters.isascii() and letters.isalpha() and 2 <= len(letters) <= ACRONYM_MAX:
+                    res = self._search_acronym(letters, restrict, None, filters)
+                    for r in res["results"]:
+                        if r["band"] == "exact":
+                            out.append(dict(r, reason=f"{name} = {e['abbr']}: " + r["reason"]))
+        if not ff["rest"]:
+            rows, _total = self._fetch(expr, CAP["all"], restrict, filters)
+            for sid, text, tsv, start, lang, channel, air in rows:
+                hit = FullForms.in_tsv(tsv, forms)
+                e, f, words = hit if hit else (entries[0], entries[0]["forms"][0], [])
+                said = " ".join(words) or f["text"]
+                out.append({"id": sid, "band": "exact", "score": 1.0,
+                            "scores": {"exact": 1.0, "spelling": 1.0, "phoneme": 1.0, "context": 1.0,
+                                       "semantic": 0.0},
+                            "phrase_context": 1.0, "language": lang, "channel": channel, "air_time": air,
+                            "start_sec": start, "text": text,
+                            "matched": [{"slot": name, "word": said, "kind": f"full form of {e['abbr']}: {e['full']}",
+                                         "score": 1.0}],
+                            "highlight": [said],         # the full form, not "chief" and "minister" anywhere
+                            "reason": f"{e['abbr']} = {e['full']} → {said} ({f['kind']})"})
+            return {"results": out, "warnings": warnings, "info": info,
+                    "took_ms": round(1000 * (time.time() - t0))}
+        req, warnings = prepared.result() if prepared is not None else self._rest_slots(ff["rest"])
+        exprs = [_or([_lex(w) for w in s.words]) for s in req]
+        # A word of one or two letters beside it is anything: "up cm" paired
+        # chief minister with every English "up" (11 -> 659 Exact) and उप
+        # मुख्यमंत्री (deputy CM). Such a query keeps what it found before.
+        if not req or not all(exprs) or any(s.latin and len(s.token) <= 2 for s in req):
+            return {"results": [], "warnings": warnings, "info": info, "took_ms": round(1000 * (time.time() - t0))}
+        rows, _total = self._fetch("(" + expr + ") & " + " & ".join("(" + x + ")" for x in exprs),
+                                   CAP["all"], restrict, filters)
+        scored, parsed = self._score_rows(rows, req)
+        at = ff.get("at", "start")
+        for r in scored:
+            if r["band"] not in ("exact", "close"):
+                continue                     # the other words are not said (together) here
+            pos = parsed[r["id"]]
+            spans = FullForms.spans(pos, forms)
+            if not spans:
+                continue
+            # Exact / Close only as the phrase typed, touching and in order: "CM
+            # yogi" is मुख्यमंत्री योगी, chief minister Yogi (user, 2026-10-05:
+            # "CM yogi complete exact matching and its translation"). Anything
+            # looser -- a word between, the other order -- is Distant.
+            first = pos.get(r["matched"][0]["word"], ())
+            last = pos.get(r["matched"][-1]["word"], ())
+            touching = [s for s in spans
+                        if (at != "end" and s[4] + 1 in first) or (at != "start" and s[3] - 1 in last)]
+            e, f, words, _a, _b = (touching or spans)[0]
+            said = " ".join(words)
+            entry = {"slot": name, "word": said, "kind": f"full form of {e['abbr']}: {e['full']}", "score": 1.0}
+            out.append(dict(r, band=r["band"] if touching else "distant",
+                            matched=r["matched"] + [entry] if at == "end" else [entry] + r["matched"],
+                            highlight=list(dict.fromkeys([said] + r["highlight"])),
+                            reason=f"{e['abbr']} = {e['full']} → {said} ({f['kind']}) + " + r["reason"]
+                                   + ("" if touching else " [words apart]")))
+        return {"results": out, "warnings": warnings, "info": info, "took_ms": round(1000 * (time.time() - t0))}
+
+    def _initials(self, query):
+        """(letters, rest) when a Latin query STARTS with initials and goes on
+        with words: two or more single letters (D K Joshi, D.K. Joshi) or one
+        2-3 letter abbreviation (DK, RK, CM -- typed in capitals, without a
+        vowel, or written in capitals by the English channels, the same test
+        understand() uses). Else None."""
+        toks = _TOKEN.findall(unicodedata.normalize("NFC", query or ""))
+        if len(toks) < 2 or not all(t.isascii() and t.isalpha() for t in toks):
+            return None
+        i = 0
+        while i < len(toks) and len(toks[i]) == 1:
+            i += 1
+        if 2 <= i <= ACRONYM_MAX:
+            letters = "".join(toks[:i]).lower()
+        elif i == 0 and len(toks[0]) in (2, 3) and self._acronym_token(toks[0]):
+            letters, i = toks[0].lower(), 1
+        else:
+            return None
+        rest = toks[i:]
+        if not rest or any(len(t) < 3 or t.lower() in STOP for t in rest):
+            return None
+        return letters, " ".join(rest)
+
+    def _acronym_token(self, tok):
+        if tok.isupper() or not re.search(r"[aeiouy]", tok, re.I):
+            return True
+        with self.conn() as con:
+            cur = con.cursor()
+            cur.execute("SELECT cap_n, upper_ratio FROM search_vocab WHERE term = %s", (tok.lower(),))
+            row = cur.fetchone()
+        return bool(row) and (row[0] or 0) >= 5 and (row[1] or 0.0) >= ACRONYM_UPPER_RATIO
+
+    def _search_initials(self, letters, rest, restrict=None, filters=None, prepared=None):
+        """Segments where `letters` are written as letters -- joined, spaced or
+        dotted, in any script (_acronym_forms) -- immediately before a spelling
+        of `rest`, its band being how well `rest` matched. The ASR writes DK
+        Joshi as डी के जोशी / डीके जोशी (Hindi), ડી કે જોશી (Gujarati), DK Joshi
+        (English); the typed query matched only the last. Also the letters
+        written onto the word in English (RKPuram, MKSTALIN), as Exact.
+
+        One query: the letter forms AND every word of `rest`, through the GIN
+        index, then the adjacency is checked in the text."""
+        t0 = time.time()
+        req, warnings = prepared.result() if prepared is not None else self._rest_slots(rest)
+        empty = {"results": [], "warnings": warnings, "took_ms": round(1000 * (time.time() - t0))}
+        if not req:
+            return empty
+        exprs = [_or([_lex(w) for w in s.words]) for s in req]
+        if not all(exprs):
+            return empty
+        l_expr, pats, _n = self._acronym_forms(letters)
+        expr = "(" + l_expr + ") & " + " & ".join("(" + e + ")" for e in exprs)
+        glued = letters + req[0].token if req[0].latin and len(req) == 1 else None
+        if glued and self._written(glued):
+            expr = "(" + expr + ") | " + _lex(glued)
+        else:
+            glued = None
+        rows, _total = self._fetch(expr, CAP["all"], restrict, filters)
+        if not rows:
+            return empty
+        scored, parsed = self._score_rows(rows, req)   # same rows as _score_all, faster for one or two slots
+        name, out = letters.upper(), []
+        for r in scored:
+            text, span = r["text"], None
+            if glued and glued in parsed.get(r["id"], {}):
+                span, band = glued, "exact"
+            elif r["band"] in ("exact", "close"):
+                words = {m["word"].lower() for m in r["matched"]} | {w.lower() for w in r["highlight"]}
+                for pat in pats:
+                    for m in pat.finditer(text):
+                        nxt = re.match(r"[\s.\-]*([\wऀ-෿‌‍]+)", text[m.end():])
+                        if _word_edge(text, m.start(), m.end()) and nxt and nxt.group(1).lower() in words:
+                            span = m.group(0).strip(" .-/'’")
+                            break
+                    if span:
+                        break
+                band = r["band"]
+            if not span:
+                continue
+            out.append(dict(r, band=band,
+                            matched=[{"slot": name, "word": span, "kind": "letters", "score": 1.0,
+                                      "letters": name}] + r["matched"],
+                            highlight=[span] + [w for w in r["highlight"] if w != span],
+                            reason=f"{name} → {span} (letters) + " + r["reason"]))
+        return {"results": out, "warnings": warnings, "took_ms": round(1000 * (time.time() - t0))}
+
+    def _search_spacings(self, query, restrict=None, limit=None, filters=None):
         """The query as typed, plus its alternative spacings. From an
         alternative only Exact and Close matches are kept -- all its words,
         together -- so a split can never add "prakash" on its own. And by SOUND
         only: translated, "som nath" found किसी दिन and "luck now" found अब."""
-        letters = self.acronym_letters(query)
-        if letters:
-            return self._search_acronym(letters, restrict, limit, filters)
         alts = self.segmentations(query)
         if not alts:
             return self._search_one(query, restrict, limit, filters)
@@ -1010,6 +1712,11 @@ class Engine:
         for alt, res in zip(alts, others):
             base["warnings"] = list(dict.fromkeys(base["warnings"] + res["warnings"]))
             split = len(_TOKEN.findall(alt)) > n_typed
+            # A join taken because the transcripts WRITE the joined word (not
+            # because its sound is an Indic word) gets the split's check too:
+            # without it the joined word's sound-alikes filled Close -- "sun
+            # pharma" +2,161 (फार्मा, ಸಂಪರ್ಕ), "power grid" +207 ప్రకృతి.
+            checked = split or not self._sound_join([t.lower() for t in _TOKEN.findall(query)])
             for r in res["results"]:
                 if r["band"] not in ("exact", "close"):
                     continue
@@ -1017,7 +1724,7 @@ class Engine:
                 # are the typed word: चन्द्र प्रकाश 0.99 for "chandraprakash".
                 # Each half's sound-alikes side by side are not: बाकी स्थान
                 # 0.88 for "pakistan", चंद्रबाबू प्रकाशम 0.76.
-                if split and r["band"] == "close" and self._joined_score(r, alt, typed) < SPLIT_CLOSE_JOINED:
+                if checked and r["band"] == "close" and self._joined_score(r, alt, typed) < SPLIT_CLOSE_JOINED:
                     continue
                 r = dict(r, reason=r["reason"] + f" [as \u201c{alt}\u201d]")
                 cur = by_id.get(r["id"])
@@ -1119,8 +1826,7 @@ class Engine:
             finally:
                 sem_ex.shutdown(wait=False)
         timing["semantic"] = time.time() - t2 - timing.get("segments", 0)
-        parsed = {sid: self._positions(r[2]) for sid, (r, _l) in rows.items()}
-        results = [self._score_segment(r, lvl, req, parsed[r[0]]) for r, lvl in rows.values()]
+        results, parsed = self._score_all(rows, req)
         self._context(results, parsed, req)
         if qvec is not None:
             sims = self.sem.similarity(qvec, [r["id"] for r in results])

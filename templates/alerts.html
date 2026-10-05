@@ -8,9 +8,12 @@
     <span class="count" id="alerts-count"></span>
   </div>
   <div class="page-actions">
-    <button class="btn" id="btn-export">
+    <!-- A workbook with a sheet per tab (Exact match, Close spellings,
+         Distant spellings), every alert under the current filters. -->
+    <button class="btn" id="btn-export"
+            title="Download these alerts as an Excel file: one sheet per tab (Exact match, Close spellings, Distant spellings), every alert chunk under the current filters, not just this page">
       {{ icons.arrow_down(13) }}
-      Export Alerts
+      Export Excel
     </button>
     <button class="btn" id="btn-mark-all">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>

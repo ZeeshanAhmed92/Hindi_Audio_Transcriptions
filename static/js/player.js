@@ -327,11 +327,14 @@ const Player = (() => {
   const hmsOfDay = s => secToHms(((Math.round(s) % 86400) + 86400) % 86400);
 
   /* Absolute seconds of the broadcast day at video position t. Two origins to
-     map from: the recorder's hour file, which starts at the top of its hour,
-     and a clip built here, which starts wherever it was cut. */
+     map from: the recorder's hour file, which starts `fileStart` seconds after
+     the top of its hour (the 05:00 file starts at ~05:53 every day; a channel
+     that dropped starts late too), and a clip built here, which starts
+     wherever it was cut. Taking the hour file to start on the hour put the
+     trim marks up to 55 minutes away from what was on screen. */
   function absAt(t) {
     if (!current) return 0;
-    return (current.clip ? current.clipStartAbs : current.slotSec) + (t || 0);
+    return (current.clip ? current.clipStartAbs : current.slotSec + current.fileStart) + (t || 0);
   }
   const absNow = () => absAt($("preview-video").currentTime || 0);
 
@@ -570,11 +573,16 @@ const Player = (() => {
     paintTrim();
   }
 
+  /* A mark is the whole second it shows. The recorder cuts on whole seconds,
+     so a mark kept to the millisecond was displayed rounded and then cut on a
+     different second from the one on screen. */
+  const markNow = () => Math.round(absNow());
+
   function bindTrim() {
     if (!$("trim-start")) return;                 // panel without trim controls
     $("trim-start").onclick = () => {
       if (!current) return;
-      trim.start = absNow();
+      trim.start = markNow();
       // A start that lands after the stop would ask the recorder for a
       // backwards window; the stop is the stale half, so it goes.
       if (trim.end !== null && trim.end <= trim.start) trim.end = null;
@@ -583,7 +591,7 @@ const Player = (() => {
     };
     $("trim-stop").onclick = () => {
       if (!current) return;
-      const at = absNow();
+      const at = markNow();
       if (trim.start !== null && at <= trim.start) {
         toast("The stop mark has to come after the start mark", "error");
         return;
@@ -618,8 +626,8 @@ const Player = (() => {
     // browser rather than asking the server for what the panel already has.
     const sameChunk = current && String(current.segmentId) === String(segmentId);
     current = { segStart: d.seg_start || 0, segEnd: d.seg_end || 0, segmentId,
-                slotSec: d.slot_seconds_of_day || 0, clip: false, clipStartAbs: 0,
-                meta: d.metadata || {} };
+                slotSec: d.slot_seconds_of_day || 0, fileStart: d.file_start_sec || 0,
+                clip: false, clipStartAbs: 0, meta: d.metadata || {} };
     renderMeta(d, opts.variants);
     bindTransport();
     // A new chunk is a new question, so the marks go and the panel comes back
@@ -629,7 +637,7 @@ const Player = (() => {
     // minute finding, nor shut the controls while they are using them.
     if (!sameChunk) setClipping(false); else paintTrim();
     $("preview-t-bar").style.width = "0%";
-    $("preview-t-start").textContent = hmsOfDay(current.slotSec + current.segStart);
+    $("preview-t-start").textContent = hmsOfDay(absAt(current.segStart));
     $("preview-t-end").textContent = "--:--:--";
     paintPlay();
     paintMute();
@@ -731,16 +739,17 @@ const Player = (() => {
     if (trim.start !== null && trim.end !== null && trim.end > trim.start)
       return { start: trim.start, end: trim.end, custom: true };
     if (!current) return null;
-    return { start: current.slotSec + current.segStart,
-             end: current.slotSec + current.segEnd, custom: false };
+    return { start: Math.floor(absAt(current.segStart)),
+             end: Math.ceil(absAt(current.segEnd)), custom: false };
   }
 
   async function ensureClip(w, btn, label) {
     if (!w) throw new Error("no chunk is open");
     const key = `${current.segmentId}:${Math.round(w.start)}:${Math.round(w.end)}`;
     if (lastClip && lastClip.key === key) return lastClip;
-    const body = { segment_id: current.segmentId };
-    if (w.custom) { body.start_sec = w.start; body.end_sec = w.end; }
+    // The window is always sent, the chunk's included: only the page knows
+    // where the hour's file begins without asking the recorder again.
+    const body = { segment_id: current.segmentId, start_sec: w.start, end_sec: w.end };
 
     let job = await apiPost("/api/dash/export_clip", body);
     const jid = job.job_id, name = job.filename || "clip.mp4";
@@ -780,6 +789,13 @@ const Player = (() => {
   }
 
   async function downloadClip(btn) {
+    // One mark alone used to fall through to the chunk's own 20 seconds, so
+    // the file matched neither mark. Both, or neither.
+    if ((trim.start === null) !== (trim.end === null)) {
+      toast(trim.end === null ? "Set Stop Trim too, or Cancel to download just this chunk"
+                              : "Set Start Trim too, or Cancel to download just this chunk", "error");
+      return;
+    }
     const w = trimWindow();
     await withBusy(btn, "Cutting…", async () => {
       try {

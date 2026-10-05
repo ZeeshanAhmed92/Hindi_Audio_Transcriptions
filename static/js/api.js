@@ -409,7 +409,13 @@ function _matchedReading(token, forms, asked) {
   return list.find(f => asked.has(f.toLowerCase())) || list[0];
 }
 
-async function fillMatchedWords(scope, asked) {
+/* `letters`: {spelling as written: "IRDA"} for abbreviations the server matched
+   as letter names. Romanized word by word, आई आर डी ए reads "aaee aar dee
+   aeye"; the operator wants the abbreviation. Any other word is read as before. */
+const _normSpan = s => String(s || "").replace(/\s+/g, " ").trim();
+
+async function fillMatchedWords(scope, asked, letters) {
+  const lettersOf = new Map(Object.entries(letters || {}).map(([k, v]) => [_normSpan(k), v]));
   const seq = (_matchedSeq.get(scope) || 0) + 1;
   _matchedSeq.set(scope, seq);
   // What the operator typed, flattened to single words: a reading is one word
@@ -418,7 +424,9 @@ async function fillMatchedWords(scope, asked) {
     .flatMap(t => String(t || "").toLowerCase().split(/\s+/)).filter(Boolean));
   const rows = [...document.querySelectorAll(`${scope} .matched-row:not([data-mw])`)];
   rows.forEach(el => { el.dataset.mw = "1"; });
-  const parts = el => (el.dataset.words || "").split(MW_SEP).filter(Boolean)
+  const matched = el => (el.dataset.words || "").split(MW_SEP).filter(Boolean);
+  const abbr = w => lettersOf.get(_normSpan(w));
+  const parts = el => matched(el).filter(w => !abbr(w))
     .map(w => w.split(/\s+/).filter(Boolean));
   const byLang = new Map();
   for (const el of rows) {
@@ -429,11 +437,12 @@ async function fillMatchedWords(scope, asked) {
     for (const toks of parts(el)) for (const t of toks) byLang.get(lang).add(t);
   }
   for (const [lang, words] of byLang) {
-    const map = await romanize([...words], lang);
+    // A language whose rows matched only abbreviations has nothing to read.
+    const map = words.size ? await romanize([...words], lang) : {};
     if (_matchedSeq.get(scope) !== seq) return false;      // reloaded under us
     for (const el of rows) {
       if ((el.dataset.lang || "") !== lang || !el.isConnected) continue;
-      const out = [...new Set(parts(el).map(toks => toks
+      const out = [...new Set(matched(el).map(w => abbr(w) || w.split(/\s+/).filter(Boolean)
         .map(t => _matchedReading(t, map[t], askedWords)).join(" ")))];
       el.querySelector(".matched-list").innerHTML =
         out.map(w => `<span class="matched-word">${esc(w)}</span>`).join("");
