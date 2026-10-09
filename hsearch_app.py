@@ -32,6 +32,7 @@ from flask import Flask, jsonify, request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
 import hybrid_search  # noqa: E402
+import phoneme  # noqa: E402
 import query_parse  # noqa: E402
 
 PORT = int(os.environ.get("HSEARCH_PORT", "5010"))
@@ -169,6 +170,7 @@ def api_health():
     e = hybrid_search.engine()
     out = {"search_vocab_keys": len(e.k1_list), "segments": e.n_segments,
            "archive_languages": e.archive_languages(),
+           "added_languages": e.added_languages(),
            "full_forms": e.full_forms.n if hybrid_search.USE_FULL_FORMS else "off",
            "cache_entries": len(_cache), **_state}
     for name, url in (("translit", hybrid_search.TRANSLIT_URL + "/health"),
@@ -238,6 +240,7 @@ class _Collect:
 
     def __init__(self):
         self.warnings, self.why, self.hits = [], {}, collections.Counter()
+        self.variants = {}                     # leaf text -> what it was searched as (query_variants)
         self.lock = threading.Lock()           # the sides of an and/or run at once
 
 
@@ -246,7 +249,16 @@ def _term_set(eng, text, filters, col):
     with _gate:
         res = eng.search(text, filters=filters)
     eng.label_partials(res, text)
+    # the query's own transliterations and translations, for the expanded query;
+    # not when a service failed (the search's answers are cached, a failure is not)
+    qv = []
+    if not any("unavailable" in w for w in res.get("warnings") or []):
+        try:
+            qv = eng.query_variants(text, (res.get("case_info") or {}).get("reading"))
+        except Exception as e:
+            _log(f"query variants for {text!r} failed: {e!r}")
     with col.lock:
+        col.variants[text] = qv
         return _term_rows(res, col)
 
 
@@ -271,11 +283,18 @@ def _term_rows(res, col):
                         "words": set(r.get("highlight") or []),
                         "mwords": {m["word"] for m in r["matched"]},
                         "phrases": {" ".join(m["word"] for m in r["matched"])} if len(r["matched"]) > 1 else set(),
+                        # what this row matched, in query order: (spelling, letters) -- read
+                        # into English for the Matched line (_english_of)
+                        "parts": (tuple((m["word"], _display_english(m)) for m in r["matched"]),)
+                                 if r["matched"] else (),
                         "who": r.get("who")}
     return out
 
 
-_HL_SEP = r"[\s,.;:!?'’\"“”\-–—/()]+"
+# Anything that is not part of a word, as the index reads it (fts_norm blanks the
+# punctuation, the parser everything else): a list of marks missed the
+# ASR's "Procter ⁇ Gamble", so a P&G row showed its words "found apart".
+_HL_SEP = r"(?:[^\wऀ-෿\u200c\u200d]|_)+"
 _HL_WORD = r"[\wऀ-෿‌‍]"
 
 
@@ -316,13 +335,15 @@ def _union(sets):
         for sid, r in st.items():
             cur = out.get(sid)
             if cur is None:
-                out[sid] = dict(r, words=set(r["words"]), phrases=set(r["phrases"]), mwords=set(r["mwords"]))
+                out[sid] = dict(r, words=set(r["words"]), phrases=set(r["phrases"]), mwords=set(r["mwords"]),
+                                parts=tuple(r.get("parts") or ()))
             else:
                 if (r["code"], -r["score"]) < (cur["code"], -cur["score"]):
                     cur.update(code=r["code"], score=r["score"], who=r.get("who"))
                 cur["words"] |= r["words"]
                 cur["phrases"] |= r["phrases"]
                 cur["mwords"] |= r["mwords"]
+                cur["parts"] = tuple(dict.fromkeys(cur["parts"] + tuple(r.get("parts") or ())))
     return out
 
 
@@ -369,7 +390,8 @@ def _evaluate(node, eng, filters, col):
             out[sid] = dict(recs[0], code=max(r["code"] for r in recs), score=min(r["score"] for r in recs),
                             words=set().union(*(r["words"] for r in recs)),
                             phrases=set().union(*(r["phrases"] for r in recs)),
-                            mwords=set().union(*(r["mwords"] for r in recs)))
+                            mwords=set().union(*(r["mwords"] for r in recs)),
+                            parts=tuple(dict.fromkeys(p for r in recs for p in r.get("parts") or ())))
         for drop in drops:
             for sid, r in drop.items():
                 if r["code"] <= NOT_REMOVES_UP_TO:
@@ -428,7 +450,9 @@ def _dash_build(terms, keywords, filters, collapse_sec):
         variants |= r["words"] | r["phrases"]
     return {"kept": kept, "warnings": list(dict.fromkeys(col.warnings)),
             "variants": sorted(variants, key=len, reverse=True),
-            "matched_variants": [w for w, _n in col.hits.most_common(80)], "why": col.why}
+            "matched_variants": [w for w, _n in col.hits.most_common(80)], "why": col.why,
+            "query_variants": [{"term": t, "variants": col.variants[t]} for t in sorted(
+                col.variants, key=lambda t: (" ".join(texts).lower().find(t.lower()), t))]}
 
 
 WHO_OTHERS = "_others"
@@ -470,7 +494,8 @@ def dash_search():
     collapse_sec = COLLAPSE_SEC if collapse is None else max(0, collapse)
     empty = {"total": 0, "page": page, "page_size": page_size, "matched_segments": 0,
              "collapse_sec": collapse_sec, "rows": [], "variants": [], "terms": [],
-             "variant_why": {}, "matched_variants": [], "keywords": [], "bands": {},
+             "variant_why": {}, "matched_variants": [], "query_variants": [], "keywords": [], "bands": {},
+             "synonyms_on": hybrid_search.USE_SYNONYMS,
              "band_labels": BAND_LABELS, "excluded_variants": [], "query_error": None,
              "translit_source": "indicxlit", "engine": "hybrid"}
     kw_ids = [int(v) for v in (a.get("keywords") or "").split(",") if v.strip().isdigit()]
@@ -545,13 +570,15 @@ def dash_search():
             d = by_id.get(r["id"])
             if d:
                 out.append({**d, "match_band": r["code"], "folded": r["folded"], "hl": _row_highlight(d["text"], r),
+                            "mparts": _row_parts(d["text"], r),
                             "channel_name": names.get(d["channel_slug"], d["channel_slug"]),
                             "duration_sec": (d["end_sec"] or 0) - (d["start_sec"] or 0),
                             "offset_sec": d["start_sec"]})
     translit_down = any("transliteration" in w for w in got["warnings"])
     return jsonify({**empty, "total": total, "matched_segments": matched, "rows": out, "keywords": keywords,
                     "variants": got["variants"], "matched_variants": got["matched_variants"],
-                    "variant_why": got["why"], "bands": {str(k): n for k, n in sorted(counts.items())},
+                    "variant_why": got["why"], "query_variants": got.get("query_variants") or [],
+                    "bands": {str(k): n for k, n in sorted(counts.items())},
                     "summary": summary, "who_groups": who_groups,
                     "translit_source": "rule-based" if translit_down else "indicxlit",
                     "warnings": got["warnings"]})
@@ -565,6 +592,234 @@ def dash_search():
 # off, every matching segment on its own row.
 # ---------------------------------------------------------------------------
 EXPORT_SHEETS = ((0, "Exact"), (1, "Close"), (2, "Partial"), (3, "Distant"))
+# -- "Matched" in English (user, 2026-10-07: एल के आडवाणी read back as "ell key
+# advani"; show the MATCHED word in English -- LK Advani -- not a letter-by-letter
+# romanization and not the query as typed: मैट संधु is "Matt Sandhu").
+EXPORT_ENGLISH_MAX = 600
+_ROMAN_CODE = {"hindi": "hi", "marathi": "mr", "gujarati": "gu", "punjabi": "pa", "telugu": "te",
+               "kannada": "kn", "tamil": "ta", "bengali": "bn", "odia": "or", "malayalam": "ml",
+               "urdu": "ur", "maithili": "mai", "assamese": "as"}
+_english_cache = {}
+_english_lock = threading.Lock()
+
+
+def _row_parts(text, r):
+    """[[[spelling, letters], ...], ...]: what a row matched, one list per
+    phrase; an English row's words as written in its text (Advani, L.K.)."""
+    out = []
+    for phrase in r.get("parts") or ():
+        cur = []
+        for w, letters in phrase:
+            if w.isascii():
+                m = re.search(rf"(?<![\w]){re.escape(w)}(?![\w])", text or "", re.I)
+                cur.append([m.group(0) if m else w, ""])
+            else:
+                cur.append([w, letters])
+        if cur and cur not in out:
+            out.append(cur)
+    return out
+
+
+def _letters_reading(word):
+    """'एल के' / 'एलके' -> 'LK': a run of 2+ letter names is an initialism."""
+    script = phoneme.script_of(word)
+    table = hybrid_search._acronym_table(script)
+    if not table:
+        return None
+    rev = {}
+    for letter, names in table.items():
+        for n in names:
+            rev.setdefault(n, letter)
+    toks = word.split()
+    if len(toks) > 1:
+        got = [rev.get(t) for t in toks]
+        return "".join(got).upper() if all(got) else None
+    rest, got = word, []
+    names = sorted(rev, key=len, reverse=True)
+    while rest:
+        n = next((n for n in names if rest.startswith(n)), None)
+        if n is None:
+            return None
+        got.append(rev[n])
+        rest = rest[len(n):]
+    return "".join(got).upper() if len(got) >= 2 else None
+
+
+# kinds of match whose spelling IS the typed word in another script: its English is
+# that word (मैड for "mad" is Mad, आडवाणी is Advani, पुलिस is police); spellings
+# found by sound (मैट, the anchored ones) get their own reading (Matt)
+_SAME_WORD_KINDS = {"exact", "transliteration", "translation", "synonym", "alias", "spoken as a word"}
+
+
+def _display_english(m):
+    """The English to print for one matched piece, when it is known without
+    reading the spelling: the letters, a full form's English, or the typed
+    word the spelling was made from. "" -> read it (_english_of)."""
+    if m.get("letters"):
+        return m["letters"]
+    ff = _full_form_english(m)
+    if ff:
+        return ff
+    if not m["word"].isascii() and str(m.get("kind") or "").split("+")[0] in _SAME_WORD_KINDS:
+        return _cased_word(m.get("slot") or "")
+    return ""
+
+
+def _cased_word(tok):
+    """A Latin word in the English channels' case: SEBI, Advani, police."""
+    tok = (tok or "").lower()
+    if not tok:
+        return ""
+    _d, n, cr, ur = _stats([tok])[tok]
+    if n >= 5 and ur >= hybrid_search.ACRONYM_UPPER_RATIO:
+        return tok.upper()
+    if n >= 5 and cr >= hybrid_search.NAME_CAP_RATIO:
+        return tok[:1].upper() + tok[1:]
+    return tok
+
+
+def _name_case(words):
+    """One phrase, one case: a phrase holding a name or an abbreviation is
+    written as a name -- "Mad Sandhu", "Chief Minister Yogi", not "mad Sandhu"."""
+    if any(any(ch.isupper() for ch in w) for w in words):
+        return [w[:1].upper() + w[1:] if w[:1].islower() else w for w in words]
+    return words
+
+
+def _full_form_english(m):
+    """A full-form match's English (मुख्यमंत्री for CM -> "Chief Minister")."""
+    kind = str(m.get("kind") or "")
+    return kind.split(": ", 1)[1] if kind.startswith("full form of ") and ": " in kind else ""
+
+
+_beam_cache = {}
+_latin_stats = {}
+
+
+def _beams(toks, code):
+    """{token: [roman reading, ...]} from the transliteration service, cached."""
+    out, todo = {}, []
+    for t in dict.fromkeys(toks):
+        with _english_lock:
+            hit = _beam_cache.get((t, code))
+        if hit is None:
+            todo.append(t)
+        else:
+            out[t] = hit
+    for i in range(0, len(todo), 60):
+        chunk = todo[i:i + 60]
+        resp = requests.get(hybrid_search.TRANSLIT_URL + "/romanize",
+                            params=[("word", t) for t in chunk] + [("lang", code), ("topk", 6), ("min_score", 0)],
+                            timeout=120)
+        resp.raise_for_status()
+        got = resp.json().get("roman") or {}
+        with _english_lock:
+            for t in chunk:
+                out[t] = _beam_cache[(t, code)] = [c for c in got.get(t) or [] if c]
+            if len(_beam_cache) > 100000:
+                _beam_cache.clear()
+    return out
+
+
+def _stats(terms):
+    """{latin term: (doc, cap_n, cap_ratio, upper_ratio)} -- how the English channels write it."""
+    need = [t for t in dict.fromkeys(terms) if t not in _latin_stats]
+    if need:
+        con = psycopg2.connect(os.environ["PG_DSN"])
+        try:
+            cur = con.cursor()
+            cur.execute("SELECT v.term, coalesce(sv.doc, 0), coalesce(v.cap_n, 0), coalesce(v.cap_ratio, 0), "
+                        "coalesce(v.upper_ratio, 0) FROM search_vocab v LEFT JOIN segments_vocab sv "
+                        "ON sv.term = v.term WHERE v.script = 'latin' AND v.term = ANY(%s)", (need,))
+            got = {t: (d, n, cr, ur) for t, d, n, cr, ur in cur.fetchall()}
+        finally:
+            con.close()
+        with _english_lock:
+            for t in need:
+                _latin_stats[t] = got.get(t, (0, 0, 0.0, 0.0))
+            if len(_latin_stats) > 200000:
+                _latin_stats.clear()
+    return {t: _latin_stats.get(t, (0, 0, 0.0, 0.0)) for t in terms}
+
+
+def _english_of(words, language, asked=()):
+    """{native word: its English spelling} for the Matched line.
+      - a run of letter names -> the letters (एल के -> LK, पीएम -> PM)
+      - else the romanizer's candidates: a word the operator typed when it is
+        among them (आडवाणी -> advani, मैड -> mad: the same word), otherwise the
+        one the English channels write most (मैट -> matt, सेबी -> sebi); in the
+        English channels' case (SEBI, Advani, Matt, police)
+      - a known spelling + a case ending reads as the spelling (સેબીના -> SEBI,
+        గాంధీతో -> Gandhi) when the stem reads as a word the English channels use more
+    The MATCHED word, never the query itself: मैट stays Matt for "mad sandhu"."""
+    code = _ROMAN_CODE.get((language or "").lower(), "hi")
+    asked = {a.lower() for t in asked for a in hybrid_search._TOKEN.findall(t or "")}
+    out, todo = {}, []
+    for w in dict.fromkeys(words):
+        (out.__setitem__(w, w) if w.isascii() else todo.append(w))
+    if not todo:
+        return out
+    letters = {w: _letters_reading(w) for w in todo}
+    toks = {t for w in todo if not letters[w] for t in hybrid_search._TOKEN.findall(w)}
+    stems = {}
+    for t in toks:
+        sc = phoneme.script_of(t)
+        stems[t] = [t[:-k] for k in range(1, 5) if len(t) - k >= 3
+                    and hybrid_search._case_ending(sc, t[-k:], True)]
+    beams = _beams(sorted(toks | {x for v in stems.values() for x in v}), code)
+    stats = _stats(sorted({c.lower() for b in beams.values() for c in b}))
+
+    def pick(tok):
+        """(reading, uses by the English channels, typed?) for one token."""
+        beam = [c.lower() for c in beams.get(tok) or []]
+        if not beam:
+            return tok, 0, False
+        typed = [c for c in beam if c in asked]
+        c = typed[0] if typed else max(beam, key=lambda x: (stats.get(x, (0,))[0], -beam.index(x)))
+        return c, stats.get(c, (0,))[0], bool(typed)
+
+    cased = _cased_word
+
+    def read(tok):
+        best = pick(tok)
+        for st in stems.get(tok) or []:          # longest stem first
+            cand = pick(st)
+            if (cand[2] and not best[2]) or (cand[2] == best[2] and cand[1] > best[1] and cand[1] >= 20):
+                best = cand
+                break
+        return cased(best[0]) if best[0] != tok else tok
+
+    for w in todo:
+        out[w] = letters[w] or " ".join(read(t) for t in hybrid_search._TOKEN.findall(w))
+    return out
+
+
+def _english_phrases(parts, english, sep=" "):
+    """Each matched phrase of a row in English, from _row_parts + _english_of;
+    words found apart (Distant) joined by " … ", never read as the phrase."""
+    out = []
+    for phrase in parts:
+        en = sep.join(_name_case([letters or (w if w.isascii() else english.get(w) or w) for w, letters in phrase]))
+        if en and en not in out:
+            out.append(en)
+    return out
+
+
+@app.route("/api/dash/english")
+def dash_english():
+    """{english: {word: English spelling}} for the page's Matched line."""
+    words = [w.strip() for w in request.args.getlist("word") if w.strip()][:400]
+    lang = request.args.get("lang") or "hindi"
+    asked = request.args.getlist("asked")
+    if not words:
+        return jsonify({"english": {}})
+    try:
+        return jsonify({"english": _english_of(words, lang, asked)})
+    except Exception as e:
+        _log("english reading failed: " + traceback.format_exc())
+        return jsonify({"english": {}, "error": str(e)[:200]}), 200
+
+
 EXPORT_COLUMNS = (("Date", 13), ("Time", 12), ("Transcript", 90), ("Matched", 28),
                   ("Channel", 24), ("Language", 11))
 _XML_BAD = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")       # not allowed in the sheet's XML
@@ -621,6 +876,21 @@ def dash_export():
     finally:
         con.close()
 
+    # The Matched column in English, as the page shows it (LK Advani for एल के आडवाणी)
+    native = collections.defaultdict(set)
+    for r in kept:
+        d = details.get(r["id"])
+        if d:
+            for phrase in r.get("parts") or ():
+                for w, letters in phrase:
+                    if not letters and not w.isascii():
+                        native[d["language"] or ""].add(w)
+    english = {}
+    for lang, words in native.items():
+        try:
+            english[lang] = _english_of(sorted(words)[:EXPORT_ENGLISH_MAX], lang, terms)
+        except Exception:
+            english[lang] = {}
     fd, path = tempfile.mkstemp(suffix=".xlsx")
     os.close(fd)
     try:
@@ -654,7 +924,9 @@ def dash_export():
                 ws.write_datetime(n, 0, said, f_date)
                 ws.write_datetime(n, 1, said, f_time)
                 ws.write_string(n, 2, _XML_BAD.sub("", d["text"] or ""), f_text)
-                ws.write_string(n, 3, ", ".join(sorted(r["words"])), f_cell)
+                en = _english_phrases(_row_parts(d["text"], r), english.get(d["language"] or "", {}),
+                                      " \u2026 " if code == BAND_CODE["distant"] else " ")
+                ws.write_string(n, 3, ", ".join(en) or ", ".join(sorted(r["words"])), f_cell)
                 ws.write_string(n, 4, names.get(d["channel_slug"], d["channel_slug"]), f_cell)
                 ws.write_string(n, 5, (d["language"] or "").capitalize(), f_cell)
                 if grouped:                      # the row's +N: more chunks of this mention
@@ -702,6 +974,13 @@ def _sync_loop():
             _state.update(last_sync=time.strftime("%Y-%m-%d %H:%M:%S"), last_sync_words=n, sync_error=None)
             if reload:
                 hybrid_search.engine().reload_keys()
+            if hybrid_search.engine().reload_languages():
+                # a channel in a new language came on: answers cached without it are short
+                with _cache_lock:
+                    _cache.clear()
+                _dash_cache.clear()
+                _log(f"search languages now {hybrid_search.engine().archive_languages()}, "
+                     f"in their own pass {hybrid_search.engine().added_languages()}")
             if n:
                 _log(f"search_vocab: keyed {n} new words in {secs:.0f}s")
         except Exception as ex:
@@ -717,5 +996,7 @@ if __name__ == "__main__":
     hybrid_search.start_score_pool()
     _log(f"engine ready in {time.time() - t:.1f}s "
          f"({hybrid_search.SCORE_WORKERS} scoring workers, cap {hybrid_search.CAP['single']})")
+    _log(f"search languages {hybrid_search.engine().archive_languages()}, "
+         f"in their own pass {hybrid_search.engine().added_languages()}")
     threading.Thread(target=_sync_loop, daemon=True).start()
     app.run(host="0.0.0.0", port=PORT, threaded=True)

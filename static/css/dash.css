@@ -87,6 +87,10 @@
   --gold:          #ffc94d;
   --gold-dim:      rgba(255, 201, 77, .15);
   --gold-line:     rgba(255, 201, 77, .42);
+  /* words found APART (Distant): orange, clearly not the gold of a match */
+  --apart:         #ff8a3d;
+  --apart-bg:      rgba(255, 138, 61, .16);
+  --apart-line:    rgba(255, 138, 61, .55);
   /* One step back from --gold, for the secondary half of a gold statement
      ("of 3,648" beside the counts). Still gold, so the strip reads as one
      thing rather than gold facts on grey furniture. */
@@ -823,8 +827,8 @@ button { font-family: inherit; }
    what they typed. Inline, following the sentence it qualifies. */
 .apart-tag {
   display: inline-block; margin-left: 6px; vertical-align: middle;
-  background: var(--med-bg); color: var(--med);
-  border: 1px solid rgba(245,166,35,.35); border-radius: 999px;
+  background: var(--apart-bg); color: var(--apart);
+  border: 1px solid var(--apart-line); border-radius: 999px;
   padding: 0 7px; font-size: 10.5px; font-weight: 700;
   white-space: nowrap; cursor: help;
 }
@@ -881,6 +885,12 @@ button { font-family: inherit; }
   border: 1px solid var(--gold-line); border-radius: 999px;
   padding: 1px 9px; font-size: 11.5px; font-weight: 600;
   overflow-wrap: anywhere;
+}
+/* A word found APART from the others (Distant): one chip per word, in the
+   orange of .apart-tag, so the row never reads as the phrase. */
+.matched-word.apart {
+  color: var(--apart); background: var(--apart-bg);
+  border-color: var(--apart-line); cursor: help;
 }
 
 .kw-row { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
@@ -2237,7 +2247,51 @@ body.on-search .filterbar .clear-filters { display: none; }
   color: var(--faint); font-size: 10.5px; font-weight: 700;
   letter-spacing: .09em; text-transform: uppercase; flex: 0 0 auto;
 }
-.eq-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+/* One row each -- typed, full forms, the query's transliterations, its
+   translations, synonyms, then the spellings the search matched -- named on
+   the left, so a translation never reads as one more spelling of the word. */
+.srch-expanded { align-items: flex-start; }
+.srch-expanded > .eq-label { padding-top: 7px; }
+.eq-chips { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; }
+.eq-line { display: flex; align-items: flex-start; gap: 10px; }
+.eq-glabel {
+  flex: 0 0 120px; padding-top: 6px; overflow-wrap: anywhere;
+  color: var(--faint); font-size: 11px; font-weight: 700;
+}
+.eq-gchips { display: flex; flex-wrap: wrap; gap: 7px; min-width: 0; align-items: center; }
+.eq-translation .eq-chip { border-color: var(--accent-line); }
+/* the language a variant is in, ahead of the spelling */
+.eq-lang {
+  color: var(--faint); font-size: 10px; font-weight: 700; margin-right: 6px;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.eq-none { color: var(--faint); font-size: 11.5px; padding-top: 5px; }
+/* The query's variants behind their own button: one tab per kind, the panel
+   scrolls rather than pushing the results down the page. */
+.eq-dd { display: inline-block; }
+.eq-dd-btn { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+.eq-dd-btn .eq-count { margin-left: 2px; }
+.eq-dd-menu { min-width: 560px; max-width: min(820px, calc(100vw - 32px)); max-height: 440px; padding: 8px; }
+.eq-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; margin-bottom: 8px;
+           border-bottom: 1px solid var(--border); flex: 0 0 auto; }
+.eq-tab {
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.eq-tab:hover { color: var(--text); border-color: var(--border-bright); }
+.eq-tab.is-on { color: var(--accent-ink); border-color: var(--accent-line); }
+.eq-count {
+  display: inline-block; min-width: 16px; padding: 0 5px; border-radius: 999px;
+  background: var(--surface-3); color: var(--muted); font-size: 10.5px; font-weight: 700; text-align: center;
+}
+.eq-dd-list { display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+@media (max-width: 640px) {
+  .eq-dd-menu { min-width: 0; width: calc(100vw - 32px); left: auto; right: 0; }
+}
+@media (max-width: 640px) {
+  .eq-line { flex-direction: column; gap: 4px; }
+  .eq-glabel { flex: none; padding-top: 0; }
+}
 .eq-chip {
   font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
   background: var(--surface-2); border: 1px solid var(--border);

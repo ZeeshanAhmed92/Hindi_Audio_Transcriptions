@@ -291,8 +291,9 @@ def _load():
         return _model, _tok, _proc, _dev
 
 
-def _translate_all(word):
-    """{lang: [form]} for every language — ONE generate() call per language.
+def _translate_all(word, langs=None):
+    """{lang: [form]} for every language (or only `langs`) — ONE generate() call
+    per language; a batch builder asking for four languages waits a fifth as long.
 
     IndicTrans2 picks its target with a tag prepended to the SOURCE, so 22
     languages are 22 different input sequences. The obvious optimisation is to
@@ -310,12 +311,14 @@ def _translate_all(word):
     model, tok, proc, dev = _load()
 
     with _infer_lock:
-        return _translate_locked(word, torch, model, tok, proc, dev)
+        return _translate_locked(word, torch, model, tok, proc, dev, langs)
 
 
-def _translate_locked(word, torch, model, tok, proc, dev):
+def _translate_locked(word, torch, model, tok, proc, dev, langs=None):
     out = {}
     for name, code in LANGS.items():
+        if langs and name not in langs:
+            continue
         try:
             src = proc.preprocess_batch([word], src_lang=SRC, tgt_lang=code)
             enc = tok(src, truncation=True, padding="longest",
@@ -359,8 +362,9 @@ def translate():
     word = (request.args.get("word") or "").strip()
     if not word:
         return jsonify({"error": "word required"}), 400
+    langs = {l.strip() for l in (request.args.get("langs") or "").split(",") if l.strip()} or None
     try:
-        return jsonify(_translate_all(word))
+        return jsonify(_translate_all(word, langs))
     except RuntimeError as e:
         return jsonify({"error": f"model unavailable: {e}"}), 503
     except Exception as e:

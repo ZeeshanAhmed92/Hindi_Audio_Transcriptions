@@ -70,6 +70,54 @@ CACHE_PARAMS = f"v{translit_cache.SCHEMA_VERSION}:gen{GEN}:model={MODEL}"
 _cache = {}
 _cache_lock = threading.Lock()
 
+# Only the languages the archive transcribes (user, 2026-10-09: "also trimmed to
+# 11 in alerts and keywords", as the Search page's engine asks since 17:57). The
+# other 11 of the model's 22 were translated, cached and used only as sibling-
+# script forms (memory: renewable came back नवीकरणीय under Nepali). Cached
+# answers keep all 22 and are filtered when read; a new term is translated into
+# these only, half the model's time. TRANSLATE_ARCHIVE_ONLY=0 = all 22.
+ARCHIVE_ONLY = os.environ.get("TRANSLATE_ARCHIVE_ONLY", "1") == "1"
+
+
+# the Search page's engine's own list (hsearch /api/health), re-read every 10 min
+SEARCH_HEALTH_URL = os.environ.get("HSEARCH_URL", "http://127.0.0.1:5010").rstrip("/") + "/api/health"
+_langs, _langs_at = None, 0.0
+
+
+def _archive_languages():
+    """The languages search uses, English aside (11 today: Urdu has a channel,
+    no searched script), or None -- every language -- when switched off. From
+    the search engine itself; while it is down, the enabled channels' languages."""
+    global _langs, _langs_at
+    if not ARCHIVE_ONLY:
+        return None
+    if _langs is not None and time.monotonic() - _langs_at < 600:
+        return _langs
+    got = None
+    try:
+        got = requests.get(SEARCH_HEALTH_URL, timeout=3).json().get("archive_languages")
+    except Exception:
+        pass
+    if not got:
+        try:
+            import db
+            got = [r["language"] for r in db.query("SELECT DISTINCT language FROM channel_config WHERE enabled = 1")]
+            got = [l for l in got if l != "urdu"]
+        except Exception:
+            got = None
+    got = sorted(l for l in (got or []) if l != "english") or None
+    if got:
+        _langs, _langs_at = got, time.monotonic()
+    return got
+
+
+def _only_archive(raw):
+    keep = _archive_languages()
+    if not keep or not isinstance(raw, dict):
+        return raw
+    keep = set(keep)
+    return {l: f for l, f in raw.items() if l in keep}
+
 # ONLY ORDINARY ENGLISH WORDS ARE TRANSLATED. A name or an acronym has no
 # meaning to carry across, so the model invents one, and what it invents is a
 # common word that matches everywhere (measured 2026-09-17):
@@ -118,9 +166,10 @@ _inflight_lock = threading.Lock()
 def _fetch(key):
     """Translate one term and cache it. Runs on a worker thread."""
     global _down_until
+    langs = _archive_languages()
     try:
-        r = requests.get(f"{SERVICE_URL}/translate", params={"word": key},
-                         timeout=TIMEOUT)
+        r = requests.get(f"{SERVICE_URL}/translate", timeout=TIMEOUT,
+                         params={"word": key, **({"langs": ",".join(langs)} if langs else {})})
         r.raise_for_status()
         raw = r.json()
     except Exception:
@@ -176,13 +225,13 @@ def variants_for(keyword: str) -> dict:
 
     with _cache_lock:
         if key in _cache:
-            return _cache[key]
+            return _only_archive(_cache[key])
 
     stored = translit_cache.get("xlate", key, "", CACHE_PARAMS)
     if stored is not None:
         with _cache_lock:
             _cache[key] = stored
-        return stored
+        return _only_archive(stored)
 
     if time.monotonic() >= _down_until:
         with _inflight_lock:

@@ -9,7 +9,7 @@ let state = { pageSize: 100, total: 0, matched: 0, variants: [],
               // The "AND / OR / NOT" switch. Off, each typed chip is searched
               // as one phrase (see searchState).
               ops: true,
-              rows: [], expanded: [], eqOpen: false,
+              rows: [], expanded: [], eqOpen: false, queryVariants: [],
               // {results, repeats, channels} for the WHOLE search, every tab
               // together. Set by the first answer of a query, and again when
               // Group repeats is switched (countedCollapse records which way it
@@ -296,7 +296,9 @@ function resultRow(r) {
       <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span>${fold}</td>
       <td>
         <div class="alert-text">${markRanges(txt, ranges)}${apartTag}</div>
-        ${matchedRowFrom(wordsFromRanges(txt, ranges), r.language)}
+        ${(r.mparts && r.mparts.length)
+          ? matchedPartsRow(r.mparts, r.language, apart || String(r.match_band) === "3")
+          : matchedRowFrom(wordsFromRanges(txt, ranges), r.language)}
       </td>
       <td><div class="cell-channel">
         ${chanLogo(r.channel_slug, r.channel_name)}
@@ -363,14 +365,89 @@ function renderDateStat() {
    the point is "it was widened, and this is roughly how" — the full list runs
    to 34 spellings for a three-letter name. */
 const EQ_SHOWN = 5;
-/* Chips in the closed row. One per script plus the typed word, so nine
-   languages fit without the row becoming the page. */
-const EQ_PREVIEW_MAX = 9;
+/* Chips in the closed row: one per script (two where two languages share it),
+   one Latin, plus the typed words -- worked out from SCRIPTS in eqPreview. A
+   fixed 9 fitted the nine languages searched until 2026-10-09; with Bengali,
+   Odia, Malayalam and Assamese searched too it cut the last scripts reached,
+   so Odia never showed for "modi" though its spellings matched. */
 
 /* Latin script, so it can go in the chips. Anything with a letter outside
    Basic Latin / Latin-1 is a native spelling: those are what the search runs
    on internally and what the row highlights show in place. */
 const isRoman = s => /^[\x20-\x7EÀ-ɏ]+$/.test(String(s || ""));
+
+/* ---- "Matched:" in English (user, 2026-10-07) ----
+   एल के आडवाणी used to read "ell key advani": each word romanized on its own,
+   letter names included. The server now says what each row matched, piece by
+   piece (r.mparts: [[spelling, letters], ...] per phrase), so letter runs print
+   as the letters (LK) and every other word as the English the English channels
+   write for it (/api/dash/english: आडवाणी -> Advani, सेबी -> SEBI, मैट -> Matt).
+   The MATCHED word, not the query: मैट संधु reads "Matt Sandhu". English rows
+   show their words as written. data-mw keeps api.js fillMatchedWords off them. */
+const WORD_ENGLISH = `${location.protocol}//${location.hostname}:5010/api/dash/english`;
+const _englishCache = new Map();          // `${lang}\u0000${word}` -> English
+
+// Words found APART (the Distant tab) are not the phrase: each word is its own
+// chip, in the orange of the "words found apart" tag, never one "Kapil Dev"
+// chip (user, 2026-10-08: "Matched said Kapil Dev but Kapil and Dev were
+// highlighted separately -- show each word separately in an orange card").
+function matchedChips(phrases, apart) {
+  const items = apart ? phrases.flat() : phrases.map(ws => ws.join(" "));
+  const attrs = apart
+    ? ` class="matched-word apart" title="Found apart: not next to the other words of the search"`
+    : ` class="matched-word"`;
+  return [...new Set(items)].map(w => `<span${attrs}>${esc(w)}</span>`).join("");
+}
+function matchedPartsRow(parts, language, apart) {
+  const phrases = parts.map(ph => ph.map(([w, l]) => l || w));
+  return `<div class="matched-row matched-parts" data-mw="1" data-lang="${esc(language || "")}"
+               data-apart="${apart ? 1 : 0}" data-parts="${esc(JSON.stringify(parts))}">
+    <span class="matched-label">Matched:</span>
+    <span class="matched-list">${matchedChips(phrases, apart)}</span>
+  </div>`;
+}
+
+async function fillMatchedEnglish(scope, asked) {
+  const askedKey = [].concat(asked || []).join("\u0001");
+  const rows = [...document.querySelectorAll(`${scope} .matched-parts:not([data-en])`)];
+  rows.forEach(el => { el.dataset.en = "1"; });
+  const partsOf = el => { try { return JSON.parse(el.dataset.parts || "[]"); } catch (e) { return []; } };
+  const key = (lang, w) => `${askedKey}\u0002${lang}\u0000${w}`;
+  const byLang = new Map();
+  for (const el of rows) {
+    const lang = el.dataset.lang || "";
+    for (const ph of partsOf(el)) for (const [w, l] of ph) {
+      if (l || isRoman(w) || _englishCache.has(key(lang, w))) continue;
+      if (!byLang.has(lang)) byLang.set(lang, new Set());
+      byLang.get(lang).add(w);
+    }
+  }
+  for (const [lang, set] of byLang) {
+    const words = [...set];
+    for (let i = 0; i < words.length; i += 100) {
+      const chunk = words.slice(i, i + 100);
+      const qs = new URLSearchParams({ lang });
+      chunk.forEach(w => qs.append("word", w));
+      [].concat(asked || []).forEach(a => qs.append("asked", a));
+      let got = {};
+      try {
+        const resp = await fetch(`${WORD_ENGLISH}?${qs}`);
+        got = (await resp.json()).english || {};
+      } catch (e) { /* the words as written stay */ }
+      chunk.forEach(w => { if (got[w]) _englishCache.set(key(lang, w), got[w]); });
+    }
+  }
+  for (const el of rows) {
+    if (!el.isConnected) continue;
+    const lang = el.dataset.lang || "";
+    // one phrase, one case: "Mad Sandhu", not "mad Sandhu" (as the server's export)
+    const nameCase = ws => ws.some(w => /[A-Z]/.test(w))
+      ? ws.map(w => /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w) : ws;
+    const phrases = partsOf(el).map(ph => nameCase(ph.map(([w, l]) =>
+      l || (isRoman(w) ? w : (_englishCache.get(key(lang, w)) || w)))));
+    el.querySelector(".matched-list").innerHTML = matchedChips(phrases, el.dataset.apart === "1");
+  }
+}
 
 /* Read the native spellings the search matched, in roman, and add them to the
    chips. One request, from the same cached romanize() the "Matched:" strips
@@ -421,6 +498,8 @@ const SCRIPTS = [
   ["mlym", /[ഀ-ൿ]/],
 ];
 const scriptOf = s => (SCRIPTS.find(([, re]) => re.test(s)) || ["latin"])[0];
+/* Scripts two searched languages write in: Hindi and Marathi, Bengali and Assamese. */
+const SHARED_SCRIPTS = new Set(["deva", "beng"]);
 
 /* The closed row, which is the one an operator actually reads. Taking the
    first five of the list gave five Hindi spellings of "police" and no sign
@@ -438,13 +517,14 @@ function eqPreview(all, typed) {
   // the answer carried 894 spellings for it and matched five of them.
   const out = all.slice(0, typed);
   const per = {};
+  const max = SCRIPTS.length + SHARED_SCRIPTS.size + 1;     // + one Latin chip
   for (const t of out) per[scriptOf(t)] = (per[scriptOf(t)] || 0) + 1;
   for (const t of all.slice(typed)) {
     const sc = scriptOf(t);
     per[sc] = (per[sc] || 0) + 1;
-    // Devanagari twice: it is two of the languages named here, not one.
-    if (per[sc] <= (sc === "deva" ? 2 : 1)) out.push(t);
-    if (out.length >= EQ_PREVIEW_MAX + typed) break;
+    // Devanagari and Bengali twice: each is two of the languages named here.
+    if (per[sc] <= (SHARED_SCRIPTS.has(sc) ? 2 : 1)) out.push(t);
+    if (out.length >= max + typed) break;
   }
   return out;
 }
@@ -468,38 +548,162 @@ function chipTitle(t) {
   return bits.join(" · ");
 }
 
+/* What the QUERY was searched as (user, 2026-10-09: "separate i mean
+   transliteration variants and translation variants for query, not matched
+   results"): each typed term's transliterations and translations in every
+   language, from the server (hybrid_search.query_variants -- the variants the
+   search kept, so a translation it dropped is not shown). One chip per
+   spelling, named by its languages; closed, a language's first spelling,
+   open, all five. An abbreviation's rows are its letters as said in each
+   script and its approved full forms' translations and spellings. */
+const VARIANT_ROWS = [
+  ["full", "Full forms"],
+  ["translit", "Transliterations"],
+  ["translation", "Translations"],
+  ["synonym", "Synonyms"],
+];
+const LANG_ORDER = ["hindi", "marathi", "gujarati", "punjabi", "bengali", "assamese", "odia",
+                    "tamil", "telugu", "kannada", "malayalam", "urdu", "english"];
+const langName = l => String(l || "").split("/")
+  .map(x => x.charAt(0).toUpperCase() + x.slice(1)).join("/");
+const langRank = l => {
+  const i = LANG_ORDER.indexOf(String(l || "").split("/")[0]);
+  return i < 0 ? LANG_ORDER.length : i;
+};
+const variantRow = v => v.kind === "full form" || v.kind === "abbreviation" ? "full"
+  : v.kind === "translation" ? "translation"
+  : v.kind === "synonym" ? "synonym" : "translit";
+
+/* {row: [{form, langs, tip}]} for one term. Closed, each language keeps its
+   first spelling of each thing it spells (the term, or each full form). */
+function variantChips(vs, open) {
+  const rows = Object.fromEntries(VARIANT_ROWS.map(([k]) => [k, new Map()]));
+  const firsts = new Set();
+  // CM has two full forms: closed, only the first one's ten translations
+  const lead = (vs.find(v => v.kind === "full form") || {}).form;
+  let total = 0;
+  for (const v of vs) {
+    const row = variantRow(v);
+    const first = `${row}\u0000${v.lang}\u0000${v.of || ""}\u0000${v.kind}`;
+    const isFirst = !firsts.has(first) && (!v.of || v.kind === "letters" || row === "full" || v.of === lead);
+    firsts.add(first);
+    const m = rows[row];
+    if (!m.has(v.form)) { m.set(v.form, { form: v.form, langs: [], of: v.of, kind: v.kind, first: false }); total++; }
+    const c = m.get(v.form);
+    if (v.lang && !c.langs.includes(v.lang)) c.langs.push(v.lang);
+    c.first = c.first || isFirst;
+  }
+  let shown = 0;
+  const out = {};
+  for (const [k] of VARIANT_ROWS) {
+    const list = [...rows[k].values()].filter(c => open || c.first || k === "full");
+    list.sort((a, b) => langRank(a.langs[0]) - langRank(b.langs[0]));
+    shown += list.length;
+    out[k] = list;
+  }
+  return { rows: out, shown, total };
+}
+
+function variantTip(c) {
+  const langs = c.langs.map(langName).join(", ");
+  if (c.kind === "full form") return `full form of ${c.of}`;
+  if (c.kind === "abbreviation") return `abbreviation of ${c.of}`;
+  if (c.kind === "letters") return `${c.of} as its letters are said in ${langs}`;
+  const what = c.kind === "translation" ? "translation" : c.kind === "synonym" ? "synonym" : "transliteration";
+  return `${langs} ${what}${c.of ? ` of ${c.of}` : ""}`;
+}
+
+/* The query's variants live behind a button of their own (user, 2026-10-09:
+   "give me a drop down separate button to show translation, transliteration
+   etc ... also on the synonym"): the expanded query stays the typed words and
+   the spellings matched, and the button opens every transliteration,
+   translation, synonym and full form the query was searched as, one tab per
+   kind. The tab picked is remembered in this browser. */
+const EQ_TABS = [["all", "All"], ["translit", "Transliterations"], ["translation", "Translations"],
+                 ["synonym", "Synonyms"], ["full", "Full forms"]];
+const EQ_TAB_KEY = "search.eqTab";
+function eqTab() {
+  if (state.eqTab) return state.eqTab;
+  try { state.eqTab = localStorage.getItem(EQ_TAB_KEY) || "all"; } catch (e) { state.eqTab = "all"; }
+  return state.eqTab;
+}
+
 function renderExpanded() {
   const wrap = document.getElementById("expanded-query");
   const chips = document.getElementById("eq-chips");
   const more = document.getElementById("eq-more");
   const all = state.expanded;
+  const qv = (state.queryVariants || []).filter(t => (t.variants || []).length);
   // One chip is just the word that was typed, which is already in the field
   // above it — the row earns its space only when it says the query grew.
-  wrap.classList.toggle("hidden", all.length < 2);
-  if (all.length < 2) return;
+  wrap.classList.toggle("hidden", all.length < 2 && !qv.length);
+  if (all.length < 2 && !qv.length) return;
+  wrap.appendChild(more);                  // out of the rows before they are redrawn
   // EVERY typed term is marked as typed, not just the first. With two chips
   // the second one was drawn as though it were a generated spelling of the
   // first, which is the same mistake the preview quota made.
   const typed = state.typedCount || 1;
-  const shown = state.eqOpen ? all : eqPreview(all, typed);
-  chips.innerHTML = shown.map((t, i) => {
-    const tip = chipTitle(t);
-    return `<span class="eq-chip${i < typed ? " is-typed" : ""}"${
-      tip ? ` title="${esc(tip)}"` : ""}>${esc(t)}</span>`;
-  }).join("");
-  // Against what the preview actually left out, not a fixed number: with one
-  // chip per script the closed row can hold nine of eleven spellings, and an
-  // expander offering "all 11" for two more is noise.
-  more.classList.toggle("hidden", shown.length >= all.length);
+  const chip = (t, cls, tip, lang) => `<span class="eq-chip${cls}"${tip ? ` title="${esc(tip)}"` : ""}>${
+    lang ? `<span class="eq-lang">${esc(lang)}</span>` : ""}${esc(t)}</span>`;
+  const line = (key, label, body) => `<div class="eq-line eq-${key}">
+    <span class="eq-glabel">${esc(label)}</span><div class="eq-gchips">${body}</div></div>`;
+
+  // The variants, every one: the panel scrolls, so nothing is held back.
+  const tab = eqTab();
+  const counts = { all: 0, translit: 0, translation: 0, synonym: 0, full: 0 };
+  const sections = [];
+  for (const t of qv) {
+    const { rows: vr } = variantChips(t.variants, true);
+    for (const [k, label] of VARIANT_ROWS) {
+      counts[k] += vr[k].length;
+      if (!vr[k].length || (tab !== "all" && tab !== k)) continue;
+      sections.push(line(k, qv.length > 1 ? `${label} · ${t.term}` : label, vr[k].map(c => chip(
+        c.kind === "full form" ? `${c.form} (${c.of})` : c.form, "", variantTip(c),
+        c.kind === "full form" || c.kind === "abbreviation" ? "" : c.langs.map(langName).join(" · "))).join("")));
+    }
+  }
+  counts.all = counts.translit + counts.translation + counts.synonym + counts.full;
+  // Synonyms: the engine searches none while HSEARCH_SYNONYMS is off (it
+  // measured 0.929 -> 0.921), and the tab says so rather than being empty.
+  if ((tab === "all" || tab === "synonym") && !counts.synonym) {
+    sections.push(line("synonym", "Synonyms",
+      `<span class="eq-none">${state.synonymsOn ? "none for this search" : "off — not searched"}</span>`));
+  }
+  const tabs = EQ_TABS.filter(([k]) => k !== "full" || counts.full).map(([k, label]) =>
+    `<button type="button" class="eq-tab${k === tab ? " is-on" : ""}" data-tab="${k}">${esc(label)}${
+      k === "synonym" && !counts.synonym ? "" : ` <span class="eq-count">${counts[k]}</span>`}</button>`).join("");
+  const dd = qv.length ? `<div class="dd eq-dd${state.eqDdOpen ? " open" : ""}">
+      <button type="button" class="filter-control eq-dd-btn" aria-expanded="${state.eqDdOpen ? "true" : "false"}"
+              title="Every transliteration, translation and synonym the query was searched as">
+        Translations &amp; transliterations <span class="eq-count">${counts.all}</span><span class="chev">&#9662;</span></button>
+      <div class="dd-menu eq-dd-menu"><div class="eq-tabs">${tabs}</div>
+        <div class="dd-list eq-dd-list">${sections.join("") || `<div class="dd-empty">Nothing of this kind for this search.</div>`}</div></div>
+    </div>` : "";
+
+  const rows = [line("typed", "Typed", all.slice(0, typed).map(t => chip(t, " is-typed", chipTitle(t))).join("") + dd)];
+  // The spellings the search actually FOUND, as before: a chip per script
+  // closed, every one open.
+  let hidden = 0;
+  const matched = all.slice(typed);
+  if (matched.length) {
+    const shown = state.eqOpen ? matched : eqPreview(all, typed).slice(typed);
+    hidden = matched.length - shown.length;
+    rows.push(line("matched", "Matched spellings", shown.map(t => chip(t, "", chipTitle(t))).join("")));
+  }
+  chips.innerHTML = rows.join("");
+  // Against what the row actually left out, not a fixed number: an expander
+  // offering "all 11" for two more is noise.
+  more.classList.toggle("hidden", hidden <= 0 && !state.eqOpen);
+  chips.lastElementChild.querySelector(".eq-gchips").appendChild(more);
   // Labelled both ways. A bare "›" said neither how much more there was nor
   // that it would go back — the way out of a sixty-chip row was a chevron that
   // looked like the one that opened it.
   more.classList.toggle("is-open", state.eqOpen);
   more.innerHTML = state.eqOpen
     ? `Show less &#9652;`
-    : `+${all.length - shown.length} more &#9662;`;
+    : `+${hidden} more &#9662;`;
   more.title = state.eqOpen ? "Collapse back to one spelling per language"
-    : `Show all ${all.length} matched spellings`;
+    : `Show all ${matched.length} matched spellings`;
 }
 
 /* Row order is the server's: each tab newest said-time first (user: "always
@@ -541,6 +745,7 @@ async function load() {
     state.summary = null;
     state.expanded = [];
     state.why = {};
+    state.queryVariants = [];
     renderStats(); renderExpanded();
     document.getElementById("pager").innerHTML = "";
     document.getElementById("range-label").textContent = "";
@@ -594,6 +799,10 @@ async function load() {
     // still added below, so a desk working in English can read the row either
     // way.
     state.why = d.variant_why || {};
+    // what each typed term was searched AS: its own transliterations and
+    // translations per language (hybrid_search.query_variants)
+    state.queryVariants = d.query_variants || [];
+    state.synonymsOn = !!d.synonyms_on;
     state.expanded = terms.concat(
       (d.matched_variants || []).filter(v => !terms.includes(v)));
     // How many leading entries of `expanded` are the query itself.
@@ -666,6 +875,7 @@ async function load() {
       // Not awaited: readings land after the rows are painted, so a slow
       // reading model never holds up the results themselves.
       fillMatchedWords("#search-body", state.asked, abbrLetters());
+      fillMatchedEnglish("#search-body", state.asked);
       // Nothing is opened, and nothing plays, until a row is clicked. The panel
       // used to open the first hit on every answer — including every tab switch
       // and every re-search — which starts an hour-long recording playing at
@@ -761,6 +971,7 @@ async function loadMore(size) {
         .insertAdjacentHTML("beforeend", renderRows(d.rows, false));
       bindRows();
       fillMatchedWords("#search-body", state.asked, abbrLetters());
+      fillMatchedEnglish("#search-body", state.asked);
       renderFoot();
       want = AUTO_BATCH;
     } while (!state.done && state.shown - state.autoFrom < autoBudget());
@@ -887,6 +1098,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("eq-more").addEventListener("click", () => {
     state.eqOpen = !state.eqOpen; renderExpanded();
+  });
+  document.getElementById("expanded-query").addEventListener("click", e => {
+    if (e.target.closest(".eq-dd-btn")) {
+      state.eqDdOpen = !state.eqDdOpen; renderExpanded();
+    } else if (e.target.closest(".eq-tab")) {
+      state.eqTab = e.target.closest(".eq-tab").dataset.tab;
+      try { localStorage.setItem(EQ_TAB_KEY, state.eqTab); } catch (err) { /* this browser only */ }
+      renderExpanded();
+    }
+  });
+  document.addEventListener("click", e => {
+    if (state.eqDdOpen && !e.target.closest(".eq-dd")) { state.eqDdOpen = false; renderExpanded(); }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && state.eqDdOpen) { state.eqDdOpen = false; renderExpanded(); }
   });
 
   document.getElementById("page-size").addEventListener("change", e => {

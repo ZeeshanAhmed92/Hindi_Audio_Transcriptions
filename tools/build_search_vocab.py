@@ -46,6 +46,17 @@ CREATE INDEX IF NOT EXISTS search_vocab_keys ON search_vocab USING gin (keys);
 CREATE INDEX IF NOT EXISTS search_vocab_term_trgm ON search_vocab USING gin (term gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS search_vocab_term_prefix ON search_vocab (term text_pattern_ops);
 """
+# Each word's consonant skeleton (phoneme.skeleton). A table of its own, not a
+# search_vocab column: adding one rewrites all 3M rows and every index (~1.5 GB
+# of churn on a disk the governor holds at a 20 GiB floor); this is ~270 MB,
+# written by COPY. One row per word; words with no consonant have no row.
+SKELETON_DDL = """
+CREATE TABLE IF NOT EXISTS search_vocab_sk (
+    term    text NOT NULL,      -- search_vocab.term
+    sk      text NOT NULL       -- consonant skeleton: naredco = नरेटको = n-r-t-k
+);
+"""
+SKELETON_INDEX = "CREATE INDEX IF NOT EXISTS search_vocab_sk_sk ON search_vocab_sk (sk)"
 
 
 def rows_for(terms):
@@ -61,9 +72,48 @@ def rows_for(terms):
     return buf
 
 
+def skeleton_rows(pairs):
+    """(term, phon) -> COPY rows for search_vocab_sk."""
+    buf = io.StringIO()
+    for t, ph in pairs:
+        if not t or "\t" in t or "\n" in t or "\\" in t or not ph:
+            continue
+        sk = phoneme.skeleton(ph)
+        if sk:
+            buf.write(f"{t}\t{sk}\n")
+    buf.seek(0)
+    return buf
+
+
+def skeletons(con, log=print):
+    """(Re)fill search_vocab_sk from search_vocab -- once, and after a phoneme.py
+    change. sync() keeps it current for new words."""
+    t0 = time.time()
+    w = con.cursor()
+    w.execute(SKELETON_DDL)
+    w.execute("DROP INDEX IF EXISTS search_vocab_sk_sk")
+    w.execute("TRUNCATE search_vocab_sk")
+    rcur = con.cursor("skeletons")
+    rcur.itersize = 200_000
+    rcur.execute("SELECT term, phon FROM search_vocab")
+    n = 0
+    while True:
+        chunk = rcur.fetchmany(200_000)
+        if not chunk:
+            break
+        w.copy_expert("COPY search_vocab_sk (term, sk) FROM STDIN", skeleton_rows(chunk))
+        n += len(chunk)
+    rcur.close()
+    w.execute(SKELETON_INDEX)
+    w.execute("ANALYZE search_vocab_sk")
+    con.commit()
+    log(f"search_vocab_sk: {n:,} words in {time.time() - t0:.0f}s")
+
+
 def sync(con, batch=50_000, log=print):
     """Insert the words segments_vocab has and search_vocab does not."""
     t0 = time.time()
+    con.cursor().execute(SKELETON_DDL)
     cur = con.cursor(name="missing_terms")
     cur.itersize = batch
     cur.execute("SELECT v.term FROM segments_vocab v "
@@ -75,6 +125,8 @@ def sync(con, batch=50_000, log=print):
             break
         wcur.copy_expert("COPY search_vocab (term, script, phon, k1, k2, keys) FROM STDIN",
                          rows_for(chunk))
+        wcur.copy_expert("COPY search_vocab_sk (term, sk) FROM STDIN",
+                         skeleton_rows((t, phoneme.phones(t)) for t in chunk))
         n += len(chunk)
         if n % (batch * 10) == 0:
             log(f"  {n:,} words keyed ({time.time()-t0:.0f}s)")
@@ -149,6 +201,7 @@ def rekey(con, log=print):
                   "FROM rekey_tmp t WHERE v.term = t.term")
     con.commit()
     log(f"rekeyed {len(changed):,} words in {time.time() - t0:.0f}s")
+    skeletons(con, log=log)
     return changed
 
 
@@ -157,6 +210,7 @@ def main():
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--rekey", action="store_true", help="recompute keys after a phoneme.py change")
     ap.add_argument("--case-stats", action="store_true", help="(re)compute English capitalization stats")
+    ap.add_argument("--skeletons", action="store_true", help="(re)fill search_vocab_sk from search_vocab")
     a = ap.parse_args()
     con = psycopg2.connect(os.environ["PG_DSN"])
     cur = con.cursor()
@@ -164,8 +218,12 @@ def main():
         changed = rekey(con)
         print("examples:", ", ".join(changed[:25]))
         return
+    if a.skeletons:
+        skeletons(con)
+        return
     if a.rebuild:
         cur.execute("DROP TABLE IF EXISTS search_vocab")
+        cur.execute("DROP TABLE IF EXISTS search_vocab_sk")
     cur.execute(DDL)
     con.commit()
     n, secs = sync(con)
@@ -174,6 +232,9 @@ def main():
                 "WHERE table_name = 'search_vocab' AND column_name = 'cap_ratio'")
     if a.case_stats or a.rebuild or not cur.fetchone()[0]:
         case_stats(con)
+    cur.execute("SELECT EXISTS (SELECT 1 FROM search_vocab_sk LIMIT 1)")
+    if a.rebuild or not cur.fetchone()[0]:
+        skeletons(con)
     t0 = time.time()
     cur.execute(INDEXES)
     cur.execute("ANALYZE search_vocab")

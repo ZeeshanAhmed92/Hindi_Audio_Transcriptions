@@ -335,6 +335,24 @@ def key2(ph):
     return "".join(out)
 
 
+def skeleton(ph):
+    """The consonants alone, in order: vowels dropped, voicing, aspiration and
+    retroflex/dental folded as in key2 -- but the nasal M kept (as n), which
+    key1 drops and which made आंध्र and उत्तर the same t-r. naredco, naretco,
+    नरेटको, नरेडको and noretco are all n-r-t-k; vowels differ (o for a) where
+    key1/key2 do not reach."""
+    out = []
+    for c in ph:
+        p = TO_NAME[c]
+        if FEATURES[p][0] != _C:
+            continue
+        k = _K1.get(p, p)
+        k = "n" if p == "M" else _K2.get(k, k)
+        if not out or out[-1] != k:
+            out.append(k)
+    return "".join(out)
+
+
 # --- weighted distance ---------------------------------------------------------
 def _sub_cost(a, b):
     if a == b:
