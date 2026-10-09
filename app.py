@@ -690,7 +690,20 @@ if __name__ == '__main__':
     # of the model on first use and holds it for the life of the process, so
     # the worker count — not the in-flight count — is what actually determines
     # peak VRAM. Getting this wrong is what makes the box fall over.
-    workers, why = governor.plan_workers(NUM_WORKERS, utils.ASR_BATCH)
+    #
+    # Under ASR_ENGINE=indic no worker loads a model (see run_slot_task): they
+    # hand a path to :5007 or :5006 and wait. VRAM sizing then measured the
+    # services, not the pool — after a restart with 4.5 GB free it planned ONE
+    # worker, and every slot ran download -> decode -> next with the GPU idle
+    # through each ~10 s download (76 hours of audio per clock hour against
+    # ~89 arriving, 2026-10-06).
+    gpu_in_pool = utils.ASR_ENGINE != "indic"
+    if gpu_in_pool:
+        workers, why = governor.plan_workers(NUM_WORKERS, utils.ASR_BATCH)
+    else:
+        workers = NUM_WORKERS
+        why = (f"ASR_ENGINE=indic, workers hold no model -> using "
+               f"{workers} (TRANSCRIPTION_WORKERS), not sized to VRAM")
     print(f"[startup] workers: {why}", flush=True)
 
     manager             = mp.Manager()
@@ -702,7 +715,9 @@ if __name__ == '__main__':
     )
 
     governor.start(workers, ingest.SPOOL_DIR,
-                   log=lambda m: print(f"[governor] {m}", flush=True))
-    ingest.start(worker_pool, run_slot_task, cancelled_jobs_list)
+                   log=lambda m: print(f"[governor] {m}", flush=True),
+                   gpu_in_pool=gpu_in_pool)
+    ingest.start(worker_pool, run_slot_task, cancelled_jobs_list,
+                 language_affinity=gpu_in_pool)
 
     app.run(debug=False, host='0.0.0.0', port=5003, threaded=True)

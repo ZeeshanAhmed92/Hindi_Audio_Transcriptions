@@ -101,12 +101,23 @@ def plan_workers(requested, batch_size=1):
     return workers, why
 
 
-def configure(num_workers, spool_dir=None):
-    """Set the ceiling from the pool size actually created."""
+def configure(num_workers, spool_dir=None, gpu_in_pool=True):
+    """Set the ceiling from the pool size actually created.
+
+    gpu_in_pool=False when the workers hold no model (ASR_ENGINE=indic: every
+    decode runs in the :5007/:5006 services). The VRAM floor is then switched
+    off, because the in-flight count no longer moves VRAM: Indic requests queue
+    on the service's _infer_lock. That holds only while an English decode never
+    overlaps an Indic one — English grows 2570 -> 3352 MiB for its whole decode,
+    and together with an Indic peak (5930) plus translate/translit (2972) that
+    is ~12.4 GB on a 12 GB card. Free VRAM drops to ~700 MiB at every Indic
+    peak on its own (measured 2026-10-06), so leaving the floor on pinned the
+    target at 1."""
     with _lock:
         _state["ceiling"] = max(1, int(num_workers))
         _state["target"] = _base_target(_state["ceiling"])
         _state["spool_dir"] = spool_dir
+        _state["gpu_in_pool"] = gpu_in_pool
     return _state["target"]
 
 
@@ -120,7 +131,8 @@ def _evaluate():
     reasons = []
 
     gpu_free = snap.get("gpu_free_mib")
-    if gpu_free is not None and gpu_free < VRAM_FLOOR_MIB:
+    if (_state.get("gpu_in_pool", True) and gpu_free is not None
+            and gpu_free < VRAM_FLOOR_MIB):
         reasons.append(f"gpu_free {gpu_free}MiB < {VRAM_FLOOR_MIB}")
 
     ram = snap.get("mem_available_mib")
@@ -192,11 +204,12 @@ def _loop(log):
         time.sleep(TICK_SEC)
 
 
-def start(num_workers, spool_dir=None, log=print):
-    target = configure(num_workers, spool_dir)
+def start(num_workers, spool_dir=None, log=print, gpu_in_pool=True):
+    target = configure(num_workers, spool_dir, gpu_in_pool)
     threading.Thread(target=_loop, args=(log,), daemon=True,
                      name="asr-governor").start()
+    vram = f"{VRAM_FLOOR_MIB}MiB" if gpu_in_pool else "off (workers hold no model)"
     log(f"governor: {num_workers} workers, target {target} "
-         f"({TARGET_UTIL:.0%} util), floors: vram {VRAM_FLOOR_MIB}MiB "
+         f"({TARGET_UTIL:.0%} util), floors: vram {vram} "
          f"ram {RAM_FLOOR_MIB}MiB load {LOAD_CEIL} disk {DISK_FLOOR_GIB}GiB")
     return target

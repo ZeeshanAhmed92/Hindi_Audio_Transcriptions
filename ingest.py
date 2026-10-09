@@ -53,7 +53,8 @@ _inflight = 0
 _inflight_lock = threading.Lock()
 _recorder_down = False  # log unreachable only on state change
 _post_q = queue.Queue(maxsize=POST_QUEUE_MAX)
-_inflight_lang = None   # language currently in flight (see _dispatch_once)
+_inflight_lane = None   # lane currently in flight (see _lane, _dispatch_once)
+_language_affinity = True  # lane = language; start() turns it off under indic
 # Recorder download health, tracked separately from the discovery API's health:
 # the two can diverge, and this is the one that starves the GPU.
 _fetch_down_since = None
@@ -88,14 +89,14 @@ def target_inflight() -> int:
 
 
 def _release_inflight():
-    """Give back one in-flight slot. Clearing the language when the pool
-    drains is what lets the dispatcher switch to a different language."""
-    global _inflight, _inflight_lang
+    """Give back one in-flight slot. Clearing the lane when the pool drains
+    is what lets the dispatcher switch to a different lane."""
+    global _inflight, _inflight_lane
     with _inflight_lock:
         _inflight -= 1
         if _inflight <= 0:
             _inflight = max(_inflight, 0)
-            _inflight_lang = None
+            _inflight_lane = None
 
 
 def request_cancel(slot_id):
@@ -498,8 +499,25 @@ def _on_error(slot_id, exc):
         _release_inflight()
 
 
+def _lane(language):
+    """Slots in the same lane may be in flight together.
+
+    With a model in every worker (ASR_ENGINE=nemo) the lane is the language:
+    a worker switching language unloads and reloads a 523 MB checkpoint.
+    Under ASR_ENGINE=indic the workers hold nothing and the lane is the
+    SERVICE. Every non-English language queues on :5007's one multilingual
+    checkpoint (`lang` is a per-request prompt token), so they mix freely.
+    English (:5006) must not decode beside them: it grows 2570 -> 3352 MiB for
+    its whole decode, and with an Indic peak (5930) plus translate/translit
+    (2972) that is ~12.4 GB on the 12 GB card (measured 2026-10-07).
+    """
+    if _language_affinity:
+        return language
+    return "english" if language == "english" else "indic"
+
+
 def _dispatch_once():
-    global _inflight, _inflight_lang
+    global _inflight, _inflight_lane
     # While downloads are failing, don't re-claim every pending slot on every
     # tick — that just churns rows between fetching and pending. One probe per
     # backoff window is enough to notice the recorder coming back.
@@ -508,33 +526,46 @@ def _dispatch_once():
             return
     with _inflight_lock:
         budget = target_inflight() - _inflight
+        lane_now = _inflight_lane if _inflight > 0 else None
     if budget <= 0:
         return
-    # Language affinity: each worker holds one model and switching languages
-    # makes it unload and reload a 523 MB checkpoint. mp.Pool gives no control
+    # Lane affinity (see _lane). Per-language models: mp.Pool gives no control
     # over which worker takes a task, so an interleaved queue would make almost
-    # every worker reload on almost every task. While anything is in flight we
-    # only dispatch that same language; when the pool drains we're free to
-    # switch. Ordering by priority puts explicitly requested work ahead of the
-    # rolling backfill.
+    # every worker reload on almost every task — while anything is in flight we
+    # only dispatch that same language, skipping ahead of older slots in others.
+    # Service lanes must NOT skip ahead: with the queue behind, the Indic lane
+    # always has more work and English would never get a turn. There the oldest
+    # slot decides; if it is in the other lane, the current one drains first.
+    # Ordering by priority puts explicitly requested work ahead of the rolling
+    # backfill. Within one air hour every slot ties on air_time, and English
+    # last makes the service lanes switch about twice an hour, not every slot.
     params = [budget]
-    lang_clause = ""
-    if _inflight_lang is not None and inflight() > 0:
-        lang_clause = "AND language = %s"
-        params = [_inflight_lang, budget]
+    lane_clause = ""
+    if _language_affinity and lane_now is not None:
+        lane_clause = "AND language = %s"
+        params = [lane_now, budget]
     pending = db.query(
-        f"""SELECT * FROM slots WHERE status='pending' {lang_clause}
-            ORDER BY priority DESC, air_time LIMIT %s""", params)
-    if not pending and lang_clause:
-        return  # other languages wait until the current ones drain
+        f"""SELECT * FROM slots WHERE status='pending' {lane_clause}
+            ORDER BY priority DESC, air_time,
+                     CASE WHEN language = 'english' THEN 1 ELSE 0 END
+            LIMIT %s""", params)
+    if not pending:
+        return  # with a lane clause: other languages wait until this drains
+    lane = _lane(pending[0]["language"])
+    if lane_now is not None and lane != lane_now:
+        return  # the oldest work is in the other lane: let this one drain
     for slot in pending:
+        # With nothing in flight the pick above is unfiltered and can span
+        # lanes; claim only the leading run in the first slot's lane.
+        if _lane(slot["language"]) != lane:
+            break
         # Claim the slot before handing it to a fetch thread so the next tick
         # can't pick it up again, and count it against the budget immediately —
         # a slot being downloaded is a slot on its way to the GPU.
         _mark(slot["id"], "fetching")
         with _inflight_lock:
             _inflight += 1
-            _inflight_lang = slot["language"]
+            _inflight_lane = lane
         _fetch_pool.submit(_fetch_and_submit, dict(slot))
 
 
@@ -700,12 +731,14 @@ def _reaper_loop():
 # Entry
 # =============================================================
 
-def start(worker_pool, run_slot_task, cancel_list=None):
-    """Called from app.main after the pool exists."""
-    global _pool, _run_slot_task, _cancel_list
+def start(worker_pool, run_slot_task, cancel_list=None, language_affinity=True):
+    """Called from app.main after the pool exists. language_affinity=False
+    when the workers hold no model: lanes are then services (see _lane)."""
+    global _pool, _run_slot_task, _cancel_list, _language_affinity
     _pool = worker_pool
     _run_slot_task = run_slot_task
     _cancel_list = cancel_list
+    _language_affinity = language_affinity
 
     # Reconcile slots orphaned by a previous crash/restart.
     db.execute("UPDATE slots SET status='pending' "
@@ -726,4 +759,6 @@ def start(worker_pool, run_slot_task, cancel_list=None):
     cap = f" cap={MAX_INFLIGHT}" if MAX_INFLIGHT else ""
     _log(f"started (poll={POLL_SEC}s backfill={BACKFILL_DAYS}d "
          f"target={target_inflight()}{cap} fetch_threads={FETCH_THREADS} "
-         f"post_threads={POST_THREADS} recorder={rec.BASE_URL})")
+         f"post_threads={POST_THREADS} "
+         f"lanes={'per-language' if language_affinity else 'english|indic'} "
+         f"recorder={rec.BASE_URL})")

@@ -112,6 +112,15 @@ fi
 echo "--- helpers: translit, translate, english (waiting for each to answer)"
 ./run_all.sh start translit translate english
 
+# Indic ASR (:5007) transcribes every non-English channel. It was missing here:
+# after the reboots of 2026-10-06 (06:56, 12:47) every Hindi and regional slot
+# failed with "connection refused" until it was started by hand. Before the
+# dashboard, which sends it work, and after English, which must hold its VRAM
+# first (see above).
+echo "--- indic ASR (:5007)"
+./run_all.sh start indic \
+  || echo "  indic ASR did not start — every non-English slot will fail (Logs/indic_asr.log)"
+
 echo "--- dashboard + transcription engine"
 ./run_all.sh start dashboard
 
