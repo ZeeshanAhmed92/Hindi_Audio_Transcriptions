@@ -27,6 +27,10 @@ import psycopg2
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import phoneme  # noqa: E402
+try:
+    from metaphone import doublemetaphone   # English spelling rules: pyasi = Piazzi = PS
+except ImportError:                          # the table is then left empty, the channel idle
+    doublemetaphone = None
 
 DDL = """
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -57,6 +61,58 @@ CREATE TABLE IF NOT EXISTS search_vocab_sk (
 );
 """
 SKELETON_INDEX = "CREATE INDEX IF NOT EXISTS search_vocab_sk_sk ON search_vocab_sk (sk)"
+# Each English (Latin) word's Double Metaphone codes, one row per code: how an
+# English spelling SOUNDS by English rules, which phoneme's letter-by-letter
+# reading misses -- "Piazzi" (the ASR's Pyasi) reads "Uusmu", 74% like pyasi,
+# while both are PS; coaching / cochin, fadnavis / phadnavis likewise.
+METAPHONE_DDL = """
+CREATE TABLE IF NOT EXISTS search_vocab_mp (
+    term    text NOT NULL,      -- search_vocab.term, Latin script only
+    code    text NOT NULL       -- a Double Metaphone code (primary or alternate)
+);
+"""
+METAPHONE_INDEX = "CREATE INDEX IF NOT EXISTS search_vocab_mp_code ON search_vocab_mp (code)"
+_LATIN_WORD = re.compile(r"[a-z][a-z']*")
+
+
+def metaphone_rows(terms):
+    """Latin terms -> COPY rows for search_vocab_mp (each distinct code once)."""
+    buf = io.StringIO()
+    if doublemetaphone is None:
+        buf.seek(0)
+        return buf
+    for t in terms:
+        if not t or not _LATIN_WORD.fullmatch(t) or len(t) < 3:
+            continue
+        for code in dict.fromkeys(c for c in doublemetaphone(t) if c):
+            buf.write(f"{t}\t{code}\n")
+    buf.seek(0)
+    return buf
+
+
+def metaphones(con, log=print):
+    """(Re)fill search_vocab_mp from search_vocab's Latin words -- once, and after
+    a metaphone change. sync() keeps it current for new words."""
+    t0 = time.time()
+    w = con.cursor()
+    w.execute(METAPHONE_DDL)
+    w.execute("DROP INDEX IF EXISTS search_vocab_mp_code")
+    w.execute("TRUNCATE search_vocab_mp")
+    rcur = con.cursor("metaphones")
+    rcur.itersize = 200_000
+    rcur.execute("SELECT term FROM search_vocab WHERE script = 'latin'")
+    n = 0
+    while True:
+        chunk = [r[0] for r in rcur.fetchmany(200_000)]
+        if not chunk:
+            break
+        w.copy_expert("COPY search_vocab_mp (term, code) FROM STDIN", metaphone_rows(chunk))
+        n += len(chunk)
+    rcur.close()
+    w.execute(METAPHONE_INDEX)
+    w.execute("ANALYZE search_vocab_mp")
+    con.commit()
+    log(f"search_vocab_mp: {n:,} Latin words in {time.time() - t0:.0f}s")
 
 
 def rows_for(terms):
@@ -114,6 +170,7 @@ def sync(con, batch=50_000, log=print):
     """Insert the words segments_vocab has and search_vocab does not."""
     t0 = time.time()
     con.cursor().execute(SKELETON_DDL)
+    con.cursor().execute(METAPHONE_DDL)
     cur = con.cursor(name="missing_terms")
     cur.itersize = batch
     cur.execute("SELECT v.term FROM segments_vocab v "
@@ -127,6 +184,7 @@ def sync(con, batch=50_000, log=print):
                          rows_for(chunk))
         wcur.copy_expert("COPY search_vocab_sk (term, sk) FROM STDIN",
                          skeleton_rows((t, phoneme.phones(t)) for t in chunk))
+        wcur.copy_expert("COPY search_vocab_mp (term, code) FROM STDIN", metaphone_rows(chunk))
         n += len(chunk)
         if n % (batch * 10) == 0:
             log(f"  {n:,} words keyed ({time.time()-t0:.0f}s)")
@@ -211,6 +269,7 @@ def main():
     ap.add_argument("--rekey", action="store_true", help="recompute keys after a phoneme.py change")
     ap.add_argument("--case-stats", action="store_true", help="(re)compute English capitalization stats")
     ap.add_argument("--skeletons", action="store_true", help="(re)fill search_vocab_sk from search_vocab")
+    ap.add_argument("--metaphones", action="store_true", help="(re)fill search_vocab_mp from search_vocab")
     a = ap.parse_args()
     con = psycopg2.connect(os.environ["PG_DSN"])
     cur = con.cursor()
@@ -221,9 +280,13 @@ def main():
     if a.skeletons:
         skeletons(con)
         return
+    if a.metaphones:
+        metaphones(con)
+        return
     if a.rebuild:
         cur.execute("DROP TABLE IF EXISTS search_vocab")
         cur.execute("DROP TABLE IF EXISTS search_vocab_sk")
+        cur.execute("DROP TABLE IF EXISTS search_vocab_mp")
     cur.execute(DDL)
     con.commit()
     n, secs = sync(con)
@@ -235,6 +298,10 @@ def main():
     cur.execute("SELECT EXISTS (SELECT 1 FROM search_vocab_sk LIMIT 1)")
     if a.rebuild or not cur.fetchone()[0]:
         skeletons(con)
+    cur.execute(METAPHONE_DDL)
+    cur.execute("SELECT EXISTS (SELECT 1 FROM search_vocab_mp LIMIT 1)")
+    if a.rebuild or not cur.fetchone()[0]:
+        metaphones(con)
     t0 = time.time()
     cur.execute(INDEXES)
     cur.execute("ANALYZE search_vocab")

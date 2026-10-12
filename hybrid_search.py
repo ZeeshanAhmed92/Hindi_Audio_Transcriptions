@@ -27,14 +27,17 @@ and cached the thin answer.
 """
 import collections
 import functools
+import hashlib
 import itertools
 import json
 import os
+import pickle
 import re
 import threading
 import time
 import types
 import unicodedata
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg2
@@ -112,6 +115,40 @@ TRIM_STOP_SHARE = float(os.environ.get("HSEARCH_TRIM_STOP_SHARE", "0.05"))   # �
 #                  took "india" from 131,390 to 224,055 matches, and the newest-
 #                  30,000 cap then reached back one day instead of two weeks.
 NEW_PLAN = os.environ.get("HSEARCH_NEW_TRANSLATION_PLAN", "1") == "1"
+# English sound-alikes by English spelling rules (user, 2026-10-10: "fix sound
+# alike matching in english"). phoneme reads a Latin word letter by letter, so
+# the ASR's "Aditya Piazzi" for Aditya Pyasi is 74% like it (under the 84% a
+# five-letter word needs) and no key or outline joins them -- yet Double
+# Metaphone codes both PS. A Latin word sharing a code with the typed word
+# (search_vocab_mp), written as a name (capitalized, or too rare to say), and
+# ENGLISH_SOUND_MIN+ alike by phoneme is an English sound-alike: graded
+# ENGLISH_SOUND_GRADE (Close, never Exact), on top of the budgets, in the new
+# words' own plan; the guard still judges it (pass / peace / moody are words).
+# A code alone is weak (modi -> medi 300 segments, owaisi -> wes, neta -> neda),
+# so it counts only in a several-word query, beside the other words matched as
+# written, together: "aditya piazzi" (_english_sound_rows).
+ENGLISH_SOUND = os.environ.get("HSEARCH_ENGLISH_SOUND", "1") == "1"
+ENGLISH_SOUND_MIN = float(os.environ.get("HSEARCH_ENGLISH_SOUND_MIN", "0.70"))
+# ...and English words get the other languages' rules (user, 2026-10-10: "use
+# same for english, first exact matching, then sound alike, other variants"):
+# a code-sharing word at its length's sound bar (phon_threshold, Close at 0.78)
+# is an ordinary sound-alike in any query; only one below the bar needs the
+# phrase. 0 = codes only in several-word queries, as first built.
+ENGLISH_SOUND_WORD = os.environ.get("HSEARCH_ENGLISH_SOUND_WORD", "0") == "1"
+# A single word's English sound-alike scores like junk does (kajirwal 82% for
+# kejriwal; batika 95% for patika, medi 85% for modi), so its row needs the
+# query's own company: English words the query's Exact rows keep using beside it
+# ("Arvind Kajirwal's AP"; not "Minister Medi Regev"), ENGLISH_CTX_MIN+ of the
+# profile's weight. No profile (under CTX_MIN_EXACT Exact rows): no such rows.
+ENGLISH_CTX_MIN = float(os.environ.get("HSEARCH_ENGLISH_CTX_MIN", "0.50"))   # calibrated: junk medi/adana reach 0.56/0.68
+ENGLISH_CTX_SIZE = 150
+ENGLISH_SOUND_GRADE = 0.80
+ENGLISH_SOUND_ROWS = 2000            # "PS" has 468 name-like words; Piazzi (3 segments) was past 300
+ENGLISH_SOUND_WORDS = 200            # rows need the phrase anyway; 40 cut Piazzi (PS has 468 names)
+try:
+    from metaphone import doublemetaphone as _doublemetaphone
+except ImportError:
+    _doublemetaphone = None
 USE_SYNONYMS = os.environ.get("HSEARCH_SYNONYMS", "0") == "1"
 EXPAND_ACRONYMS = os.environ.get("HSEARCH_ACRONYM_EXPAND", "0") == "1"
 USE_WORDBANK = os.environ.get("HSEARCH_WORDBANK", "0") == "1"
@@ -453,6 +490,46 @@ def _neighbours(text, a, b):
 # abbreviation's letters. One way where the abbreviation has another meaning (CM = centimeter) or is
 # a word (IT, US) -- and "in" typed in lower case is the word, never Indian Navy.
 USE_FULL_FORMS = os.environ.get("HSEARCH_FULL_FORMS", "1") == "1"
+# Every approved row works both ways, whatever the sheet's direction column says
+# (user, 2026-10-10: "we can keep both ways for all abbreviations and full
+# forms"): a full form of two or more words, typed whole, also finds its
+# abbreviation's letters (india mobile congress -> IMC). 0 = the sheet's column
+# (2,307 of 3,265 both ways). With the AND / OR / NOT switch on, a full form
+# holding and / or / not is read as operators, as before.
+FULL_FORMS_BOTH_WAYS = os.environ.get("HSEARCH_FULL_FORMS_BOTH_WAYS", "0") == "1"
+# 0: a full form typed whole never searches its abbreviation (short form ->
+# full form only). 1 = the sheet's "both ways" rows do, as since 2026-10-05.
+FULL_FORMS_REVERSE = os.environ.get("HSEARCH_FULL_FORMS_REVERSE", "1") == "1"
+# An abbreviation searched alone also searches each listed full form AS IF TYPED
+# (every spelling, inflection, translation, sound-alike -- the full pipeline),
+# so it finds at least what its full form does (user, 2026-10-10: IMC 926 vs
+# India Mobile Congress 1,038 -- "in case of IMC we should have more results").
+# The sheet's own forms are searched as before, on top. Up to FULL_FORM_TYPED_MAX
+# meanings (CM: Chief Minister, Centimeter). 0 = the sheet's forms only.
+FULL_FORM_AS_TYPED = os.environ.get("HSEARCH_FULL_FORM_AS_TYPED", "0") == "1"
+FULL_FORM_TYPED_MAX = 3
+# Only the Exact and Close rows of a full form searched as typed: its words
+# apart (Distant) were mostly not the full form -- SC's "sub centre" brought
+# 1,063 rows of सब ... केंद्र (सब = "all"), CM 1,008 of chief ... minister apart
+# (user, 2026-10-12: "Exact + Close only").
+FULL_FORM_TYPED_BANDS = ("exact", "close")
+# A full form's plan -- its words understood (the services' answers) and the
+# spellings and sound-alikes the vocabulary holds for each -- is kept on disk,
+# one file per full form, so an abbreviation search runs only the match set:
+# "waiting list" spent 6.5 s understanding and 7.75 s finding words, on every
+# search (user, 2026-10-12: "build a speed cache first"). tools/
+# warm_full_form_plans.py builds them nightly; a form without a plan, or with
+# one older than FULL_FORM_PLAN_SEC, is planned on its search and kept.
+FULL_FORM_PLANS = os.environ.get("HSEARCH_FULL_FORM_PLANS", "1") == "1"
+FULL_FORM_PLAN_DIR = os.environ.get("HSEARCH_FULL_FORM_PLAN_DIR") or os.path.expanduser("~/.cache/hsearch/full_form_plans")
+FULL_FORM_PLAN_SEC = float(os.environ.get("HSEARCH_FULL_FORM_PLAN_SEC", str(3 * 86400)))
+FULL_FORM_PLAN_MEM = 512             # plans held in memory (the rest are read from disk)
+# a service that did not answer, while the plan was made
+_PLAN_DEGRADED = ("unavailable", "returned nothing")
+# The code a plan was made by: pickled Slots are this module's (and phoneme's)
+_PLAN_CODE = hashlib.sha1(b"".join(
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), "rb").read()
+    for f in ("hybrid_search.py", "phoneme.py"))).hexdigest()[:12]
 FULL_FORMS_PATH = os.environ.get("HSEARCH_FULL_FORMS_PATH") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "search_lists", "abbreviations.json")
 FULL_FORM_MAX_TOKENS = 3            # the longest abbreviation, in words: Dy. Speaker, Maj Gen
@@ -559,6 +636,14 @@ OWN_WORD_MIN_DOC = 100              # as GUARD_EVERYDAY_MIN_DOC: counts this sma
 JOIN_PART_SOUND = 0.8
 OWN_WORD_SHARE = 0.25
 MEANT_SAME_SOUND = 0.97
+# OWN SPELLING is Exact only in the OTHER scripts (user, 2026-10-10: "searched
+# kajirwal and got khajarwal, kejirwal in exact"). In the typed script the typed
+# spelling is the only exact one: an archive spelling there is still the word's
+# own (the spelling its other sound-alikes are judged against) but Close; in
+# another script it is the word written there, as a transliteration is
+# (बाराखंबा for barakhambe). 0 = Exact in every script, as built on 2026-10-08.
+MEANT_OTHER_SCRIPTS = os.environ.get("HSEARCH_MEANT_OTHER_SCRIPTS", "0") == "1"
+MEANT_TYPED_GRADE = 0.84             # under the 0.85 Exact bar
 # A single typed word this common (1% of all segments) is never what an operator
 # monitors as a WORD: who, us, it, aap (= आप). If the archive says its
 # abbreviation (डब्ल्यू एच ओ, यू एस, आम आदमी पार्टी) in ABBR_ATTESTED_MIN+ rows or
@@ -753,7 +838,7 @@ class FullForms:
                 if not forms or not key:
                     continue
                 phrases = [" <-> ".join(_or([_lex(w) for w in g]) for g in f["groups"]) for f in forms]
-                entry = {"abbr": e["abbr"], "full": e["full"], "both_ways": bool(e.get("both_ways")),
+                entry = {"abbr": e["abbr"], "full": e["full"], "both_ways": bool(e.get("both_ways")) or FULL_FORMS_BOTH_WAYS,
                          "forms": forms, "expr": _or(["(" + p + ")" for p in phrases])}
                 # the added languages' forms: searched only by their own pass
                 fa = added.get((e["abbr"], e["full"]), [])
@@ -965,6 +1050,7 @@ class Engine:
     def __init__(self, dsn=None, minconn=2, maxconn=24):
         self.pool = psycopg2.pool.ThreadedConnectionPool(minconn, maxconn, dsn or os.environ["PG_DSN"])
         self._svc_cache, self._lock = {}, threading.Lock()
+        self._plans = collections.OrderedDict()       # plan file -> (mtime, pickled plan)
         with self.conn() as con:
             cur = con.cursor()
             if USE_WORDBANK:                 # costs learned from word-bank pairs
@@ -1671,11 +1757,22 @@ class Engine:
                         "WHERE " + scope_sql + "k.sk = ANY(%s) AND (v.script <> 'latin' OR coalesce(v.cap_n, 0) < 5 "
                         "OR v.cap_ratio >= %s) " + _ORD + "LIMIT %s", (sks, NAME_CAP_RATIO, PHONETIC_ROWS))
             take(cur.fetchall(), "skeleton")
+        codes = [c for c in (_doublemetaphone(slot.token) if _doublemetaphone else ()) if c] \
+            if ENGLISH_SOUND and slot.latin and (ENGLISH_SOUND_WORD or getattr(slot, "multi", False)) \
+            and not short and not slot.acronym and not isolated else []
+        if codes:
+            cur.execute("SELECT v.term, v.script, v.phon, v.k1, sv.doc FROM search_vocab_mp m "
+                        "JOIN search_vocab v ON v.term = m.term "
+                        "JOIN segments_vocab sv ON sv.term = v.term "
+                        "WHERE m.code = ANY(%s) AND sv.doc > 0 AND (coalesce(v.cap_n, 0) < 5 OR v.cap_ratio >= %s) "
+                        + _ORD + "LIMIT %s", (sorted(set(codes)), NAME_CAP_RATIO, ENGLISH_SOUND_ROWS))
+            take(cur.fetchall(), "english_sound")
         # score: cheap key similarity first, weighted phoneme distance for the best
         # The budget is decided and spent exactly as without the skeleton
         # channel; what it brought that the budget leaves out comes on top, so
         # every candidate scored before is still scored and nothing is displaced.
-        sk_only = {t for t, c in cand.items() if c["channels"] == {"skeleton"}}
+        # (So does the English sound channel's.)
+        sk_only = {t for t, c in cand.items() if c["channels"] <= {"skeleton", "english_sound"}}
         chosen = {t: c for t, c in cand.items() if t not in sk_only}
         if len(chosen) > DP_CANDIDATES:
             keep = {t: c for t, c in chosen.items() if c["channels"] & {"exact", "spelling", "inflection"}}
@@ -1684,7 +1781,11 @@ class Engine:
                           key=lambda kv: -max(fuzz.ratio(k, kv[1]["k1"]) for k in qk))
             chosen = {**keep, **dict(rest[:max(0, DP_CANDIDATES - len(keep))])}
         topped = {t: c for t, c in cand.items() if t not in chosen and "skeleton" in c["channels"]}
-        cand = {**chosen, **topped}
+        # scored for the English rule alone: a candidate the budget above left
+        # out must not come back as an ordinary sound-alike
+        eng = {t: dict(c, channels={"english_sound"}) for t, c in cand.items()
+               if t not in chosen and t not in topped and "english_sound" in c["channels"]}
+        cand = {**chosen, **topped, **eng}
         words = {}
         for term, c in cand.items():
             info = self._score_word(slot, term, c, short)
@@ -1711,11 +1812,14 @@ class Engine:
         # has 574 -- they lost "Pradhan Mandri" outright instead of moving to Close).
         def on_top(i):
             return i.get("skeleton") or (MEANT and i["kind"] == "anchored" and i["exactness"] < 0.85)
+        english = [kv for kv in best if kv[1].get("english_sound")]      # ENGLISH_SOUND, on top too
+        best = [kv for kv in best if not kv[1].get("english_sound")]
         added = [kv for kv in best if on_top(kv[1])]
         best = [kv for kv in best if not on_top(kv[1])]
         vetted = [kv for kv in best if kv[1]["exactness"] >= 0.75]
         others = [kv for kv in best if kv[1]["exactness"] < 0.75]
-        slot.words = dict(vetted[:VETTED_PER_SLOT] + others[:WORDS_PER_SLOT] + added[:SKELETON_WORDS])
+        slot.words = dict(vetted[:VETTED_PER_SLOT] + others[:WORDS_PER_SLOT] + added[:SKELETON_WORDS]
+                          + english[:ENGLISH_SOUND_WORDS])
         if GUARD and slot.latin and not slot.acronym:
             drop = self._guard(slot, slot.words)
             slot.dropped = drop
@@ -1888,6 +1992,7 @@ class Engine:
             for f, (conf, kind) in slot.forms.items():
                 if kind not in ("reading", "letters", "letters_joined") and (ph := phoneme.phones(f)):
                     mine[phoneme.script_of(f)].append((ph, conf))
+            typed_script = "latin" if slot.latin else phoneme.script_of(slot.token)
             for w in sorted(sound):
                 i = words[w]
                 if i["script"] in own or i["kind"] not in ("phonetic", "spelling") or i.get("skeleton"):
@@ -1897,7 +2002,8 @@ class Engine:
                 ph = phoneme.phones(w)
                 if ph and max((c * phoneme.score(r, ph) for r, c in mine["*"] + mine.get(i["script"], [])),
                               default=0.0) >= MEANT_SOUND:
-                    i.update(exactness=MEANT_SOUND, kind="archive spelling")
+                    typed_here = MEANT_OTHER_SCRIPTS and i["script"] == typed_script
+                    i.update(exactness=MEANT_TYPED_GRADE if typed_here else MEANT_SOUND, kind="archive spelling")
                     slot.promoted = getattr(slot, "promoted", []) + [w]
             for w in getattr(slot, "promoted", []):
                 sound.discard(w)
@@ -2368,12 +2474,12 @@ class Engine:
         # Sound alone decides only where no spelling is known.
         attested = slot.attested.get(c["script"])
         need = ACRONYM_PHON if slot.acronym else phon_threshold(best_r[0]) if best_r else 1.0
-        by_skeleton = False
+        by_skeleton = by_english = english_phrase = False
         if exactness:
             pass
         elif "spelling" in c["channels"] and spell >= max(0.75, trgm_threshold(slot.token)) and not short:
             kind = "spelling"
-        elif c["channels"] - {"skeleton"} and best_r and best_ph >= need \
+        elif c["channels"] - {"skeleton", "english_sound"} and best_r and best_ph >= need \
                 and not (short and best_ph < 0.97) \
                 and (not attested or spell >= ATTESTED_SPELL or best_ph >= 0.97):
             kind = "phonetic+inflection" if prefix_gain else "phonetic"
@@ -2383,6 +2489,15 @@ class Engine:
             # barely holds ("naredco", once) is not one it must look like:
             # "Noretco" is only 71% like it.
             kind, by_skeleton = "phonetic", True
+        elif "english_sound" in c["channels"] and c["script"] == "latin" and best_r \
+                and (not attested or spell >= ATTESTED_SPELL) and not (short and best_ph < 0.97) \
+                and ((ENGLISH_SOUND_WORD and best_ph >= need)
+                     or (getattr(slot, "multi", False) and best_ph >= ENGLISH_SOUND_MIN)):
+            # The same sound by English rules (ENGLISH_SOUND). At the bar any
+            # language's sound-alike clears, it is one; below it (Piazzi for
+            # pyasi, 0.74 of 0.84) only beside the query's other words.
+            kind, by_english = "phonetic", True
+            english_phrase = not (ENGLISH_SOUND_WORD and best_ph >= need)
         else:
             return None
         score = max(exactness, best_ph, spell if kind == "spelling" else 0.0)
@@ -2391,6 +2506,15 @@ class Engine:
                 "via": best_r[2] if best_r else None}
         if by_skeleton:
             info["skeleton"] = True
+        if by_english:
+            # on top of the budgets and fetched as a match set of its own
+            # (NEW_PLAN): nothing found before moves
+            info.update(english_sound=True, new=True)
+        if english_phrase:
+            # below the bar: graded as a Close sound-alike, valid only in the
+            # phrase (_english_sound_rows). The band reads `phoneme`; the score
+            # stays the sound's, so a row's ordinary spelling still wins.
+            info.update(english_phrase=True, phoneme=max(info["phoneme"], ENGLISH_SOUND_GRADE))
         if stem and kind.endswith("+inflection"):
             info["stem"] = stem
         return info
@@ -3045,12 +3169,29 @@ class Engine:
         side = ThreadPoolExecutor(1) if self.added_languages() else None
         added_fut = side.submit(self._added_abbr, tok, ff, restrict, filters,
                                 SPOKEN_ABBR and spoken) if side else None
+        fulls = list(dict.fromkeys(e["full"].lower() for e in (ff or {}).get("entries") or []))[:FULL_FORM_TYPED_MAX] \
+            if FULL_FORM_AS_TYPED and ff and ff.get("mode") == "abbr" and not ff.get("rest") else []
+        typed_ex = ThreadPoolExecutor(len(fulls)) if fulls else None
+        typed_futs = [typed_ex.submit(lambda q: self._no_multi_partial(
+            self._search_typed(q, restrict, None, filters, "use"), q), f) for f in fulls] if typed_ex else []
         res = self._search_acronym(tok.lower(), restrict, None, filters)
         if ff:
             extra = self._search_full_forms(ff, restrict, filters, None)
             self._merge_into(res, extra["results"])
             res["warnings"] = list(dict.fromkeys(res["warnings"] + extra["warnings"]))
             res["full_forms"] = dict(extra["info"], found=len(extra["results"]))
+        if typed_futs:
+            # each full form as the operator would have typed it (FULL_FORM_AS_TYPED)
+            n0 = len(res["results"])
+            for fut, full in zip(typed_futs, fulls):
+                got = fut.result()
+                rows = [r for r in got["results"] if r["band"] in FULL_FORM_TYPED_BANDS]
+                for r in rows:
+                    r.setdefault("read_as", f"full form: {full}")
+                self._merge_into(res, rows)
+                res["warnings"] = list(dict.fromkeys(res["warnings"] + (got.get("warnings") or [])))
+            typed_ex.shutdown(wait=False)
+            res.setdefault("full_forms", {})["as_typed"] = {"forms": fulls, "added": len(res["results"]) - n0}
         if caps_only:
             pat = re.compile(r"(?<![A-Za-z])" + r"[.\s]?".join(re.escape(c) for c in tok.upper()) + r"\.?(?![A-Za-z])")
             res["results"] = [r for r in res["results"] if not (
@@ -3214,7 +3355,7 @@ class Engine:
             res["results"] = res["results"][:limit]
         return res
 
-    def _search_typed(self, query, restrict=None, limit=None, filters=None):
+    def _search_typed(self, query, restrict=None, limit=None, filters=None, plan=None):
         """The query as typed and its alternative spacings (_search_spacings).
         A query that starts with initials (DK Joshi, R K Puram, CM Yogi) also
         gets those initials written as letters right before the rest, in any
@@ -3228,7 +3369,7 @@ class Engine:
         added_on = bool(self.added_languages())
         if init is None and ff is None:
             if not letters:
-                return self._search_spacings(query, restrict, limit, filters)
+                return self._search_spacings(query, restrict, limit, filters, plan)
             res = self._search_acronym(letters, restrict, None, filters)
             if added_on:
                 self._append_added(res, self._search_acronym(letters, restrict, None, filters, added=True)["results"])
@@ -3239,7 +3380,7 @@ class Engine:
         with ThreadPoolExecutor(3 + len(rests)) as ex:
             prepared = {rest: ex.submit(self._rest_slots, rest) for rest in rests}
             fb = ex.submit(self._search_acronym, letters, restrict, None, filters) if letters \
-                else ex.submit(self._search_spacings, query, restrict, None, filters)
+                else ex.submit(self._search_spacings, query, restrict, None, filters, plan)
             fi = ex.submit(self._search_initials, init[0], init[1], restrict, filters,
                            prepared[init[1]]) if init else None
             ffut = ex.submit(self._search_full_forms, ff, restrict, filters,
@@ -3320,7 +3461,7 @@ class Engine:
         if not by_abbr or not raw:
             return None
         low = FullForms.key(query)
-        if low in by_form:
+        if FULL_FORMS_REVERSE and low in by_form:
             ents = by_form[low]
             return {"mode": "reverse", "entries": ents, "name": " ".join(raw),
                     "rest": "", "abbr": "/".join(dict.fromkeys(e["abbr"] for e in ents))}
@@ -3632,19 +3773,19 @@ class Engine:
                             **({"group": "added"} if added else {})))
         return {"results": out, "warnings": warnings, "took_ms": round(1000 * (time.time() - t0))}
 
-    def _search_spacings(self, query, restrict=None, limit=None, filters=None):
+    def _search_spacings(self, query, restrict=None, limit=None, filters=None, plan=None):
         """The query as typed, plus its alternative spacings. From an
         alternative only Exact and Close matches are kept -- all its words,
         together -- so a split can never add "prakash" on its own. And by SOUND
         only: translated, "som nath" found किसी दिन and "luck now" found अब."""
         alts = self.segmentations(query)
         if not alts:
-            return self._search_one(query, restrict, limit, filters)
+            return self._search_one(query, restrict, limit, filters, plan=plan)
         with ThreadPoolExecutor(1 + len(alts)) as ex:
-            futs = [ex.submit(self._search_one, query, restrict, None, filters)]
+            futs = [ex.submit(self._search_one, query, restrict, None, filters, plan=plan)]
             low = [t.lower() for t in _TOKEN.findall(query)]
             futs += [ex.submit(self._search_one, q, restrict, None, filters, True,
-                               low if len(_TOKEN.findall(q)) == 1 < len(low) else None) for q in alts]
+                               low if len(_TOKEN.findall(q)) == 1 < len(low) else None, plan) for q in alts]
             base, *others = [f.result() for f in futs]
         order = {b: i for i, b in enumerate(BANDS)}
         by_id = {r["id"]: r for r in base["results"]}
@@ -3686,7 +3827,75 @@ class Engine:
         ph = phoneme.phones("".join(first.get(t, "") for t in _TOKEN.findall(alt)))
         return max((phoneme.score(q, ph) for q in typed), default=0.0) if ph else 0.0
 
-    def _search_one(self, query, restrict=None, limit=None, filters=None, sound_only=False, parts=None):
+    def _plan_path(self, query, sound_only, parts):
+        """(file, key) of a full form's plan. The key holds the code it was made
+        by (_PLAN_CODE): a plan is pickled Slots, and a Slot of other code may
+        lack what this code reads."""
+        key = json.dumps([_PLAN_CODE, query, bool(sound_only), list(parts) if parts else None], ensure_ascii=False)
+        return os.path.join(FULL_FORM_PLAN_DIR, hashlib.sha1(key.encode()).hexdigest() + ".pkl"), key
+
+    def _plan_load(self, query, sound_only, parts):
+        """(slots, phrases, warnings, added_on) of a kept plan younger than
+        FULL_FORM_PLAN_SEC -- fresh objects on every call, as the rest of a
+        search writes into its slots -- or None."""
+        if not FULL_FORM_PLANS:
+            return None
+        path, key = self._plan_path(query, sound_only, parts)
+        try:
+            mtime = os.stat(path).st_mtime
+        except OSError:
+            return None
+        if time.time() - mtime > FULL_FORM_PLAN_SEC:
+            return None
+        with self._lock:
+            hit = self._plans.get(path)
+        if hit is None or hit[0] != mtime:         # first use, or rebuilt overnight
+            try:
+                with open(path, "rb") as fh:
+                    k, blob = pickle.load(fh)
+            except Exception:
+                return None
+            if k != key:
+                return None
+            hit = (mtime, blob)
+            with self._lock:
+                self._plans[path] = hit
+                self._plans.move_to_end(path)
+                while len(self._plans) > FULL_FORM_PLAN_MEM:
+                    self._plans.popitem(last=False)
+        try:
+            return pickle.loads(zlib.decompress(hit[1]))
+        except Exception:
+            return None
+
+    def _plan_keep(self, query, sound_only, parts, payload):
+        """Keep a plan on disk, unless a service failed while it was made (a
+        thin plan would stand for days)."""
+        if not FULL_FORM_PLANS or any(any(m in w for m in _PLAN_DEGRADED) for w in payload[2]):
+            return
+        path, key = self._plan_path(query, sound_only, parts)
+        try:
+            blob = zlib.compress(pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL))   # ~130 KB -> ~20 KB a plan
+            os.makedirs(FULL_FORM_PLAN_DIR, exist_ok=True)
+            tmp = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+            with open(tmp, "wb") as fh:
+                pickle.dump((key, blob), fh, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp, path)
+            mtime = os.stat(path).st_mtime
+        except Exception as e:
+            print(f"full form plan not kept for {query!r}: {e!r}", flush=True)
+            return
+        with self._lock:
+            self._plans[path] = (mtime, blob)
+            self._plans.move_to_end(path)
+            while len(self._plans) > FULL_FORM_PLAN_MEM:
+                self._plans.popitem(last=False)
+
+    def _search_one(self, query, restrict=None, limit=None, filters=None, sound_only=False, parts=None,
+                    plan=None):
+        """plan: None = the query understood and its words found now; "use" = a
+        full form's kept plan when there is one (_plan_load), else made now and
+        kept; "build" = made now and kept (tools/warm_full_form_plans.py)."""
         t0 = time.time()
         timing = {}
         qvec, sem_ex = None, None
@@ -3694,27 +3903,35 @@ class Engine:
             import semantic_index
             sem_ex = ThreadPoolExecutor(1)
             qfut = sem_ex.submit(lambda: semantic_index.encode([query])[0])
-        slots, phrases, warnings = self.understand(query, sound_only, filters)
-        timing["understand"] = time.time() - t0
-        req = [s for s in slots if not s.optional]
-        if parts and len(req) == 1:
-            req[0].parts = parts             # a joined form of the typed words (_pieces_ok)
-        if not req:
-            return {"query": query, "results": [], "counts": {}, "warnings": warnings or ["nothing to search"]}
-        t1 = time.time()
-        subs = [self.added_slot(s) for s in req]
-        added_on = any(subs)
-        with ThreadPoolExecutor(min(8, len(req) + sum(1 for x in subs if x))) as ex:
-            futs = [ex.submit(self._slot_words_con, s) for s in req]
-            futs += [ex.submit(self._slot_words_con, x) for x in subs if x]
-            for f in futs:
-                f.result()
-        for s, x in zip(req, subs):
-            s.added_words = x.words if x else {}
-            s.added_dropped = {**getattr(x, "dropped", {}), **getattr(x, "stopped", {})} if x else {}
-        if WORD_FAMILY and len(req) > 1:
-            self._family_native(req)
-        timing["words"] = time.time() - t1
+        kept = self._plan_load(query, sound_only, parts) if plan == "use" else None
+        if kept is not None:
+            slots, phrases, warnings, added_on = kept
+            req = [s for s in slots if not s.optional]
+            timing["plan"] = time.time() - t0
+        else:
+            slots, phrases, warnings = self.understand(query, sound_only, filters)
+            timing["understand"] = time.time() - t0
+            req = [s for s in slots if not s.optional]
+            if parts and len(req) == 1:
+                req[0].parts = parts             # a joined form of the typed words (_pieces_ok)
+            if not req:
+                return {"query": query, "results": [], "counts": {}, "warnings": warnings or ["nothing to search"]}
+            t1 = time.time()
+            subs = [self.added_slot(s) for s in req]
+            added_on = any(subs)
+            with ThreadPoolExecutor(min(8, len(req) + sum(1 for x in subs if x))) as ex:
+                futs = [ex.submit(self._slot_words_con, s) for s in req]
+                futs += [ex.submit(self._slot_words_con, x) for x in subs if x]
+                for f in futs:
+                    f.result()
+            for s, x in zip(req, subs):
+                s.added_words = x.words if x else {}
+                s.added_dropped = {**getattr(x, "dropped", {}), **getattr(x, "stopped", {})} if x else {}
+            if WORD_FAMILY and len(req) > 1:
+                self._family_native(req)
+            timing["words"] = time.time() - t1
+            if plan:
+                self._plan_keep(query, sound_only, parts, (slots, phrases, warnings, added_on))
         apart = (lambda i: bool(i.get("new"))) if NEW_PLAN else (lambda i: False)
         slot_expr = [_or([_lex(w) for w, i in s.words.items() if i.get("kind") != "family" and not apart(i)]) for s in req]
         # NEW_PLAN: the words only DICT_WORDS / NAME_AGREE admit, as plans of their own
@@ -3898,6 +4115,10 @@ class Engine:
                     results[i] = r               # an added-language row the core pass only heard
         if phrases:
             self._label_phrase_rows(results, rows, phrases, query)
+        if ENGLISH_SOUND:
+            results = self._english_sound_rows(results, req)
+            if ENGLISH_SOUND_WORD and len(req) == 1:
+                results = self._english_word_rows(results, parsed, req)
         order = {b: i for i, b in enumerate(BANDS)}
         # an added language's rows after the core rows of their band, the
         # strongest kind of variant first (a row ranks by its weakest word)
@@ -3951,6 +4172,82 @@ class Engine:
                     r["band"] = "close"
                 r["reason"] = f"translation {form} ({', '.join(sorted(langs))})"
                 return
+
+    def _english_profile(self, results, parsed, req):
+        """{English word: weight}: the query's company in English, as _context
+        builds it (its Exact rows' distinctive words) but from the ENGLISH Exact
+        rows that matched the word itself: from every language, a Marathi-heavy
+        name (Shinde) left almost no English words to judge by, and the English
+        sound-alikes' own Exact rows ("pyas") vouched for themselves."""
+        eng = {w for s in req for w, i in s.words.items() if i.get("english_sound")}
+        exact = sorted((r for r in results if r["band"] == "exact" and r["language"] == "english"
+                        and not any(m["word"] in eng for m in r.get("matched") or [])),
+                       key=lambda r: -r["score"])[:500]
+        if len(exact) < CTX_MIN_EXACT:
+            return {}
+        own = set()
+        for s in req:
+            own.update(s.words)
+        df = collections.Counter()
+        for r in exact:
+            df.update(l for l in set(parsed.get(r["id"]) or ()) if l.isascii() and l.isalpha() and len(l) > 2
+                      and l not in own and l not in STOP)
+        cand = [l for l, n in df.most_common(3000) if n >= 2]
+        if not cand:
+            return {}
+        with self.conn() as con:
+            cur = con.cursor()
+            cur.execute("SELECT term, doc FROM segments_vocab WHERE term = ANY(%s)", (cand,))
+            doc = dict(cur.fetchall())
+        N = self.n_segments
+        w = {l: (df[l] / len(exact)) * math.log(N / (1 + doc.get(l, 1))) for l in cand}
+        return dict(sorted(w.items(), key=lambda kv: -kv[1])[:ENGLISH_CTX_SIZE])
+
+    def _english_word_rows(self, results, parsed, req):
+        """ENGLISH_SOUND_WORD: a one-word query's row resting on an English
+        sound-alike (not the phrase kind) stays only when it shares the query's
+        English company (_english_profile, ENGLISH_CTX_MIN+ of the weight of
+        its 10 strongest words)."""
+        eng = {s.token: {w for w, i in s.words.items() if i.get("english_sound") and not i.get("english_phrase")}
+               for s in req}
+        if not any(eng.values()):
+            return results
+        prof = self._english_profile(results, parsed, req)
+        norm = sum(sorted(prof.values(), reverse=True)[:10]) or 1.0
+        out = []
+        for r in results:
+            ms = r.get("matched") or []
+            if not any(m["word"] in eng.get(m["slot"], ()) for m in ms):
+                out.append(r)
+                continue
+            c = sum(prof.get(l, 0.0) for l in set(parsed.get(r["id"]) or ())) / norm if prof else 0.0
+            r["english_context"] = round(c, 3)
+            if c >= ENGLISH_CTX_MIN:
+                out.append(r)
+        return out
+
+    @staticmethod
+    def _english_sound_rows(results, req):
+        """ENGLISH_SOUND: a row resting on an English sound-alike BELOW the sound
+        bar stays only when it is ONE word of a several-word query, beside the
+        others -- each matched as written, transliterated or translated, not by
+        sound -- together (Exact / Close): "Aditya Piazzi" for aditya pyasi. One
+        at the bar is an ordinary sound-alike and is not judged here."""
+        eng = {s.token: {w for w, i in s.words.items() if i.get("english_phrase")} for s in req}
+        if not any(eng.values()):
+            return results
+        out = []
+        for r in results:
+            ms = r.get("matched") or []
+            hit = [m for m in ms if m["word"] in eng.get(m["slot"], ())]
+            if not hit:
+                out.append(r)
+                continue
+            others = [m for m in ms if m not in hit]
+            if len(req) >= 2 and len(hit) == 1 and r["band"] in ("exact", "close") and len(others) == len(req) - 1 \
+                    and all(_source(m["kind"]) in ("exact", "transliteration", "translation") for m in others):
+                out.append(r)
+        return out
 
     @staticmethod
     def _label_phrase_rows(results, rows, phrases, query):

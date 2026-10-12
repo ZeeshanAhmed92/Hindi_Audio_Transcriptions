@@ -283,9 +283,11 @@ def _term_rows(res, col):
                         "words": set(r.get("highlight") or []),
                         "mwords": {m["word"] for m in r["matched"]},
                         "phrases": {" ".join(m["word"] for m in r["matched"])} if len(r["matched"]) > 1 else set(),
-                        # what this row matched, in query order: (spelling, letters) -- read
-                        # into English for the Matched line (_english_of)
-                        "parts": (tuple((m["word"], _display_english(m)) for m in r["matched"]),)
+                        # what this row matched, in query order: (spelling, letters, own) --
+                        # read into English for the Matched line (_english_of); own = 1:
+                        # its own reading, never the typed word (_own_reading)
+                        "parts": (tuple((m["word"], _display_english(m, _own_reading(m, r["band"])),
+                                         int(_own_reading(m, r["band"]))) for m in r["matched"]),)
                                  if r["matched"] else (),
                         "who": r.get("who")}
     return out
@@ -604,17 +606,18 @@ _english_lock = threading.Lock()
 
 
 def _row_parts(text, r):
-    """[[[spelling, letters], ...], ...]: what a row matched, one list per
-    phrase; an English row's words as written in its text (Advani, L.K.)."""
+    """[[[spelling, letters, own], ...], ...]: what a row matched, one list per
+    phrase; an English row's words as written in its text (Advani, L.K.);
+    own = 1: read without preferring the typed word (_own_reading)."""
     out = []
     for phrase in r.get("parts") or ():
         cur = []
-        for w, letters in phrase:
+        for w, letters, *own in phrase:
             if w.isascii():
                 m = re.search(rf"(?<![\w]){re.escape(w)}(?![\w])", text or "", re.I)
-                cur.append([m.group(0) if m else w, ""])
+                cur.append([m.group(0) if m else w, "", 0])
             else:
-                cur.append([w, letters])
+                cur.append([w, letters, own[0] if own else 0])
         if cur and cur not in out:
             out.append(cur)
     return out
@@ -651,16 +654,28 @@ def _letters_reading(word):
 _SAME_WORD_KINDS = {"exact", "transliteration", "translation", "synonym", "alias", "spoken as a word"}
 
 
-def _display_english(m):
+def _own_reading(m, band):
+    """Is this piece of a Close / Distant row read as the transcript writes it?
+    Yes unless the piece itself is an exact spelling of the typed word (score
+    1.0, a kind of _SAME_WORD_KINDS, no "+inflection"). Printed as the typed
+    word, Punjabi ਭਾਰਤ ("Bharat", translation+inflection, 0.82) read
+    "Bharatiya Janata party" on a Close BJP row, and the reader took the row
+    for an Exact one (user, 2026-10-12); ਜਨਤਾ beside it stays "Janata"."""
+    return band != "exact" and not (str(m.get("kind") or "") in _SAME_WORD_KINDS
+                                    and (m.get("score") or 0) >= 1.0)
+
+
+def _display_english(m, own=False):
     """The English to print for one matched piece, when it is known without
     reading the spelling: the letters, a full form's English, or the typed
-    word the spelling was made from. "" -> read it (_english_of)."""
+    word the spelling was made from (not for an own-reading piece,
+    _own_reading). "" -> read it (_english_of)."""
     if m.get("letters"):
         return m["letters"]
     ff = _full_form_english(m)
     if ff:
         return ff
-    if not m["word"].isascii() and str(m.get("kind") or "").split("+")[0] in _SAME_WORD_KINDS:
+    if not own and not m["word"].isascii() and str(m.get("kind") or "").split("+")[0] in _SAME_WORD_KINDS:
         return _cased_word(m.get("slot") or "")
     return ""
 
@@ -794,12 +809,15 @@ def _english_of(words, language, asked=()):
     return out
 
 
-def _english_phrases(parts, english, sep=" "):
-    """Each matched phrase of a row in English, from _row_parts + _english_of;
+def _english_phrases(parts, english, sep=" ", own_english=None):
+    """Each matched phrase of a row in English, from _row_parts + _english_of
+    (own_english: the readings made without the typed words, for own pieces);
     words found apart (Distant) joined by " … ", never read as the phrase."""
     out = []
+    own_english = english if own_english is None else own_english
     for phrase in parts:
-        en = sep.join(_name_case([letters or (w if w.isascii() else english.get(w) or w) for w, letters in phrase]))
+        en = sep.join(_name_case([letters or (w if w.isascii() else (own_english if own else english).get(w) or w)
+                                  for w, letters, own in phrase]))
         if en and en not in out:
             out.append(en)
     return out
@@ -882,15 +900,16 @@ def dash_export():
         d = details.get(r["id"])
         if d:
             for phrase in r.get("parts") or ():
-                for w, letters in phrase:
+                for w, letters, *own in phrase:
                     if not letters and not w.isascii():
-                        native[d["language"] or ""].add(w)
-    english = {}
-    for lang, words in native.items():
+                        native[(d["language"] or "", bool(own and own[0]))].add(w)
+    english, own_english = {}, {}
+    for (lang, own), words in native.items():
         try:
-            english[lang] = _english_of(sorted(words)[:EXPORT_ENGLISH_MAX], lang, terms)
+            got = _english_of(sorted(words)[:EXPORT_ENGLISH_MAX], lang, () if own else terms)
         except Exception:
-            english[lang] = {}
+            got = {}
+        (own_english if own else english)[lang] = got
     fd, path = tempfile.mkstemp(suffix=".xlsx")
     os.close(fd)
     try:
@@ -925,7 +944,8 @@ def dash_export():
                 ws.write_datetime(n, 1, said, f_time)
                 ws.write_string(n, 2, _XML_BAD.sub("", d["text"] or ""), f_text)
                 en = _english_phrases(_row_parts(d["text"], r), english.get(d["language"] or "", {}),
-                                      " \u2026 " if code == BAND_CODE["distant"] else " ")
+                                      " \u2026 " if code == BAND_CODE["distant"] else " ",
+                                      own_english.get(d["language"] or "", {}))
                 ws.write_string(n, 3, ", ".join(en) or ", ".join(sorted(r["words"])), f_cell)
                 ws.write_string(n, 4, names.get(d["channel_slug"], d["channel_slug"]), f_cell)
                 ws.write_string(n, 5, (d["language"] or "").capitalize(), f_cell)

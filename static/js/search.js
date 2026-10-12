@@ -379,7 +379,7 @@ const isRoman = s => /^[\x20-\x7EÀ-ɏ]+$/.test(String(s || ""));
 /* ---- "Matched:" in English (user, 2026-10-07) ----
    एल के आडवाणी used to read "ell key advani": each word romanized on its own,
    letter names included. The server now says what each row matched, piece by
-   piece (r.mparts: [[spelling, letters], ...] per phrase), so letter runs print
+   piece (r.mparts: [[spelling, letters, own], ...] per phrase), so letter runs print
    as the letters (LK) and every other word as the English the English channels
    write for it (/api/dash/english: आडवाणी -> Advani, सेबी -> SEBI, मैट -> Matt).
    The MATCHED word, not the query: मैट संधु reads "Matt Sandhu". English rows
@@ -407,34 +407,41 @@ function matchedPartsRow(parts, language, apart) {
   </div>`;
 }
 
+// A piece marked `own` (third element, a Close / Distant row's word that is not
+// an exact spelling of the search: Punjabi ਭਾਰਤ for "Bharatiya") is read as
+// the transcript writes it -- "Bharat", never the searched word -- so a Close
+// row no longer reads like an Exact one (user, 2026-10-12).
 async function fillMatchedEnglish(scope, asked) {
   const askedKey = [].concat(asked || []).join("\u0001");
   const rows = [...document.querySelectorAll(`${scope} .matched-parts:not([data-en])`)];
   rows.forEach(el => { el.dataset.en = "1"; });
   const partsOf = el => { try { return JSON.parse(el.dataset.parts || "[]"); } catch (e) { return []; } };
-  const key = (lang, w) => `${askedKey}\u0002${lang}\u0000${w}`;
-  const byLang = new Map();
+  const key = (lang, w, own) => `${own ? "" : askedKey}\u0002${own ? 1 : 0}\u0002${lang}\u0000${w}`;
+  const byLang = new Map();                // `${own}\u0000${lang}` -> words
   for (const el of rows) {
     const lang = el.dataset.lang || "";
-    for (const ph of partsOf(el)) for (const [w, l] of ph) {
-      if (l || isRoman(w) || _englishCache.has(key(lang, w))) continue;
-      if (!byLang.has(lang)) byLang.set(lang, new Set());
-      byLang.get(lang).add(w);
+    for (const ph of partsOf(el)) for (const [w, l, own] of ph) {
+      if (l || isRoman(w) || _englishCache.has(key(lang, w, own))) continue;
+      const g = `${own ? 1 : 0}\u0000${lang}`;
+      if (!byLang.has(g)) byLang.set(g, new Set());
+      byLang.get(g).add(w);
     }
   }
-  for (const [lang, set] of byLang) {
+  for (const [g, set] of byLang) {
+    const [ownFlag, lang] = g.split("\u0000");
+    const own = ownFlag === "1";
     const words = [...set];
     for (let i = 0; i < words.length; i += 100) {
       const chunk = words.slice(i, i + 100);
       const qs = new URLSearchParams({ lang });
       chunk.forEach(w => qs.append("word", w));
-      [].concat(asked || []).forEach(a => qs.append("asked", a));
+      if (!own) [].concat(asked || []).forEach(a => qs.append("asked", a));
       let got = {};
       try {
         const resp = await fetch(`${WORD_ENGLISH}?${qs}`);
         got = (await resp.json()).english || {};
       } catch (e) { /* the words as written stay */ }
-      chunk.forEach(w => { if (got[w]) _englishCache.set(key(lang, w), got[w]); });
+      chunk.forEach(w => { if (got[w]) _englishCache.set(key(lang, w, own), got[w]); });
     }
   }
   for (const el of rows) {
@@ -443,8 +450,8 @@ async function fillMatchedEnglish(scope, asked) {
     // one phrase, one case: "Mad Sandhu", not "mad Sandhu" (as the server's export)
     const nameCase = ws => ws.some(w => /[A-Z]/.test(w))
       ? ws.map(w => /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w) : ws;
-    const phrases = partsOf(el).map(ph => nameCase(ph.map(([w, l]) =>
-      l || (isRoman(w) ? w : (_englishCache.get(key(lang, w)) || w)))));
+    const phrases = partsOf(el).map(ph => nameCase(ph.map(([w, l, own]) =>
+      l || (isRoman(w) ? w : (_englishCache.get(key(lang, w, own)) || w)))));
     el.querySelector(".matched-list").innerHTML = matchedChips(phrases, el.dataset.apart === "1");
   }
 }
