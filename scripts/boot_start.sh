@@ -109,6 +109,8 @@ if ! wait_until 30 "postgres" "${PGISREADY[@]}"; then
     || echo "  postgres is down — the dashboard will refuse to start (see ~/pg_hindi_test/server.log)"
 fi
 
+# Which GPU each service lands on is .env's *_GPU settings, applied by
+# run_all.sh (since 2026-10-11: Indic alone on GPU 1, the rest on GPU 0).
 echo "--- helpers: translit, translate, english (waiting for each to answer)"
 ./run_all.sh start translit translate english
 

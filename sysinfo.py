@@ -29,8 +29,10 @@ def gpu_memory():
                 ["nvidia-smi", "--query-gpu=memory.free,memory.total",
                  "--format=csv,noheader,nounits"],
                 capture_output=True, text=True, timeout=5, check=True).stdout
-            # Multi-GPU would give one line each; this box has one card and the
-            # pool is not GPU-aware, so only the first is meaningful.
+            # One line per card. Only the first is read: since 2026-10-11 the
+            # second card holds the Indic ASR alone (INDIC_ASR_GPU), whose VRAM
+            # is set by its batch/concurrency, not by the pool — and under
+            # ASR_ENGINE=indic the governor's VRAM floor is off anyway.
             free, total = out.strip().splitlines()[0].split(",")
             val = (int(free), int(total))
         except Exception:

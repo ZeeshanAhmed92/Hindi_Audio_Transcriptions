@@ -112,7 +112,10 @@ def configure(num_workers, spool_dir=None, gpu_in_pool=True):
     and together with an Indic peak (5930) plus translate/translit (2972) that
     is ~12.4 GB on a 12 GB card. Free VRAM drops to ~700 MiB at every Indic
     peak on its own (measured 2026-10-06), so leaving the floor on pinned the
-    target at 1."""
+    target at 1. With two cards (INDIC_ASR_GPU != ENGLISH_ASR_GPU) the two do
+    overlap — ingest runs the lanes side by side — and the floor stays off:
+    the service cards' VRAM is fixed by their batch/concurrency settings, not
+    by how many slots are in flight."""
     with _lock:
         _state["ceiling"] = max(1, int(num_workers))
         _state["target"] = _base_target(_state["ceiling"])

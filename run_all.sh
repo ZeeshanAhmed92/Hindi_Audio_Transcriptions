@@ -96,6 +96,18 @@ DESC[search]="Word search (hsearch) — engine behind the dashboard Search page"
 SCRIPT[search]="hsearch_app.py"
 PY_CANDIDATES[search]="${HSEARCH_PY:-} $HOME/.pyenv/versions/intelli_search/bin/python"
 
+# Which card each GPU service runs on, by nvidia-smi index (set in .env). Empty =
+# not pinned: CUDA's own choice, the first card — the one-card behaviour. With
+# two cards the Indic ASR gets one to itself (it is the bottleneck, and a second
+# concurrent decode needs the room) and everything else shares the other.
+# CUDA_DEVICE_ORDER=PCI_BUS_ID goes with every pin, so CUDA numbers the cards
+# the way nvidia-smi does — its default (fastest first) is not guaranteed to.
+declare -A GPU
+GPU[translit]="${TRANSLIT_GPU:-}"
+GPU[translate]="${TRANSLATE_GPU:-}"
+GPU[english]="${ENGLISH_ASR_GPU:-}"
+GPU[indic]="${INDIC_ASR_GPU:-}"
+
 RECORDER_BASE_URL="${RECORDER_BASE_URL:-http://192.168.39.7:5005}"
 
 # ------------------------------------------------------------------- primitives
@@ -212,9 +224,18 @@ start_one() {
     ${SELF_DETACH[$s]} >/dev/null 2>&1
   else
     local py; py="$(interp "$s")"
-    setsid nohup "$py" "${SCRIPT[$s]}" >> "${LOG[$s]}" 2>&1 < /dev/null &
+    local gpu="${GPU[$s]:-}" pin=()
+    # A pin to a card that is not there would hide every GPU from the service,
+    # and torch then quietly runs it on the CPU — warn and leave it unpinned.
+    if [ -n "$gpu" ] && ! nvidia-smi -i "$gpu" --query-gpu=index --format=csv,noheader >/dev/null 2>&1; then
+      warn "  $s: GPU $gpu not found by nvidia-smi — starting it unpinned"
+      gpu=""
+    fi
+    [ -n "$gpu" ] && pin=(CUDA_DEVICE_ORDER=PCI_BUS_ID "CUDA_VISIBLE_DEVICES=$gpu")
+    env "${pin[@]}" setsid nohup "$py" "${SCRIPT[$s]}" >> "${LOG[$s]}" 2>&1 < /dev/null &
   fi
-  printf '  %-10s launching on :%s %s(%s)%s\n' "$s" "${PORT[$s]}" "$c_dim" "${LOG[$s]}" "$c_off"
+  printf '  %-10s launching on :%s%s %s(%s)%s\n' "$s" "${PORT[$s]}" \
+    "${GPU[$s]:+ GPU ${GPU[$s]}}" "$c_dim" "${LOG[$s]}" "$c_off"
   return 0
 }
 
@@ -309,8 +330,13 @@ status_table() {
   local orph; orph="$(orphan_pgids | wc -l)"
   [ "$orph" -gt 0 ] && warn "  warning: $orph orphaned worker group(s) from earlier runs holding RAM — ./run_all.sh reap"
   if command -v nvidia-smi >/dev/null 2>&1; then
-    printf '%s  gpu: %s%s\n' "$c_dim" \
-      "$(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader 2>/dev/null | head -1)" "$c_off"
+    local idx used total who g
+    while IFS=', ' read -r idx used _ total _; do
+      who=""
+      for g in "${ORDER[@]}"; do [ "${GPU[$g]:-}" = "$idx" ] && who+=" $g"; done
+      printf '%s  gpu %s: %s / %s MiB%s%s\n' "$c_dim" "$idx" "$used" "$total" \
+        "${who:+  —$who}" "$c_off"
+    done < <(nvidia-smi --query-gpu=index,memory.used,memory.total --format=csv,noheader 2>/dev/null)
   fi
   say ""
   say "dashboard:  http://127.0.0.1:${PORT[dashboard]}/     queue: http://127.0.0.1:${PORT[dashboard]}/queue     search engine: :${PORT[search]}"

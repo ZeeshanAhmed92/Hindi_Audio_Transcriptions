@@ -43,6 +43,25 @@ FETCH_THREADS  = int(os.environ.get("ASR_FETCH_THREADS", "2"))
 # Spool files older than this with no slot still using them get reaped.
 SPOOL_TTL_SEC  = int(os.environ.get("ASR_SPOOL_TTL_SEC", "7200"))
 
+# English and Indic decoding side by side (see _lane). Only safe when their two
+# services run on different cards, so "auto" turns it on exactly when .env pins
+# them apart (ENGLISH_ASR_GPU / INDIC_ASR_GPU, applied by run_all.sh). 1/0 force.
+def _parallel_lanes_setting():
+    v = os.environ.get("INGEST_PARALLEL_LANES", "auto").strip().lower()
+    if v in ("1", "true", "yes", "on"):
+        return True
+    if v in ("0", "false", "no", "off"):
+        return False
+    en = os.environ.get("ENGLISH_ASR_GPU", "").strip()
+    ind = os.environ.get("INDIC_ASR_GPU", "").strip()
+    return bool(en and ind and en != ind)
+
+
+PARALLEL_LANES = _parallel_lanes_setting()
+# English's share of the in-flight budget when the lanes run side by side: its
+# service decodes one file at a time, so 2 = one decoding + the next download.
+ENGLISH_INFLIGHT = int(os.environ.get("INGEST_ENGLISH_INFLIGHT", "2"))
+
 SPOOL_DIR = os.path.join(
     os.environ.get("TRANSCRIPTION_BASE_PATH", "./transcription_data"), "ingest")
 
@@ -55,6 +74,9 @@ _recorder_down = False  # log unreachable only on state change
 _post_q = queue.Queue(maxsize=POST_QUEUE_MAX)
 _inflight_lane = None   # lane currently in flight (see _lane, _dispatch_once)
 _language_affinity = True  # lane = language; start() turns it off under indic
+_parallel = False       # lanes side by side (start(): PARALLEL_LANES under indic)
+_inflight_by_lane = {}  # lane -> slots in flight, parallel lanes only
+_slot_lane = {}         # slot id -> the lane it was counted against
 # Recorder download health, tracked separately from the discovery API's health:
 # the two can diverge, and this is the one that starves the GPU.
 _fetch_down_since = None
@@ -88,12 +110,15 @@ def target_inflight() -> int:
     return min(t, MAX_INFLIGHT) if MAX_INFLIGHT else t
 
 
-def _release_inflight():
+def _release_inflight(slot_id=None):
     """Give back one in-flight slot. Clearing the lane when the pool drains
     is what lets the dispatcher switch to a different lane."""
     global _inflight, _inflight_lane
     with _inflight_lock:
         _inflight -= 1
+        lane = _slot_lane.pop(slot_id, None)
+        if lane is not None:
+            _inflight_by_lane[lane] = max(0, _inflight_by_lane.get(lane, 0) - 1)
         if _inflight <= 0:
             _inflight = max(_inflight, 0)
             _inflight_lane = None
@@ -443,7 +468,7 @@ def _on_result(res):
                     os.remove(p)
                 except OSError:
                     pass
-        _release_inflight()
+        _release_inflight(slot_id)
 
 
 # Failures worth another go rather than burning the slot. GPU OOM is the one
@@ -496,7 +521,7 @@ def _on_error(slot_id, exc):
     except Exception:
         _log("error-callback handling failed:\n" + traceback.format_exc())
     finally:
-        _release_inflight()
+        _release_inflight(slot_id)
 
 
 def _lane(language):
@@ -510,10 +535,54 @@ def _lane(language):
     English (:5006) must not decode beside them: it grows 2570 -> 3352 MiB for
     its whole decode, and with an Indic peak (5930) plus translate/translit
     (2972) that is ~12.4 GB on the 12 GB card (measured 2026-10-07).
+    With a second card holding the Indic ASR alone, that limit is gone: the
+    two lanes then run side by side, each with its own budget (_dispatch_parallel).
     """
     if _language_affinity:
         return language
     return "english" if language == "english" else "indic"
+
+
+def _claim(slot, lane):
+    """Claim the slot before handing it to a fetch thread so the next tick
+    can't pick it up again, and count it against the budget immediately — a
+    slot being downloaded is a slot on its way to the GPU."""
+    global _inflight, _inflight_lane
+    _mark(slot["id"], "fetching")
+    with _inflight_lock:
+        _inflight += 1
+        _inflight_lane = lane
+        if _parallel:
+            _inflight_by_lane[lane] = _inflight_by_lane.get(lane, 0) + 1
+            _slot_lane[slot["id"]] = lane
+    _fetch_pool.submit(_fetch_and_submit, dict(slot))
+
+
+def _lane_caps():
+    """In-flight ceiling per lane when the lanes run side by side: English its
+    small allowance, Indic the rest of the governor's target. The two add up to
+    the target, so the pool (sized to it) never queues an English slot behind
+    Indic ones. Under resource pressure (target 1) each lane still keeps one."""
+    target = target_inflight()
+    en = max(1, min(ENGLISH_INFLIGHT, target - 1))
+    return {"english": en, "indic": max(1, target - en)}
+
+
+def _dispatch_parallel():
+    """Each lane takes its own oldest work, up to its own cap. No lane drains
+    for the other: English and Indic decode on different cards."""
+    caps = _lane_caps()
+    for lane, where in (("indic", "language <> 'english'"),
+                        ("english", "language = 'english'")):
+        with _inflight_lock:
+            budget = caps[lane] - _inflight_by_lane.get(lane, 0)
+        if budget <= 0:
+            continue
+        pending = db.query(
+            f"""SELECT * FROM slots WHERE status='pending' AND {where}
+                ORDER BY priority DESC, air_time LIMIT %s""", [budget])
+        for slot in pending:
+            _claim(slot, lane)
 
 
 def _dispatch_once():
@@ -524,6 +593,8 @@ def _dispatch_once():
     with _fetch_state_lock:
         if _fetch_backoff_until and time.time() < _fetch_backoff_until:
             return
+    if _parallel:
+        return _dispatch_parallel()
     with _inflight_lock:
         budget = target_inflight() - _inflight
         lane_now = _inflight_lane if _inflight > 0 else None
@@ -559,14 +630,7 @@ def _dispatch_once():
         # lanes; claim only the leading run in the first slot's lane.
         if _lane(slot["language"]) != lane:
             break
-        # Claim the slot before handing it to a fetch thread so the next tick
-        # can't pick it up again, and count it against the budget immediately —
-        # a slot being downloaded is a slot on its way to the GPU.
-        _mark(slot["id"], "fetching")
-        with _inflight_lock:
-            _inflight += 1
-            _inflight_lane = lane
-        _fetch_pool.submit(_fetch_and_submit, dict(slot))
+        _claim(slot, lane)
 
 
 FETCH_BACKOFF_SEC = int(os.environ.get("ASR_FETCH_BACKOFF_SEC", "30"))
@@ -643,12 +707,12 @@ def _fetch_and_submit(slot):
         # indistinguishable from a hang.
         _note_fetch_failure(e)
         _mark(slot["id"], "pending", f"recorder unavailable: {e}")
-        _release_inflight()
+        _release_inflight(slot["id"])
         return
     except Exception:
         _log("fetch error:\n" + traceback.format_exc())
         _retry_or_fail(slot["id"], traceback.format_exc(), "fetch failed")
-        _release_inflight()
+        _release_inflight(slot["id"])
         return
     fetch_sec = round(time.perf_counter() - _fetch_t0, 3)
     _note_fetch_success()
@@ -661,7 +725,7 @@ def _fetch_and_submit(slot):
         else:
             _mark(slot["id"], "pending", "audio not yet available",
                   bump_attempts=True)
-        _release_inflight()
+        _release_inflight(slot["id"])
         return
 
     db.execute(
@@ -731,14 +795,26 @@ def _reaper_loop():
 # Entry
 # =============================================================
 
+def _lanes_label():
+    if _language_affinity:
+        return "per-language"
+    if _parallel:
+        c = _lane_caps()
+        return f"english+indic side by side (english<={c['english']} indic<={c['indic']})"
+    return "english|indic"
+
+
 def start(worker_pool, run_slot_task, cancel_list=None, language_affinity=True):
     """Called from app.main after the pool exists. language_affinity=False
     when the workers hold no model: lanes are then services (see _lane)."""
-    global _pool, _run_slot_task, _cancel_list, _language_affinity
+    global _pool, _run_slot_task, _cancel_list, _language_affinity, _parallel
     _pool = worker_pool
     _run_slot_task = run_slot_task
     _cancel_list = cancel_list
     _language_affinity = language_affinity
+    # Per-language lanes (nemo) are about model reloads in shared workers, not
+    # cards — side by side applies to the two service lanes only.
+    _parallel = PARALLEL_LANES and not language_affinity
 
     # Reconcile slots orphaned by a previous crash/restart.
     db.execute("UPDATE slots SET status='pending' "
@@ -760,5 +836,5 @@ def start(worker_pool, run_slot_task, cancel_list=None, language_affinity=True):
     _log(f"started (poll={POLL_SEC}s backfill={BACKFILL_DAYS}d "
          f"target={target_inflight()}{cap} fetch_threads={FETCH_THREADS} "
          f"post_threads={POST_THREADS} "
-         f"lanes={'per-language' if language_affinity else 'english|indic'} "
+         f"lanes={_lanes_label()} "
          f"recorder={rec.BASE_URL})")

@@ -24,6 +24,15 @@ import threading
 import time
 import traceback
 
+# The CUDA allocator reads this once, at the first allocation, so it is set
+# before torch. Its own variable rather than PYTORCH_CUDA_ALLOC_CONF in .env,
+# which run_all.sh would hand to every service. expandable_segments cut the
+# batch 32 x 2-at-once peak 9744 -> 8964 MiB, output byte-identical
+# (2026-10-11): concurrent decodes otherwise strand reserved-but-unused blocks
+# — the one OOM in testing had 3.4 GiB of those.
+if os.environ.get("INDIC_ASR_ALLOC_CONF"):
+    os.environ["PYTORCH_CUDA_ALLOC_CONF"] = os.environ["INDIC_ASR_ALLOC_CONF"]
+
 import torch
 from flask import Flask, request, jsonify
 
@@ -32,11 +41,16 @@ MODEL_REPO  = os.environ.get("INDIC_ASR_REPO", "bodhan-ai/indic-transcribe-core"
 MODEL_DIR   = os.environ.get("INDIC_ASR_DIR", "")
 BATCH       = int(os.environ.get("INDIC_ASR_BATCH", "16"))
 MODE        = os.environ.get("INDIC_ASR_MODE", "native")
+# Files decoded at once, all sharing ONE copy of the weights. 1 was right while
+# this shared a 12 GB card with English/translate/translit: an Indic peak left
+# ~150-300 MiB free, no room for a second decode. On a card of its own the
+# autoregressive decoder leaves ~half the SMs idle at 1 (see the header).
+CONCURRENCY = max(1, int(os.environ.get("INDIC_ASR_CONCURRENCY", "1")))
 DEVICE      = "cuda" if torch.cuda.is_available() else "cpu"
 
 app = Flask(__name__)
 _model = None
-_infer_lock = threading.Lock()        # one decode at a time: the GPU is shared
+_infer_lock = threading.BoundedSemaphore(CONCURRENCY)   # decodes in flight
 
 
 class NoAudio(Exception):
@@ -75,7 +89,10 @@ def _load_model():
         mdl.to(DEVICE).eval(),
         IndicCanaryFeatureExtractor.from_pretrained(d, device=DEVICE),
         IndicCanaryTokenizer.from_pretrained(d), DEVICE)
-    print(f"[indic-asr] {MODEL_REPO} loaded on {DEVICE} (batch {BATCH})", flush=True)
+    gpu = (f" [{torch.cuda.get_device_name(0)}, CUDA_VISIBLE_DEVICES="
+           f"{os.environ.get('CUDA_VISIBLE_DEVICES', 'all')}]" if DEVICE == "cuda" else "")
+    print(f"[indic-asr] {MODEL_REPO} loaded on {DEVICE}{gpu} "
+          f"(batch {BATCH}, concurrency {CONCURRENCY})", flush=True)
     return _model
 
 
@@ -165,7 +182,8 @@ def _transcribe_file(path, lang, mode=None):
 @app.route("/health")
 def health():
     return jsonify({"ok": _model is not None, "model": MODEL_REPO,
-                    "device": DEVICE, "batch": BATCH, "mode": MODE})
+                    "device": DEVICE, "batch": BATCH, "mode": MODE,
+                    "concurrency": CONCURRENCY})
 
 
 @app.route("/transcribe", methods=["POST"])
