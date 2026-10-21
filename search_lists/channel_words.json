@@ -1,0 +1,224 @@
+{
+ "version": 3,
+ "built": "2026-10-21",
+ "about": "Bengali and Assamese words the news channels use for common event terms, which the translator never produces (its top-10 included). Searched beside the translations when HSEARCH_CHANNEL_WORDS=1 and the query is the term itself. Kept apart from the translator's output and from the word bank. not_words: forms never matched for that term (nor their endings), whatever brings them -- a translator alternate, a sound-alike, an ending; applied to every language written in that script.",
+ "source": "39-query evaluation set, 16-18 Oct 2026 (~/.cache/embed_eval/evalset): words read in hand-labelled Bengali/Assamese chunks, kept only at >= 80% genuine there and >= 5/6 genuine on 8-14 and 19-20 Oct. v2: rows each entry adds, read on 8-14 and 19-20 Oct (cw_labels.json).",
+ "dropped": {
+  "bengali": [
+   "হুড়োহুড়ি (3/6 other days)",
+   "মারা গেছেন (2/6)",
+   "মিছিল (also 'মৃত্যু মিছিল')"
+  ],
+  "assamese": [
+   "দুৰ্ঘটনা (3/6)",
+   "মৃত্যু হৈছে (4/6)"
+  ]
+ },
+ "history": [
+  {
+   "version": 1,
+   "date": "2026-10-20",
+   "change": "first list: 21 words, 6 terms"
+  },
+  {
+   "version": 2,
+   "date": "2026-10-21",
+   "change": "kept only the entries whose added rows stayed >= 93% genuine on 8-14 and 19-20 Oct (60/62 = 96.8%); dropped protest (bn, as), riot (as), road accident (as)"
+  },
+  {
+   "version": 3,
+   "date": "2026-10-21",
+   "change": "not_words added for two junk sources read on 8-21 Oct (14-day live window): stampede (bn) ধস্তাধস্তি, a translator alternate = 'scuffle', 517 rows, ~38/40 police-protester scuffles; arrest (bn) ধৃতা/ধৃতি/ধৃতম, sound-alike endings of ধৃত, 23 rows, 0 genuine (a puja mantra, a person's name, a Vedic verse). ধৃত itself 30/30 genuine and its plural ধৃতরা/ধৃতর 4/4 stay."
+  }
+ ],
+ "entries": [
+  {
+   "term": "stampede",
+   "lang": "bengali",
+   "words": [
+    "পদপিষ্ট",
+    "পদপৃষ্ট",
+    "পদপৃষ্ঠ",
+    "স্ট্যাম্পেড"
+   ],
+   "evidence": {
+    "পদপিষ্ট": {
+     "segments_16_18_oct": 828,
+     "genuine_read_16_18_oct": "22/22",
+     "genuine_read_other_days": "6/6"
+    },
+    "পদপৃষ্ট": {
+     "segments_16_18_oct": 274,
+     "genuine_read_16_18_oct": "4/4",
+     "genuine_read_other_days": null
+    },
+    "পদপৃষ্ঠ": {
+     "segments_16_18_oct": 170,
+     "genuine_read_16_18_oct": "4/4",
+     "genuine_read_other_days": null
+    },
+    "স্ট্যাম্পেড": {
+     "segments_16_18_oct": 145,
+     "genuine_read_16_18_oct": "20/20",
+     "genuine_read_other_days": "6/6"
+    },
+    "not:ধস্তাধস্তি": {
+     "rows_8_21_oct": 517,
+     "genuine_read": "1-2/40",
+     "what": "police-protester scuffles (Delhi CJP protests, Presidency University, Kharagpur municipality)"
+    }
+   },
+   "rows_added_genuine_other_days_v1": "8/8",
+   "not_words": [
+    "ধস্তাধস্তি"
+   ]
+  },
+  {
+   "term": "stampede",
+   "lang": "assamese",
+   "words": [
+    "পদপৃষ্ট",
+    "পদপিষ্ট",
+    "ষ্টেম্পেড"
+   ],
+   "evidence": {
+    "পদপৃষ্ট": {
+     "segments_16_18_oct": 56,
+     "genuine_read_16_18_oct": "22/22",
+     "genuine_read_other_days": "6/6"
+    },
+    "পদপিষ্ট": {
+     "segments_16_18_oct": 19,
+     "genuine_read_16_18_oct": "8/8",
+     "genuine_read_other_days": null
+    },
+    "ষ্টেম্পেড": {
+     "segments_16_18_oct": 4,
+     "genuine_read_16_18_oct": "4/4",
+     "genuine_read_other_days": null
+    }
+   },
+   "rows_added_genuine_other_days_v1": "7/7"
+  },
+  {
+   "term": "fire",
+   "lang": "assamese",
+   "words": [
+    "অগ্নিকাণ্ড",
+    "অগ্নিসংযোগ"
+   ],
+   "evidence": {
+    "অগ্নিকাণ্ড": {
+     "segments_16_18_oct": 52,
+     "genuine_read_16_18_oct": "9/9",
+     "genuine_read_other_days": "6/6"
+    },
+    "অগ্নিসংযোগ": {
+     "segments_16_18_oct": 25,
+     "genuine_read_16_18_oct": "3/3",
+     "genuine_read_other_days": "6/6"
+    }
+   },
+   "rows_added_genuine_other_days_v1": "16/16"
+  },
+  {
+   "term": "arrest",
+   "lang": "bengali",
+   "words": [
+    "গ্রেফতার",
+    "আটক",
+    "ধৃত",
+    "হেফাজত"
+   ],
+   "evidence": {
+    "গ্রেফতার": {
+     "segments_16_18_oct": 617,
+     "genuine_read_16_18_oct": "10/10",
+     "genuine_read_other_days": "6/6"
+    },
+    "আটক": {
+     "segments_16_18_oct": 1127,
+     "genuine_read_16_18_oct": "16/19",
+     "genuine_read_other_days": "5/6"
+    },
+    "ধৃত": {
+     "segments_16_18_oct": 148,
+     "genuine_read_16_18_oct": "6/6",
+     "genuine_read_other_days": "6/6"
+    },
+    "হেফাজত": {
+     "segments_16_18_oct": 148,
+     "genuine_read_16_18_oct": "4/4",
+     "genuine_read_other_days": "6/6"
+    },
+    "not:ধৃতা/ধৃতি/ধৃতম": {
+     "rows_8_21_oct": "19/3/1",
+     "genuine_read": "0/23",
+     "what": "ধৃতা in the puja asana mantra (পৃথ্বী ত্বয়া ধৃতা লোকা), ধৃতি a person's name, ধৃতম a Vedic verse"
+    }
+   },
+   "rows_added_genuine_other_days_v1": "15/16",
+   "not_words": [
+    "ধৃতা",
+    "ধৃতি",
+    "ধৃতম"
+   ]
+  },
+  {
+   "term": "arrest",
+   "lang": "assamese",
+   "words": [
+    "জালত"
+   ],
+   "evidence": {
+    "জালত": {
+     "segments_16_18_oct": 23,
+     "genuine_read_16_18_oct": "5/5",
+     "genuine_read_other_days": "6/6"
+    }
+   },
+   "rows_added_genuine_other_days_v1": "14/15"
+  }
+ ],
+ "dropped_v2": [
+  {
+   "term": "riot",
+   "lang": "assamese",
+   "words": [
+    "সংঘৰ্ষ",
+    "হিংসা"
+   ],
+   "rows_added_genuine_other_days": "11/16",
+   "why": "হিংসা = also sexual violence / violence in general"
+  },
+  {
+   "term": "road accident",
+   "lang": "assamese",
+   "words": [
+    "খুন্দা"
+   ],
+   "rows_added_genuine_other_days": "3/6",
+   "why": "খুন্দা = song lyrics and astrology talk"
+  },
+  {
+   "term": "protest",
+   "lang": "bengali",
+   "words": [
+    "আন্দোলন",
+    "বিক্ষোভ",
+    "জমায়েত"
+   ],
+   "rows_added_genuine_other_days": "8/16",
+   "why": "জমায়েত = any crowd (puja crowds); আন্দোলন = the historical Assam Movement / movements in general"
+  },
+  {
+   "term": "protest",
+   "lang": "assamese",
+   "words": [
+    "আন্দোলন"
+   ],
+   "rows_added_genuine_other_days": "3/8",
+   "why": "জমায়েত = any crowd (puja crowds); আন্দোলন = the historical Assam Movement / movements in general"
+  }
+ ]
+}

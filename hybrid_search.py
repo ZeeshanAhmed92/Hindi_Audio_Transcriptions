@@ -88,6 +88,38 @@ TRANSLATE_ARCHIVE_ONLY = os.environ.get("HSEARCH_TRANSLATE_ARCHIVE_ONLY", "1") =
 #   ADDED_NUKTA    every added-language spelling in both nukta forms: the
 #                  translator writes ବନ୍ଯ଼ା, the archive ବନ୍ୟା (176 segments).
 TRANSLATE_DICT_WORDS = os.environ.get("HSEARCH_TRANSLATE_DICT_WORDS", "1") == "1"
+# The translator's top-N per language, not only its top answer (user, 2026-10-20,
+# step 1 of the Bengali/Assamese fix): each alternate is searched ONLY if that
+# exact form is written in some transcript -- one word: segments_vocab; several:
+# the words side by side in one segment. The missing news words sit right under
+# the first answer: arrest -> গ্রেপ্তার, then গ্রেফতার (2,259 segments); protest
+# -> প্রতিবাদ, then বিক্ষোভ. Evaluation set: ~/.cache/embed_eval/evalset.
+# On by default since 2026-10-21 (measured, then approved): asked only for a
+# query a person types (_search_one: never for a full form's plan or the
+# nightly warm) of up to TRANSLATE_ALT_MAX_WORDS words. Rollback: =0.
+TRANSLATE_ALTERNATES = os.environ.get("HSEARCH_TRANSLATE_ALTERNATES", "1") == "1"
+TRANSLATE_ALT_N = int(os.environ.get("HSEARCH_TRANSLATE_ALT_N", "10"))
+TRANSLATE_ALT_EXACTNESS = float(os.environ.get("HSEARCH_TRANSLATE_ALT_EXACTNESS", "0.88"))   # Exact tab, under the top answer
+# Only for queries this short: on the 39-query set the event and question queries
+# (4-10 words) gained no row -- no transcript holds their alternate sentences --
+# while asking cost ~10 s and once timed the query's own translation out.
+TRANSLATE_ALT_MAX_WORDS = int(os.environ.get("HSEARCH_TRANSLATE_ALT_MAX_WORDS", "3"))
+# How long a search waits for them. A miss is not lost: the service finishes and
+# keeps the answer, and a search that went without them is never cached, so the
+# next search of the term has them (a 3-word query once took > 25 s cold).
+TRANSLATE_ALT_WAIT = float(os.environ.get("HSEARCH_TRANSLATE_ALT_WAIT", "8"))
+# Step 2 (user, 2026-10-20): a separate, versioned list of the Bengali/Assamese
+# words the channels say for common event terms and the translator never gives
+# (আটক, ধৃত, হেফাজত, আন্দোলন, জমায়েত, খুন্দা, জালত ...), searched beside the
+# translations when the query IS the term. search_lists/channel_words.json; kept
+# apart from the translator's output and from the word bank. Each entry may also
+# list not_words: forms never matched for the term, nor their endings (v3:
+# ধস্তাধস্তি "scuffle" for stampede, ধৃতা/ধৃতি/ধৃতম for arrest). On by default
+# since 2026-10-21 (v2 words measured 96.8% genuine on other days). Rollback: =0.
+CHANNEL_WORDS = os.environ.get("HSEARCH_CHANNEL_WORDS", "1") == "1"
+CHANNEL_WORDS_PATH = os.environ.get("HSEARCH_CHANNEL_WORDS_PATH") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "search_lists", "channel_words.json")
+CHANNEL_WORDS_EXACTNESS = float(os.environ.get("HSEARCH_CHANNEL_WORDS_EXACTNESS", "0.88"))
 ADDED_PHRASES = os.environ.get("HSEARCH_ADDED_PHRASES", "1") == "1"
 ADDED_NUKTA = os.environ.get("HSEARCH_ADDED_NUKTA", "1") == "1"
 #   APPROVED_TRANSLATIONS  a query that IS an approved full form ("prime
@@ -530,6 +562,9 @@ _PLAN_DEGRADED = ("unavailable", "returned nothing")
 _PLAN_CODE = hashlib.sha1(b"".join(
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f), "rb").read()
     for f in ("hybrid_search.py", "phoneme.py"))).hexdigest()[:12]
+# Switches that change what a plan holds without changing the code: a plan made
+# with them on must not be served with them off, or the other way round.
+_PLAN_FLAGS = f"alt{int(TRANSLATE_ALTERNATES)}:{TRANSLATE_ALT_N}:{TRANSLATE_ALT_EXACTNESS}:{TRANSLATE_ALT_MAX_WORDS}:cw{int(CHANNEL_WORDS)}"
 FULL_FORMS_PATH = os.environ.get("HSEARCH_FULL_FORMS_PATH") or os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "search_lists", "abbreviations.json")
 FULL_FORM_MAX_TOKENS = 3            # the longest abbreviation, in words: Dy. Speaker, Maj Gen
@@ -787,6 +822,54 @@ class _LazyPositions(dict):
         return self[w] if w in self else default
 
 
+class ChannelWords:
+    """search_lists/channel_words.json in memory, reloaded when the file changes:
+    {query key: {language: [word, ...]}} and the list's version; not_by_term the
+    same for each entry's not_words (forms never matched for the term)."""
+
+    def __init__(self, path):
+        self.path, self.mtime, self.checked = path, None, 0.0
+        self.by_term, self.version, self.not_by_term = {}, None, {}
+        self.lock = threading.Lock()
+
+    def get(self):
+        now = time.time()
+        if now - self.checked >= FULL_FORMS_RECHECK_SEC:
+            self.checked = now
+            try:
+                mtime = os.path.getmtime(self.path)
+            except OSError:
+                mtime = None
+            if mtime != self.mtime:
+                with self.lock:
+                    if mtime != self.mtime:
+                        self._load(mtime)
+        return self.by_term, self.version
+
+    def _load(self, mtime):
+        by_term, not_by_term = collections.defaultdict(dict), collections.defaultdict(dict)
+        version = None
+        if mtime is not None:
+            try:
+                with open(self.path, encoding="utf-8") as fh:
+                    data = json.load(fh)
+                version = data.get("version")
+                for e in data.get("entries") or []:
+                    key = FullForms.key(e.get("term"))
+                    words = [unicodedata.normalize("NFC", w).strip() for w in e.get("words") or [] if w and w.strip()]
+                    nots = [unicodedata.normalize("NFC", w).strip() for w in e.get("not_words") or [] if w and w.strip()]
+                    if key and e.get("lang") and words:
+                        by_term[key].setdefault(e["lang"], []).extend(words)
+                    if key and e.get("lang") and nots:
+                        not_by_term[key].setdefault(e["lang"], []).extend(nots)
+            except Exception as ex:          # keep the list already loaded; retried on the next change
+                print(f"[hsearch] channel words not loaded: {ex}", flush=True)
+                self.mtime = mtime
+                return
+        self.by_term, self.version, self.mtime = dict(by_term), version, mtime
+        self.not_by_term = dict(not_by_term)
+
+
 class FullForms:
     """The list in memory, reloaded when its file changes."""
 
@@ -982,6 +1065,7 @@ class Slot:
         self.new_forms = set()        # translations only DICT_WORDS admits (on top of the budget)
         self.new_cands = {}
         self.added_new, self.added_old = set(), set()   # the same, for an added language's pass
+        self.blocked = ()             # the channel-words list's not_words for this query: never matched, nor their endings
 
     def add_added(self, form, conf, kind, lang):
         """A spelling in an added language: kept apart, searched in its own pass
@@ -1050,6 +1134,7 @@ class Engine:
     def __init__(self, dsn=None, minconn=2, maxconn=24):
         self.pool = psycopg2.pool.ThreadedConnectionPool(minconn, maxconn, dsn or os.environ["PG_DSN"])
         self._svc_cache, self._lock = {}, threading.Lock()
+        self._attest_cache = {}              # translator alternate -> written in some transcript?
         self._plans = collections.OrderedDict()       # plan file -> (mtime, pickled plan)
         with self.conn() as con:
             cur = con.cursor()
@@ -1064,6 +1149,7 @@ class Engine:
         self.reload_languages()
         self.reload_keys()
         self.full_forms = FullForms(FULL_FORMS_PATH, FULL_FORMS_ADDED_PATH)
+        self.channel_words = ChannelWords(CHANNEL_WORDS_PATH)
         if USE_FULL_FORMS:
             self.full_forms.get()
         self.sem = None
@@ -1175,7 +1261,7 @@ class Engine:
         langs = (self.added_languages() if added else self.translit_languages()) if kind == "translit" else None
         if kind == "translit" and not langs:
             return {}, None
-        if kind == "translate" and TRANSLATE_ARCHIVE_ONLY:
+        if kind in ("translate", "alternates") and TRANSLATE_ARCHIVE_ONLY:
             langs = [l for l in self.archive_languages() if l != "english"]
             if not langs:
                 return {}, None
@@ -1187,21 +1273,76 @@ class Engine:
             if kind == "translit":
                 r = requests.get(f"{TRANSLIT_URL}/transliterate", timeout=SERVICE_TIMEOUT,
                                  params={"word": word, "topk": TRANSLIT_TOPK, "langs": ",".join(langs)})
+            elif kind == "alternates":
+                r = requests.get(f"{TRANSLATE_URL}/alternates", timeout=TRANSLATE_ALT_WAIT,
+                                 params={"word": word, "n": TRANSLATE_ALT_N, **({"langs": ",".join(langs)} if langs else {})})
             else:
                 r = requests.get(f"{TRANSLATE_URL}/translate", timeout=SERVICE_TIMEOUT,
                                  params={"word": word, **({"langs": ",".join(langs)} if langs else {})})
             r.raise_for_status()
             data = r.json() or {}
         except Exception as e:                       # loud, and never cached
-            return {}, f"{'transliteration' if kind == 'translit' else 'translation'} unavailable: {str(e)[:120]}"
+            if kind == "alternates" and isinstance(e, requests.exceptions.Timeout):
+                return {}, "translation alternates unavailable: still being prepared, the next search has them"
+            name = {"translit": "transliteration", "alternates": "translation alternates"}.get(kind, "translation")
+            return {}, f"{name} unavailable: {str(e)[:120]}"
         if not data:
             return {}, f"{kind} returned nothing"
         with self._lock:
             self._svc_cache[key] = data
         return data, None
 
+    def _attested_alternates(self, alternates, translation, added_translation, langs):
+        """{lang: [form, ...]}: the translator's lower-ranked answers that some
+        transcript writes EXACTLY, in rank order, minus the forms the top answer
+        already gave. One word: in segments_vocab. Several words: each in
+        segments_vocab and, side by side in that order, in one segment (the
+        phrase tsquery on the archive's GIN index). Nothing else is searched:
+        an unattested alternate is a guess no broadcast made."""
+        have = {l: set(f for f in (translation or {}).get(l, []) + (added_translation or {}).get(l, []))
+                for l in langs}
+        cand = {}
+        for lang, forms in (alternates or {}).items():
+            if lang not in langs:
+                continue
+            for f in forms or []:
+                f = unicodedata.normalize("NFC", f).strip()
+                if f and f not in have[lang] and _TOKEN.findall(f):
+                    cand.setdefault(lang, []).append(f)
+        todo = sorted({f for fs in cand.values() for f in fs} - set(self._attest_cache))
+        if todo:
+            toks = {f: _TOKEN.findall(f) for f in todo}
+            found = {}
+            with self.conn() as con:
+                cur = con.cursor()
+                cur.execute("SELECT term FROM segments_vocab WHERE term = ANY(%s) AND doc > 0",
+                            (sorted({t for ts in toks.values() for t in ts}),))
+                words = {r[0] for r in cur.fetchall()}
+                cur.execute("SET enable_seqscan = off")
+                cur.execute("SET statement_timeout = 3000")
+                try:
+                    for f, ts in toks.items():
+                        ok = all(t in words for t in ts)
+                        if ok and len(ts) > 1:
+                            try:
+                                cur.execute("SELECT 1 FROM segments s WHERE s.tsv @@ to_tsquery('hindi_fts', %s) LIMIT 1",
+                                            (" <-> ".join(_lex(t) for t in ts),))
+                                ok = cur.fetchone() is not None
+                            except psycopg2.Error:    # a phrase too slow to prove is not attested
+                                ok = False
+                        found[f] = ok
+                finally:
+                    cur.execute("RESET statement_timeout")
+                    cur.execute("RESET enable_seqscan")
+            with self._lock:
+                if len(self._attest_cache) > 50000:
+                    self._attest_cache.clear()
+                self._attest_cache.update(found)
+        return {l: [f for f in fs if self._attest_cache.get(f)] for l, fs in cand.items()
+                if any(self._attest_cache.get(f) for f in fs)}
+
     # -- 1. query understanding ------------------------------------------------
-    def understand(self, query, sound_only=False, filters=None):
+    def understand(self, query, sound_only=False, filters=None, alternates=True):
         """filters: the search window, for the corpus-anchored spellings (ANCHOR);
         without it (initials / full-form helpers) nothing is anchored."""
         q = unicodedata.normalize("NFC", query or "").strip()
@@ -1247,16 +1388,19 @@ class Engine:
             # A query holding an abbreviation is never translated (below), so it
             # does not wait for the translator either: the service is serial,
             # and "cm fadnavis" queued behind its own discarded translation.
-            with ThreadPoolExecutor(3) as ex:
+            with ThreadPoolExecutor(4) as ex:
                 ft = ex.submit(self._service, "translit", " ".join(s.token for s in slots))
                 fa = ex.submit(self._service, "translit", " ".join(s.token for s in slots), True)
                 fl = ex.submit(self._service, "translate", " ".join(s.token for s in slots)) \
                     if USE_TRANSLATE and not sound_only and not any(s.acronym for s in slots) else None
+                fx = ex.submit(self._service, "alternates", " ".join(s.token for s in slots)) \
+                    if fl is not None and TRANSLATE_ALTERNATES and alternates and len(slots) <= TRANSLATE_ALT_MAX_WORDS else None
                 translit, w1 = ft.result()
                 added_translit, w3 = fa.result()
                 translation, w2 = fl.result() if fl else ({}, None)
+                alternates, w4 = fx.result() if fx else ({}, None)
             translit = {**(translit or {}), **(added_translit or {})}     # parted by language below
-            warnings += list(dict.fromkeys(w for w in (w1, w2, w3) if w))
+            warnings += list(dict.fromkeys(w for w in (w1, w2, w3, w4) if w))
             for s in slots:
                 if EXPAND_ACRONYMS and s.acronym and not any(x[2] == "letters" for x in s.readings):
                     letters = "".join(LETTER_NAMES.get(c, "") for c in s.token)
@@ -1268,9 +1412,13 @@ class Engine:
             if any(s.acronym for s in slots):
                 translation = {}            # NDTV "translated" to व्हील: acronyms have no meaning to translate
                 added_translation = {}
+                alternates = {}
             elif APPROVED_TRANSLATIONS and USE_FULL_FORMS and (translation or added_translation):
                 translation, added_translation = self._approved_translations(
                     " ".join(s.token for s in slots), translation, keep, added_translation)
+            # the translator's lower-ranked answers, only those a transcript writes exactly
+            alternates = self._attested_alternates(alternates, translation, added_translation,
+                                                   keep | set(self.added_languages())) if alternates else {}
             variants = []
             if USE_SYNONYMS and translation and not any(s.name_like for s in slots if not s.optional):
                 # Synonyms only for words, never names ("modi" -> ગાંધી by the
@@ -1298,6 +1446,23 @@ class Engine:
             for lang, forms in (added_translation or {}).items():
                 for rank, f in enumerate(forms[:3]):
                     variants.append((f, 0.95 - 0.05 * rank, "translation", lang))
+            for lang, forms in alternates.items():
+                for f in forms:
+                    variants.append((f, TRANSLATE_ALT_EXACTNESS, "translation", lang))
+            channel_forms, channel_version = set(), None
+            if CHANNEL_WORDS and not any(s.acronym for s in slots):
+                by_term, channel_version = self.channel_words.get()
+                for lang, words in by_term.get(tuple(s.token for s in slots), {}).items():
+                    if lang in keep or lang in added:
+                        for w in words:
+                            variants.append((w, CHANNEL_WORDS_EXACTNESS, "translation", lang))
+                            channel_forms.add(w)
+                # the list's not_words: out of the translations here, out of every pass's words (_slot_words)
+                nots = self.channel_words.not_by_term.get(tuple(s.token for s in slots), {})
+                if nots:
+                    variants = [v for v in variants if not (v[3] in nots and any(v[0].startswith(b) for b in nots[v[3]]))]
+                    for s in slots:
+                        s.blocked = tuple(sorted({b for bs in nots.values() for b in bs}))
             for form, kind in aliases:
                 variants.append((form, 1.0 if kind == "correct" else 0.95,
                                  "alias" if kind == "correct" else "asr_alias", None))
@@ -1342,6 +1507,9 @@ class Engine:
                     # only (মুখ্যমন্ত্রী for "chief minister")
                     added_phrases.append((form, conf, kind, lang))
                     used.append({"form": form, "kind": kind, "lang": lang})
+            for u in used:
+                if u["form"] in channel_forms:
+                    u["list"] = f"channel words v{channel_version}"
             for s in slots:
                 s.query_variants = used
                 s.added_phrases = added_phrases
@@ -1825,6 +1993,14 @@ class Engine:
             slot.dropped = drop
             for w in drop:
                 slot.words.pop(w, None)
+        if getattr(slot, "blocked", ()):
+            # ruled out for this query by the channel-words list (not_words): ধস্তাধস্তি for "stampede",
+            # whatever brought it -- a translator alternate, an ending, a sound-alike
+            for w in list(slot.words):
+                b = next((b for b in slot.blocked if w.startswith(b)), None)
+                if b:
+                    slot.words.pop(w)
+                    slot.dropped = {**getattr(slot, "dropped", {}), w: ("ruled out by the channel-words list", b)}
         if MEANT and slot.latin and not slot.acronym:
             gone = self._meant(slot)
             slot.dropped = {**getattr(slot, "dropped", {}), **gone}
@@ -1952,6 +2128,7 @@ class Engine:
         sub = Slot(slot.token, slot.latin, slot.optional)
         for a in ("name_like", "acronym", "typed_acronym", "sound_only", "multi"):
             setattr(sub, a, getattr(slot, a, False))
+        sub.blocked = getattr(slot, "blocked", ())
         sub.translit_rank0 = getattr(slot, "added_rank0", set())
         sub.readings = [r for r in slot.readings if r[2] in ("exact", "reading")]
         sub.forms = {f: v for f, v in slot.forms.items() if v[1] == "exact"}
@@ -3831,7 +4008,7 @@ class Engine:
         """(file, key) of a full form's plan. The key holds the code it was made
         by (_PLAN_CODE): a plan is pickled Slots, and a Slot of other code may
         lack what this code reads."""
-        key = json.dumps([_PLAN_CODE, query, bool(sound_only), list(parts) if parts else None], ensure_ascii=False)
+        key = json.dumps([_PLAN_CODE, _PLAN_FLAGS, query, bool(sound_only), list(parts) if parts else None], ensure_ascii=False)
         return os.path.join(FULL_FORM_PLAN_DIR, hashlib.sha1(key.encode()).hexdigest() + ".pkl"), key
 
     def _plan_load(self, query, sound_only, parts):
@@ -3909,7 +4086,10 @@ class Engine:
             req = [s for s in slots if not s.optional]
             timing["plan"] = time.time() - t0
         else:
-            slots, phrases, warnings = self.understand(query, sound_only, filters)
+            # an abbreviation's full forms (plan use/build, incl. the nightly warm of 3,265
+            # forms) never ask for translator alternates: ~10 s of model time each, and the
+            # warm swamped the translator under live searches (2026-10-21 00:40)
+            slots, phrases, warnings = self.understand(query, sound_only, filters, alternates=plan is None)
             timing["understand"] = time.time() - t0
             req = [s for s in slots if not s.optional]
             if parts and len(req) == 1:

@@ -6,6 +6,8 @@ breaks on 4.5x+ — the main app's stack pins neither.
 
   GET /translate?word=<english>
     -> {"hindi": ["प्रधानमंत्री"], "tamil": ["பிரதம மந்திரி"], ...}
+  GET /alternates?word=<english>&n=10
+    -> {"bengali": ["গ্রেপ্তার", "গ্রেফতার", ...], ...}   the model's top-n, unfiltered
   GET /health
     -> {"ok": true, "loaded": bool, "device": "cuda"}
 
@@ -44,6 +46,7 @@ Santali, Sindhi) — for those this is the only roman-query path there is.
 import os
 import re
 import threading
+import time
 import unicodedata
 
 from flask import Flask, jsonify, request
@@ -96,8 +99,27 @@ MAX_LEN = int(os.environ.get("TRANSLATE_MAX_LEN", "32"))
 # trade, and an OOM here would be an outage there.
 MIN_FREE_MIB = int(os.environ.get("TRANSLATE_MIN_FREE_MIB", "3500"))
 
+# /alternates: the model's top-N per language, not only its top answer (user,
+# 2026-10-20). Measured on the 39-query evaluation set: the missing Bengali news
+# words are often right below the first answer -- arrest -> গ্রেপ্তার, then
+# গ্রেফতার (2,259 segments, never searched); protest -> প্রতিবাদ, then
+# বিক্ষোভ. The CALLER keeps only forms some transcript writes exactly; this
+# endpoint returns the model's list as decoded.
+ALT_N = int(os.environ.get("TRANSLATE_ALT_N", "10"))
+ALT_BEAMS = int(os.environ.get("TRANSLATE_ALT_BEAMS", "10"))
+# Longer outputs are clauses or degenerate repeats (Assamese "fire" came back as
+# জুইত repeated 15 times); no transcript holds them as a phrase.
+ALT_MAX_WORDS = 4
+ALT_CACHE_MAX = 5000
+
 app = Flask(__name__)
 _model = _tok = _proc = _dev = None
+# Its own IndicProcessor: the processor queues one placeholder map per input
+# sentence and postprocess pops one per OUTPUT, so a top-N decode must queue
+# N-1 extra maps. Kept apart from /translate's processor so a decode that fails
+# halfway can only misalign this endpoint's queue, never the live one's.
+_alt_proc = None
+_alt_cache = {}
 _err = None
 _lock = threading.Lock()
 
@@ -110,6 +132,12 @@ _lock = threading.Lock()
 # while the same model in a standalone process on the same busy card stayed at
 # 1.6 s. Requests now queue here instead of deadlocking there.
 _infer_lock = threading.Lock()
+# /translate requests waiting for the model. /alternates yields to them between
+# languages: a search's own translation must not queue behind another term's
+# ten-best decodes (live searches timed out at 25 s under the nightly warm,
+# 2026-10-21).
+_translate_waiting = 0
+_waiting_lock = threading.Lock()
 
 
 # Nukta sequences the model emits that Unicode will NOT normalise for us.
@@ -307,11 +335,21 @@ def _translate_all(word, langs=None):
 
     Five seconds for a term that is then cached forever is not worth chasing.
     """
+    global _translate_waiting
     import torch
     model, tok, proc, dev = _load()
 
-    with _infer_lock:
+    with _waiting_lock:
+        _translate_waiting += 1
+    try:
+        _infer_lock.acquire()
+    finally:
+        with _waiting_lock:
+            _translate_waiting -= 1
+    try:
         return _translate_locked(word, torch, model, tok, proc, dev, langs)
+    finally:
+        _infer_lock.release()
 
 
 def _translate_locked(word, torch, model, tok, proc, dev, langs=None):
@@ -349,6 +387,88 @@ def _translate_locked(word, torch, model, tok, proc, dev, langs=None):
             forms.append(head)
         out[name] = forms
     return out
+
+
+def _alternates_all(word, langs=None, n=ALT_N):
+    """{lang: [form, ...]}: the model's top-n decodes per language, tidied,
+    de-duplicated, in rank order (rank 1 is the /translate answer's beam-width
+    cousin and may differ from it; callers drop forms they already have)."""
+    global _alt_proc
+    import torch
+    model, tok, _proc_unused, dev = _load()
+    key = (word, tuple(sorted(langs)) if langs else None, n)
+    hit = _alt_cache.get(key)
+    if hit is not None:
+        return hit
+    out = {}
+    for name, code in LANGS.items():
+        if langs and name not in langs:
+            continue
+        forms = []
+        # The model lock is taken ONE LANGUAGE at a time: a /translate request
+        # arriving meanwhile waits for one decode (~1 s), not for all of them
+        # (~10 s, which timed a search's own translation out, 2026-10-20), and
+        # any waiting /translate goes first.
+        while _translate_waiting:
+            time.sleep(0.05)
+        with _infer_lock:
+            if _alt_proc is None:
+                try:
+                    from IndicTransToolkit.processor import IndicProcessor
+                except ImportError:
+                    from IndicTransToolkit import IndicProcessor
+                _alt_proc = IndicProcessor(inference=True)
+            try:
+                src = _alt_proc.preprocess_batch([word], src_lang=SRC, tgt_lang=code)
+                enc = tok(src, truncation=True, padding="longest",
+                          return_tensors="pt").to(dev)
+                with torch.inference_mode():
+                    gen = model.generate(**enc, num_beams=max(n, ALT_BEAMS),
+                                         num_return_sequences=n,
+                                         max_length=MAX_LEN, min_length=0,
+                                         use_cache=False)
+                if len(gen) > 1:     # one placeholder map per decoded output
+                    _alt_proc.preprocess_batch([word] * (len(gen) - 1), src_lang=SRC, tgt_lang=code)
+                dec = tok.batch_decode(gen, skip_special_tokens=True,
+                                       clean_up_tokenization_spaces=True)
+                for f in _alt_proc.postprocess_batch(dec, lang=code):
+                    f = _tidy(f)
+                    ws = f.split()
+                    if f and len(ws) <= ALT_MAX_WORDS and len(set(ws)) == len(ws) and f not in forms:
+                        forms.append(f)
+            except Exception as e:
+                app.logger.warning("alternates %s/%s failed: %s", word, name, e)
+                _alt_proc = None     # a half-drained queue must not misalign the next word
+                forms = []
+                try:
+                    from IndicTransToolkit.processor import IndicProcessor
+                except ImportError:
+                    from IndicTransToolkit import IndicProcessor
+                _alt_proc = IndicProcessor(inference=True)
+            out[name] = forms
+    if len(_alt_cache) >= ALT_CACHE_MAX:
+        _alt_cache.clear()
+    _alt_cache[key] = out
+    return out
+
+
+@app.route("/alternates")
+def alternates():
+    word = (request.args.get("word") or "").strip()
+    if not word:
+        return jsonify({"error": "word required"}), 400
+    langs = {l.strip() for l in (request.args.get("langs") or "").split(",") if l.strip()} or None
+    try:
+        n = min(max(int(request.args.get("n") or ALT_N), 1), 16)
+    except ValueError:
+        n = ALT_N
+    try:
+        return jsonify(_alternates_all(word, langs, n))
+    except RuntimeError as e:
+        return jsonify({"error": f"model unavailable: {e}"}), 503
+    except Exception as e:
+        app.logger.warning("alternates %s failed: %s", word, e)
+        return jsonify({"error": str(e)}), 500
 
 
 @app.route("/health")
