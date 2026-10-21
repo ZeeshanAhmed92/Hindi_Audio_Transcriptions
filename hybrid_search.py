@@ -222,6 +222,16 @@ LAZY_TEXT = os.environ.get("HSEARCH_LAZY_TEXT", "1") == "1"
 # and keeps what it found for SLOT_CACHE_SEC per word, neighbour and search window. 0 = as before.
 # On since 2026-10-21 19:10: the same search again 9.6 -> 6.0 s ("Jantar mantar protest in delhi"), rows identical.
 ANCHOR_LEAN = os.environ.get("HSEARCH_ANCHOR_LEAN", "1") == "1"
+# A big OR lookup (a word's hundreds of spellings, "protest" 550) split into SPLIT_WAYS groups searched at once on
+# separate connections, their matches merged; then the newest-N and their rows, exactly as one query would give
+# them. Each group filters the search window through a hash join to its matches' slots, and a slot that starts
+# inside the window skips the said-time arithmetic. At most SPLIT_CONNS group queries run at a time. 0 = one query.
+# On since 2026-10-21 21:30: protest's 550-spelling lookup 4.4-4.9 -> 1.9-2.1 s, rows identical (6/6 searches).
+SPLIT_FETCH = os.environ.get("HSEARCH_SPLIT_FETCH", "1") == "1"
+SPLIT_MIN_TERMS = int(os.environ.get("HSEARCH_SPLIT_MIN_TERMS", "64"))
+SPLIT_WAYS = int(os.environ.get("HSEARCH_SPLIT_WAYS", "4"))
+_split_gate = threading.BoundedSemaphore(int(os.environ.get("HSEARCH_SPLIT_CONNS", "8")))
+_CANON_TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
 # The newest N segments a plan scores. 60000 since 2026-10-21 (user approved,
 # measured on test copies): English topic-word recall 81% -> 90%, all languages
 # 69% -> 74% at slightly higher precision on the 39-query labelled set; on 14
@@ -367,6 +377,36 @@ _TSV = re.compile(r"'((?:[^']|'')+)':([0-9A-D,]+)")
 
 def _lex(w):
     return "'" + w.replace("'", "''") + "'"
+
+
+def _or_terms(expr):
+    """The top-level alternatives of an _or() expression, "(a | b | (c <-> d))" -> ["a", "b", "(c <-> d)"]; None when
+    the expression is not one OR (an AND, a single term). Quoted lexemes ('it''s') are read as quoted."""
+    if not expr or expr[0] != "(" or expr[-1] != ")":
+        return None
+    depth, quoted, i, cut, out = 0, False, 0, 1, []
+    while i < len(expr):
+        ch = expr[i]
+        if quoted:
+            if ch == "'":
+                if i + 1 < len(expr) and expr[i + 1] == "'":
+                    i += 1
+                else:
+                    quoted = False
+        elif ch == "'":
+            quoted = True
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0 and i != len(expr) - 1:
+                return None                  # the first group closes before the end: "(a) & (b)"
+        elif ch == "|" and depth == 1:
+            out.append(expr[cut:i].strip())
+            cut = i + 1
+        i += 1
+    out.append(expr[cut:-1].strip())
+    return out if len(out) > 1 and all(out) else None
 
 
 def _or(parts):
@@ -2819,6 +2859,76 @@ class Engine:
 
     # -- 3. candidate segments ------------------------------------------------------
     def _fetch(self, expr, cap, restrict, filters=None, text=True, tsv=True):
+        if SPLIT_FETCH and restrict is None:
+            terms = _or_terms(expr)
+            if terms and len(terms) >= SPLIT_MIN_TERMS:
+                return self._fetch_split(terms, cap, filters or {}, text, tsv)
+        return self._fetch_one(expr, cap, restrict, filters, text, tsv)
+
+    def _fetch_split(self, terms, cap, f, text, tsv):
+        """_fetch for one big OR (SPLIT_FETCH): the same rows, in the same order, with the same total."""
+        k = max(2, min(SPLIT_WAYS, len(terms) // max(1, SPLIT_MIN_TERMS // 2)))
+        groups = [terms[i::k] for i in range(k)]
+        where = "s.tsv @@ to_tsquery('hindi_fts', %s)"
+        if f.get("min_id"):
+            where += f" AND s.id >= {int(f['min_id'])}"
+        said = ("to_char((fl.air_time)::timestamp + make_interval(secs => trunc((h.start_sec)::numeric)::int), "
+                "'YYYY-MM-DD HH24:MI:SS')")
+        conds, cargs = [], []
+        if f.get("channels"):
+            conds.append("fl.channel_slug = ANY(%s)")
+            cargs.append(list(f["channels"]))
+        if f.get("from"):
+            if _CANON_TIME.fullmatch(f["from"]):
+                # a slot that starts inside the window says everything inside it: no arithmetic for its rows
+                conds.append(f"((fl.air_time)::timestamp >= %s::timestamp AND h.start_sec >= 0 OR {said} >= %s)")
+                cargs += [f["from"], f["from"]]
+            else:
+                conds.append(f"{said} >= %s")
+                cargs.append(f["from"])
+        if f.get("to"):
+            conds.append(f"{said} <= %s")
+            cargs.append(f["to"])
+        if conds:
+            sql = ("WITH hits AS MATERIALIZED (SELECT s.id, s.slot_id, s.start_sec FROM segments s WHERE " + where + "), "
+                   "fl AS MATERIALIZED (SELECT id, air_time, channel_slug FROM slots "
+                   "WHERE id IN (SELECT DISTINCT slot_id FROM hits)) "
+                   "SELECT h.id FROM hits h JOIN fl ON fl.id = h.slot_id WHERE " + " AND ".join(conds))
+        else:
+            sql = "SELECT s.id FROM segments s WHERE " + where
+
+        def ids_of(group):
+            q = group[0] if len(group) == 1 else "(" + " | ".join(group) + ")"
+            with _split_gate, self.conn() as con:
+                cur = con.cursor()
+                cur.execute("SET enable_seqscan = off")
+                if f.get("min_id"):
+                    cur.execute("SET enable_indexscan = off")
+                cur.execute(sql, [q] + cargs)
+                got = [r[0] for r in cur.fetchall()]
+                cur.execute("RESET enable_seqscan")
+                cur.execute("RESET enable_indexscan")
+            return got
+
+        with ThreadPoolExecutor(k) as ex:
+            parts = list(ex.map(ids_of, groups))
+        ids = set()
+        for part in parts:
+            ids.update(part)
+        top = sorted(ids, reverse=True)[:cap]
+        if not top:
+            return [], len(ids)
+        with self.conn() as con:
+            cur = con.cursor()
+            cur.execute("SET enable_seqscan = off")
+            cur.execute(f"SELECT s.id, {'s.text' if text else 'NULL::text'}, {'s.tsv::text' if tsv else 'NULL::text'}, "
+                        "s.start_sec, sl.language, sl.channel_slug, sl.air_time "
+                        "FROM segments s JOIN slots sl ON sl.id = s.slot_id WHERE s.id = ANY(%s) ORDER BY s.id DESC", (top,))
+            rows = cur.fetchall()
+            cur.execute("RESET enable_seqscan")
+        return rows, len(ids)
+
+    def _fetch_one(self, expr, cap, restrict, filters=None, text=True, tsv=True):
         """Match set via the GIN bitmap, THEN newest-first. A plain ORDER BY id
         DESC LIMIT makes the planner walk the primary key backwards filtering
         every row (4.7 s for one phrase, against 0.3 s to count the same set).
