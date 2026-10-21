@@ -281,7 +281,11 @@ function resultRow(r) {
   // here ("मुख्यमंत्री योगी"), not every spelling of the search wherever it
   // stands in the row (user: "CM yogi" lit up each "minister" and योगी).
   const { ranges, apart } = matchRangesLoose(txt, (r.hl && r.hl.length) ? r.hl : state.variants);
-  const apartTag = apart
+  // Related / More related (bands 4 and 5): the same topic in other words, found by meaning, never a row of a word tab.
+  const related = Number(r.match_band) >= 4;
+  const apartTag = related
+    ? `<span class="apart-tag" title="Found by meaning: this chunk is about the same thing in other words (or another language), so the searched words may not appear in it.">same topic</span>`
+    : apart
     ? `<span class="apart-tag" title="These words appear in this segment but not next to each other — the loosest way a search matches.">words found apart</span>`
     : "";
   // What this row stands in for. A continuous mention is one row now, and the

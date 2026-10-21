@@ -44,6 +44,31 @@ MAX_CONCURRENT = int(os.environ.get("HSEARCH_MAX_CONCURRENT", "2"))
 # a picked range is searched as picked. Today is one of the days: on 27 Sep the
 # default window starts 14 Sep 00:00. The database keeps everything.
 SEARCH_DAYS = int(os.environ.get("HSEARCH_SEARCH_DAYS", "14"))
+# The Related tabs (related_service.py on RELATED_URL). The rule is the one measured on 16-18 Oct (11 queries read by
+# hand: word search 32% of genuine chunks, word + Related 65% at 89% precision; no reranker):
+#   a word's score = z(Arctic) + z(Gemma) over the searched window; a chunk that SAYS the word (Exact/Close) counts 9;
+#   AND = the weakest side, OR = the best, NOT drops chunks that say the excluded word or score >= RELATED_NOT on it;
+#   shown: >= RELATED_SHOW "Related", RELATED_MIN..RELATED_SHOW "More related"; at least RELATED_MIN_WORDS words;
+#   never a chunk any word tab already has. Rollback: HSEARCH_RELATED=0, restart search (word tabs unchanged).
+RELATED_ON = os.environ.get("HSEARCH_RELATED", "1") == "1"
+RELATED_URL = os.environ.get("HSEARCH_RELATED_URL", "http://127.0.0.1:" + os.environ.get("RELATED_PORT", "5011"))
+RELATED_TIMEOUT = float(os.environ.get("HSEARCH_RELATED_TIMEOUT", "60"))
+RELATED_SHOW, RELATED_MIN, RELATED_NOT, RELATED_SAID = 9.0, 7.0, 9.0, 9.0
+RELATED_MIN_WORDS = 6
+# Bengali query (21 Oct test, default OFF): a word typed in Latin letters is also translated into Bengali and that
+# text scored too; its scores count only on Bengali and Assamese chunks, where the better of the two wins. The
+# translation waits at most RELATED_BN_WAIT s; past that the English text is scored alone and the page says so.
+RELATED_BN_QUERY = os.environ.get("HSEARCH_RELATED_BN_QUERY", "0") == "1"
+RELATED_BN_LANGS = ("bengali", "assamese")
+RELATED_BN_WAIT = float(os.environ.get("HSEARCH_RELATED_BN_WAIT", "10"))
+_bn_cache = {}
+# AND after combining (21 Oct test, default OFF). Each side of an AND is searched under the newest-N limit
+# (hybrid_search.CAP) on its own, so a row that says both words but is older than either side's newest N is lost
+# ("protest AND police", 14 days: 4,834 rows at 30,000, 34,803 with 30,000 per language). On: the rows holding a
+# matched spelling of EVERY side are found in SQL first (the pool, newest AND_POOL_MAX), every side is searched
+# again inside that pool, and a NOT side inside the rows the AND kept -- the limit applies after combining.
+AND_POOL = os.environ.get("HSEARCH_AND_POOL", "0") == "1"
+AND_POOL_MAX = int(os.environ.get("HSEARCH_AND_POOL_MAX", "200000"))
 
 
 def _search_floor():
@@ -179,6 +204,15 @@ def api_health():
             out[name] = requests.get(url, timeout=3).status_code
         except Exception as ex:
             out[name] = f"down: {str(ex)[:60]}"
+    if RELATED_ON:
+        try:
+            h = requests.get(RELATED_URL + "/health", timeout=3).json()
+            out["related"] = {k: h.get(k) for k in ("ok", "phase", "rows", "lag_ids", "waiting_for_english", "last_error")}
+            out["related"]["days"] = len(h.get("days") or {})
+        except Exception as ex:
+            out["related"] = f"down: {str(ex)[:60]}"
+    else:
+        out["related"] = "off (HSEARCH_RELATED=0)"
     return jsonify(out)
 
 
@@ -191,7 +225,12 @@ def api_health():
 # the dashboard's own endpoint only answers if this service is unreachable.
 # ---------------------------------------------------------------------------
 BAND_CODE = {"exact": 0, "close": 1, "partial": 2, "distant": 3}
-BAND_LABELS = {"0": "Exact", "1": "Close", "2": "Partial", "3": "Distant"}
+# Related (2026-10-20, user: "make hybrid word search + Arctic/Gemma vector search the default search/Related path"):
+# chunks about the same thing in other words, from related_service.py, in two tabs after the word tabs. Never a row a
+# word tab already has, so a word tab's count never changes because of them.
+RELATED_CODE, RELATED_MORE_CODE = 4, 5
+BAND_LABELS = {"0": "Exact", "1": "Close", "2": "Partial", "3": "Distant",
+               str(RELATED_CODE): "Related", str(RELATED_MORE_CODE): "More related"}
 COLLAPSE_SEC = int(os.environ.get("SEARCH_COLLAPSE_SEC", "120"))
 DEGRADED_REUSE_SEC = 30
 # A Partial name group smaller than this is listed under "Others" (who chips).
@@ -241,13 +280,14 @@ class _Collect:
     def __init__(self):
         self.warnings, self.why, self.hits = [], {}, collections.Counter()
         self.variants = {}                     # leaf text -> what it was searched as (query_variants)
+        self.leaf_rows = {}                    # leaf text -> its word rows (Related: which chunks SAY each side)
         self.lock = threading.Lock()           # the sides of an and/or run at once
 
 
-def _term_set(eng, text, filters, col):
-    """{segment id: record} for one word or phrase, from the new engine."""
+def _term_set(eng, text, filters, col, restrict=None):
+    """{segment id: record} for one word or phrase, from the new engine (only among `restrict` ids if given)."""
     with _gate:
-        res = eng.search(text, filters=filters)
+        res = eng.search(text, restrict=restrict, filters=filters)
     eng.label_partials(res, text)
     # the query's own transliterations and translations, for the expanded query;
     # not when a service failed (the search's answers are cached, a failure is not)
@@ -259,7 +299,9 @@ def _term_set(eng, text, filters, col):
             _log(f"query variants for {text!r} failed: {e!r}")
     with col.lock:
         col.variants[text] = qv
-        return _term_rows(res, col)
+        rows = _term_rows(res, col)
+        col.leaf_rows[text] = rows
+        return rows
 
 
 def _term_rows(res, col):
@@ -354,35 +396,102 @@ def _union(sets):
 NOT_REMOVES_UP_TO = 1
 
 
-def _evaluate_all(nodes, eng, filters, col):
+def _evaluate_all(nodes, eng, filters, col, restrict=None):
     """Every side of an and / or / not, and every chip, searched at the same
     time rather than one after another: "modi or rahul gandhi" took modi's
     time PLUS rahul gandhi's (13.3 s). Answers come back in node order; _gate
     still caps how many engine searches run at once."""
     nodes = list(nodes)
     if len(nodes) < 2:
-        return [_evaluate(n, eng, filters, col) for n in nodes]
+        return [_evaluate(n, eng, filters, col, restrict) for n in nodes]
     with ThreadPoolExecutor(len(nodes)) as ex:
-        return list(ex.map(lambda n: _evaluate(n, eng, filters, col), nodes))
+        return list(ex.map(lambda n: _evaluate(n, eng, filters, col, restrict), nodes))
 
 
-def _evaluate(node, eng, filters, col):
+def _pool_ids(eng, word_sets, filters):
+    """Ids of the rows that hold a matched spelling of every side (AND_POOL), newest first, at most AND_POOL_MAX;
+    the same window, channels and index hints as hybrid_search._fetch, but no limit before the sides combine."""
+    def form(w):
+        toks = [t.lower() if t.isascii() else t for t in hybrid_search._TOKEN.findall(w)]
+        return "" if not toks else hybrid_search._lex(toks[0]) if len(toks) == 1 else \
+            "(" + " <-> ".join(hybrid_search._lex(t) for t in toks) + ")"
+    sides = [hybrid_search._or([form(w) for w in sorted(ws)]) for ws in word_sets]
+    if not all(sides):
+        return []
+    where, args = "s.tsv @@ to_tsquery('hindi_fts', %s)", ["(" + ") & (".join(sides) + ")"]
+    if filters.get("min_id"):
+        where += f" AND s.id >= {int(filters['min_id'])}"
+    conds = []
+    said = ("to_char((fl.air_time)::timestamp + make_interval(secs => trunc((h.start_sec)::numeric)::int), "
+            "'YYYY-MM-DD HH24:MI:SS')")
+    if filters.get("channels"):
+        conds.append("fl.channel_slug = ANY(%s)"); args.append(list(filters["channels"]))
+    if filters.get("from"):
+        conds.append(f"{said} >= %s"); args.append(filters["from"])
+    if filters.get("to"):
+        conds.append(f"{said} <= %s"); args.append(filters["to"])
+    if conds:
+        sql = ("WITH hits AS MATERIALIZED (SELECT s.id, s.slot_id, s.start_sec FROM segments s WHERE " + where + ") "
+               "SELECT h.id FROM hits h JOIN slots fl ON fl.id = h.slot_id WHERE " + " AND ".join(conds)
+               + " ORDER BY h.id DESC LIMIT %s")
+    else:
+        sql = f"SELECT s.id FROM segments s WHERE {where} ORDER BY s.id DESC LIMIT %s"
+    with eng.conn() as con:
+        cur = con.cursor()
+        cur.execute("SET enable_seqscan = off")
+        if filters.get("min_id"):
+            cur.execute("SET enable_indexscan = off")
+        cur.execute(sql, args + [AND_POOL_MAX])
+        ids = [r[0] for r in cur.fetchall()]
+        cur.execute("RESET enable_seqscan")
+        cur.execute("RESET enable_indexscan")
+    return ids
+
+
+def _and_pool(pos, neg, sets, drops, eng, filters, col):
+    """(sets, drops) for an AND with the newest-N limit applied after the sides combine (AND_POOL): the positive
+    sides searched again inside the pool of rows holding all of them, the NOT sides inside the rows kept."""
+    t0 = time.time()
+    common0 = set(sets[0]).intersection(*map(set, sets[1:]))
+    pool = []
+    if len(pos) > 1:
+        words = [set().union(*(r["mwords"] for r in st.values())) if st else set() for st in sets]
+        if all(words):
+            pool = _pool_ids(eng, words, filters)
+            if len(pool) > len(common0):
+                side = _Collect()
+                sets = _evaluate_all(pos, eng, filters, side, pool)
+                with col.lock:
+                    col.warnings += side.warnings
+                    for t, rows in side.leaf_rows.items():
+                        col.leaf_rows.setdefault(t, {}).update(rows)
+    keep = set(sets[0]).intersection(*map(set, sets[1:]))
+    if neg and keep:
+        drops = _evaluate_all(neg, eng, filters, _Collect(), sorted(keep))
+    _log(f"and pool: {len(common0):,} rows before, pool {len(pool):,}, {len(keep):,} after"
+         f"{', NOT searched inside them' if neg else ''} ({time.time() - t0:.1f}s)")
+    return sets, drops
+
+
+def _evaluate(node, eng, filters, col, restrict=None):
     """Boolean expressions (query_parse: and / or / not, "quotes", brackets,
     case-insensitive) evaluated over the new engine's per-leaf answers. A
     segment's band under AND is its WEAKEST side's band."""
     if node is None:
         return {}
     if isinstance(node, query_parse.Leaf):
-        return _term_set(eng, node.text, filters, col)
+        return _term_set(eng, node.text, filters, col, restrict)
     if isinstance(node, query_parse.Or):
-        return _union(_evaluate_all(node.kids, eng, filters, col))
+        return _union(_evaluate_all(node.kids, eng, filters, col, restrict))
     if isinstance(node, query_parse.And):
         pos = [k for k in node.kids if not isinstance(k, query_parse.Not)]
         neg = [k.child for k in node.kids if isinstance(k, query_parse.Not)]
         if not pos:
             return {}
-        got = _evaluate_all(pos + neg, eng, filters, col)
+        got = _evaluate_all(pos + neg, eng, filters, col, restrict)
         sets, drops = got[:len(pos)], got[len(pos):]
+        if AND_POOL and restrict is None:
+            sets, drops = _and_pool(pos, neg, sets, drops, eng, filters, col)
         common = set(sets[0])
         for st in sets[1:]:
             common &= set(st)
@@ -402,6 +511,144 @@ def _evaluate(node, eng, filters, col):
     if isinstance(node, query_parse.Not):
         return {}                      # "not x" alone asks for nothing
     return {}
+
+
+def _related_leaves(node, neg=False, out=None):
+    """{leaf text: lowest score related_service must return for it}: RELATED_MIN for a word asked for, RELATED_NOT
+    for one excluded by NOT."""
+    out = {} if out is None else out
+    if isinstance(node, query_parse.Leaf):
+        need = RELATED_NOT if neg else RELATED_MIN
+        out[node.text] = min(out.get(node.text, need), need)
+    elif isinstance(node, query_parse.Not):
+        _related_leaves(node.child, True, out)
+    elif node is not None:
+        for k in node.kids:
+            _related_leaves(k, neg, out)
+    return out
+
+
+def _bn_translations(texts):
+    """({text: its Bengali translation} for the texts written in Latin letters, warning or None, seconds)."""
+    out, warn, t0 = {}, None, time.time()
+    for t in texts:
+        if not t.isascii() or not re.search(r"[A-Za-z]", t):
+            continue
+        if t in _bn_cache:
+            out[t] = _bn_cache[t]
+            continue
+        left = RELATED_BN_WAIT - (time.time() - t0)
+        try:
+            if left < 0.5:
+                raise requests.exceptions.Timeout()
+            r = requests.get(hybrid_search.TRANSLATE_URL + "/translate", timeout=left,
+                             params={"word": t, "langs": "bengali"})
+            r.raise_for_status()
+            form = (((r.json() or {}).get("bengali") or [""])[0] or "").strip()
+        except Exception as e:
+            why = "translator busy" if isinstance(e, requests.exceptions.Timeout) else str(e)[:80]
+            warn = f"Bengali query for the Related tabs unavailable ({why}); the next search has it"
+            continue
+        if form and form != t:
+            if len(_bn_cache) >= 5000:
+                _bn_cache.clear()
+            _bn_cache[t] = out[t] = form
+    return out, warn, time.time() - t0
+
+
+def _related_fetch(trees, filters):
+    """related_service's scores for every word of the query, or None if it is down or slow (the word tabs are
+    then the whole answer; nothing else changes). Runs while the word search runs."""
+    leaves = {}
+    for t in trees:
+        _related_leaves(t, False, leaves)
+    if not leaves:
+        return None
+    bn, bn_warn, bn_secs = _bn_translations(list(leaves)) if RELATED_BN_QUERY else ({}, None, 0.0)
+    asked = dict(leaves)
+    for t, f in bn.items():
+        asked[f] = min(asked.get(f, leaves[t]), leaves[t])
+    try:
+        r = requests.post(RELATED_URL + "/score", timeout=RELATED_TIMEOUT,
+                          json={"leaves": [[t, s] for t, s in asked.items()], "from": filters.get("from") or "",
+                                "to": filters.get("to") or "", "channels": filters.get("channels") or []})
+        r.raise_for_status()
+        d = r.json()
+        if not d.get("ready"):
+            return None
+        got = {"leaves": {t: {int(i): s for i, s in v} for t, v in d["leaves"].items()},
+               "meta": {int(i): v for i, v in d["meta"].items()}, "secs": d.get("secs")}
+    except Exception as e:
+        _log(f"related search unavailable: {e!r}")
+        return None
+    if RELATED_BN_QUERY:
+        # the Bengali text's hits, kept on Bengali and Assamese chunks only, under the word they translate
+        got["bn"] = {t: {i: s for i, s in got["leaves"].get(f, {}).items()
+                         if got["meta"].get(i) and got["meta"][i][2] in RELATED_BN_LANGS} for t, f in bn.items()}
+        got["bn_warn"] = bn_warn
+        _log(f"related bn: {len(bn)}/{len(leaves)} translated in {bn_secs:.2f}s {bn} "
+             f"+{sum(len(v) for v in got['bn'].values())} bn/as scores{' ' + bn_warn if bn_warn else ''}")
+    return got
+
+
+def _related_eval(node, got, col):
+    """{segment id: Related score} for one parsed query, by the rule in RELATED_* above."""
+    if node is None:
+        return {}
+    if isinstance(node, query_parse.Leaf):
+        out = dict(got["leaves"].get(node.text) or {})
+        for sid, s in ((got.get("bn") or {}).get(node.text) or {}).items():
+            if s > out.get(sid, s - 1):
+                out[sid] = s
+        for sid, r in (col.leaf_rows.get(node.text) or {}).items():
+            if r["code"] <= NOT_REMOVES_UP_TO:             # the chunk says it
+                out[sid] = max(out.get(sid, RELATED_SAID), RELATED_SAID)
+        return out
+    if isinstance(node, query_parse.Or):
+        out = {}
+        for k in node.kids:
+            for sid, s in _related_eval(k, got, col).items():
+                out[sid] = max(out.get(sid, s), s)
+        return out
+    if isinstance(node, query_parse.And):
+        pos = [k for k in node.kids if not isinstance(k, query_parse.Not)]
+        neg = [k.child for k in node.kids if isinstance(k, query_parse.Not)]
+        if not pos:
+            return {}
+        sides = [_related_eval(k, got, col) for k in pos]
+        out = sides[0]
+        for st in sides[1:]:
+            out = {sid: min(s, st[sid]) for sid, s in out.items() if sid in st}
+        for k in neg:
+            for sid, s in _related_eval(k, got, col).items():
+                if s >= RELATED_NOT:
+                    out.pop(sid, None)
+        return out
+    return {}
+
+
+def _related_rows(trees, got, col, per):
+    """Related rows for the page: score >= RELATED_MIN, >= RELATED_MIN_WORDS words, in no word tab. A row keeps the
+    words of any side it says (AND), so the page can mark them."""
+    if not got:
+        return {}
+    best = {}
+    for t in trees:
+        for sid, s in _related_eval(t, got, col).items():
+            best[sid] = max(best.get(sid, s), s)
+    out = {}
+    for sid, s in best.items():
+        m = got["meta"].get(sid)
+        if s < RELATED_MIN or sid in per or not m or m[3] < RELATED_MIN_WORDS:
+            continue
+        said = [rows[sid] for rows in col.leaf_rows.values() if sid in rows]
+        out[sid] = {"id": sid, "code": RELATED_CODE if s >= RELATED_SHOW else RELATED_MORE_CODE, "score": float(s),
+                    "channel": m[1], "ts": float(m[0]),
+                    "words": set().union(*(r["words"] for r in said)) if said else set(),
+                    "phrases": set().union(*(r["phrases"] for r in said)) if said else set(),
+                    "mwords": set().union(*(r["mwords"] for r in said)) if said else set(),
+                    "parts": tuple(dict.fromkeys(p for r in said for p in r.get("parts") or ())), "who": None}
+    return out
 
 
 def _keyword_texts(ids):
@@ -428,9 +675,17 @@ def _dash_build(terms, keywords, filters, collapse_sec):
     eng = hybrid_search.engine()
     col = _Collect()
     texts = list(terms) + [t for k in keywords for t in [k["keyword"]] + k["children"]]
-    per = _union(_evaluate_all([query_parse.parse(t) for t in dict.fromkeys(texts)], eng, filters, col))
+    trees = [query_parse.parse(t) for t in dict.fromkeys(texts)]
+    # The Related scores are fetched while the word search runs; they need its answer only to apply the rule.
+    with ThreadPoolExecutor(1) as ex:
+        rel = ex.submit(_related_fetch, trees, filters) if RELATED_ON else None
+        per = _union(_evaluate_all(trees, eng, filters, col))
+        got_rel = rel.result() if rel else None
+        related = _related_rows(trees, got_rel, col, per) if rel else {}
+        if got_rel and got_rel.get("bn_warn"):
+            col.warnings.append(got_rel["bn_warn"])
     groups = collections.defaultdict(list)
-    for r in per.values():
+    for r in list(per.values()) + list(related.values()):
         groups[(r["code"], r["channel"])].append(r)
     kept = []
     for lst in groups.values():
@@ -536,8 +791,10 @@ def dash_search():
     counts = collections.Counter(r["code"] for r in kept)
     # The figures above the table are for the WHOLE search, every tab together,
     # so neither a tab click nor "load more" changes them.
-    summary = {"results": len(kept), "repeats": sum(r["folded"] for r in kept),
-               "channels": len({r["channel"] for r in kept})}
+    # Word results only: the Related tabs carry their own counts and never change these.
+    word = [r for r in kept if r["code"] < RELATED_CODE]
+    summary = {"results": len(word), "repeats": sum(r["folded"] for r in word),
+               "channels": len({r["channel"] for r in word})}
     band = (a.get("band") or "").strip()
     rows = [r for r in kept if r["code"] == int(band)] if band.lstrip("-").isdigit() else kept
     # The Partial tab, split by the name written next to the matched word
@@ -593,7 +850,8 @@ def dash_search():
 # many rows as its tab says: on, one row per mention with its +N as "Repeats";
 # off, every matching segment on its own row.
 # ---------------------------------------------------------------------------
-EXPORT_SHEETS = ((0, "Exact"), (1, "Close"), (2, "Partial"), (3, "Distant"))
+EXPORT_SHEETS = ((0, "Exact"), (1, "Close"), (2, "Partial"), (3, "Distant"), (RELATED_CODE, "Related"),
+                 (RELATED_MORE_CODE, "More related"))
 # -- "Matched" in English (user, 2026-10-07: एल के आडवाणी read back as "ell key
 # advani"; show the MATCHED word in English -- LK Advani -- not a letter-by-letter
 # romanization and not the query as typed: मैट संधु is "Matt Sandhu").

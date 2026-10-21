@@ -129,6 +129,12 @@ echo "--- dashboard + transcription engine"
 # The Search page's engine (hsearch_app.py, :5010). After the helpers, because
 # it transliterates and translates through them. If it is down the page falls
 # back to the dashboard's own search, so a failure here is not fatal.
+# Related search (related_service.py, :5011): the Search page's Related tabs. GPU 0 beside English, after it (English
+# must hold its VRAM first). Not fatal: without it the page shows the word tabs only.
+echo "--- related search (:5011)"
+./run_all.sh start related \
+  || echo "  related search did not start — the Search page shows word tabs only (Logs/related.log)"
+
 echo "--- word search (:5010)"
 ./run_all.sh start search \
   || echo "  word search did not start — the Search page falls back to the previous engine (Logs/hsearch.log)"

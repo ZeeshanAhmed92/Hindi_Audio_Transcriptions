@@ -28,7 +28,7 @@ set -a; [ -f .env ] && . ./.env; set +a
 # Each service: port, health path, log, how long to wait for it to answer, and
 # the interpreters to try in order. Model-loading services get long waits
 # because a first start downloads the checkpoint.
-ORDER=(translit translate english indic dashboard search)
+ORDER=(translit translate english indic dashboard related search)
 
 declare -A PORT HEALTH LOG WAIT DESC
 declare -A PY_CANDIDATES SCRIPT REQUIRE_DIR SELF_DETACH SETUP
@@ -96,6 +96,16 @@ DESC[search]="Word search (hsearch) — engine behind the dashboard Search page"
 SCRIPT[search]="hsearch_app.py"
 PY_CANDIDATES[search]="${HSEARCH_PY:-} $HOME/.pyenv/versions/intelli_search/bin/python"
 
+# Related search (2026-10-20): Arctic + EmbeddingGemma vectors of the last 14 days, the meaning layer the Search page
+# shows as its Related / More related tabs. Before search, which asks it; search works without it (no Related tabs).
+PORT[related]="${RELATED_PORT:-5011}"
+HEALTH[related]="/health"
+LOG[related]="Logs/related.log"
+WAIT[related]=180
+DESC[related]="Related search (Arctic + EmbeddingGemma vectors) — the Search page's Related tabs"
+SCRIPT[related]="related_service.py"
+PY_CANDIDATES[related]="$HOME/.pyenv/versions/intelli_search/bin/python"
+
 # Which card each GPU service runs on, by nvidia-smi index (set in .env). Empty =
 # not pinned: CUDA's own choice, the first card — the one-card behaviour. With
 # two cards the Indic ASR gets one to itself (it is the bottleneck, and a second
@@ -107,6 +117,7 @@ GPU[translit]="${TRANSLIT_GPU:-}"
 GPU[translate]="${TRANSLATE_GPU:-}"
 GPU[english]="${ENGLISH_ASR_GPU:-}"
 GPU[indic]="${INDIC_ASR_GPU:-}"
+GPU[related]="${RELATED_GPU:-}"
 
 RECORDER_BASE_URL="${RECORDER_BASE_URL:-http://192.168.39.7:5005}"
 
