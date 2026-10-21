@@ -22,6 +22,14 @@ let state = { pageSize: 100, total: 0, matched: 0, variants: [],
               // On the Partial tab: the name group picked (null = All) and the
               // groups the server found, e.g. Vivek Joshi 801 (renderWho).
               group: null, whoGroups: [], whoOpen: false,
+              // On a Related tab: the abbreviation picked (null = All) and the
+              // names the server found in the tab's rows (renderRelNote).
+              name: null, nameGroups: [],
+              // The meaning search is still running for this query: its tabs
+              // arrive later (pollRelated), the word tabs do not wait for it.
+              relatedPending: false,
+              // {"2026-10-21": rows} for the list on screen, for its day headings.
+              dayCounts: {}, prevDay: null,
               // {spelling: {reads, score, why}} — why each matched spelling
               // landed in the band it did, shown on hover. See _variant_bands.
               why: {} };
@@ -66,8 +74,13 @@ function searchExtras(extra) {
                        // without this the distant readings of a common word sit
                        // ten thousand rows down and no amount of paging in the
                        // browser reaches them.
-                       state.band === null ? {} : { band: state.band },
+                       // "All" under Mentions asks for every word band at once.
+                       state.band === null ? {}
+                         : { band: state.band === "all" ? wordBands().join(",") : state.band },
                        state.band === PARTIAL_BAND && state.group ? { group: state.group } : {},
+                       RELATED_BANDS.includes(state.band) && state.name ? { name: state.name } : {},
+                       // "Names often here" is for letter-only searches (hfcl), so only they ask for it.
+                       RELATED_BANDS.includes(state.band) && lettersOnly() ? { names: 1 } : {},
                        extra);
 }
 /* The filter state a search request is built from. With the AND / OR / NOT
@@ -172,35 +185,191 @@ const BAND_LABEL = { 1: "Close", 2: "Partial", 3: "Distant" };
    far the corpus spelling drifts from it. Short, because they sit in a row. */
 const BAND_TAB = { 0: "Exact", 1: "Close", 2: "Partial", 3: "Distant" };
 
-/* One tab per group the search actually found, with the size of each.
-   The groups used to be headings inside one long table, which meant reaching
-   the distant readings of a common word was a scroll past ten thousand exact
-   ones — and the count of each was never stated at all. */
+/* Two groups, then the match level inside each (user, 2026-10-21: six equal
+   tabs, Related beside Exact, "are not making sense"; show results "more
+   hierarchically"). Mentions is every row that SAYS the searched words, Exact
+   to Distant. Related coverage is what the meaning search found (bands 4 and
+   5), where the words may not be said at all, so it is the second group and
+   says so. Within Mentions, "All" is every word row newest first. */
+const RELATED_BANDS = [4, 5];
+const SUB_LABEL = { 0: "Exact", 1: "Close", 2: "Partial", 3: "Distant", 4: "Strong", 5: "Weaker" };
+/* The level each row carries in its time cell, so a mixed list stays readable. */
+const LEVEL = { 0: "Exact", 1: "Close", 2: "Partial", 3: "Distant", 4: "Topic", 5: "Topic · weak" };
+const LEVEL_TIP = {
+  0: "The searched words, as typed or in another script",
+  1: "A close spelling of the searched words",
+  2: "Only part of the searched words or letters",
+  3: "A distant spelling: read before relying on it",
+  4: "Found by meaning: about the same thing in other words or another language; the searched words may not appear",
+  5: "A weaker meaning match: the searched words may not appear"
+};
+function presentBands() {
+  return Object.keys(state.bandCounts).map(Number)
+    .filter(b => state.bandCounts[String(b)] > 0).sort((a, b) => a - b);
+}
+function wordBands() { return presentBands().filter(b => !RELATED_BANDS.includes(b)); }
+function relatedBands() { return presentBands().filter(b => RELATED_BANDS.includes(b)); }
+function viewGroup() { return RELATED_BANDS.includes(state.band) ? "r" : "m"; }
+function setBand(b) {
+  state.band = b;
+  state.group = null;
+  state.name = null;
+  load();
+}
+/* The word tabs answer without waiting for the meaning search; its counts
+   join the cached answer when it finishes. Asked again every 1.5 s (a cache
+   read on the server) until they are there, then only the tab row changes:
+   the rows being read stay where they are. */
+function pollRelated(key, tries) {
+  // Keyed by the question, not the request: opening a tab re-asks, and the
+  // poll must outlive that.
+  const live = () => key === `${state.queryKey}|${state.collapse}`;
+  setTimeout(async () => {
+    if (!live() || !state.relatedPending) return;
+    let d;
+    try {
+      d = await searchGet(bar.getState(),
+        filterParams(searchState(bar.getState()), searchExtras({ page: 1, page_size: 1 })));
+    } catch (e) { d = null; }
+    if (!live()) return;
+    if (d && d.related_pending && tries < 60) { pollRelated(key, tries + 1); return; }
+    state.relatedPending = false;
+    if (d && d.bands) state.bandCounts = d.bands;
+    renderTabs();
+    renderRelNote();
+  }, 1500);
+}
+
 function renderTabs() {
   const host = document.getElementById("srch-tabs");
-  const bands = Object.keys(state.bandCounts)
-    .map(Number).filter(b => state.bandCounts[String(b)] > 0)
-    .sort((a, b) => a - b);
-  if (!bands.length) {
-    host.innerHTML = `<button class="active">Results</button>`;
+  const word = wordBands(), rel = relatedBands();
+  if (!word.length && !rel.length && !state.relatedPending) {
+    host.innerHTML = `<div class="grp-tabs"><button class="grp active"><span class="grp-title">Results</span></button></div>`;
     return;
   }
   const n = x => (x || 0).toLocaleString();
-  host.innerHTML = bands.map(b => {
-    const label = (state.bandLabels && state.bandLabels[b])
-      || BAND_TAB[b] || "Other spellings";
-    return `<button data-band="${b}"${b === state.band ? ' class="active"' : ""}>${
-      esc(label)}<span class="tab-count">${n(state.bandCounts[String(b)])}</span></button>`;
-  }).join("");
-  host.querySelectorAll("button[data-band]").forEach(btn => {
+  const count = bs => bs.reduce((a, b) => a + (state.bandCounts[String(b)] || 0), 0);
+  const g = viewGroup();
+  const grp = (key, title, sub, total, disabled) =>
+    `<button class="grp${g === key ? " active" : ""}" data-grp="${key}"${disabled ? " disabled" : ""}>
+      <span class="grp-title">${title}<span class="tab-count">${n(total)}</span></span>
+      <span class="grp-sub">${sub}</span></button>`;
+  let html = `<div class="grp-tabs">`
+    + grp("m", "Mentions", "The searched words are said", count(word), !word.length);
+  if (rel.length) {
+    html += grp("r", "Related coverage", "Found by meaning; the words may not be said"
+      + (lettersOnly() ? ` · <b class="grp-warn">weak for letter names</b>` : ""), count(rel), false);
+  } else if (state.relatedPending) {
+    html += `<button class="grp grp-pending" data-grp="r" disabled>
+      <span class="grp-title">Related coverage<span class="tab-count">…</span></span>
+      <span class="grp-sub">Searching by meaning…</span></button>`;
+  }
+  html += `</div>`;
+  const subs = g === "m" ? (word.length > 1 ? ["all"].concat(word) : word) : rel;
+  if (subs.length) {
+    html += `<div class="sub-tabs" role="group" aria-label="Match level">` + subs.map(b => {
+      const label = b === "all" ? "All"
+        : (b < 4 && state.bandLabels && state.bandLabels[b]) || SUB_LABEL[b] || "Other spellings";
+      const total = b === "all" ? count(word) : state.bandCounts[String(b)];
+      return `<button data-band="${b}"${String(b) === String(state.band) ? ' class="active"' : ""}>${
+        esc(label)}<span class="tab-count">${n(total)}</span></button>`;
+    }).join("") + `</div>`;
+  }
+  host.innerHTML = html;
+  host.querySelectorAll("button.grp[data-grp]").forEach(btn => {
     btn.addEventListener("click", () => {
-      const b = Number(btn.dataset.band);
-      if (b === state.band) return;
-      state.band = b;
-      state.group = null;
+      if (btn.dataset.grp === viewGroup()) return;
+      const target = btn.dataset.grp === "m" ? (word.length > 1 ? "all" : word[0]) : rel[0];
+      if (target !== undefined) setBand(target);
+    });
+  });
+  host.querySelectorAll(".sub-tabs button[data-band]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const b = btn.dataset.band === "all" ? "all" : Number(btn.dataset.band);
+      if (String(b) !== String(state.band)) setBand(b);
+    });
+  });
+}
+
+/* True when every searched term was read only as letters (hfcl, rbi): the
+   meaning search has nothing to go on there but the look of the letters, so
+   its rows are mostly other names that look alike (HCL Tech, HDFC Bank). A
+   term with a translation or transliteration of its own is a word, not this. */
+function lettersOnly() {
+  const qv = state.queryVariants || [];
+  const bare = s => String(s || "").replace(/[\s.]/g, "").toUpperCase();
+  return qv.length > 0 && qv.every(q => {
+    const vs = q.variants || [];
+    return vs.some(v => v.kind === "letters" && bare(v.of) === bare(q.term))
+      && !vs.some(v => (v.kind === "translation" || v.kind === "transliteration")
+                       && bare(v.of) === bare(q.term));
+  });
+}
+
+/* Under Related coverage: what it is, a warning for letter names, and the
+   abbreviations its rows name most (the server's name_groups), each a filter
+   like the Partial tab's Who chips. */
+function renderRelNote() {
+  const host = document.getElementById("rel-note");
+  if (!host) return;
+  if (viewGroup() !== "r" || !relatedBands().length) {
+    host.classList.add("hidden");
+    host.innerHTML = "";
+    return;
+  }
+  const n = x => (x || 0).toLocaleString();
+  const caution = lettersOnly()
+    ? `<div class="rel-caution"><b>${esc((state.queryVariants || []).map(q => String(q.term).toUpperCase()).join(", "))} is read as letters.</b>
+         The meaning search cannot tell it from names with similar letters, so many of these rows are about
+         other names. Mentions is the reliable list for this search.</div>` : "";
+  const groups = lettersOnly() ? (state.nameGroups || []) : [];
+  const all = state.bandCounts[String(state.band)];
+  const chips = groups.length
+    ? `<div class="who-chips rel-names"><span class="who-label">Names often here</span>`
+      + `<button data-key=""${state.name ? "" : ' class="active"'}>All<span class="tab-count">${n(all)}</span></button>`
+      + groups.map(g => `<button data-key="${esc(g.key)}"${g.key === state.name ? ' class="active"' : ""}>${
+          esc(g.label)}<span class="tab-count">${n(g.n)}</span></button>`).join("")
+      + `</div>` : "";
+  host.innerHTML = `<div class="rel-explain"><p>Found by meaning, not by the words: each chunk is about the same
+      thing in other words or another language, so the searched words may not appear in it.
+      <b>Strong</b> matches are closer than <b>Weaker</b> ones.</p>${caution}</div>${chips}`;
+  host.classList.remove("hidden");
+  host.querySelectorAll(".rel-names button[data-key]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key || null;
+      if (key === state.name) return;
+      state.name = key;
       load();
     });
   });
+}
+
+/* ---- how the terms were read ----
+   One line above the results for an abbreviation: read as letters, and its
+   full form. The charts that stood here (mentions per day, top channels) were
+   removed on 2026-10-21 (user: "remove charts in search page"). */
+const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function dayLabel(k) {
+  const [y, m, d] = k.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return `${DAYS_SHORT[dt.getUTCDay()]} ${d} ${MONTHS_SHORT[m - 1]}`;
+}
+function renderOverview() {
+  const host = document.getElementById("srch-overview");
+  if (!host) return;
+  const s = state.summary;
+  const reads = !s || !s.results ? "" : (state.queryVariants || []).map(q => {
+    const vs = q.variants || [];
+    const lt = vs.find(v => v.kind === "letters");
+    const full = [...new Set(vs.filter(v => v.kind === "full form").map(v => v.form))].slice(0, 2);
+    if (!lt) return "";
+    return `<span class="ov-read"><b>${esc(String(q.term).toUpperCase())}</b> read as letters <b>${
+      esc(String(lt.of || q.term).toUpperCase().split("").join(" "))}</b>${
+      full.length ? ` · full form <b>${full.map(esc).join("</b> or <b>")}</b>` : ""}</span>`;
+  }).filter(Boolean).join("");
+  host.innerHTML = reads ? `<div class="ov-reads">${reads}</div>` : "";
+  host.classList.toggle("hidden", !reads);
 }
 
 /* The Partial tab holds rows where only part of the query matched, and for a
@@ -282,10 +451,11 @@ function resultRow(r) {
   // stands in the row (user: "CM yogi" lit up each "minister" and योगी).
   const { ranges, apart } = matchRangesLoose(txt, (r.hl && r.hl.length) ? r.hl : state.variants);
   // Related / More related (bands 4 and 5): the same topic in other words, found by meaning, never a row of a word tab.
+  // The match level is now the row's coloured edge and a label in its time
+  // cell (LEVEL), Related rows included, in place of the "same topic" chip.
   const related = Number(r.match_band) >= 4;
-  const apartTag = related
-    ? `<span class="apart-tag" title="Found by meaning: this chunk is about the same thing in other words (or another language), so the searched words may not appear in it.">same topic</span>`
-    : apart
+  const lvl = Number(r.match_band) || 0;
+  const apartTag = !related && apart
     ? `<span class="apart-tag" title="These words appear in this segment but not next to each other — the loosest way a search matches.">words found apart</span>`
     : "";
   // What this row stands in for. A continuous mention is one row now, and the
@@ -296,8 +466,8 @@ function resultRow(r) {
          r.folded === 1 ? "" : "s"} within the next couple of minutes — one continuous mention">+${r.folded}</span>`
     : "";
   return `
-    <tr data-seg="${r.segment_id}">
-      <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span>${fold}</td>
+    <tr data-seg="${r.segment_id}" class="lvl-${lvl}">
+      <td class="cell-time">${air.time12}<span class="sub">${air.dateStr}</span><span class="lvl-tag lvl-${lvl}" title="${esc(LEVEL_TIP[lvl] || "")}">${esc(LEVEL[lvl] || "Other")}</span>${fold}</td>
       <td>
         <div class="alert-text">${markRanges(txt, ranges)}${apartTag}</div>
         ${(r.mparts && r.mparts.length)
@@ -733,6 +903,7 @@ async function load() {
     state.band = null;
     state.bandCounts = {};
     state.group = null;
+    state.name = null;
   }
   // Group repeats changes the figures but not the question: the open tab
   // stays, and the counts are read again from this answer. Every answer's
@@ -757,7 +928,7 @@ async function load() {
     state.expanded = [];
     state.why = {};
     state.queryVariants = [];
-    renderStats(); renderExpanded();
+    renderStats(); renderExpanded(); renderOverview();
     document.getElementById("pager").innerHTML = "";
     document.getElementById("range-label").textContent = "";
     return;
@@ -767,6 +938,7 @@ async function load() {
   // search that asked for them.
   state.shown = 0;
   state.prevBand = 0;
+  state.prevDay = null;
   state.done = false;
   state.autoFrom = 0;
   const params = filterParams(searchState(st), searchExtras({ page: 1 }));
@@ -822,24 +994,34 @@ async function load() {
     renderExpanded();
     addRomanChips(d, terms, seq);
     renderStats();
+    if (recount) renderOverview();
     // `bands` counts the WHOLE match set however narrow the open tab is, so the
     // tab row keeps stating what else this search found. Only the first answer
     // of a query carries it; a band-filtered answer describes the same set.
-    if (recount) state.bandCounts = d.bands || {};
+    if (recount) {
+      state.bandCounts = d.bands || {};
+      state.relatedPending = !!d.related_pending;
+    }
     // Named by whichever engine answered, before the tabs are drawn from them.
     if (d.band_labels) state.bandLabels = d.band_labels;
     // First answer for this query: open the tightest group it found. If that is
     // the only group, the answer in hand IS that group and asking again would
     // fetch the same rows under a narrower name.
-    const present = Object.keys(state.bandCounts).map(Number).sort((a, b) => a - b);
+    // Mentions comes first: "All" of them when they span more than one level.
+    const present = presentBands();
     if (state.band === null && present.length) {
-      state.band = present[0];
+      const word = wordBands();
+      state.band = word.length > 1 ? "all" : (word.length ? word[0] : present[0]);
       if (present.length > 1) { load(); return; }
     }
     renderTabs();
     state.whoGroups = state.band === PARTIAL_BAND ? (d.who_groups || []) : [];
     if (state.group && !state.whoGroups.some(g => g.key === state.group)) state.group = null;
     renderWho();
+    state.nameGroups = RELATED_BANDS.includes(state.band) ? (d.name_groups || []) : [];
+    if (state.name && !state.nameGroups.some(g => g.key === state.name)) state.name = null;
+    renderRelNote();
+    state.dayCounts = d.day_counts || {};
     // The "Searched as: बीसीआई · बीसीआर · बीएसआई …" strip that used to run
     // along the top of the results is gone: it listed up to ten native-script
     // spellings of every term, which is the noisiest possible way to say
@@ -898,6 +1080,11 @@ async function load() {
     // fill is the whole result set.
     if (state.shown < state.pageSize) state.done = true;
     renderFoot();
+    const pollKey = `${state.queryKey}|${state.collapse}`;
+    if (state.relatedPending && state.relPollKey !== pollKey) {
+      state.relPollKey = pollKey;
+      pollRelated(pollKey, 0);
+    }
     // Only backfill if the first paint left room under the budget — at a batch
     // size of 1000 it already did not, and loadMore's do-while would fetch a
     // further 100 before it ever tested the condition.
@@ -919,7 +1106,17 @@ function renderRows(rows, first) {
     const sep = state.grouped && ((first && i === 0) ? band > 0 : band !== state.prevBand)
       ? bandRow(band, state.asked, state.bandLabels) : "";
     state.prevBand = band;
-    return sep + resultRow(r);
+    // Each tab is newest first, so its rows fall into days: one heading per
+    // said-day, with that day's count in this list (the server's day_counts).
+    const day = String(r.air_time || "").slice(0, 10);
+    let dsep = "";
+    if (!state.grouped && day && day !== state.prevDay) {
+      const c = state.dayCounts[day];
+      dsep = `<tr class="day-sep"><td colspan="3">${esc(dayLabel(day))}${
+        c ? `<span>${c.toLocaleString()} ${c === 1 ? "result" : "results"}</span>` : ""}</td></tr>`;
+    }
+    state.prevDay = day || state.prevDay;
+    return sep + dsep + resultRow(r);
   }).join("");
 }
 

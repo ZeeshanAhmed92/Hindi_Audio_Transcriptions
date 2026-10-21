@@ -2517,3 +2517,102 @@ body.on-search .preview-transcript { padding: 12px 16px 4px; font-size: 13.5px;
   color: var(--nav-accent); font: inherit; font-size: 12px; font-weight: 700;
 }
 .preview-more:hover { text-decoration: underline; }
+
+/* ---- Search: two result groups, then the match level (user, 2026-10-21) ----
+   Mentions (the words are said) and Related coverage (found by meaning) are the
+   two things a search returns; Exact..Distant and Strong/Weaker are levels
+   INSIDE them, so they are a second, quieter row of buttons rather than peers
+   of the groups. Related is marked in cyan, the page's other accent, so the
+   group you are in is clear from the colour of its edge. */
+.srch-tabs { display: block; padding: 0; }
+.srch-tabs .grp-tabs {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  border-bottom: 1px solid var(--border);
+}
+.srch-tabs .grp {
+  display: grid; gap: 3px; justify-items: start; text-align: left;
+  padding: 12px 18px 10px; border: 0; border-bottom: 3px solid transparent;
+  background: none; cursor: pointer; font: inherit;
+  letter-spacing: 0; text-transform: none; color: var(--muted);
+}
+.srch-tabs .grp + .grp { border-left: 1px solid var(--border); }
+.srch-tabs .grp-title {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14.5px; font-weight: 700; color: var(--text);
+}
+.srch-tabs .grp-sub { font-size: 12px; font-weight: 500; color: var(--faint); }
+.srch-tabs .grp-warn { color: var(--gold); font-weight: 700; }
+.srch-tabs .grp:hover .grp-title { color: var(--head); }
+.srch-tabs .grp.active { background: var(--surface-solid); border-bottom-color: var(--accent); }
+.srch-tabs .grp.active .grp-title { color: var(--head); }
+.srch-tabs .grp.active .tab-count { background: var(--accent-soft); color: var(--accent-ink); }
+.srch-tabs .grp[data-grp="r"].active { border-bottom-color: var(--lime); }
+.srch-tabs .grp[data-grp="r"].active .tab-count { background: var(--lime-dim); color: var(--lime); }
+.srch-tabs .grp:disabled { cursor: default; opacity: .55; }
+.srch-tabs .sub-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 18px;
+  border-bottom: 1px solid var(--border); background: var(--surface-solid);
+}
+.srch-tabs .sub-tabs button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+  border: 1px solid var(--border-strong); border-radius: 7px; background: none;
+  color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600;
+  letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.srch-tabs .sub-tabs button:hover { color: var(--head); border-color: var(--border-bright); }
+.srch-tabs .sub-tabs button.active { background: var(--surface-3); color: var(--head); border-color: var(--border-bright); }
+.srch-tabs .sub-tabs button.active .tab-count { background: var(--accent-soft); color: var(--accent-ink); }
+.srch-tabs button:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+
+/* Related coverage explains itself before its rows. */
+.rel-note { border-bottom: 1px solid var(--border); }
+.rel-explain { padding: 10px 18px; display: grid; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.rel-explain p { margin: 0; max-width: 92ch; }
+.rel-explain b { color: var(--text); }
+.rel-caution {
+  border: 1px solid var(--gold-line); background: var(--gold-dim);
+  border-radius: 8px; padding: 8px 12px; color: var(--text); max-width: 92ch;
+}
+.rel-caution b { color: var(--gold); }
+.rel-note .who-chips { border-bottom: 0; padding-top: 0; }
+
+/* The match level of each row: a label under its time, and a coloured edge for
+   every level looser than Exact. Exact rows keep a plain edge on purpose: the
+   violet edge is the mark of the row in the player, and the selected row has
+   to stay the only one carrying it. */
+.lvl-tag {
+  display: block; width: max-content; max-width: 100%; margin-top: 5px;
+  padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--muted); white-space: nowrap; cursor: help;
+}
+.lvl-tag.lvl-1 { color: var(--accent-ink); border-color: var(--accent-line); }
+.lvl-tag.lvl-2 { color: var(--gold); border-color: var(--gold-line); background: var(--gold-dim); }
+.lvl-tag.lvl-3 { color: var(--apart); border-color: var(--apart-line); background: var(--apart-bg); }
+.lvl-tag.lvl-4 { color: var(--lime); border-color: rgba(34, 211, 238, .45); background: var(--lime-dim); }
+.lvl-tag.lvl-5 { color: var(--faint); border-style: dashed; }
+.tbl tbody tr.lvl-1:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--accent-line); }
+.tbl tbody tr.lvl-2:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--gold-line); }
+.tbl tbody tr.lvl-3:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--apart-line); }
+.tbl tbody tr.lvl-4:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 rgba(34, 211, 238, .55); }
+.tbl tbody tr.lvl-5:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--border-strong); }
+
+/* One heading per said-day inside a tab, with that day's count. */
+.tbl tbody tr.day-sep,
+.tbl tbody tr.day-sep:hover { background: var(--surface-2); cursor: default; }
+.tbl tbody tr.day-sep td {
+  padding: 7px 14px; font-size: 11.5px; font-weight: 700; color: var(--head);
+  letter-spacing: .04em; white-space: normal;
+}
+.tbl tbody tr.day-sep td span { float: right; color: var(--faint); font-weight: 600; letter-spacing: 0; }
+
+/* How an abbreviation was read (letters, full form): one line above the results. */
+.srch-overview {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 8px 14px; margin-bottom: 12px;
+}
+.ov-reads { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--muted); }
+.ov-reads b { color: var(--head); font-weight: 700; }
+/* Related coverage while the meaning search is still running: present, not pressable. */
+.srch-tabs .grp.grp-pending { cursor: progress; opacity: .7; }
+.srch-tabs .grp.grp-pending .grp-sub { font-style: italic; }

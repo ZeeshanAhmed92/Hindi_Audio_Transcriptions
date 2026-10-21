@@ -739,6 +739,87 @@ def _who_groups(rows):
     return out
 
 
+# The Related tabs' "Names often here" chips (user, 2026-10-21: "hfcl"'s Related rows were mostly HCL Tech and HDFC
+# Bank and nothing on the page said so). A name is an abbreviation on the approved list (search_lists/
+# abbreviations.json), written in capitals (HDFC) or spelled out letter by letter in the row's own script
+# (एच डी एफ सी, एचडीएफसी). A chip needs NAMES_MIN_ROWS rows; the NAMES_SHOWN biggest are offered.
+NAMES_MIN_ROWS, NAMES_SHOWN = 3, 10
+_ABBR_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "search_lists", "abbreviations.json")
+_abbr = {"mtime": None, "set": frozenset()}
+_letter_names = {}
+_CAPS = re.compile(r"\b[A-Z][A-Z&]{1,7}\b")
+
+
+def _abbr_set():
+    try:
+        mt = os.path.getmtime(_ABBR_FILE)
+        if mt != _abbr["mtime"]:
+            with open(_ABBR_FILE, encoding="utf-8") as fh:
+                ents = json.load(fh).get("entries") or []
+            _abbr.update(mtime=mt, set=frozenset(a for a in (str(e.get("abbr") or "").upper() for e in ents)
+                                                 if len(a) >= 2 and a.replace("&", "").isalnum()))
+    except Exception as e:
+        _log(f"abbreviation list unreadable for name chips: {e!r}")
+    return _abbr["set"]
+
+
+def _spelled(token, script):
+    """The letters a token spells one letter-name after another (एचडीएफसी -> HDFC), or ''."""
+    if script not in _letter_names:
+        t = hybrid_search._acronym_table(script) or {}
+        _letter_names[script] = sorted(((n, k.upper()) for k, ns in t.items() for n in ns), key=lambda x: -len(x[0]))
+    names, ends = _letter_names[script], {0: ""}
+    for i in range(len(token)):
+        if i in ends:
+            for n, k in names:
+                if token.startswith(n, i) and i + len(n) not in ends:
+                    ends[i + len(n)] = ends[i] + k
+    return ends.get(len(token), "")
+
+
+def _row_names(text, language, skip):
+    """Approved abbreviations a row names, other than the searched ones (skip)."""
+    abbrs, out = _abbr_set(), set()
+    out.update(t for t in _CAPS.findall(text) if t in abbrs)
+    script = hybrid_search._LANG_SCRIPT.get(language)
+    if script and script != "latin":
+        run = ""
+        for tok in hybrid_search._TOKEN.findall(text) + [""]:
+            s = _spelled(tok, script) if tok else ""
+            if s:
+                run += s
+                continue
+            if len(run) >= 2 and run in abbrs:
+                out.add(run)
+            run = ""
+    return out - skip
+
+
+def _name_groups(got, band, rows, skip):
+    """({id: names}, [{key, label, n}]) for one Related tab, worked out once per search and kept with it."""
+    cache = got.setdefault("names", {})
+    if band not in cache:
+        per = {}
+        ids = [r["id"] for r in rows]
+        if ids:
+            con = psycopg2.connect(os.environ["PG_DSN"])
+            try:
+                cur = con.cursor()
+                cur.execute("SELECT seg.id, seg.text, sl.language FROM segments seg JOIN slots sl ON sl.id = seg.slot_id "
+                            "WHERE seg.id = ANY(%s)", (ids,))
+                for sid, text, lang in cur.fetchall():
+                    per[sid] = _row_names(text or "", lang, skip)
+            finally:
+                con.close()
+        n = collections.Counter(k for v in per.values() for k in v)
+        cache[band] = (per, [{"key": k, "label": k, "n": c} for k, c in n.most_common(NAMES_SHOWN) if c >= NAMES_MIN_ROWS])
+    return cache[band]
+
+
+def _said_day(r):
+    return datetime.datetime.fromtimestamp(r["ts"]).strftime("%Y-%m-%d") if r.get("ts") else ""
+
+
 @app.route("/api/dash/search")
 def dash_search():
     a = request.args
@@ -795,8 +876,22 @@ def dash_search():
     word = [r for r in kept if r["code"] < RELATED_CODE]
     summary = {"results": len(word), "repeats": sum(r["folded"] for r in word),
                "channels": len({r["channel"] for r in word})}
+    # One tab, or several shown as one list ("0,1,2,3": every word result, newest first, whatever its band).
     band = (a.get("band") or "").strip()
-    rows = [r for r in kept if r["code"] == int(band)] if band.lstrip("-").isdigit() else kept
+    codes = [int(x) for x in band.split(",") if x.strip().lstrip("-").isdigit()]
+    if len(codes) == 1:
+        rows = [r for r in kept if r["code"] == codes[0]]
+    elif codes:
+        rows = sorted((r for r in kept if r["code"] in set(codes)), key=lambda r: (-r["ts"], r["code"], -r["score"]))
+    else:
+        rows = kept
+    # A Related tab, narrowed to the rows that name one abbreviation (_name_groups).
+    name_groups, name = [], (a.get("name") or "").strip().upper()
+    if len(codes) == 1 and codes[0] >= RELATED_CODE:
+        skip = {re.sub(r"[^A-Za-z0-9&]", "", t).upper() for t in terms}
+        names_of, name_groups = _name_groups(got, codes[0], rows, skip)
+        if name:
+            rows = [r for r in rows if name in names_of.get(r["id"], ())]
     # The Partial tab, split by the name written next to the matched word
     # (hybrid_search.label_partials): the chips, and the one picked, if any.
     who_groups, group = [], (a.get("group") or "").strip()
@@ -808,6 +903,7 @@ def dash_search():
         elif group:
             rows = [r for r in rows if _who_key(r) == group]
     total, matched = len(rows), len(rows) + sum(r["folded"] for r in rows)
+    day_counts = collections.Counter(_said_day(r) for r in rows)
     want = rows[offset:offset + page_size]
     out = []
     if want:
@@ -838,7 +934,8 @@ def dash_search():
                     "variants": got["variants"], "matched_variants": got["matched_variants"],
                     "variant_why": got["why"], "query_variants": got.get("query_variants") or [],
                     "bands": {str(k): n for k, n in sorted(counts.items())},
-                    "summary": summary, "who_groups": who_groups,
+                    "summary": summary,
+                    "who_groups": who_groups, "name_groups": name_groups, "day_counts": dict(day_counts),
                     "translit_source": "rule-based" if translit_down else "indicxlit",
                     "warnings": got["warnings"]})
 

@@ -54,6 +54,10 @@
 
 <div id="filterbar"></div>
 
+<!-- How an abbreviation was read: letters and full form (search.js
+     renderOverview); hidden for everything else. -->
+<div class="srch-overview hidden" id="srch-overview"></div>
+
 <!-- ============ What the search found ============
      Four facts about the result set, then the two controls that change its
      shape. Counted from the answer itself, so they cannot disagree with the
@@ -107,14 +111,18 @@
 </div>
 
   <div class="card">
-    <!-- One tab per group of readings the search found — exact, close,
-         distant — filled in by search.js once it knows which exist. -->
+    <!-- Two groups, Mentions (the words are said) and Related coverage (found
+         by meaning), then the match level inside the open one — filled in by
+         search.js renderTabs once it knows which exist. -->
     <div class="srch-tabs" id="srch-tabs">
-      <button class="active">Results</button>
+      <div class="grp-tabs"><button class="grp active"><span class="grp-title">Results</span></button></div>
     </div>
     <!-- Partial tab only: its rows split by the name the transcript writes
          next to the matched word, filled in by search.js (renderWho). -->
     <div class="who-chips hidden" id="who-chips"></div>
+    <!-- Related coverage only: what it is, a warning for letter names, and the
+         names its rows mention most (search.js renderRelNote). -->
+    <div class="rel-note hidden" id="rel-note"></div>
     <!-- The geometry lives here, not on the first row's cells. With
          table-layout: fixed the browser measures the FIRST row and applies it
          to the rest — and the first row is a band heading ("Close spellings
