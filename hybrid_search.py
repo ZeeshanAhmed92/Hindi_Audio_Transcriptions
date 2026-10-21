@@ -26,6 +26,7 @@ the live search silently lost its translations (earthquake 305 -> 65 results)
 and cached the thin answer.
 """
 import collections
+import copy
 import functools
 import hashlib
 import itertools
@@ -44,6 +45,7 @@ import psycopg2
 import psycopg2.extras
 import psycopg2.pool
 import requests
+import numpy as np
 from rapidfuzz import fuzz
 from rapidfuzz import process as rf_process
 from rapidfuzz.distance import Levenshtein
@@ -198,6 +200,28 @@ WORDS_PER_SLOT = int(os.environ.get("HSEARCH_WORDS_PER_SLOT", "150"))      # sou
 VETTED_PER_SLOT = int(os.environ.get("HSEARCH_VETTED_PER_SLOT", "400"))    # known spellings + inflections
 PHONETIC_ROWS = int(os.environ.get("HSEARCH_PHONETIC_ROWS", "20000"))
 DP_CANDIDATES = int(os.environ.get("HSEARCH_DP_CANDIDATES", "1500"))
+# Near sound keys (slot words' edit-distance channel): each long key of a reading against every key in search_vocab
+# (2.0M). One rapidfuzz cdist pass on all cores instead of one single-core extract per key (2026-10-21: 40 keys
+# 9.0 s -> 0.65 s, the same keys). HSEARCH_NEAR_CDIST=0 is the per-key loop.
+NEAR_CDIST = os.environ.get("HSEARCH_NEAR_CDIST", "1") == "1"
+NEAR_WORKERS = int(os.environ.get("HSEARCH_NEAR_WORKERS", "-1"))
+NEAR_LIMIT, NEAR_BATCH = 400, 16
+# Each word's spellings (slot_words) kept for SLOT_CACHE_SEC seconds: the same word searched again over another
+# window, other channels or inside AND / OR skips the work (10-20 s a word on 2026-10-21). Keyed by everything the
+# slot carries into the work, so another reading, language set or flag is another entry; the answer and every
+# attribute the work set on the slot come back as they were. New corpus words appear once an entry expires. 0 = off.
+# Both on since 2026-10-21 17:30: 6 searches x 4 word tabs, identical rows in identical order on 7-20 Oct.
+SLOT_CACHE_SEC = float(os.environ.get("HSEARCH_SLOT_CACHE_SEC", "1800"))
+SLOT_CACHE_MAX = 1000                # about 40 KB an entry (pickled), measured 2026-10-21
+# The search's match sets come without transcript text (2026-10-21, user: "Do not fetch full transcript text for all
+# 60,000 matched rows"): scoring reads the word index (tsv) only, and the few steps that read text (Partial "who"
+# groups, split words, an abbreviation's capitals check) fetch it for their own rows. 0 = text with every row.
+# On since 2026-10-21 19:10: broad searches 0.5-1.2 s faster, peak memory 3.13 -> 2.97 GiB, rows identical.
+LAZY_TEXT = os.environ.get("HSEARCH_LAZY_TEXT", "1") == "1"
+# The anchor step (_anchor: spellings written beside a name) reads its 20,000 rows' text without their word index,
+# and keeps what it found for SLOT_CACHE_SEC per word, neighbour and search window. 0 = as before.
+# On since 2026-10-21 19:10: the same search again 9.6 -> 6.0 s ("Jantar mantar protest in delhi"), rows identical.
+ANCHOR_LEAN = os.environ.get("HSEARCH_ANCHOR_LEAN", "1") == "1"
 # The newest N segments a plan scores. 60000 since 2026-10-21 (user approved,
 # measured on test copies): English topic-word recall 81% -> 90%, all languages
 # 69% -> 74% at slightly higher precision on the 39-query labelled set; on 14
@@ -1596,27 +1620,49 @@ class Engine:
                 target = {t for t in target if len(t) >= 2}
                 if not target:
                     continue
-                if rows is None:
-                    rows, _n = self._fetch(_or([_lex(f) for f in trusted]), ANCHOR_ROWS, None, filters)
-                tset = set(trusted)
-                count = collections.Counter()
-                for row in rows:
-                    toks = [t.lower() if t.isascii() else t for t in _TOKEN.findall(row[1] or "")]
-                    for k, t in enumerate(toks):
-                        if t in tset:
-                            n = k - 1 if j < i else k + 1
-                            if 0 <= n < len(toks):
-                                w = toks[n]
-                                if w not in tset and w not in STOP and w not in b.forms:
-                                    count[w] += 1
-                cands = [w for w, c in count.items() if c >= ANCHOR_MIN_COUNT
-                         and phoneme.skeleton(phoneme.phones(w)) in target]
+                key = None
+                if ANCHOR_LEAN and SLOT_CACHE_SEC > 0:
+                    key = hashlib.sha1(pickle.dumps((sorted(trusted), j < i, sorted(target), sorted(b.forms),
+                                                     json.dumps(filters, sort_keys=True, default=str)))).hexdigest()
+                    with Engine._slot_cache_lock:
+                        hit = Engine._anchor_cache.get(key)
+                    if hit and time.time() - hit[0] < SLOT_CACHE_SEC:
+                        count, cands, wdoc = copy.deepcopy(hit[1])
+                        key = None
+                    else:
+                        hit = None
+                else:
+                    hit = None
+                if hit is None:
+                    if rows is None:
+                        rows, _n = self._fetch(_or([_lex(f) for f in trusted]), ANCHOR_ROWS, None, filters,
+                                               tsv=not ANCHOR_LEAN)
+                    tset = set(trusted)
+                    count = collections.Counter()
+                    for row in rows:
+                        toks = [t.lower() if t.isascii() else t for t in _TOKEN.findall(row[1] or "")]
+                        for k, t in enumerate(toks):
+                            if t in tset:
+                                n = k - 1 if j < i else k + 1
+                                if 0 <= n < len(toks):
+                                    w = toks[n]
+                                    if w not in tset and w not in STOP and w not in b.forms:
+                                        count[w] += 1
+                    cands = [w for w, c in count.items() if c >= ANCHOR_MIN_COUNT
+                             and phoneme.skeleton(phoneme.phones(w)) in target]
+                    wdoc = {}
+                    if cands:
+                        with self.conn() as con:
+                            cur = con.cursor()
+                            cur.execute("SELECT term, doc FROM segments_vocab WHERE term = ANY(%s)", (cands,))
+                            wdoc = dict(cur.fetchall())
+                    if key:
+                        with Engine._slot_cache_lock:
+                            Engine._anchor_cache[key] = (time.time(), copy.deepcopy((count, cands, wdoc)))
+                            while len(Engine._anchor_cache) > SLOT_CACHE_MAX:
+                                Engine._anchor_cache.popitem(last=False)
                 if not cands:
                     continue
-                with self.conn() as con:
-                    cur = con.cursor()
-                    cur.execute("SELECT term, doc FROM segments_vocab WHERE term = ANY(%s)", (cands,))
-                    wdoc = dict(cur.fetchall())
                 for w in cands:
                     share = count[w] / max(1, wdoc.get(w, count[w]))
                     if share >= ANCHOR_MIN_SHARE:
@@ -1808,7 +1854,68 @@ class Engine:
             s.readings = [r for r in s.readings if r[2] != "exact" or len(s.readings) == 1] or s.readings
 
     # -- 2. candidate words per slot ---------------------------------------------
+    def _near_keys(self, keys):
+        """search_vocab sound keys within near_budget(k) edits of each key, at most NEAR_LIMIT per key: the closest,
+        then the first in k1_list (rapidfuzz extract's own order, which the per-key loop keeps)."""
+        keys = [k for k in keys if near_budget(k)]
+        near, lst = set(), self.k1_list
+        if not keys:
+            return near
+        if not NEAR_CDIST:
+            for k in keys:
+                for key, _d, _i in rf_process.extract(k, lst, scorer=Levenshtein.distance,
+                                                      score_cutoff=near_budget(k), limit=NEAR_LIMIT):
+                    near.add(key)
+            return near
+        for i in range(0, len(keys), NEAR_BATCH):
+            part = keys[i:i + NEAR_BATCH]
+            # distances over 2 (the largest budget) come back as 3; uint8 keeps a batch at 16 x 2.0M bytes
+            m = rf_process.cdist(part, lst, scorer=Levenshtein.distance, score_cutoff=2, dtype=np.uint8,
+                                 workers=NEAR_WORKERS)
+            for row, k in zip(m, part):
+                idx = np.flatnonzero(row <= near_budget(k))
+                if len(idx) > NEAR_LIMIT:
+                    idx = idx[np.argsort(row[idx], kind="stable")[:NEAR_LIMIT]]
+                near.update(lst[j] for j in idx)
+        return near
+
+    _slot_cache = collections.OrderedDict()
+    _anchor_cache = collections.OrderedDict()
+    _slot_cache_lock = threading.Lock()
+
     def slot_words(self, slot, con):
+        """The corpus words a slot matches (_slot_words), from SLOT_CACHE when this exact slot was worked out within
+        SLOT_CACHE_SEC."""
+        if SLOT_CACHE_SEC <= 0:
+            return self._slot_words_uncached(slot, con)
+        try:
+            key = hashlib.sha1(pickle.dumps(slot.__dict__, protocol=pickle.HIGHEST_PROTOCOL)).hexdigest()
+        except Exception:
+            return self._slot_words_uncached(slot, con)
+        with Engine._slot_cache_lock:
+            hit = Engine._slot_cache.get(key)
+            if hit and time.time() - hit[0] < SLOT_CACHE_SEC:
+                Engine._slot_cache.move_to_end(key)
+                after = hit[1]
+            else:
+                after = None
+        if after is not None:
+            slot.__dict__.clear()
+            slot.__dict__.update(copy.deepcopy(after))
+            return slot.words
+        out = self._slot_words_uncached(slot, con)
+        snap = copy.deepcopy(slot.__dict__)
+        now = time.time()
+        with Engine._slot_cache_lock:
+            Engine._slot_cache[key] = (now, snap)
+            Engine._slot_cache.move_to_end(key)
+            # least recently used first: drop it while it has expired or the cache is over its size
+            while Engine._slot_cache and (len(Engine._slot_cache) > SLOT_CACHE_MAX
+                                          or now - next(iter(Engine._slot_cache.values()))[0] >= SLOT_CACHE_SEC):
+                Engine._slot_cache.popitem(last=False)
+        return out
+
+    def _slot_words_uncached(self, slot, con):
         # A translation only DICT_WORDS admits takes no place in the budgets
         # below: they are spent on the forms as before, and its words come on
         # top (_new_translation_words). Competing, "finance minister" lost four
@@ -1907,14 +2014,7 @@ class Engine:
                 take(cur.fetchall(), "phonetic_k2")
             if long_keys:
                 take(self._prefix(cur, base, "v.k1", sorted(long_keys), 5), "phonetic_prefix")
-                near = set()
-                for k in long_keys:
-                    b = near_budget(k)
-                    if b:
-                        for key, _d, _i in rf_process.extract(k, self.k1_list, scorer=Levenshtein.distance,
-                                                              score_cutoff=b, limit=400):
-                            near.add(key)
-                near -= k1s
+                near = self._near_keys(long_keys) - k1s
                 if near:
                     cur.execute(base + "v.k1 = ANY(%s) " + _ORD + "LIMIT %s", (list(near), PHONETIC_ROWS))
                     take(cur.fetchall(), "phonetic_near")
@@ -2718,7 +2818,7 @@ class Engine:
                           "doc": doc or 0, "script": script, "via": exp}
 
     # -- 3. candidate segments ------------------------------------------------------
-    def _fetch(self, expr, cap, restrict, filters=None):
+    def _fetch(self, expr, cap, restrict, filters=None, text=True, tsv=True):
         """Match set via the GIN bitmap, THEN newest-first. A plain ORDER BY id
         DESC LIMIT makes the planner walk the primary key backwards filtering
         every row (4.7 s for one phrase, against 0.3 s to count the same set).
@@ -2762,7 +2862,8 @@ class Engine:
             m = f"m AS MATERIALIZED (SELECT s.id FROM segments s WHERE {where})"
         sql = (f"WITH {m}, "
                "top AS (SELECT id FROM m ORDER BY id DESC LIMIT %s) "
-               "SELECT s.id, s.text, s.tsv::text, s.start_sec, sl.language, sl.channel_slug, sl.air_time, "
+               f"SELECT s.id, {'s.text' if text else 'NULL::text'}, {'s.tsv::text' if tsv else 'NULL::text'}, "
+               "s.start_sec, sl.language, sl.channel_slug, sl.air_time, "
                "(SELECT count(*) FROM m) "
                "FROM top JOIN segments s USING (id) JOIN slots sl ON sl.id = s.slot_id "
                # in a fixed order: _context breaks score ties by list order, and
@@ -2787,6 +2888,18 @@ class Engine:
             cur.execute("RESET enable_indexscan")
         total = rows[0][-1] if rows else 0
         return [r[:-1] for r in rows], total
+
+    def _fill_texts(self, results):
+        """Transcript text for result rows fetched without it (LAZY_TEXT), in one query."""
+        need = [r for r in results if r.get("text") is None]
+        if not need:
+            return
+        with self.conn() as con:
+            cur = con.cursor()
+            cur.execute("SELECT id, text FROM segments WHERE id = ANY(%s)", ([r["id"] for r in need],))
+            got = dict(cur.fetchall())
+        for r in need:
+            r["text"] = got.get(r["id"])
 
     def _count(self, cur, expr, restrict):
         sql = "SELECT count(*) FROM segments s WHERE s.tsv @@ to_tsquery('hindi_fts', %s)"
@@ -3074,6 +3187,7 @@ class Engine:
         query word (जोश for joshi) is grouped by that word. Transcripts and
         word counts only. Rows it cannot place get no "who" (shown as Others)."""
         part = [r for r in res.get("results", []) if r.get("band") == "partial"]
+        self._fill_texts(part)
         slots = _TOKEN.findall(unicodedata.normalize("NFC", query or "").lower())
         if not part or not slots:
             return
@@ -3374,6 +3488,8 @@ class Engine:
             typed_ex.shutdown(wait=False)
             res.setdefault("full_forms", {})["as_typed"] = {"forms": fulls, "added": len(res["results"]) - n0}
         if caps_only:
+            self._fill_texts([r for r in res["results"] if r["language"] == "english" and any(
+                m.get("kind") in ("letters", "shorter letters") for m in r.get("matched") or [])])
             pat = re.compile(r"(?<![A-Za-z])" + r"[.\s]?".join(re.escape(c) for c in tok.upper()) + r"\.?(?![A-Za-z])")
             res["results"] = [r for r in res["results"] if not (
                 r["language"] == "english" and any(m.get("kind") in ("letters", "shorter letters")
@@ -4202,7 +4318,8 @@ class Engine:
                          for _f, groups, _l in added_phrase_groups])))
             every = plans + added_plans
             with ThreadPoolExecutor(max(1, min(6, len(every)))) as ex:
-                fetched = list(ex.map(lambda p: self._fetch(p[1], CAP.get(p[0], 3000), restrict, filters), every))
+                fetched = list(ex.map(lambda p: self._fetch(p[1], CAP.get(p[0], 3000), restrict, filters,
+                                                            text=not LAZY_TEXT), every))
             added_rows = {}
             for i, ((level, _e), (frows, total)) in enumerate(zip(every, fetched)):
                 core = i < len(plans)
@@ -4252,6 +4369,7 @@ class Engine:
         timing["semantic"] = time.time() - t2 - timing.get("segments", 0)
         results, parsed = self._score_all(rows, req)
         if splits:
+            self._fill_texts([r for r in results if not r["matched"]])
             self._label_splits(results, splits, req[0])
         self._context(results, parsed, req)
         if qvec is not None:

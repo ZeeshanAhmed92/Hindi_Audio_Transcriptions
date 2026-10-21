@@ -55,6 +55,11 @@ RELATED_URL = os.environ.get("HSEARCH_RELATED_URL", "http://127.0.0.1:" + os.env
 RELATED_TIMEOUT = float(os.environ.get("HSEARCH_RELATED_TIMEOUT", "60"))
 RELATED_SHOW, RELATED_MIN, RELATED_NOT, RELATED_SAID = 9.0, 7.0, 9.0, 9.0
 RELATED_MIN_WORDS = 6
+# The word tabs never wait for the meaning search (user, 2026-10-21: "Do not let a 5-9 second meaning search delay
+# the main results"). The answer goes out when the word search is done; the Related rows join the cached answer when
+# the meaning search finishes, and the page asks again while related_pending says so. 0 = wait for it, as before.
+RELATED_ASYNC = os.environ.get("HSEARCH_RELATED_ASYNC", "1") == "1"
+_rel_pool = ThreadPoolExecutor(4, thread_name_prefix="related")
 # Bengali query (21 Oct test, default OFF): a word typed in Latin letters is also translated into Bengali and that
 # text scored too; its scores count only on Bengali and Assamese chunks, where the better of the two wins. The
 # translation waits at most RELATED_BN_WAIT s; past that the English text is scored alone and the page says so.
@@ -185,8 +190,9 @@ def _payload(q, band, page, size, first_nonempty=False):
         band = next((b for b in hybrid_search.BANDS if result["counts"].get(b)), "exact")
     rows = [r for r in result["results"] if not band or r["band"] == band]
     body = {k: v for k, v in result.items() if k != "results"}
-    body.update(band=band or None, page=page, page_size=size, band_total=len(rows),
-                results=rows[(page - 1) * size: page * size])
+    shown = rows[(page - 1) * size: page * size]
+    hybrid_search.engine()._fill_texts(shown)       # rows come without text when HSEARCH_LAZY_TEXT is on
+    body.update(band=band or None, page=page, page_size=size, band_total=len(rows), results=shown)
     return body, 200
 
 
@@ -677,15 +683,28 @@ def _dash_build(terms, keywords, filters, collapse_sec):
     texts = list(terms) + [t for k in keywords for t in [k["keyword"]] + k["children"]]
     trees = [query_parse.parse(t) for t in dict.fromkeys(texts)]
     # The Related scores are fetched while the word search runs; they need its answer only to apply the rule.
-    with ThreadPoolExecutor(1) as ex:
-        rel = ex.submit(_related_fetch, trees, filters) if RELATED_ON else None
-        per = _union(_evaluate_all(trees, eng, filters, col))
-        got_rel = rel.result() if rel else None
-        related = _related_rows(trees, got_rel, col, per) if rel else {}
-        if got_rel and got_rel.get("bn_warn"):
-            col.warnings.append(got_rel["bn_warn"])
+    rel = _rel_pool.submit(_related_fetch, trees, filters) if RELATED_ON else None
+    per = _union(_evaluate_all(trees, eng, filters, col))
+    variants = set()
+    for r in per.values():
+        variants |= r["words"] | r["phrases"]
+    got = {"kept": _ordered(_folded(per.values(), collapse_sec)), "warnings": list(dict.fromkeys(col.warnings)),
+           "variants": sorted(variants, key=len, reverse=True),
+           "matched_variants": [w for w, _n in col.hits.most_common(80)], "why": col.why,
+           "query_variants": [{"term": t, "variants": col.variants[t]} for t in sorted(
+               col.variants, key=lambda t: (" ".join(texts).lower().find(t.lower()), t))],
+           "_rel": None}
+    if rel:
+        got["_rel"] = {"future": rel, "trees": trees, "col": col, "per": per, "collapse": collapse_sec,
+                       "lock": threading.Lock()}
+        _finish_related(got, wait=not RELATED_ASYNC)
+    return got
+
+
+def _folded(rows, collapse_sec):
+    """A channel's hits within collapse_sec of each other in the same band, as one row carrying +N."""
     groups = collections.defaultdict(list)
-    for r in list(per.values()) + list(related.values()):
+    for r in rows:
         groups[(r["code"], r["channel"])].append(r)
     kept = []
     for lst in groups.values():
@@ -699,17 +718,37 @@ def _dash_build(terms, keywords, filters, collapse_sec):
                 best = max(cluster, key=lambda x: (x["score"], x["ts"]))
                 kept.append({**best, "folded": len(cluster) - 1})
             cluster = [r] if r is not None else []
+    return kept
+
+
+def _ordered(kept):
     # Within a band, newest said-time first (user: "always show recent date and
     # recent slots first"). Score only breaks a tie in time.
     kept.sort(key=lambda r: (r["code"], -r["ts"], -r["score"]))
-    variants = set()
-    for r in per.values():
-        variants |= r["words"] | r["phrases"]
-    return {"kept": kept, "warnings": list(dict.fromkeys(col.warnings)),
-            "variants": sorted(variants, key=len, reverse=True),
-            "matched_variants": [w for w, _n in col.hits.most_common(80)], "why": col.why,
-            "query_variants": [{"term": t, "variants": col.variants[t]} for t in sorted(
-                col.variants, key=lambda t: (" ".join(texts).lower().find(t.lower()), t))]}
+    return kept
+
+
+def _finish_related(got, wait=False):
+    """Fold the meaning search's rows into a built answer once it is done (or wait for it). False while it runs."""
+    rel = got.get("_rel")
+    if not rel:
+        return True
+    if not wait and not rel["future"].done():
+        return False
+    with rel["lock"]:
+        if got.get("_rel") is None:                  # another request folded them in meanwhile
+            return True
+        try:
+            got_rel = rel["future"].result()
+        except Exception as e:
+            _log(f"related search failed: {e!r}")
+            got_rel = None
+        related = _related_rows(rel["trees"], got_rel, rel["col"], rel["per"])
+        if got_rel and got_rel.get("bn_warn"):
+            got["warnings"] = list(dict.fromkeys(got["warnings"] + [got_rel["bn_warn"]]))
+        got["kept"] = _ordered(got["kept"] + _folded(related.values(), rel["collapse"]))
+        got["_rel"] = None
+    return True
 
 
 WHO_OTHERS = "_others"
@@ -868,6 +907,7 @@ def dash_search():
             _dash_cache[key] = (time.time(), got)
             while len(_dash_cache) > 200:
                 _dash_cache.popitem(last=False)
+    related_pending = not _finish_related(got)
     kept = got["kept"]
     counts = collections.Counter(r["code"] for r in kept)
     # The figures above the table are for the WHOLE search, every tab together,
@@ -887,7 +927,7 @@ def dash_search():
         rows = kept
     # A Related tab, narrowed to the rows that name one abbreviation (_name_groups).
     name_groups, name = [], (a.get("name") or "").strip().upper()
-    if len(codes) == 1 and codes[0] >= RELATED_CODE:
+    if len(codes) == 1 and codes[0] >= RELATED_CODE and (a.get("names") == "1" or name):
         skip = {re.sub(r"[^A-Za-z0-9&]", "", t).upper() for t in terms}
         names_of, name_groups = _name_groups(got, codes[0], rows, skip)
         if name:
@@ -936,6 +976,7 @@ def dash_search():
                     "bands": {str(k): n for k, n in sorted(counts.items())},
                     "summary": summary,
                     "who_groups": who_groups, "name_groups": name_groups, "day_counts": dict(day_counts),
+                    "related_pending": related_pending,
                     "translit_source": "rule-based" if translit_down else "indicxlit",
                     "warnings": got["warnings"]})
 
@@ -1231,6 +1272,7 @@ def dash_export():
                 _dash_cache[key] = (time.time(), got)
                 while len(_dash_cache) > 200:
                     _dash_cache.popitem(last=False)
+    _finish_related(got, wait=True)              # the export has every tab, Related included
     kept = got["kept"]
 
     details = {}
