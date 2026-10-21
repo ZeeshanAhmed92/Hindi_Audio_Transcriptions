@@ -198,11 +198,15 @@ WORDS_PER_SLOT = int(os.environ.get("HSEARCH_WORDS_PER_SLOT", "150"))      # sou
 VETTED_PER_SLOT = int(os.environ.get("HSEARCH_VETTED_PER_SLOT", "400"))    # known spellings + inflections
 PHONETIC_ROWS = int(os.environ.get("HSEARCH_PHONETIC_ROWS", "20000"))
 DP_CANDIDATES = int(os.environ.get("HSEARCH_DP_CANDIDATES", "1500"))
-# The newest N segments a plan scores. 30000 (user, 2026-09-27: 50000 took 11-15 s
-# on boolean searches once the full archive was back behind the 14-day search
-# floor; was 8000, which cut "modi" to its last 4 days of 59,624 matches).
-CAP = {"phrase": 30000, "all": 30000, "partial": 2500, "single": 30000,
-       "new_single": 30000, "new_all": 30000, "new_phrase": 30000}
+# The newest N segments a plan scores. 60000 since 2026-10-21 (user approved,
+# measured on test copies): English topic-word recall 81% -> 90%, all languages
+# 69% -> 74% at slightly higher precision on the 39-query labelled set; on 14
+# days +0.6-1.5 s on the broadest words and about +25% on broad AND/OR searches.
+# 30000 per language was as good on the labelled days but up to +27 s. History:
+# 30000 from 2026-09-27 (50000 took 11-15 s on boolean searches then); 8000
+# before, which cut "modi" to its last 4 days of 59,624 matches.
+CAP = {"phrase": 60000, "all": 60000, "partial": 2500, "single": 60000,
+       "new_single": 60000, "new_all": 60000, "new_phrase": 60000}
 # Scoring is pure Python on one core: 8.9 of 11.4 s for "modi" at 60k segments.
 # A pool of SCORE_WORKERS processes splits it, results identical (all 25 searches).
 # Only a set of SCORE_POOL_MIN_ROWS or more goes to the pool; below that it costs
