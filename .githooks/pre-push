@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuse a push whose new commits add a secret (scripts/check_secrets.py). stdin: <local ref> <sha> <remote ref> <sha>
+z=0000000000000000000000000000000000000000
+while read lref lsha rref rsha; do
+  [ "$lsha" = "$z" ] && continue
+  if [ "$rsha" = "$z" ]; then range="$lsha --not --remotes"; else range="$rsha..$lsha"; fi
+  python3 "$(git rev-parse --show-toplevel)/scripts/check_secrets.py" --range "$range" || exit 1
+done
+exit 0
