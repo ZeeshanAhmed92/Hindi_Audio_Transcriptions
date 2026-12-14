@@ -698,6 +698,14 @@ if __name__ == '__main__':
     # through each ~10 s download (76 hours of audio per clock hour against
     # ~89 arriving, 2026-10-06).
     gpu_in_pool = utils.ASR_ENGINE != "indic"
+    # The per-language .nemo files were deleted 2026-10-19. Refuse to start on
+    # the nemo path without them rather than fail every non-English slot.
+    missing = [p for p in MODEL_PATHS.values() if not os.path.exists(p)]
+    if gpu_in_pool and missing:
+        raise SystemExit(f"[startup] ASR_ENGINE={utils.ASR_ENGINE} needs the "
+                         f"IndicConformer .nemo files in ./Models; {len(missing)} "
+                         f"missing (e.g. {missing[0]}). Re-download them or "
+                         f"set ASR_ENGINE=indic.")
     if gpu_in_pool:
         workers, why = governor.plan_workers(NUM_WORKERS, utils.ASR_BATCH)
     else:

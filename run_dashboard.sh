@@ -50,7 +50,9 @@ PY="$HOME/.pyenv/versions/3.10.12/envs/hindi_transcription/bin/python"
 # Which engine decodes the non-English languages.
 #   indic  one multilingual indic-transcribe-core behind the service on :5007
 #   nemo   the per-language IndicConformer .nemo files, loaded in each worker
-# Set to nemo and restart to roll back; no code change is involved. ASR_FEED and
+# Set to nemo and restart to roll back; no code change is involved, but the
+# .nemo files were deleted from ./Models 2026-10-19 and must be re-downloaded
+# first (app.py refuses to start on nemo without them). ASR_FEED and
 # ASR_BATCH below apply to the nemo path only — the service does its own
 # pause-splitting and batching.
 : "${ASR_ENGINE:=indic}"

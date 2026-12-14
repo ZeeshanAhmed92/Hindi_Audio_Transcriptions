@@ -34,6 +34,10 @@ LANG_ID_MAP = {"hindi": "hi", "kannada": "kn", "tamil": "ta", "telugu": "te"}
 
 
 def load_model(language):
+    if not os.path.exists(MODEL_PATHS[language]):
+        sys.exit(f"{MODEL_PATHS[language]} not found: the IndicConformer .nemo "
+                 f"files were deleted 2026-10-19 (live ASR is the :5007 service). "
+                 f"Re-download it to use this tool.")
     import nemo.collections.asr as nemo_asr
     from omegaconf import OmegaConf
     m = nemo_asr.models.EncDecCTCModel.restore_from(MODEL_PATHS[language])

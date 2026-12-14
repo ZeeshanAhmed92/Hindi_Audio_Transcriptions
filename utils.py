@@ -205,8 +205,9 @@ ENGLISH_ASR_URL = os.environ.get("ENGLISH_ASR_URL", "http://127.0.0.1:5006").rst
 INDIC_ASR_URL   = os.environ.get("INDIC_ASR_URL", "http://127.0.0.1:5007").rstrip("/")
 # Which engine transcribes the non-English languages. "indic" routes to the
 # indic-transcribe service on :5007; "nemo" keeps the per-language
-# IndicConformer checkpoints loaded inside the worker. Flipping this back to
-# "nemo" is the whole rollback.
+# IndicConformer checkpoints loaded inside the worker. Those .nemo files were
+# deleted from ./Models on 2026-10-19 to free disk, so rolling back to "nemo"
+# now means re-downloading them into ./Models first (see languages.py).
 ASR_ENGINE      = os.environ.get("ASR_ENGINE", "indic").strip().lower()
 
 VIDEO_EXTS = (".mp4", ".mkv", ".avi", ".mov", ".flv", ".wmv", ".m4v", ".mpeg", ".ts")

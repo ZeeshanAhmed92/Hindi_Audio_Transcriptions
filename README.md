@@ -60,7 +60,7 @@ alertable or playable. Its responses now carry `"deprecated": true`.
 
 1. **Channels** are created in the recorder's own UI (port 5005). Under
    *Settings → Channels* here you pick each channel's ASR language
-   (hindi / kannada / tamil / telugu — the `.nemo` models in `./Models/`) and
+   (English or any of the 22 Indic languages the `indic_asr_service/` covers) and
    switch transcription on. Enabling a channel also turns on the recorder's
    per-slot 16 kHz WAV export, which the ingest prefers over demuxing the `.ts`.
 2. **Ingest** (`ingest.py`) polls the recorder every `INGEST_POLL_SEC` (30 s),
@@ -525,7 +525,11 @@ It affects only the bottom-ranked search band.
 
 ## Notes / limitations
 
-- Indic languages need their `.nemo` IndicConformer model in `./Models/`.
+- Indic languages are transcribed by the indic-transcribe-core service
+  (`indic_asr_service/`, port 5007, own venv; model pulled from HuggingFace).
+  The per-language IndicConformer `.nemo` files were deleted from `./Models/`
+  on 2026-10-19; only `ASR_ENGINE=nemo` needs them, and app.py refuses to
+  start on that engine without them.
   **English** channels are transcribed by the separate Parakeet service
   (`english_asr_service/`, port 5006, own venv — the NeMo 2.x checkpoints
   can't load in the AI4Bharat-forked NeMo 1.23 this venv is pinned to).

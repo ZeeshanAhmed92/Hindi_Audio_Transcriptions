@@ -141,6 +141,13 @@ def main():
     os.chdir(ROOT)   # MODEL_PATHS in app.py are relative to the repo root
     sys.path.insert(0, ROOT)
 
+    import languages
+    model_path = languages.MODEL_PATHS.get(args.lang, "")
+    if not os.path.exists(model_path):
+        sys.exit(f"{model_path or args.lang} not found: the IndicConformer .nemo "
+                 f"files were deleted 2026-10-19 (live ASR is the :5007 service). "
+                 f"Re-download it to use this tool.")
+
     print("importing torch/nemo…", flush=True)
     _t = time.perf_counter()
     import soundfile as sf

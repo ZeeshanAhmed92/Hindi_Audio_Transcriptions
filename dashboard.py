@@ -48,6 +48,7 @@ import sysinfo
 import translit_letters
 import translate
 import transliterate
+import utils
 import wordbank
 from recorder_client import RecorderUnavailable
 
@@ -4088,7 +4089,12 @@ def api_languages():
     """What the queue will accept, so the UI never drifts from the models on
     disk. `available` is False when the checkpoint is missing — the language
     is still listed rather than hidden, because a silently absent option is
-    harder to diagnose than a disabled one."""
+    harder to diagnose than a disabled one.
+
+    Under ASR_ENGINE=indic no local checkpoint is used: the :5007 service
+    covers every language, and the per-language .nemo files were deleted
+    2026-10-19. Only ASR_ENGINE=nemo needs them on disk."""
+    remote = utils.ASR_ENGINE == "indic"
     out = []
     for name in LANGUAGES:
         path = languages.MODEL_PATHS.get(name)
@@ -4097,8 +4103,9 @@ def api_languages():
             "label": languages.display_name(name),
             "script": languages.LANGUAGE_SCRIPTS.get(name, "Latin"),
             # english has no local checkpoint — it is the Parakeet service
-            "engine": "parakeet" if path is None else "indicconformer",
-            "available": True if path is None else os.path.exists(path),
+            "engine": ("parakeet" if path is None else
+                       "indic-transcribe" if remote else "indicconformer"),
+            "available": path is None or remote or os.path.exists(path),
             "roman_search": languages.roman_searchable(name) or path is None,
             # named when the language borrows another's transliteration
             "xlit_via": languages.XLIT_PROXY.get(name),
