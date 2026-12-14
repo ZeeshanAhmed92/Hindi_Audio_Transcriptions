@@ -60,6 +60,18 @@ RELATED_MIN_WORDS = 6
 # the meaning search finishes, and the page asks again while related_pending says so. 0 = wait for it, as before.
 RELATED_ASYNC = os.environ.get("HSEARCH_RELATED_ASYNC", "1") == "1"
 _rel_pool = ThreadPoolExecutor(4, thread_name_prefix="related")
+# Follow-up searches (user, 2026-10-21: "the biggest perceived improvement"), both kept as long as an answer is
+# (CACHE_SEC), never when a helper service failed:
+#   GROUP_REUSE  the search's ungrouped answer is kept per words + keywords + filters, so Group repeats on / off
+#                only groups it again (the collapse window is all that changes);
+#   LEAF_REUSE   each word's engine answer is kept per word + filters (the fields the rows are built from), so
+#                "protest AND police" after "protest" searches police only. LEAF_CACHE_MAX words at most.
+GROUP_REUSE = os.environ.get("HSEARCH_GROUP_REUSE", "0") == "1"
+LEAF_REUSE = os.environ.get("HSEARCH_LEAF_REUSE", "0") == "1"
+LEAF_CACHE_MAX = int(os.environ.get("HSEARCH_LEAF_CACHE_MAX", "8"))
+_base_cache = collections.OrderedDict()       # json [terms, keywords, filters] -> (time, base)
+_leaf_cache = collections.OrderedDict()       # json [word, filters] -> (time, slim engine answer, query variants)
+_LEAF_FIELDS = ("id", "band", "matched", "score", "channel", "air_time", "start_sec", "highlight", "who")
 # Bengali query (21 Oct test, default OFF): a word typed in Latin letters is also translated into Bengali and that
 # text scored too; its scores count only on Bengali and Assamese chunks, where the better of the two wins. The
 # translation waits at most RELATED_BN_WAIT s; past that the English text is scored alone and the page says so.
@@ -292,17 +304,34 @@ class _Collect:
 
 def _term_set(eng, text, filters, col, restrict=None):
     """{segment id: record} for one word or phrase, from the new engine (only among `restrict` ids if given)."""
-    with _gate:
-        res = eng.search(text, restrict=restrict, filters=filters)
-    eng.label_partials(res, text)
-    # the query's own transliterations and translations, for the expanded query;
-    # not when a service failed (the search's answers are cached, a failure is not)
-    qv = []
-    if not any("unavailable" in w for w in res.get("warnings") or []):
-        try:
-            qv = eng.query_variants(text, (res.get("case_info") or {}).get("reading"))
-        except Exception as e:
-            _log(f"query variants for {text!r} failed: {e!r}")
+    key = json.dumps([text, filters], sort_keys=True, default=str) if LEAF_REUSE and restrict is None else None
+    hit = None
+    if key:
+        with _cache_lock:
+            h = _leaf_cache.get(key)
+            if h and time.time() - h[0] < CACHE_SEC:
+                _leaf_cache.move_to_end(key)
+                hit = h
+    if hit:
+        res, qv = hit[1], hit[2]
+    else:
+        with _gate:
+            res = eng.search(text, restrict=restrict, filters=filters)
+        eng.label_partials(res, text)
+        # the query's own transliterations and translations, for the expanded query;
+        # not when a service failed (the search's answers are cached, a failure is not)
+        qv = []
+        if not any("unavailable" in w for w in res.get("warnings") or []):
+            try:
+                qv = eng.query_variants(text, (res.get("case_info") or {}).get("reading"))
+            except Exception as e:
+                _log(f"query variants for {text!r} failed: {e!r}")
+        if key and not res.get("warnings"):
+            slim = {"warnings": [], "results": [{k: r[k] for k in _LEAF_FIELDS if k in r} for r in res["results"]]}
+            with _cache_lock:
+                _leaf_cache[key] = (time.time(), slim, qv)
+                while len(_leaf_cache) > LEAF_CACHE_MAX:
+                    _leaf_cache.popitem(last=False)
     with col.lock:
         col.variants[text] = qv
         rows = _term_rows(res, col)
@@ -677,7 +706,25 @@ def _dash_build(terms, keywords, filters, collapse_sec):
     """Every chip and saved keyword searched by the new engine (OR across
     them), merged per segment at its best band, folded like the dashboard: a
     channel's hits within collapse_sec of each other in the same band become
-    one row carrying +N."""
+    one row carrying +N. With GROUP_REUSE the ungrouped answer of the same
+    words and filters, if kept, is grouped again instead of searched again."""
+    if not GROUP_REUSE:
+        return _dash_group(_dash_base(terms, keywords, filters), collapse_sec)
+    key = json.dumps([terms, keywords, filters])
+    with _cache_lock:
+        hit = _base_cache.get(key)
+    if hit and time.time() - hit[0] < (CACHE_SEC if not hit[1]["warnings"] else DEGRADED_REUSE_SEC):
+        return _dash_group(hit[1], collapse_sec)
+    base = _dash_base(terms, keywords, filters)
+    with _cache_lock:
+        _base_cache[key] = (time.time(), base)
+        while len(_base_cache) > 50:
+            _base_cache.popitem(last=False)
+    return _dash_group(base, collapse_sec)
+
+
+def _dash_base(terms, keywords, filters):
+    """The search before grouping: every word row, what the page shows beside them, and the meaning search."""
     eng = hybrid_search.engine()
     col = _Collect()
     texts = list(terms) + [t for k in keywords for t in [k["keyword"]] + k["children"]]
@@ -688,15 +735,21 @@ def _dash_build(terms, keywords, filters, collapse_sec):
     variants = set()
     for r in per.values():
         variants |= r["words"] | r["phrases"]
-    got = {"kept": _ordered(_folded(per.values(), collapse_sec)), "warnings": list(dict.fromkeys(col.warnings)),
-           "variants": sorted(variants, key=len, reverse=True),
-           "matched_variants": [w for w, _n in col.hits.most_common(80)], "why": col.why,
-           "query_variants": [{"term": t, "variants": col.variants[t]} for t in sorted(
-               col.variants, key=lambda t: (" ".join(texts).lower().find(t.lower()), t))],
-           "_rel": None}
-    if rel:
-        got["_rel"] = {"future": rel, "trees": trees, "col": col, "per": per, "collapse": collapse_sec,
-                       "lock": threading.Lock()}
+    return {"per": per, "trees": trees, "col": col, "rel": rel, "warnings": list(dict.fromkeys(col.warnings)),
+            "variants": sorted(variants, key=len, reverse=True),
+            "matched_variants": [w for w, _n in col.hits.most_common(80)], "why": col.why,
+            "query_variants": [{"term": t, "variants": col.variants[t]} for t in sorted(
+                col.variants, key=lambda t: (" ".join(texts).lower().find(t.lower()), t))]}
+
+
+def _dash_group(base, collapse_sec):
+    """A base answer folded for one collapse window, with the meaning search's rows joining when ready."""
+    got = {"kept": _ordered(_folded(base["per"].values(), collapse_sec)), "warnings": list(base["warnings"]),
+           "variants": base["variants"], "matched_variants": base["matched_variants"], "why": base["why"],
+           "query_variants": base["query_variants"], "_rel": None}
+    if base["rel"]:
+        got["_rel"] = {"future": base["rel"], "trees": base["trees"], "col": base["col"], "per": base["per"],
+                       "collapse": collapse_sec, "lock": threading.Lock()}
         _finish_related(got, wait=not RELATED_ASYNC)
     return got
 

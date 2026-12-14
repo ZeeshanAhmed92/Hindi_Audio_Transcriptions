@@ -51,6 +51,7 @@ from rapidfuzz import process as rf_process
 from rapidfuzz.distance import Levenshtein
 
 import math
+import operator
 
 import phoneme
 import synonyms
@@ -229,6 +230,11 @@ ANCHOR_LEAN = os.environ.get("HSEARCH_ANCHOR_LEAN", "1") == "1"
 # On since 2026-10-21 21:30: protest's 550-spelling lookup 4.4-4.9 -> 1.9-2.1 s, rows identical (6/6 searches).
 SPLIT_FETCH = os.environ.get("HSEARCH_SPLIT_FETCH", "1") == "1"
 SPLIT_MIN_TERMS = int(os.environ.get("HSEARCH_SPLIT_MIN_TERMS", "64"))
+# _context (option C, 2026-10-21): the word counts it reads from segments_vocab are kept between searches while
+# vocab_state.max_segment_id says the vocabulary is the one they were read from (ingest refreshes both in one
+# transaction); the per-row sums run in C. The same numbers, added in the same order. 0 = as before.
+CTX_CACHE = os.environ.get("HSEARCH_CTX_CACHE", "0") == "1"
+CTX_FAST = os.environ.get("HSEARCH_CTX_FAST", "0") == "1"
 SPLIT_WAYS = int(os.environ.get("HSEARCH_SPLIT_WAYS", "4"))
 _split_gate = threading.BoundedSemaphore(int(os.environ.get("HSEARCH_SPLIT_CONNS", "8")))
 _CANON_TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
@@ -2999,6 +3005,40 @@ class Engine:
         total = rows[0][-1] if rows else 0
         return [r[:-1] for r in rows], total
 
+    _vocab_doc_cache = {"stamp": None, "doc": {}}
+    _vocab_doc_lock = threading.Lock()
+
+    def _vocab_docs(self, terms):
+        """{term: doc} from segments_vocab for _context (CTX_CACHE): the counts already read for this vocabulary
+        (vocab_state.max_segment_id), and one query for the rest. None when the vocabulary changed during the read,
+        so the caller asks the table itself."""
+        c = Engine._vocab_doc_cache
+        with self.conn() as con:
+            cur = con.cursor()
+            cur.execute("SELECT max_segment_id FROM vocab_state")
+            stamp = (cur.fetchone() or [None])[0]
+            with Engine._vocab_doc_lock:
+                if c["stamp"] != stamp:
+                    c["stamp"], c["doc"] = stamp, {}
+                known = c["doc"]
+                need = [t for t in terms if t not in known]
+            got = {}
+            if need:
+                cur.execute("SELECT term, doc FROM segments_vocab WHERE term = ANY(%s)", (need,))
+                got = dict(cur.fetchall())
+            cur.execute("SELECT max_segment_id FROM vocab_state")
+            if (cur.fetchone() or [None])[0] != stamp:
+                return None
+        with Engine._vocab_doc_lock:
+            if c["stamp"] != stamp:
+                return None
+            for t in need:
+                c["doc"][t] = got.get(t)         # None: the term is not in segments_vocab
+            if len(c["doc"]) > 400000:
+                c["doc"] = {}
+            known = c["doc"]
+            return {t: known[t] for t in terms if known.get(t) is not None}
+
     def _fill_texts(self, results):
         """Transcript text for result rows fetched without it (LAZY_TEXT), in one query."""
         need = [r for r in results if r.get("text") is None]
@@ -4699,14 +4739,26 @@ class Engine:
         for r in exact:
             df.update(l for l in parsed[r["id"]] if l not in own and len(l) > 1)
         cand = [l for l, n in df.most_common(4000) if n >= 2]
-        with self.conn() as con:
-            cur = con.cursor()
-            cur.execute("SELECT term, doc FROM segments_vocab WHERE term = ANY(%s)", (cand,))
-            doc = dict(cur.fetchall())
+        doc = self._vocab_docs(cand) if CTX_CACHE else None
+        if doc is None:
+            with self.conn() as con:
+                cur = con.cursor()
+                cur.execute("SELECT term, doc FROM segments_vocab WHERE term = ANY(%s)", (cand,))
+                doc = dict(cur.fetchall())
         N = self.n_segments
         w = {l: (df[l] / len(exact)) * math.log(N / (1 + doc.get(l, 1))) for l in cand}
         prof = dict(sorted(w.items(), key=lambda kv: -kv[1])[:CTX_PROFILE_SIZE])
         norm = sum(sorted(prof.values(), reverse=True)[:40]) or 1.0
+        if CTX_FAST:
+            # the same values added in the same order (a word not in prof added 0.0, which changes no sum)
+            has, get, weight = prof.__contains__, prof.__getitem__, WEIGHTS.__getitem__
+            for r in results:
+                c = min(1.0, sum(map(get, filter(has, parsed[r["id"]]))) / norm)
+                r["context"] = round(c, 3)
+                sc = r["scores"]
+                sc["context"] = round(0.5 * r["phrase_context"] + 0.5 * c, 3)
+                r["score"] = round(sum(map(operator.mul, map(weight, sc.keys()), sc.values())), 4)
+            return
         for r in results:
             c = min(1.0, sum(prof.get(l, 0.0) for l in parsed[r["id"]]) / norm)
             r["context"] = round(c, 3)
