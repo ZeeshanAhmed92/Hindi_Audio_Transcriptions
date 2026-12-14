@@ -1,0 +1,84 @@
+# PLAN2 labels, my reading of read2.txt (g good / b borderline / j junk); blocks 1-56 use the 20-21 Nov keys
+57 b GST Council announcements, not GST collection
+58 b same, repeat
+59 b Olympian given Arjuna Award, no medal
+60 b world championship medal + Olympic quota
+61 j US flight ground stop, not airport expansion
+62 j substance abuse talk
+63 j brain aneurysm surgery, cancer in passing
+64 j MDMA car accident, drug sale
+65 j same
+66 j bull attack + love-marriage murder
+67 j women's fertility talk
+68 j Volvo car review
+69 j France protests, climate in passing
+70 j woman's suicide during bank seizure
+71 j police constable's suicide, not death in custody
+72 j same
+73 j same
+74 j same
+75 j same
+76 g man found dead in Madurai police station, lock-up death
+77 b US-Japan defence cost talks
+78 b same
+79 j cash seizure, not fake notes
+80 j fire and explosions, no forest
+81 b gang member arrested, not a gang war
+82 b gangster encounter
+83 b two groups clash over election
+84 b gangster network extortion
+85 j ransom threat case, says no gang
+86 g Zakir Naik hate speech
+87 b expressways named, no construction story
+88 b illegal liquor crackdown, not a ban
+89 g Diljit Dosanjh concert
+90 g live concert in Dubai
+91 b China military drills near Taiwan
+92 b rehab scams with websites
+93 g cyber scam awareness
+94 g same
+95 g online fraud awareness in school
+96 g cyber fraud impersonation
+97 g Mahadev online betting app fraud
+98 g same case, raids
+99 b Trump-Putin-Xi summit
+100 b same, Ukraine not on agenda
+101 j Israel-Iran war push, talks in Washington
+102 b Iran succession, mediation failed
+103 b nuclear arms summit
+104 j 'Let's talk money' show
+105 j same
+106 j Delhi travel show, peace of mind
+107 b trilateral nuclear talks
+108 b festival travel, air fares
+109 b rank holders' hunger strike
+110 j BJP youth wing protest
+111 j student leaders talk, no protest
+112 j cyber scams on college students
+113 g Kalady university protests
+114 g JNU students protesting
+115 b MG University media ban, Kalady protest
+116 b climate protesters in Germany
+117 b Bangladesh unrest
+118 g student expulsions protest, Kalady
+119 b tigers seen on road, no attack
+120 g over-tourism protests, Albania
+121 g tourism and conservation plan
+122 g tourism vs wild areas
+123 g tourism branding
+124 b tourists enjoy snowfall
+125 b abandoned tourism building
+126 b snow closes road
+127 g bad traffic in Panipat
+128 b Chhath traffic advisory
+129 b same
+130 b same
+131 j rules for protests at Ramlila Maidan
+132 g snow brings traffic to a standstill
+133 b Chhath traffic advisory
+134 b same
+135 b same
+136 b truck strike blocks highways
+137 j tourists enjoy snow
+138 b metro and city traffic
+139 b snow closes roads, traffic hit

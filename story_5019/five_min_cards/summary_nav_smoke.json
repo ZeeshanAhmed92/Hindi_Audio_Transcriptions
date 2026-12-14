@@ -1,0 +1,46 @@
+{
+ "tag": "nav_smoke",
+ "windows": 4,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 4,
+   "ok": 1,
+   "secs": 361,
+   "cards_per_s": 0.011,
+   "still_bad": {
+    "failed": 3
+   },
+   "out_tokens_mean": 4472
+  },
+  {
+   "pass": 2,
+   "windows": 3,
+   "ok": 2,
+   "secs": 17,
+   "cards_per_s": 0.173,
+   "still_bad": {
+    "failed": 1
+   },
+   "out_tokens_mean": 262
+  },
+  {
+   "pass": 3,
+   "windows": 1,
+   "ok": 0,
+   "secs": 143,
+   "cards_per_s": 0.007,
+   "still_bad": {
+    "failed": 1
+   },
+   "out_tokens_mean": 0
+  }
+ ],
+ "seconds": 522,
+ "left_without_good_card": {
+  "285585347_04": "failed"
+ },
+ "items": 3,
+ "news_items": 3,
+ "items_per_window": 0.75
+}

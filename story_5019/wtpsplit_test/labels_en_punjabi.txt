@@ -1,0 +1,22 @@
+# my labels (read the Sarvam English, before running english-topic-all-doc). Labels: Health Business Elections Education Lifestyle World Sports Entertainment Science Auto; (no fit) = none applies (Crime/National/Politics absent; Elections used for party politics)
+1	(no fit)	murder Batala
+2	(no fit)	murder Firozpur
+3	(no fit)	woman attacked Rohtak
+4	Lifestyle	migrant worker wins lottery
+5	(no fit)	ad
+6	(no fit)	anchor
+7	(no fit)	Kishau dam water dispute / Supreme Court
+8	Sports	national athlete raped by foreign coach NIS
+9	(no fit)	stray dog attacks
+10	(no fit)	speeding car hits cyclist
+11	(no fit)	body in gurdwara sarovar
+12	(no fit)	12-year-old found hanging
+13	Elections	Shivraj Chouhan Bathinda, BJP in Punjab
+14	(no fit)	promo
+15	(no fit)	crime show Pakistan gangsters
+16	(no fit)	anchor
+17	Elections	SGPC Dhami resign demand, Akali Dal
+18	(no fit)	promo
+19	Elections	SGPC Dhami resign demand
+20	(no fit)	ad
+21	Elections	agriculture minister in Bathinda

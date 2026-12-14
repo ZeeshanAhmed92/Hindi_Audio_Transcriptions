@@ -1,0 +1,145 @@
+{% import "_icons.html" as icons %}
+<div class="card split-side" id="preview-panel"{% if preview_full %} data-full="1"{% endif %}>
+  <div class="card-strip preview-header">
+    <span class="strip-title" id="preview-title">Alert preview</span>
+  </div>
+
+  <!-- The state the panel actually sits in on Search now that nothing opens by
+       itself, so it names what to click rather than calling a result an
+       alert. -->
+  <div id="preview-empty" class="preview-empty">
+    {% if preview_full %}Select a result to play it here.
+    {% else %}Select an alert to preview the broadcast segment here.{% endif %}
+  </div>
+
+  <!-- preview-scroll: everything under the header is the panel's own scroll
+       region, so the panel can be read without scrolling the results list. -->
+  <div id="preview-body" class="hidden preview-scroll">
+    <!-- No `controls`: the browser's own bar carries a second seek bar, and two
+         of them side by side both claiming to be the position in the video is
+         one too many. Everything the native bar did is below, in one row, with
+         the seek bar in the page's own violet. -->
+    <div class="preview-video-wrap">
+      <video id="preview-video" playsinline></video>
+      <div class="preview-overlay hidden" id="preview-overlay">
+        <div class="spinner"></div>
+        <span id="preview-overlay-text">Preparing video…</span>
+      </div>
+    </div>
+
+    <!-- The one seek bar, spanning the COMPLETE video. The labels either side
+         are broadcast times, not offsets — where the playhead is on air, and
+         where the recording ends — because that is what a clip gets quoted by.
+         Two bands sit under the fill: where this chunk falls inside the hour,
+         and the trim window once it is set. -->
+    <div class="preview-timerange">
+      <button class="tp-btn" id="preview-play" title="Play / pause" aria-label="Play">&#9654;</button>
+      <span id="preview-t-start" class="mono">--:--:--</span>
+      <!-- The bar draws 7px but is grabbed by the wrapper, which is padded to a
+           real pointer target. It cannot be the same element: .bar clips its
+           children with overflow:hidden so the fill and the bands stay inside
+           its rounded ends, and that clip ate the invisible hit area this used
+           to grow with ::after — measured, the target was 7px tall, not the
+           21px it was written to be. -->
+      <div class="bar-hit" id="preview-bar-hit" tabindex="0" role="slider"
+           aria-label="Seek"
+           title="Click or drag to seek &#10;&#8592; &#8594; step 5s (Shift: 30s) &#10;J / L step 10s &#10;Space play or pause">
+        <div class="bar" id="preview-bar">
+          <div class="tp-chunk hidden" id="preview-chunk"></div>
+          <div class="tp-trim hidden" id="preview-trimband"></div>
+          <div id="preview-t-bar"></div>
+        </div>
+      </div>
+      <span id="preview-t-end" class="mono">--:--:--</span>
+      <button class="tp-btn" id="preview-mute" title="Mute" aria-label="Mute">&#128266;</button>
+      <!-- Fullscreen belongs to the player, at the end of the player's own row,
+           which is where a video puts it and therefore where it is looked for.
+           It used to be a labelled button down among the actions on the chunk —
+           a different kind of thing in the wrong group. -->
+      <button class="tp-btn" id="preview-fs-small" title="Fullscreen" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Trim, then take it away. Start and Stop mark the window with the
+         playhead — the same way you would find it, by watching — and Create
+         Clip cuts exactly that and hands you the file. With nothing marked the
+         window is the chunk itself, so the common case needs no marking at
+         all. -->
+    <!-- Two states, one row. Idle, the panel offers a single button, because
+         most results are read and never cut. Create Clip turns the panel into
+         a cutting room: the marks and Download appear, and the transcript and
+         its export step out of the way — a clip is a window you choose by
+         watching, and none of the reading furniture helps you choose it.
+         Start/Stop each overwrite their own mark, so a mis-set mark is fixed
+         by setting it again; Cancel is the way out, and takes the marks with
+         it. -->
+    <div class="preview-trim">
+      <button class="btn primary trim-btn clip-only" id="trim-start">Start Trim</button>
+      <span class="trim-read mono clip-only" id="trim-start-val">--:--:--</span>
+      <button class="btn primary trim-btn clip-only" id="trim-stop">Stop Trim</button>
+      <span class="trim-read mono clip-only" id="trim-stop-val">--:--:--</span>
+      <span class="trim-spacer clip-only"></span>
+      <button class="btn primary clip-only" id="preview-download"
+              title="Save the marked window as an MP4">{{ icons.arrow_down() }} Download</button>
+      <button class="btn ghost clip-only" id="clip-cancel"
+              title="Leave the trim controls and go back to the transcript">Cancel</button>
+    </div>
+
+    <div class="meta-grid" id="preview-meta"></div>
+
+    <!-- The two things you can take away from a chunk, side by side: its words
+         and its video. Export builds the .txt in the browser from what the
+         panel already holds, so it costs no round trip; Create Clip opens the
+         trim controls above. Both are hidden while clipping, which is why the
+         row is theirs alone. -->
+    <div class="preview-actions">
+      <button class="btn primary" id="preview-export"
+              title="Save this chunk's transcript as a text file">
+        {{ icons.arrow_down(15) }}
+        Export Text</button>
+      <button class="btn primary clip-idle" id="preview-clip"
+              title="Cut a piece of this recording out as an MP4">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/>
+          <path d="M20 4 8.5 15.5"/><path d="m14.5 14.5 5.5 5.5"/><path d="M8.5 8.5 12 12"/>
+        </svg>
+        Create Clip</button>
+      {% if not preview_full %}<button class="kebab" title="More">&#8943;</button>{% endif %}
+    </div>
+
+    <!-- One tab, kept as the panel's heading rather than a tab strip: it is
+         what labels the text below. OCR Text / Audio Waveform / Notes lived
+         here as permanently-disabled buttons and were removed — a control
+         that never becomes clickable reads as a broken feature. -->
+    <div class="preview-tabs">
+      <button class="active">Transcript</button>
+      {% if preview_full %}
+      <!-- The marks are the search's answer inside the chunk. Turning them off
+           is for reading the passage as prose, which is why it is a toggle and
+           not a setting. -->
+      <label class="strip-toggle hl-toggle" title="Mark the searched words inside this transcript">
+        <span class="switch">
+          <input type="checkbox" id="preview-highlights" checked>
+          <span class="track"></span>
+        </span>
+        Show highlights
+      </label>
+      {% endif %}
+    </div>
+    <div class="preview-transcript{% if preview_full %} clamped{% endif %}"
+         id="preview-transcript"></div>
+    {% if preview_full %}
+    <!-- Three lines, then the rest on request. The panel has to fit beside the
+         results without the operator scrolling to reach the video controls,
+         and a 30-second chunk of speech is the one thing in it with no fixed
+         height. Hidden by the script when the text is short enough to show
+         whole. -->
+    <button class="preview-more hidden" id="preview-more">Show more &#9662;</button>
+    {% endif %}
+  </div>
+</div>

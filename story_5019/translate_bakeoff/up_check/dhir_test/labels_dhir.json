@@ -1,0 +1,212 @@
+{
+ "_how": "My reading of read_lenient65.txt (no LLM). Dhir line = text after the first Context: wherever it is (lenient: the live parser reads only 433/999). Same rules as devplan_test/labels.json: right | small | wrong | empty. Read 2026-11-23 ~01:00.",
+ "357824087_101": {
+  "dhir": "small",
+  "note": "PM Modi, CM Yogi from the neighbour"
+ },
+ "357202998_050": {
+  "dhir": "right"
+ },
+ "357966711_076": {
+  "dhir": "empty",
+  "note": "no Context field at all"
+ },
+ "356759943_005": {
+  "dhir": "right"
+ },
+ "356657175_065": {
+  "dhir": "right"
+ },
+ "356656740_002": {
+  "dhir": "wrong",
+  "note": "names Mossad, Roman Goffman, John Radcliffe come from the neighbouring story"
+ },
+ "357965452_132": {
+  "dhir": "small",
+  "note": "'Roni, Delhi NCR' (12B: Rampur, UP)"
+ },
+ "356656692_028": {
+  "dhir": "right"
+ },
+ "357203951_034": {
+  "dhir": "wrong",
+  "note": "Nvidia CEO, US Department of Commerce from the neighbouring story"
+ },
+ "356656860_021": {
+  "dhir": "wrong",
+  "note": "Delhi AQI story given 'Starship launch' (neighbour)"
+ },
+ "356657343_097": {
+  "dhir": "right"
+ },
+ "357966200_050": {
+  "dhir": "small",
+  "note": "'election 2024' from the neighbour"
+ },
+ "356657319_025": {
+  "dhir": "small",
+  "note": "place = channel name + timestamp"
+ },
+ "357823529_003": {
+  "dhir": "right"
+ },
+ "357965963_078": {
+  "dhir": "right"
+ },
+ "356760722_005": {
+  "dhir": "right"
+ },
+ "357824219_043": {
+  "dhir": "right"
+ },
+ "357966268_042": {
+  "dhir": "right"
+ },
+ "356657223_030": {
+  "dhir": "right"
+ },
+ "357824219_022": {
+  "dhir": "right"
+ },
+ "356656574_035": {
+  "dhir": "small",
+  "note": "names Salil Chaudhary, Helen from the neighbour"
+ },
+ "356759196_014": {
+  "dhir": "right"
+ },
+ "356760017_054": {
+  "dhir": "small",
+  "note": "eye-specialist interview called 'anecdote about food habits'"
+ },
+ "357966746_036": {
+  "dhir": "small",
+  "note": "a list of 8 items, not a line; answer ran out of tokens"
+ },
+ "356759569_072": {
+  "dhir": "wrong",
+  "note": "brawl at a tribal fair given 'counterfeit notes' (neighbour)"
+ },
+ "356657271_045": {
+  "dhir": "wrong",
+  "note": "9-word headline scrap given 'political commentary, British MP' (12B also wrong here)"
+ },
+ "357823955_075": {
+  "dhir": "small",
+  "note": "'vote counting' not said (story: adding votes)"
+ },
+ "356759519_093": {
+  "dhir": "wrong",
+  "note": "FAA story given 'Delhi NCR air quality improvement' (neighbour)"
+ },
+ "357824120_063": {
+  "dhir": "right"
+ },
+ "357202998_012": {
+  "dhir": "right"
+ },
+ "356657247_035": {
+  "dhir": "right"
+ },
+ "356657343_148": {
+  "dhir": "small",
+  "note": "'rescue of a businessman's life' (story: his death)"
+ },
+ "357823725_019": {
+  "dhir": "right"
+ },
+ "357824320_034": {
+  "dhir": "right"
+ },
+ "356656621_054": {
+  "dhir": "wrong",
+  "note": "Portugal match given Spain, Guardiola, Mourinho (neighbour)"
+ },
+ "356759719_090": {
+  "dhir": "empty",
+  "note": "no Context field at all"
+ },
+ "356759271_010": {
+  "dhir": "right"
+ },
+ "356656957_161": {
+  "dhir": "right"
+ },
+ "357204348_039": {
+  "dhir": "right"
+ },
+ "356760872_029": {
+  "dhir": "small",
+  "note": "promo scrap"
+ },
+ "357966606_062": {
+  "dhir": "right"
+ },
+ "356656574_027": {
+  "dhir": "right"
+ },
+ "357202915_070": {
+  "dhir": "small",
+  "note": "name Naresh Prasad Singh from the neighbour"
+ },
+ "357965452_161": {
+  "dhir": "wrong",
+  "note": "Delhi AQI story given 'Kalakazi gang rape case' (neighbour)"
+ },
+ "356657391_011": {
+  "dhir": "right"
+ },
+ "356656957_023": {
+  "dhir": "right"
+ },
+ "357966606_012": {
+  "dhir": "right"
+ },
+ "357966472_032": {
+  "dhir": "right"
+ },
+ "356656982_049": {
+  "dhir": "right"
+ },
+ "356656982_099": {
+  "dhir": "right"
+ },
+ "356759419_011": {
+  "dhir": "right"
+ },
+ "356759619_015": {
+  "dhir": "right"
+ },
+ "357823496_031": {
+  "dhir": "right"
+ },
+ "357966302_033": {
+  "dhir": "right"
+ },
+ "356657128_034": {
+  "dhir": "right"
+ },
+ "356759594_043": {
+  "dhir": "small",
+  "note": "'Kalchakra' from the neighbour"
+ },
+ "357203588_017": {
+  "dhir": "right"
+ },
+ "356759345_012": {
+  "dhir": "right"
+ },
+ "356759917_003": {
+  "dhir": "right"
+ },
+ "357965691_025": {
+  "dhir": "right"
+ },
+ "_known": {
+  "357965929_007": "'India win over Pakistan tournament': no wrong event (12B: U19 World Cup), U19 Asia Cup not named",
+  "357203336_033": "'cricket tournament match': no wrong event (12B: ICC WC 2026), U19 Asia Cup not named",
+  "357966031_003": "still 'IPL match' (wrong)",
+  "356656716_039": "'Under-19 World Cup match' = same as 12B (the story says it)",
+  "357824021_049": "'India won the Under-19 Asia Cup title' (from the next story) = FIXED; 12B said IPL"
+ }
+}

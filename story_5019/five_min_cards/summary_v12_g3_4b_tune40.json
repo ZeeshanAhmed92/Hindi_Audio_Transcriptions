@@ -1,0 +1,42 @@
+{
+ "tag": "v12_g3_4b_tune40",
+ "windows": 40,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 40,
+   "ok": 34,
+   "secs": 302,
+   "cards_per_s": 0.132,
+   "still_bad": {
+    "failed": 6
+   },
+   "out_tokens_mean": 2453
+  },
+  {
+   "pass": 2,
+   "windows": 6,
+   "ok": 4,
+   "secs": 137,
+   "cards_per_s": 0.044,
+   "still_bad": {
+    "failed": 2
+   },
+   "out_tokens_mean": 3440
+  },
+  {
+   "pass": 3,
+   "windows": 2,
+   "ok": 2,
+   "secs": 59,
+   "cards_per_s": 0.034,
+   "still_bad": {},
+   "out_tokens_mean": 3372
+  }
+ ],
+ "seconds": 498,
+ "left_without_good_card": {},
+ "items": 438,
+ "news_items": 433,
+ "items_per_window": 10.95
+}

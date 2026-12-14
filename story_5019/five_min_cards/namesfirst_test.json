@@ -1,0 +1,2374 @@
+{
+ "summary": {
+  "old": {
+   "relevant_missed_by_cards": 13,
+   "found": 0,
+   "other_labelled_returned": 0,
+   "chunks_returned": 49,
+   "candidates_median": 3,
+   "secs_median": 0.34,
+   "secs_max": 1.17
+  },
+  "new": {
+   "relevant_missed_by_cards": 13,
+   "found": 2,
+   "other_labelled_returned": 0,
+   "chunks_returned": 128,
+   "candidates_median": 13,
+   "secs_median": 0.48,
+   "secs_max": 2.42
+  }
+ },
+ "rows": {
+  "old": [
+   {
+    "mode": "context",
+    "q": "Rahul Gandhi on the protest against the Election Commission",
+    "cands": 90,
+    "returned": 10,
+    "found": 0,
+    "missed_by_cards": 1,
+    "wrong": 0,
+    "lookup_s": 0.3,
+    "rerank_s": 0.87
+   },
+   {
+    "mode": "context",
+    "q": "impeachment motion against chief election commissioner Gyanesh Kumar",
+    "cands": 30,
+    "returned": 18,
+    "found": 0,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.27,
+    "rerank_s": 0.22
+   },
+   {
+    "mode": "context",
+    "q": "Keshav Prasad Maurya attacks Akhilesh Yadav over goondaism",
+    "cands": 6,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.19,
+    "rerank_s": 0.06
+   },
+   {
+    "mode": "context",
+    "q": "Vande Bharat sleeper train",
+    "cands": 5,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.41,
+    "rerank_s": 0.07
+   },
+   {
+    "mode": "context",
+    "q": "discount on diamond jewellery",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.02,
+    "rerank_s": 0.05
+   },
+   {
+    "mode": "context",
+    "q": "Air Marshal Ashutosh Dixit takes over as Air Force chief",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.52,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "human egg trafficking racket in Hyderabad",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.41,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "Suvendu Adhikari reopens cases of Left Front violence",
+    "cands": 23,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 1,
+    "wrong": 0,
+    "lookup_s": 0.45,
+    "rerank_s": 0.14
+   },
+   {
+    "mode": "context",
+    "q": "Mugdha Deshmukh found dead near Pune",
+    "cands": 1,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.85,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "YouTuber Rajan Joseph attacked at Adoor police station",
+    "cands": 0,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.5,
+    "rerank_s": 0.0
+   },
+   {
+    "mode": "context",
+    "q": "Lula wins Brazil presidential election",
+    "cands": 5,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.31,
+    "rerank_s": 0.06
+   },
+   {
+    "mode": "context",
+    "q": "Flavio Bolsonaro flees Brazil",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.03,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "Amit Shah praises Yogi Adityanath model in Lucknow",
+    "cands": 0,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.36,
+    "rerank_s": 0.0
+   },
+   {
+    "mode": "context",
+    "q": "anger over new UGC rules",
+    "cands": 11,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.46,
+    "rerank_s": 0.07
+   },
+   {
+    "mode": "context",
+    "q": "cyclone warning for Tamil Nadu ports",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.48,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "gold price falls in Chennai",
+    "cands": 25,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.5,
+    "rerank_s": 0.2
+   },
+   {
+    "mode": "context",
+    "q": "Hasan Mushrif accuses Satej Patil of casteist campaign in Gokul election",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.81,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "Raju Shetti sugarcane price agitation",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.47,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "ISRO launches NavIC navigation satellite",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.2,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "Italy nationwide strike over wages and inflation",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.32,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "US midterm elections impact on India",
+    "cands": 29,
+    "returned": 2,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.24,
+    "rerank_s": 0.15
+   },
+   {
+    "mode": "context",
+    "q": "Pentagon Fortress plan for military bases",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.41,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "Devendra Fadnavis completes 12 years as chief minister",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.02,
+    "rerank_s": 0.05
+   },
+   {
+    "mode": "context",
+    "q": "PHP vulnerability cyber attacks on banks",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.11,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "Manoj Bajpayee on abusive dialogues",
+    "cands": 10,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.15,
+    "rerank_s": 0.06
+   },
+   {
+    "mode": "context",
+    "q": "girl attacked with electric saw in school",
+    "cands": 13,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.27,
+    "rerank_s": 0.08
+   },
+   {
+    "mode": "context",
+    "q": "Pacific golden plover sighted in Corbett",
+    "cands": 0,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.06,
+    "rerank_s": 0.0
+   },
+   {
+    "mode": "context",
+    "q": "MEMU train services launched in Varanasi",
+    "cands": 11,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.33,
+    "rerank_s": 0.1
+   },
+   {
+    "mode": "context",
+    "q": "Trent share price target",
+    "cands": 24,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.43,
+    "rerank_s": 0.2
+   },
+   {
+    "mode": "context",
+    "q": "Ranbir Kapoor Ramayana release",
+    "cands": 7,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.1,
+    "rerank_s": 0.06
+   },
+   {
+    "mode": "misspelt",
+    "q": "Rahul Gandhi on the protest against the Elecshun Comission",
+    "cands": 92,
+    "returned": 7,
+    "found": 0,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.13,
+    "rerank_s": 0.51
+   },
+   {
+    "mode": "misspelt",
+    "q": "impeachment motion against chief election commissioner Gyanes Kumaar",
+    "cands": 15,
+    "returned": 7,
+    "found": 0,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.2,
+    "rerank_s": 0.12
+   },
+   {
+    "mode": "misspelt",
+    "q": "Keshav Prasad Mourya attacks Akilesh Yadav over goondaism",
+    "cands": 9,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.12,
+    "rerank_s": 0.08
+   },
+   {
+    "mode": "misspelt",
+    "q": "Vande Bharath sleeper train",
+    "cands": 5,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.29,
+    "rerank_s": 0.05
+   },
+   {
+    "mode": "misspelt",
+    "q": "discount on dimond jewelery",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.02,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Air Marshal Ashutosh Dixith takes over as Air Force chief",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.3,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "human egg trafficking racket in Hydrabad",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.11,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Shubhendu Adhikary reopens cases of Left Front violence",
+    "cands": 13,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 1,
+    "wrong": 0,
+    "lookup_s": 0.31,
+    "rerank_s": 0.1
+   },
+   {
+    "mode": "misspelt",
+    "q": "Mugda Deshmuk found dead near Pune",
+    "cands": 1,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.11,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "YouTuber Rajan Josef attacked at Adur police station",
+    "cands": 5,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.36,
+    "rerank_s": 0.05
+   },
+   {
+    "mode": "misspelt",
+    "q": "Lulla wins Brazil presidential election",
+    "cands": 5,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.28,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "Flavio Bolsanaro flees Brazil",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.02,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Amit Sha praises Yogi Adityanth model in Lucknow",
+    "cands": 0,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.45,
+    "rerank_s": 0.0
+   },
+   {
+    "mode": "misspelt",
+    "q": "anger over new U G C rules",
+    "cands": 98,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.03,
+    "rerank_s": 0.53
+   },
+   {
+    "mode": "misspelt",
+    "q": "cyclone warning for Tamilnadu ports",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.07,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "gold prise falls in Chennai",
+    "cands": 25,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.31,
+    "rerank_s": 0.2
+   },
+   {
+    "mode": "misspelt",
+    "q": "Hasan Mushriff accuses Satej Patel of casteist campaign in Gokul election",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.23,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Raju Shetty sugar cane price agitation",
+    "cands": 37,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.63,
+    "rerank_s": 0.22
+   },
+   {
+    "mode": "misspelt",
+    "q": "ISRO launches Navik navigation satellite",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.06,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Itly nationwide strike over wages and inflation",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.18,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "US mid term elections impact on India",
+    "cands": 68,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.32,
+    "rerank_s": 0.39
+   },
+   {
+    "mode": "misspelt",
+    "q": "Pentagon Fortres plan for military bases",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.07,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Devendra Phadnavis completes 12 years as chief minister",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.01,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "PHP vulnerabilty cyber attacks on banks",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.08,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Manoj Bajpai on abusive dialogues",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.06,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "girl attacked with electric saw in scool",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.06,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "Pacific golden plower sighted in Corbet",
+    "cands": 0,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.03,
+    "rerank_s": 0.0
+   },
+   {
+    "mode": "misspelt",
+    "q": "MEMU train services launched in Varanasi Banaras",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.17,
+    "rerank_s": 0.05
+   },
+   {
+    "mode": "misspelt",
+    "q": "Trent share prise target",
+    "cands": 25,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.13,
+    "rerank_s": 0.24
+   },
+   {
+    "mode": "misspelt",
+    "q": "Ranbeer Kapoor Ramayan release",
+    "cands": 7,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.07,
+    "rerank_s": 0.08
+   }
+  ],
+  "new": [
+   {
+    "mode": "context",
+    "q": "Rahul Gandhi on the protest against the Election Commission",
+    "cands": 223,
+    "returned": 14,
+    "found": 0,
+    "missed_by_cards": 1,
+    "wrong": 0,
+    "lookup_s": 0.22,
+    "rerank_s": 1.18
+   },
+   {
+    "mode": "context",
+    "q": "impeachment motion against chief election commissioner Gyanesh Kumar",
+    "cands": 106,
+    "returned": 48,
+    "found": 1,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.23,
+    "rerank_s": 0.85
+   },
+   {
+    "mode": "context",
+    "q": "Keshav Prasad Maurya attacks Akhilesh Yadav over goondaism",
+    "cands": 7,
+    "returned": 2,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.3,
+    "rerank_s": 0.07
+   },
+   {
+    "mode": "context",
+    "q": "Vande Bharat sleeper train",
+    "cands": 227,
+    "returned": 6,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.61,
+    "rerank_s": 1.54
+   },
+   {
+    "mode": "context",
+    "q": "discount on diamond jewellery",
+    "cands": 17,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.04,
+    "rerank_s": 0.13
+   },
+   {
+    "mode": "context",
+    "q": "Air Marshal Ashutosh Dixit takes over as Air Force chief",
+    "cands": 4,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.54,
+    "rerank_s": 0.05
+   },
+   {
+    "mode": "context",
+    "q": "human egg trafficking racket in Hyderabad",
+    "cands": 17,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.41,
+    "rerank_s": 0.11
+   },
+   {
+    "mode": "context",
+    "q": "Suvendu Adhikari reopens cases of Left Front violence",
+    "cands": 34,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 1,
+    "wrong": 0,
+    "lookup_s": 0.52,
+    "rerank_s": 0.28
+   },
+   {
+    "mode": "context",
+    "q": "Mugdha Deshmukh found dead near Pune",
+    "cands": 1,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.87,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "YouTuber Rajan Joseph attacked at Adoor police station",
+    "cands": 0,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.5,
+    "rerank_s": 0.0
+   },
+   {
+    "mode": "context",
+    "q": "Lula wins Brazil presidential election",
+    "cands": 38,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.34,
+    "rerank_s": 0.37
+   },
+   {
+    "mode": "context",
+    "q": "Flavio Bolsonaro flees Brazil",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.04,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "Amit Shah praises Yogi Adityanath model in Lucknow",
+    "cands": 4,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.36,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "anger over new UGC rules",
+    "cands": 23,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.47,
+    "rerank_s": 0.23
+   },
+   {
+    "mode": "context",
+    "q": "cyclone warning for Tamil Nadu ports",
+    "cands": 37,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.5,
+    "rerank_s": 0.21
+   },
+   {
+    "mode": "context",
+    "q": "gold price falls in Chennai",
+    "cands": 259,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.54,
+    "rerank_s": 1.88
+   },
+   {
+    "mode": "context",
+    "q": "Hasan Mushrif accuses Satej Patil of casteist campaign in Gokul election",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 1.1,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "Raju Shetti sugarcane price agitation",
+    "cands": 204,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.63,
+    "rerank_s": 1.48
+   },
+   {
+    "mode": "context",
+    "q": "ISRO launches NavIC navigation satellite",
+    "cands": 5,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.51,
+    "rerank_s": 0.05
+   },
+   {
+    "mode": "context",
+    "q": "Italy nationwide strike over wages and inflation",
+    "cands": 187,
+    "returned": 3,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.48,
+    "rerank_s": 1.35
+   },
+   {
+    "mode": "context",
+    "q": "US midterm elections impact on India",
+    "cands": 29,
+    "returned": 2,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.25,
+    "rerank_s": 0.18
+   },
+   {
+    "mode": "context",
+    "q": "Pentagon Fortress plan for military bases",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.55,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "Devendra Fadnavis completes 12 years as chief minister",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.03,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "context",
+    "q": "PHP vulnerability cyber attacks on banks",
+    "cands": 16,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.17,
+    "rerank_s": 0.11
+   },
+   {
+    "mode": "context",
+    "q": "Manoj Bajpayee on abusive dialogues",
+    "cands": 10,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.25,
+    "rerank_s": 0.06
+   },
+   {
+    "mode": "context",
+    "q": "girl attacked with electric saw in school",
+    "cands": 13,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.42,
+    "rerank_s": 0.08
+   },
+   {
+    "mode": "context",
+    "q": "Pacific golden plover sighted in Corbett",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.08,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "context",
+    "q": "MEMU train services launched in Varanasi",
+    "cands": 24,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.36,
+    "rerank_s": 0.19
+   },
+   {
+    "mode": "context",
+    "q": "Trent share price target",
+    "cands": 137,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.45,
+    "rerank_s": 1.08
+   },
+   {
+    "mode": "context",
+    "q": "Ranbir Kapoor Ramayana release",
+    "cands": 7,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.14,
+    "rerank_s": 0.06
+   },
+   {
+    "mode": "misspelt",
+    "q": "Rahul Gandhi on the protest against the Elecshun Comission",
+    "cands": 224,
+    "returned": 11,
+    "found": 0,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.07,
+    "rerank_s": 1.16
+   },
+   {
+    "mode": "misspelt",
+    "q": "impeachment motion against chief election commissioner Gyanes Kumaar",
+    "cands": 70,
+    "returned": 22,
+    "found": 1,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.26,
+    "rerank_s": 0.7
+   },
+   {
+    "mode": "misspelt",
+    "q": "Keshav Prasad Mourya attacks Akilesh Yadav over goondaism",
+    "cands": 9,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.12,
+    "rerank_s": 0.07
+   },
+   {
+    "mode": "misspelt",
+    "q": "Vande Bharath sleeper train",
+    "cands": 227,
+    "returned": 6,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.51,
+    "rerank_s": 1.57
+   },
+   {
+    "mode": "misspelt",
+    "q": "discount on dimond jewelery",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.02,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Air Marshal Ashutosh Dixith takes over as Air Force chief",
+    "cands": 4,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.38,
+    "rerank_s": 0.05
+   },
+   {
+    "mode": "misspelt",
+    "q": "human egg trafficking racket in Hydrabad",
+    "cands": 17,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.14,
+    "rerank_s": 0.1
+   },
+   {
+    "mode": "misspelt",
+    "q": "Shubhendu Adhikary reopens cases of Left Front violence",
+    "cands": 164,
+    "returned": 4,
+    "found": 0,
+    "missed_by_cards": 1,
+    "wrong": 0,
+    "lookup_s": 0.34,
+    "rerank_s": 1.39
+   },
+   {
+    "mode": "misspelt",
+    "q": "Mugda Deshmuk found dead near Pune",
+    "cands": 1,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.16,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "YouTuber Rajan Josef attacked at Adur police station",
+    "cands": 10,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.38,
+    "rerank_s": 0.07
+   },
+   {
+    "mode": "misspelt",
+    "q": "Lulla wins Brazil presidential election",
+    "cands": 38,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.29,
+    "rerank_s": 0.37
+   },
+   {
+    "mode": "misspelt",
+    "q": "Flavio Bolsanaro flees Brazil",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.02,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Amit Sha praises Yogi Adityanth model in Lucknow",
+    "cands": 0,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.46,
+    "rerank_s": 0.0
+   },
+   {
+    "mode": "misspelt",
+    "q": "anger over new U G C rules",
+    "cands": 23,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 2,
+    "wrong": 0,
+    "lookup_s": 0.04,
+    "rerank_s": 0.19
+   },
+   {
+    "mode": "misspelt",
+    "q": "cyclone warning for Tamilnadu ports",
+    "cands": 62,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.08,
+    "rerank_s": 0.5
+   },
+   {
+    "mode": "misspelt",
+    "q": "gold prise falls in Chennai",
+    "cands": 38,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.32,
+    "rerank_s": 0.29
+   },
+   {
+    "mode": "misspelt",
+    "q": "Hasan Mushriff accuses Satej Patel of casteist campaign in Gokul election",
+    "cands": 3,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.23,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "Raju Shetty sugar cane price agitation",
+    "cands": 232,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.59,
+    "rerank_s": 1.59
+   },
+   {
+    "mode": "misspelt",
+    "q": "ISRO launches Navik navigation satellite",
+    "cands": 4,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.07,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "Itly nationwide strike over wages and inflation",
+    "cands": 112,
+    "returned": 2,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.18,
+    "rerank_s": 0.79
+   },
+   {
+    "mode": "misspelt",
+    "q": "US mid term elections impact on India",
+    "cands": 68,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.3,
+    "rerank_s": 0.45
+   },
+   {
+    "mode": "misspelt",
+    "q": "Pentagon Fortres plan for military bases",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.08,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "Devendra Phadnavis completes 12 years as chief minister",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.01,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "PHP vulnerabilty cyber attacks on banks",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.1,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "Manoj Bajpai on abusive dialogues",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.13,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "girl attacked with electric saw in scool",
+    "cands": 2,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.07,
+    "rerank_s": 0.04
+   },
+   {
+    "mode": "misspelt",
+    "q": "Pacific golden plower sighted in Corbet",
+    "cands": 1,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.05,
+    "rerank_s": 0.03
+   },
+   {
+    "mode": "misspelt",
+    "q": "MEMU train services launched in Varanasi Banaras",
+    "cands": 13,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.23,
+    "rerank_s": 0.13
+   },
+   {
+    "mode": "misspelt",
+    "q": "Trent share prise target",
+    "cands": 25,
+    "returned": 0,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.16,
+    "rerank_s": 0.24
+   },
+   {
+    "mode": "misspelt",
+    "q": "Ranbeer Kapoor Ramayan release",
+    "cands": 11,
+    "returned": 1,
+    "found": 0,
+    "missed_by_cards": 0,
+    "wrong": 0,
+    "lookup_s": 0.07,
+    "rerank_s": 0.1
+   }
+  ]
+ },
+ "returned": [
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "288720302_07",
+   0.55,
+   "IndiaTodayYT",
+   "to it. So think, yes, all the noise that we hear about vote chori, all the course correction which is happening, especially by the election commission, already "
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "285225600_03",
+   0.24,
+   "NDTV24x7",
+   "there. That's the credibility. Then again, you come to Karnataka. In Karnataka, you see when Rahul Muji started the first SR with the first election commission "
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "284870338_00",
+   0.11,
+   "NDTV24x7",
+   "Delhi's Ramdila Maidan. So they are mounting their pressure, they are trying to say very clearly that the entire SIA exercise conducted by the Election Commissi"
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "285224978_07",
+   0.15,
+   "NewsXYT",
+   "for tomorrow's rally. We extended all support to them also. And we should not forget the pioneer of this movement, SIR, OER, and this election commission issue."
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "288720127_11",
+   0.62,
+   "CnnNews18",
+   "discredited. So, on those grounds, he has the right to return to the right. And he must be given not just to redeem the election commission, but to go after tho"
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "285223128_03",
+   0.25,
+   "WionTvYT",
+   "has stepped up security arrangements ahead of both demonstrations. With the BJP raising the issue of the riots and the India bloc targeting the Election Commiss"
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "288720581_07",
+   0.1,
+   "NewsXYT",
+   "revisited the Congress leadership's role in the aftermath of the violence. Now, the India bloc leaders addressing the gathering reiterated their charges against"
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "288720582_10",
+   0.4,
+   "NewsXYT",
+   "or Haminko Kahi Jani Nahidenge. So, this period of BJP reaction is the reaction charges, Rahul Gandhi, and India Gatak the leaders, BJP, and election commission"
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "285678942_06",
+   0.36,
+   "NDTV24x7",
+   "leading the opposition attack. Rahul Gandhi deserves to be the mock prime minister in mock parliament. Leading the opposition attack, Malikarjan Kargi accused t"
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "285679346_02",
+   0.13,
+   "WionTvYT",
+   "out clear message. India's unity, he said, must remain strong even as the country confronts new challenges. Bureau report, we on Wallace One. The Election Commi"
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "285679404_04",
+   0.46,
+   "RepublicWorldYT",
+   "na karne dina ye ha Congress party or Congress. The BJP also dared Congress MP Rahul Gandhi to resign if he feels that the Election Commission is working in an "
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "285679404_09",
+   0.47,
+   "RepublicWorldYT",
+   "ke Indi gut baby. This Congress party and Congress. The BJP also dared Congress MP Rahul Gandhi to resign if he feels that the Election Commission is working in"
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "288720581_11",
+   0.5,
+   "NewsXYT",
+   "Rahul Gandhiji. But then, when the election results came, it showed that what actually people want, do they see the opposition has every right to protest. That "
+  ],
+  [
+   "context",
+   "Rahul Gandhi on the protest against the Election Commission",
+   "288719815_01",
+   0.15,
+   "RepublicWorldYT",
+   "There was so much human cry from the Congress side that they want the resignation of Gyanesh Kumar and this whole thing will stop, every protest will stop. But "
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720302_03",
+   0.63,
+   "IndiaTodayYT",
+   "fight against the Chief Election Commissioner. They were demanding his resignation. But today, Rahul Gandhi has made one thing clear: that after Chief Election "
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720302_11",
+   0.36,
+   "IndiaTodayYT",
+   "Abdullah. Share stage, India Block Lee. Akileshyadav Mantabanerji, Tejishwi Adav and Farooq Abdullah, share stage. India block leaders take on BJP and Chief Ele"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285225272_11",
+   0.67,
+   "CnnNews18",
+   "by the opposition to the Ramli Lamedan. Remember, just short while back, they have gone on with the mock impeachment of the chief election commissioner Gyanesh "
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720300_01",
+   0.43,
+   "IndiaTodayYT",
+   "out at the symbolic public impeachment that we saw taking place at Malikajan Karge's residence yesterday. That was symbolic public impeachment of Chief Election"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720300_11",
+   0.27,
+   "IndiaTodayYT",
+   "Leela Medan, Rahul Gandhi, Akileshi Adav, Mamta Banerjee, Tejashwi Adav, Van Farooq Addullah, Share Stage. India block leaders take on BJP and Chief Election Co"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285678942_00",
+   0.34,
+   "NDTV24x7",
+   "Hames Rukanehidena and the battle And the battle over vote chory has escalated. The opposition has leveled six charges against Chief Election Commissioner in mo"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285678942_06",
+   0.36,
+   "NDTV24x7",
+   "Rastietakaye Mahayaga Sataktor Samartha Bahara And the battle over vote chory has escalated. The opposition has leveled six charges against Chief Election Commi"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285679404_04",
+   0.13,
+   "RepublicWorldYT",
+   "me, Hare Rajasthan, to Rahul Babu Akko hoat Miltani hai, Kabi Aap Has Binot Garte hai Mazag Banate, Kabi Sansatka. While opposition hails its public impeachment"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285226349_08",
+   0.17,
+   "DDIndiaYT",
+   "to accept the elections. And today, if you want to know more specifically, Rahul Gandhi said it as such at his mock parliament exercise of impeachment. Specific"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720407_00",
+   0.71,
+   "NDTV24x7",
+   "very strongly to whatever has happened today. Remember, today was follow-up to the mock parliament that took place yesterday. The symbolic public impeachment of"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "284868561_04",
+   0.79,
+   "NewsXYT",
+   "especially on the issue of vote theft and seeking removal of. Mega rally, especially on the issue of vote theft and seeking removal of CEC Gyanesh Kumar. Earlie"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285224978_10",
+   0.76,
+   "NewsXYT",
+   "Laika Ek Bahus Zabardas Tarikes Samuhik Mate SA Vectiko Jana Chahi Turan. So, Congresske, Rasaba Sansar, Imran, Pratabadij, Imran said, Ajamlogune Deka public i"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285679076_09",
+   0.16,
+   "NewsXYT",
+   "are running this country? And we are now questioning the institutions that are independent institutions like the Election Commission of India by holding such mo"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285224978_05",
+   0.18,
+   "NewsXYT",
+   "are running this country? And we are now questioning the institutions that are independent institutions like the Election Commission of India by holding such mo"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720128_00",
+   0.6,
+   "CnnNews18",
+   "Priyanka Gandhi, Wadra, Mohamata Banerjee, and Akileshi Adab being the leaders who were leading this mobilization. They came key demand: removal of Chief Electi"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720408_11",
+   0.83,
+   "NDTV24x7",
+   "Opposition members, members of the India bloc, gathered in huge numbers and they protested against the SIR exercise, seeking the resignation of Chief Election C"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285678942_02",
+   0.39,
+   "NDTV24x7",
+   "of protesters who are going to join this rally to show demonstration for common cause, which they are saying that the CEC Chief Election Commissioner Gyanesh Ku"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "284868561_05",
+   0.15,
+   "NewsXYT",
+   "parties as they are sensing that this allegation of the vote theft that they have put on BJP RSS and especially against Chief Election Commissioner Gyanesh Kuma"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288719815_01",
+   0.2,
+   "RepublicWorldYT",
+   "Now, this reaction from the Congress leader Raul Gandhi has cleared the motif that they want regime change. They just don't want the resignation of Gyanesh Kuma"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720300_00",
+   0.69,
+   "IndiaTodayYT",
+   "has not only asserted his demand of resignation of chief. Raful Gandhi has not only asserted his demand of resignation of chief election commissioner at Gyanesh"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285223128_03",
+   0.32,
+   "WionTvYT",
+   "India blog are preparing to hold rival protests in New Delhi on November 1st. While the opposition is demanding the resignation of Chief Election Commissioner G"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288721150_02",
+   0.41,
+   "WionTvYT",
+   "house prices more than doubling since Now, in India, opposition parties are holding mass rally in New Delhi, demanding the removal of Chief Election Commissione"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720300_07",
+   0.83,
+   "IndiaTodayYT",
+   "day. On the other hand, Rahul Gandhi led India Block's Chalodili march against alleged electoral irregularities and to demand the resignation of Chief Election "
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285225600_02",
+   0.59,
+   "NDTV24x7",
+   "time. want all panelists to make their arguments here. Tushar, quick response from you. The Congress Party maintains that there are serious charges against CEC "
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288718796_06",
+   0.76,
+   "CNAYT",
+   "has leveled some pretty serious charges. Of the opposition in India's parliament, and he has leveled some pretty serious charges against India's election commis"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720126_00",
+   0.2,
+   "CnnNews18",
+   "Kandi signs off the vote chory protest at the Ramlila Medan. He said that Narendra Modi, Prime Minister, Amit Shah, Home Minister, and the CEC Gyanesh Kumar wil"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720128_09",
+   0.43,
+   "CnnNews18",
+   "Is real. Also, anger at BJP Modi using against EC is only And most importantly, your Dunbaro is nowhere. You are not Dunbaro. 7.2% want Gyanesh Kumar must go. S"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720580_06",
+   0.38,
+   "NewsXYT",
+   "party is concerned, what exactly do they aim to take out of this particular rally, not just not just ramp up the pressure on CC Gyanesh Kumar, but also sort of "
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720580_07",
+   0.65,
+   "NewsXYT",
+   "able to get resignation of. The party is, and the India bloc is largely convinced that they would be able to get the resignation of Gyanesh Kumar and also, in f"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720407_03",
+   0.12,
+   "NDTV24x7",
+   "opposition. We are in this together, and he believes that this demand of removal of Gyanesh Kumar is something that all the opposition parties are being impacte"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288720582_10",
+   0.11,
+   "NewsXYT",
+   "Narendra Mudi Ni Bante, Mata Satari Nibanti, to Lajab Bahot Kadatha, Arop Bahot Sakta, or Sida Sida, Congress Nekaha, Ki Kalko Ye Sarkarja, Jaigi, to Gyanesh Ku"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285587806_01",
+   0.1,
+   "NDTV24x7",
+   "On Gyanesh Kumar, that section of the BJP, forget the India lines for moment, that section of the BJP which may be upset with Darendra Modi"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285587806_04",
+   0.1,
+   "NDTV24x7",
+   "Now, when the Supreme Court of India, I'm saying hypothetically, it could also be adversely affecting, you know, maybe the Supreme Court will say, Mr. Gyanesh K"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "284868419_09",
+   0.54,
+   "CnnNews18",
+   "Hamney Bola vote churi hui. Hamye Kare hacki jo ballot jo aap this question quadras kana chara ki vote chori hui hai that is why Gyanish Kumar the election comm"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285588410_11",
+   0.74,
+   "24NewsYT",
+   "കിഴക്കേക്കോട്ടയിലും വിവിധ സംഘങ്ങളായി തിരിഞ്ഞ് ഡാൻസ് ഓഫ് സംഘത്തിന്റെ നീക്കം പരസ്യം നൽകി മദ്യവിൽപ്പന നടത്തിയതിൽ കൊച്ചി റാഡിസൺ ബ്ലൂ ഹോട്ടലിനെതിരെ കേസ് മുഖ്യ തെരഞ്ഞ"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285588488_07",
+   0.33,
+   "ManormaNewsYT",
+   "ഗ്രോസ് ബിട്രയൽ ഓഫ് പീപ്പിൾ ഓഫ് ഇന്ത്യ രാജ്യത്തെ പതിനഞ്ച് ശതമാനം വോട്ടർമാർക്ക് അർഹതയില്ലായിരുന്നുവെന്ന് തിരഞ്ഞെടുപ്പ് കമ്മീഷൻ പറയുമ്പോൾ ലോക്സഭാ തെരഞ്ഞെടുപ്പിന്റെ"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "284868419_10",
+   0.17,
+   "CnnNews18",
+   "But that apart, where do you go? Where do you go for justice? And hope very much the Supreme Court will. No, but if Mr. Gyanish Kumar, if Mr. Gyanish Kumar and "
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288718464_06",
+   0.15,
+   "24NewsYT",
+   "കൊള്ളയ്ക്കെതിരെ രാജ്യ തലസ്ഥാനത്ത് പ്രതിപക്ഷത്തിന്റെ സമരഭേരി ഗണേഷ് കുമാറിന്റെ രാജി ആവശ്യപ്പെട്ടുള്ള മഹാറാഷ്ട്ര ശക്തിപ്രകടനമാക്കി മാറ്റി ഇന്ത്യാ സഖ്യം രാംലീല മൈതാ"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285678942_10",
+   0.12,
+   "NDTV24x7",
+   "become opposition's policy, attacks them saying it's not virod but avrood by the opposition parties. Raul Gandhi issues warning over the opposition's push again"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288718466_01",
+   0.12,
+   "24NewsYT",
+   "ചോദ്യമുണ്ടായത് ഇനി വരുന്ന തെരഞ്ഞെടുപ്പുകളിലും പ്രധാനമന്ത്രിയാകാനാണ് താങ്കൾ ആഗ്രഹിക്കുന്നതെങ്കിൽ താങ്കൾ പുറത്തു തന്നെ നിൽക്കേണ്ടി വരും എന്ന് അമിത് ഷാ പറയുന്നു അപ"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288718466_03",
+   0.13,
+   "24NewsYT",
+   "ജ്ഞാനേഷ് കുമാർ വിജയിപ്പിച്ചു എന്ന് രാജ്യത്തെ ജനങ്ങളെ നോക്കിയിട്ട് മണ്ടത്തരവും നുണയും വെറുതെ പറഞ്ഞുകൊണ്ടിരിക്കുന്നത് നിങ്ങൾ പറയുന്നതിനകത്ത് കുറച്ചെങ്കിലും ഒരു വസ"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288718466_04",
+   0.3,
+   "24NewsYT",
+   "എന്തിനാണ് ഫോം സിക്സിൽ അല്ലല്ലല്ല ഫോം സിക്സിൽ എന്തിനാണ് അഡീഷൻസ് ഉണ്ടായത് എന്താണ് തിരഞ്ഞെടുപ്പ് കമ്മീഷനെ നിയമിക്കുന്ന കമ്മീഷനെ നിയമിക്കുന്ന സംവിധാനത്തിൽ എന്തിനാണ്"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285224173_05",
+   0.22,
+   "ReporterTvYT",
+   "നടന്നത് മല്ലികാർജ്ജുൻ ഖാർഗെയാണ് ഇതിൽ പ്രമേയം അവതരിപ്പിച്ചത് രാഹുൽ ഗാന്ധി അടക്കമുള്ള ആളുകൾ സംസാരിച്ചു ഇൻഡസ്ട്രിയിലെ പ്രധാന നേതാക്കളും ഇന്ന് സംസാരിച്ചു എല്ലാ നേതാ"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "288718540_00",
+   0.49,
+   "ManormaNewsYT",
+   "വിക്കറ്റിന് തോറ്റു പരമ്പര മൂന്ന് രണ്ടിന് നേടി ഇന്ത്യ ഗ്ലെൻ ഫിലിപ്സ് പരമ്പരയിലെ താരം പ്രതിഷേധ തിര ഉയർത്തി പ്രതിപക്ഷം ഡൽഹിയെ പ്രതിഷേധക്കടലാക്കി ഇന്ത്യാ സഖ്യത്തിന്"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "284870338_11",
+   0.67,
+   "NDTV24x7",
+   "says obstructionism has become opposition's policy, attacks them saying it's not virod but virod by the opposition parties. And Kharge moves six charges against"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "284869312_07",
+   0.87,
+   "24NewsYT",
+   "ചുമത്തി പ്രമേയം പാസ്സാക്കി പ്രതിപക്ഷത്തിന്റെ പ്രതീകാത്മക പാർലമെന്റ് വുഡ് റിക്വസ്റ്റ് യു ടു വോട്ട് ഓൺ ദിസ് റെസല്യൂഷൻ ബൈ ഷോ ഓഫ് ഹാൻഡ് പ്രസ്താവ് പാരിത്വ മല്ലികാർജ്"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285679542_01",
+   0.1,
+   "24NewsYT",
+   "ബൈ പ്രൈം മിനിസ്റ്റർ നരേന്ദ്ര മോദി ആൻഡ് ഷാഹ ദിസ് ഗവൺമെന്റ് ഇൻ ഡിസംബർ ടു തൗസൻഡ് ട്വന്റി ത്രീ വേർ ഇൻറ്റെൻഡഡ് ആസ് കവർ ഫോർ ക്രിമിനൽ ആക്ടിവിറ്റീസ് എനാക്റ്റഡ് ബൈ ഹിം ഗ"
+  ],
+  [
+   "context",
+   "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "285679562_02",
+   0.77,
+   "ReporterTvYT",
+   "ഇന്ന് പോലീസ് എത്തി പരവൂർ പോലീസ് എത്തി സ്ഥലത്ത് മേൽ നടപടികൾ ഇതിനോടകം തന്നെ സ്വീകരിക്കുകയും ചെയ്യുന്നുണ്ട് ശരി ജയശങ്കറാണ് തീപിടുത്തം സംബന്ധിച്ച വിവരങ്ങൾ നൽകിയത് അ"
+  ],
+  [
+   "context",
+   "Keshav Prasad Maurya attacks Akhilesh Yadav over goondaism",
+   "288720936_02",
+   0.11,
+   "ZeeNewsYT",
+   "है गलती ये है यूनिवर्सिटी बनाई यूनिवर्सिटी बनाई एक मुसलमान ने यह है गुनाह आज़म के विक्टिम कार्ड खेलने पर डेप्यूटी सी एम केशव प्रसाद मौर्य ने पलटवार किया मुसलमान"
+  ],
+  [
+   "context",
+   "Keshav Prasad Maurya attacks Akhilesh Yadav over goondaism",
+   "285225490_09",
+   0.97,
+   "IndiaTvSpeedYT",
+   "सैंतालीस तक देश में एन डी की सरकार बनी रहेगी अखिलेश यादव के कानून व्यवस्था को लेकर दिए गए बयान पर डिप्टी सी एम केशव मौर्य ने पलटवार किया केशव मौर्य ने कहा अखिले"
+  ],
+  [
+   "context",
+   "Vande Bharat sleeper train",
+   "284867831_07",
+   0.97,
+   "BharatExpress",
+   "पटेल का वोट चोरी कर बने थे पीएम राहुल असली संसद से रहते हैं गायब रेल मंत्री अश्विनी वैष्णव ने वाराणसी में देश की दूसरी वंदे भारत स्लीपर ट्रेन को दिखाई हरी झंडी "
+  ],
+  [
+   "context",
+   "Vande Bharat sleeper train",
+   "288720935_06",
+   0.97,
+   "ZeeNewsYT",
+   "में लगे पोस्टरों से सियासी माहौल गरमाया पोस्टरों में आजम खान की रिहाई के नारे लिखे गए बेंगलुरु और मुंबई के बीच देश की तीसरी वंदे भारत स्लीपर ट्रेन शुरू हो गई है"
+  ],
+  [
+   "context",
+   "Vande Bharat sleeper train",
+   "285678903_02",
+   0.96,
+   "IndiaTvYT",
+   "नहीं पड़ेगी तीन घंटे तैंतीस मिनट में तीन घंटे तैंतीस मिनट में दिल्ली से वाराणसी दिल्ली से वाराणसी आज ही वाराणसी को देश की दूसरी वंदे भारत स्लीपर ट्रेन का भी तोह"
+  ],
+  [
+   "context",
+   "Vande Bharat sleeper train",
+   "288721470_08",
+   0.87,
+   "Bharat242",
+   "पंजाब में दो आप विधायकों ने छोड़ी पार्टी टिकट नहीं मिलने से नाराज़ थे एमएलए हरमीत सिंह और चेतन सिंह ने दिया इस्तीफा बेंगलुरु मुंबई वंदे भारत स्लीपर ट्रेन को रेल"
+  ],
+  [
+   "context",
+   "Vande Bharat sleeper train",
+   "284869165_10",
+   0.93,
+   "News18UP",
+   "में आज बीजेपी की बड़ी बैठक विधानसभा चुनाव की तैयारियों पर होगी चर्चा प्रदेश अध्यक्ष पंकज चौधरी होंगे शामिल आज वाराणसी से दिल्ली के बीच वंदे भारत स्लीपर ट्रेन की"
+  ],
+  [
+   "context",
+   "Vande Bharat sleeper train",
+   "285225926_06",
+   0.89,
+   "BharatExpress",
+   "पटेल का वोट चोरी कर बने थे पीएम राहुल असली संसद में रहते हैं गायब रेल मंत्री अश्विनी वैष्णव ने वाराणसी में देश की दूसरी वंदे भारत स्लीपर ट्रेन को दिखाई हरी झंडी"
+  ],
+  [
+   "context",
+   "Air Marshal Ashutosh Dixit takes over as Air Force chief",
+   "288718762_02",
+   0.2,
+   "KolkataTvYT",
+   "কড়া জংকেও করে আলট্রা নতুন হার্পিক বাথরুম আলট্রা ক্লিনার দাগ যেমনই হোক পুরো বাথরুম আলট্রা সাফ ভারতীয় বায়ুসেনা প্রধান হিসেবে আনুষ্ঠানিকভাবে গতকালই দায়িত্ব নিয"
+  ],
+  [
+   "context",
+   "Mugdha Deshmukh found dead near Pune",
+   "285224617_03",
+   0.86,
+   "SaamTvMarathi",
+   "तर पालकांचं याच्यावर लक्ष आहे की नाही आहे पुढच्या बातमीकडे बातमी आहे पिंपरी चिंचवडमधून लंडनला शिक्षणासाठी गेलेल्या संभाजीनगरच्या तरुणीचा पिंपरी चिंचवडमध्ये संशय"
+  ],
+  [
+   "context",
+   "Italy nationwide strike over wages and inflation",
+   "285230872_11",
+   0.26,
+   "SudatshanNewsUP",
+   "प्रजा प्रधानमंत्री बेंजामिन नेतन्याहू का गठबंधन तिरपन सीटों पर सिमटा राष्ट्रपति डोनाल्ड ट्रंप की टिप्पणी से अमेरिका में विवाद डेमोक्रेटिक उम्मीदवार अब्दुल को बत"
+  ],
+  [
+   "context",
+   "Italy nationwide strike over wages and inflation",
+   "285230872_10",
+   0.27,
+   "SudatshanNewsUP",
+   "प्रजा प्रधानमंत्री बेंजामिन नेतन्याहू का गठबंधन तिरपन सीटों पर सेंटा राष्ट्रपति डोनाल्ड ट्रंप की टिप्पणी से अमेरिका में विवाद डेमोक्रेटिक उम्मीदवार अब्दुल को बत"
+  ],
+  [
+   "context",
+   "Italy nationwide strike over wages and inflation",
+   "288718650_11",
+   0.16,
+   "Tv9BanglaYT",
+   "স্টেশনের নিচে পুলিশের গাড়িতে আগুন পাল্টা জলকামান সাউন্ড গ্রেনেড ছোড়ে পুলিশ ন্যূনতম মাসিক বেতন তিরিশ হাজার টাকা করার দাবি বেতন বৃদ্ধি উন্নত জনপরিষেবার দাবিতে উ"
+  ],
+  [
+   "context",
+   "US midterm elections impact on India",
+   "285223128_00",
+   0.41,
+   "WionTvYT",
+   "India's opposition parties, says Patel united the country while current opposition parties are trying to divide the country. The United States is heading into h"
+  ],
+  [
+   "context",
+   "US midterm elections impact on India",
+   "285223128_02",
+   0.14,
+   "WionTvYT",
+   "region to help bring the conflict to an end. With Washington's military build-up, Iran's warnings, and diplomatic efforts still underway, the period after the U"
+  ],
+  [
+   "context",
+   "PHP vulnerability cyber attacks on banks",
+   "284867866_10",
+   0.91,
+   "News9English",
+   "security. Coinbase recently acknowledged security incident involving third-party vendor that exposed some customers' information, although no funds were comprom"
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "285225600_03",
+   0.22,
+   "NDTV24x7",
+   "there. That's the credibility. Then again, you come to Karnataka. In Karnataka, you see when Rahul Muji started the first SR with the first election commission "
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "288720127_11",
+   0.24,
+   "CnnNews18",
+   "discredited. So, on those grounds, he has the right to return to the right. And he must be given not just to redeem the election commission, but to go after tho"
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "285223128_03",
+   0.19,
+   "WionTvYT",
+   "has stepped up security arrangements ahead of both demonstrations. With the BJP raising the issue of the riots and the India bloc targeting the Election Commiss"
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "288720128_09",
+   0.11,
+   "CnnNews18",
+   "else was giving that message, one, vote sorry is not an issue. Yeah, so two doubts about the Supreme Court and conduct of the election commission is the issue. "
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "288720128_10",
+   0.15,
+   "CnnNews18",
+   "says. Three of them sitting across and saying, This is great. But that's not how. think it's also system-oriented against the Supreme Court and Election Commiss"
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "288720581_07",
+   0.11,
+   "NewsXYT",
+   "revisited the Congress leadership's role in the aftermath of the violence. Now, the India bloc leaders addressing the gathering reiterated their charges against"
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "288720582_10",
+   0.33,
+   "NewsXYT",
+   "or Haminko Kahi Jani Nahidenge. So, this period of BJP reaction is the reaction charges, Rahul Gandhi, and India Gatak the leaders, BJP, and election commission"
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "285678942_06",
+   0.29,
+   "NDTV24x7",
+   "leading the opposition attack. Rahul Gandhi deserves to be the mock prime minister in mock parliament. Leading the opposition attack, Malikarjan Kargi accused t"
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "285679404_04",
+   0.38,
+   "RepublicWorldYT",
+   "na karne dina ye ha Congress party or Congress. The BJP also dared Congress MP Rahul Gandhi to resign if he feels that the Election Commission is working in an "
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "285679404_09",
+   0.36,
+   "RepublicWorldYT",
+   "ke Indi gut baby. This Congress party and Congress. The BJP also dared Congress MP Rahul Gandhi to resign if he feels that the Election Commission is working in"
+  ],
+  [
+   "misspelt",
+   "Rahul Gandhi on the protest against the Elecshun Comission",
+   "288720581_11",
+   0.37,
+   "NewsXYT",
+   "Rahul Gandhiji. But then, when the election results came, it showed that what actually people want, do they see the opposition has every right to protest. That "
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288720300_01",
+   0.35,
+   "IndiaTodayYT",
+   "out at the symbolic public impeachment that we saw taking place at Malikajan Karge's residence yesterday. That was symbolic public impeachment of Chief Election"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285226349_08",
+   0.15,
+   "DDIndiaYT",
+   "to accept the elections. And today, if you want to know more specifically, Rahul Gandhi said it as such at his mock parliament exercise of impeachment. Specific"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285678942_06",
+   0.32,
+   "NDTV24x7",
+   "Rastietakaye Mahayaga Sataktor Samartha Bahara And the battle over vote chory has escalated. The opposition has leveled six charges against Chief Election Commi"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285225272_11",
+   0.47,
+   "CnnNews18",
+   "very unhappy with this planned march by the opposition to the Ramli Lamedan. Remember, just short while back, they have gone on with the mock impeachment of the"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285679076_09",
+   0.14,
+   "NewsXYT",
+   "are running this country? And we are now questioning the institutions that are independent institutions like the Election Commission of India by holding such mo"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288720302_11",
+   0.29,
+   "IndiaTodayYT",
+   "India block leaders take on BJP and Chief Election Commissioner Gyanesh Kumar over vote chori. Me apko state sekerau Hindustan ke harnagre kagi yuba sekerau kya"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285223128_03",
+   0.14,
+   "WionTvYT",
+   "India blog are preparing to hold rival protests in New Delhi on November 1st. While the opposition is demanding the resignation of Chief Election Commissioner G"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288721150_02",
+   0.15,
+   "WionTvYT",
+   "house prices more than doubling since Now, in India, opposition parties are holding mass rally in New Delhi, demanding the removal of Chief Election Commissione"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288720300_07",
+   0.56,
+   "IndiaTodayYT",
+   "day. On the other hand, Rahul Gandhi led India Block's Chalodili march against alleged electoral irregularities and to demand the resignation of Chief Election "
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285588410_11",
+   0.71,
+   "24NewsYT",
+   "കിഴക്കേക്കോട്ടയിലും വിവിധ സംഘങ്ങളായി തിരിഞ്ഞ് ഡാൻസ് ഓഫ് സംഘത്തിന്റെ നീക്കം പരസ്യം നൽകി മദ്യവിൽപ്പന നടത്തിയതിൽ കൊച്ചി റാഡിസൺ ബ്ലൂ ഹോട്ടലിനെതിരെ കേസ് മുഖ്യ തെരഞ്ഞ"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285588488_07",
+   0.21,
+   "ManormaNewsYT",
+   "ഗ്രോസ് ബിട്രയൽ ഓഫ് പീപ്പിൾ ഓഫ് ഇന്ത്യ രാജ്യത്തെ പതിനഞ്ച് ശതമാനം വോട്ടർമാർക്ക് അർഹതയില്ലായിരുന്നുവെന്ന് തിരഞ്ഞെടുപ്പ് കമ്മീഷൻ പറയുമ്പോൾ ലോക്സഭാ തെരഞ്ഞെടുപ്പിന്റെ"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "284869386_11",
+   0.11,
+   "ManormaNewsYT",
+   "എസ് ആറിനെതിരെ നടക്കുന്ന സമരം അതുപോലെ തന്നെ ഗ്യാനേഷ് കുമാറിനെതിരെ നടക്കുന്ന സമരം ഡൽഹിയിൽ ഏത് രീതിയിലുള്ള സമരമാണ് അവിടുത്തെ യുവജനങ്ങൾ നടത്തുന്നത് അവർ ഒരു അക്രമ സമ"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285679562_02",
+   0.74,
+   "ReporterTvYT",
+   "ഇന്ന് പോലീസ് എത്തി പരവൂർ പോലീസ് എത്തി സ്ഥലത്ത് മേൽ നടപടികൾ ഇതിനോടകം തന്നെ സ്വീകരിക്കുകയും ചെയ്യുന്നുണ്ട് ശരി ജയശങ്കറാണ് തീപിടുത്തം സംബന്ധിച്ച വിവരങ്ങൾ നൽകിയത് അ"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288718464_06",
+   0.1,
+   "24NewsYT",
+   "കൊള്ളയ്ക്കെതിരെ രാജ്യ തലസ്ഥാനത്ത് പ്രതിപക്ഷത്തിന്റെ സമരഭേരി ഗണേഷ് കുമാറിന്റെ രാജി ആവശ്യപ്പെട്ടുള്ള മഹാറാഷ്ട്ര ശക്തിപ്രകടനമാക്കി മാറ്റി ഇന്ത്യാ സഖ്യം രാംലീല മൈതാ"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288718466_01",
+   0.12,
+   "24NewsYT",
+   "ചോദ്യമുണ്ടായത് ഇനി വരുന്ന തെരഞ്ഞെടുപ്പുകളിലും പ്രധാനമന്ത്രിയാകാനാണ് താങ്കൾ ആഗ്രഹിക്കുന്നതെങ്കിൽ താങ്കൾ പുറത്തു തന്നെ നിൽക്കേണ്ടി വരും എന്ന് അമിത് ഷാ പറയുന്നു അപ"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288718466_04",
+   0.26,
+   "24NewsYT",
+   "എന്തിനാണ് ഫോം സിക്സിൽ അല്ലല്ലല്ല ഫോം സിക്സിൽ എന്തിനാണ് അഡീഷൻസ് ഉണ്ടായത് എന്താണ് തിരഞ്ഞെടുപ്പ് കമ്മീഷനെ നിയമിക്കുന്ന കമ്മീഷനെ നിയമിക്കുന്ന സംവിധാനത്തിൽ എന്തിനാണ്"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288718466_06",
+   0.14,
+   "24NewsYT",
+   "പറഞ്ഞ വാചകത്തെ വിശ്വസിക്കുന്നുണ്ടെന്നാണ് ഇനി രാഹുൽ പറഞ്ഞ കള്ളമാണെങ്കിൽ നിങ്ങളുടെ ടി ഡി പിയും ജെ ഡി യുവും അടക്കമുള്ള ഘടകകക്ഷികൾക്ക് പോലും വ്യത്യസ്തമായിട്ടുള്ള അഭ"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "285224173_05",
+   0.19,
+   "ReporterTvYT",
+   "നടന്നത് മല്ലികാർജ്ജുൻ ഖാർഗെയാണ് ഇതിൽ പ്രമേയം അവതരിപ്പിച്ചത് രാഹുൽ ഗാന്ധി അടക്കമുള്ള ആളുകൾ സംസാരിച്ചു ഇൻഡസ്ട്രിയിലെ പ്രധാന നേതാക്കളും ഇന്ന് സംസാരിച്ചു എല്ലാ നേതാ"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "284870338_11",
+   0.31,
+   "NDTV24x7",
+   "says obstructionism has become opposition's policy, attacks them saying it's not virod but virod by the opposition parties. And Kharge moves six charges against"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288721149_00",
+   0.55,
+   "WionTvYT",
+   "Sharma. Let's get started with the headlines. The leader of opposition Rahul Gandhi at India Block rally at Ramdila Medan in New Delhi says that Gyanish Kumar w"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "288721150_01",
+   0.15,
+   "WionTvYT",
+   "Vowing to jail Gyanish Kumar upon returning to power. Illegal Chunauta Chorika Chunauta or Yeba Menai Kerau Yeba Election Commission Or Gyanesh Kumarke Pinna Na"
+  ],
+  [
+   "misspelt",
+   "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "284868419_09",
+   0.2,
+   "CnnNews18",
+   "Hamney Bola vote churi hui. Hamye Kare hacki jo ballot jo aap this question quadras kana chara ki vote chori hui hai that is why Gyanish Kumar the election comm"
+  ],
+  [
+   "misspelt",
+   "Keshav Prasad Mourya attacks Akilesh Yadav over goondaism",
+   "285225490_09",
+   0.96,
+   "IndiaTvSpeedYT",
+   "सैंतालीस तक देश में एन डी की सरकार बनी रहेगी अखिलेश यादव के कानून व्यवस्था को लेकर दिए गए बयान पर डिप्टी सी एम केशव मौर्य ने पलटवार किया केशव मौर्य ने कहा अखिले"
+  ],
+  [
+   "misspelt",
+   "Vande Bharath sleeper train",
+   "284867831_07",
+   0.96,
+   "BharatExpress",
+   "पटेल का वोट चोरी कर बने थे पीएम राहुल असली संसद से रहते हैं गायब रेल मंत्री अश्विनी वैष्णव ने वाराणसी में देश की दूसरी वंदे भारत स्लीपर ट्रेन को दिखाई हरी झंडी "
+  ],
+  [
+   "misspelt",
+   "Vande Bharath sleeper train",
+   "288720935_06",
+   0.97,
+   "ZeeNewsYT",
+   "में लगे पोस्टरों से सियासी माहौल गरमाया पोस्टरों में आजम खान की रिहाई के नारे लिखे गए बेंगलुरु और मुंबई के बीच देश की तीसरी वंदे भारत स्लीपर ट्रेन शुरू हो गई है"
+  ],
+  [
+   "misspelt",
+   "Vande Bharath sleeper train",
+   "285678903_02",
+   0.94,
+   "IndiaTvYT",
+   "नहीं पड़ेगी तीन घंटे तैंतीस मिनट में तीन घंटे तैंतीस मिनट में दिल्ली से वाराणसी दिल्ली से वाराणसी आज ही वाराणसी को देश की दूसरी वंदे भारत स्लीपर ट्रेन का भी तोह"
+  ],
+  [
+   "misspelt",
+   "Vande Bharath sleeper train",
+   "288721470_08",
+   0.84,
+   "Bharat242",
+   "पंजाब में दो आप विधायकों ने छोड़ी पार्टी टिकट नहीं मिलने से नाराज़ थे एमएलए हरमीत सिंह और चेतन सिंह ने दिया इस्तीफा बेंगलुरु मुंबई वंदे भारत स्लीपर ट्रेन को रेल"
+  ],
+  [
+   "misspelt",
+   "Vande Bharath sleeper train",
+   "284869165_10",
+   0.93,
+   "News18UP",
+   "में आज बीजेपी की बड़ी बैठक विधानसभा चुनाव की तैयारियों पर होगी चर्चा प्रदेश अध्यक्ष पंकज चौधरी होंगे शामिल आज वाराणसी से दिल्ली के बीच वंदे भारत स्लीपर ट्रेन की"
+  ],
+  [
+   "misspelt",
+   "Vande Bharath sleeper train",
+   "285225926_06",
+   0.89,
+   "BharatExpress",
+   "पटेल का वोट चोरी कर बने थे पीएम राहुल असली संसद में रहते हैं गायब रेल मंत्री अश्विनी वैष्णव ने वाराणसी में देश की दूसरी वंदे भारत स्लीपर ट्रेन को दिखाई हरी झंडी"
+  ],
+  [
+   "misspelt",
+   "Air Marshal Ashutosh Dixith takes over as Air Force chief",
+   "288718762_02",
+   0.23,
+   "KolkataTvYT",
+   "কড়া জংকেও করে আলট্রা নতুন হার্পিক বাথরুম আলট্রা ক্লিনার দাগ যেমনই হোক পুরো বাথরুম আলট্রা সাফ ভারতীয় বায়ুসেনা প্রধান হিসেবে আনুষ্ঠানিকভাবে গতকালই দায়িত্ব নিয"
+  ],
+  [
+   "misspelt",
+   "Shubhendu Adhikary reopens cases of Left Front violence",
+   "285585047_03",
+   0.23,
+   "ABPAnandaYT",
+   "নন্দীগ্রামে রক্তাক্ত সূর্যোদয় ঘটাতে গেছিল তাদের কেস আমি রিওপেন করব একটাকেও ছাড়া হবে না আমি এর আগেও ওদের জবাব দিয়েছি তপন সুকুর এক সময় বলেছিল শুভেন্দু অধিকারী"
+  ],
+  [
+   "misspelt",
+   "Shubhendu Adhikary reopens cases of Left Front violence",
+   "288718614_10",
+   0.37,
+   "News18BanglaYT",
+   "সমস্যা বহু রোগের কারণ কোষ্ঠকাঠিন্য দূর করতে লিভার পেট ভালো রাখতে পেট পরিষ্কার রাখুন সুস্থ থাকুন বাম সন্ত্রাস বামেদের জমানার একাধিক কুকীর্তি উঠে এল মুখ্যমন্ত্রী "
+  ],
+  [
+   "misspelt",
+   "Shubhendu Adhikary reopens cases of Left Front violence",
+   "285588566_00",
+   0.54,
+   "News18BanglaYT",
+   "ছোট আঙাড়িয়া থেকে নন্দীগ্রামের সূর্যোদয় বাম আমলের হিংসার ফাইল খোলার হুঁশিয়ারি মুখ্যমন্ত্রীর তপন সুকুর কোথায় খুঁজে বের করুন এসপি পাপিয়া সুলতানাকে দায়িত্ব শ"
+  ],
+  [
+   "misspelt",
+   "Shubhendu Adhikary reopens cases of Left Front violence",
+   "288718613_07",
+   0.4,
+   "News18BanglaYT",
+   "বলছেন পরবর্তী স্টক এক্সচেঞ্জ হ্যাভেল সোয়ার্স দিয়েই তৈরি করা উচিত হ্যাভেল সোয়ার্স দ্যাট ডোন্ট ক্যাচ ফায়ার বাম সন্ত্রাস বামেদের জমানার একাধিক কুকীর্তি উঠে এল "
+  ],
+  [
+   "misspelt",
+   "Mugda Deshmuk found dead near Pune",
+   "285224617_03",
+   0.77,
+   "SaamTvMarathi",
+   "पालकांचं याच्यावर लक्ष आहे की नाही आहे पुढच्या बातमीकडे बातमी आहे पिंपरी चिंचवडमधून लंडनला शिक्षणासाठी गेलेल्या संभाजीनगरच्या तरुणीचा पिंपरी चिंचवडमध्ये संशयास्"
+  ],
+  [
+   "misspelt",
+   "Itly nationwide strike over wages and inflation",
+   "285230872_11",
+   0.26,
+   "SudatshanNewsUP",
+   "प्रजा प्रधानमंत्री बेंजामिन नेतन्याहू का गठबंधन तिरपन सीटों पर सिमटा राष्ट्रपति डोनाल्ड ट्रंप की टिप्पणी से अमेरिका में विवाद डेमोक्रेटिक उम्मीदवार अब्दुल को बत"
+  ],
+  [
+   "misspelt",
+   "Itly nationwide strike over wages and inflation",
+   "285230872_10",
+   0.25,
+   "SudatshanNewsUP",
+   "प्रजा प्रधानमंत्री बेंजामिन नेतन्याहू का गठबंधन तिरपन सीटों पर सेंटा राष्ट्रपति डोनाल्ड ट्रंप की टिप्पणी से अमेरिका में विवाद डेमोक्रेटिक उम्मीदवार अब्दुल को बत"
+  ],
+  [
+   "misspelt",
+   "US mid term elections impact on India",
+   "285223128_02",
+   0.12,
+   "WionTvYT",
+   "to help bring the conflict to an end. With Washington's military build-up, Iran's warnings, and diplomatic efforts still underway, the period after the U.S. mid"
+  ],
+  [
+   "misspelt",
+   "Ranbeer Kapoor Ramayan release",
+   "285589954_03",
+   0.18,
+   "GoodNewsTodayYT",
+   "की लाइन लग गई निर्माता आदित्य चोपड़ा ने बचनाए हसीनों के लिए रणबीर को साइन किया पंद्रह अगस्त दो हज़ार आठ को रिलीज़ हुई बचनाए हसीनों ने बॉक्स ऑफिस पर धमाल मचा दिय"
+  ]
+ ]
+}

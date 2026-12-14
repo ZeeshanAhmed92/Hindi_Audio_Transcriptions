@@ -1,0 +1,92 @@
+# PLAN16 test 2 labels, my reading BEFORE key16_query.json is opened. good / border / junk
+Q1a junk  pollution-diabetes
+Q1b junk  brain aneurysm
+Q1c junk  fetus programming
+Q2a junk  Godhra probe
+Q2b junk  Godhra probe
+Q2c junk  book interview
+Q3a junk  murder case custody
+Q3b border  JNU students' allegations against an MP
+Q3c junk  Nvidia
+Q4a junk  fixed income taxation
+Q4b junk  investing
+Q4c border  capital gains tax relaxation (tax, not notices)
+Q5a junk  Mahadev betting app arrest
+Q5b junk  dating app scams
+Q5c junk  Rahul Gandhi harassment by cases
+Q6a junk  US religious body
+Q6b junk  dairy federation elections
+Q6c border  UP election analysis
+Q7a junk  seawalls
+Q7b junk  bus fire
+Q7c junk  telescope
+Q8a junk  Iran women force
+Q8b junk  Iran missiles
+Q8c border  new Air Chief (not army chief)
+Q9a junk  heroin addiction
+Q9b junk  drugs in Punjab
+Q9c junk  sober home exploitation
+Q10a junk  Goa wildlife
+Q10b junk  app pets category
+Q10c junk  AIMIM vote share
+Q11a junk  break bumper
+Q11b junk  garbled expert intro
+Q11c junk  U19 cricket
+Q12a junk  defence book
+Q12b junk  Gujarat development
+Q12c junk  fragment
+Q13a junk  Nvidia divorce
+Q13b junk  air quality life index
+Q13c junk  Musk Nvidia
+Q14a junk  mid-cap IT stocks
+Q14b junk  mid-cap IT stocks
+Q14c junk  data centres
+Q15a junk  pollution-diabetes
+Q15b junk  Gen Z trends
+Q15c junk  pollution-diabetes
+Q16a junk  Mekedatu dam dispute
+Q16b junk  Mekedatu Congress rift
+Q16c junk  fertiliser prices
+Q17a junk  DC shooting
+Q17b junk  Russian strike
+Q17c junk  missile test
+Q18a junk  Pegasus spyware
+Q18b junk  career advice
+Q18c junk  channel promo
+Q19a border  gold+silver share of a portfolio
+Q19b border  silver jewellery business growth
+Q19c border  silver volumes (not price)
+Q20a junk  telecom business
+Q20b junk  Africa business
+Q20c junk  mid-cap IT stocks
+Q21a junk  garbled police reaction
+Q21b junk  Nvidia CEO
+Q21c junk  spy affair
+Q22a junk  Delhi smog
+Q22b junk  Delhi smog
+Q22c junk  app pets category
+Q23a junk  flamingos
+Q23b border  Kaveri water sharing / Mekedatu dam
+Q23c border  Mekedatu dam project
+Q24a junk  Africa business
+Q24b junk  Microsoft outage
+Q24c border  campus cyber crime awareness
+Q25a junk  caste discussion
+Q25b junk  caste discussion
+Q25c junk  terrorism / SIR
+Q26a junk  Western Sahara
+Q26b junk  Ukraine talks
+Q26c junk  US-Iran standoff
+Q27a junk  space programmes
+Q27b junk  Pakistan minister at SCO
+Q27c junk  Pakistan minister at SCO
+Q28a junk  manufacturing patents
+Q28b junk  IPOs
+Q28c junk  company EBITDA
+Q29a junk  diplomacy show
+Q29b good  dowry cruelty death = domestic violence
+Q29c junk  Pegasus spyware
+Q30a junk  Mahadev arrest
+Q30b junk  Tata trusts
+Q30c junk  conference session
+Q30d border  Nehru memoir talk (not the anniversary)

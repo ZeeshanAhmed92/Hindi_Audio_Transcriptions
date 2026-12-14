@@ -1,0 +1,32 @@
+{
+ "tag": "v4_smoke",
+ "windows": 64,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 64,
+   "ok": 63,
+   "secs": 304,
+   "cards_per_s": 0.21,
+   "still_bad": {
+    "failed": 1
+   },
+   "out_tokens_mean": 786
+  },
+  {
+   "pass": 2,
+   "windows": 1,
+   "ok": 1,
+   "secs": 14,
+   "cards_per_s": 0.072,
+   "still_bad": {},
+   "out_tokens_mean": 317
+  }
+ ],
+ "seconds": 318,
+ "left_without_good_card": {},
+ "ads_only_quiet_windows": 0,
+ "items": 457,
+ "news_items": 450,
+ "items_per_window": 7.14
+}

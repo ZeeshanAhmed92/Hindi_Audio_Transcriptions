@@ -1,0 +1,22 @@
+{
+ "tag": "smoke_g26",
+ "ports": [
+  11443
+ ],
+ "workers": 4,
+ "sources": 92,
+ "cards": 4,
+ "seconds": 27,
+ "cards_per_s_after_1min": 0,
+ "hour_windows": 1104,
+ "projected_min_per_broadcast_hour": null,
+ "projected_min_per_hour_80_sources": null,
+ "tick_done_s": {},
+ "bad_json": 0,
+ "errors": 0,
+ "truncated": 0,
+ "items_mean": 9.25,
+ "in_tokens_mean": 1619,
+ "out_tokens_mean": 846,
+ "card_secs_median": 23.27
+}

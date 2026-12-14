@@ -1,0 +1,68 @@
+{
+ "ALL": {
+  "hour_words": 193617,
+  "piece_words": 190735,
+  "same_words_share_of_hour": 0.944,
+  "word_count_ratio": 0.985
+ },
+ "assamese": {
+  "hour_words": 1797,
+  "piece_words": 1781,
+  "same_words_share_of_hour": 0.929,
+  "word_count_ratio": 0.991
+ },
+ "bengali": {
+  "hour_words": 10629,
+  "piece_words": 10448,
+  "same_words_share_of_hour": 0.927,
+  "word_count_ratio": 0.983
+ },
+ "english": {
+  "hour_words": 30754,
+  "piece_words": 30287,
+  "same_words_share_of_hour": 0.979,
+  "word_count_ratio": 0.985
+ },
+ "gujarati": {
+  "hour_words": 13704,
+  "piece_words": 13597,
+  "same_words_share_of_hour": 0.937,
+  "word_count_ratio": 0.992
+ },
+ "hindi": {
+  "hour_words": 93521,
+  "piece_words": 92102,
+  "same_words_share_of_hour": 0.938,
+  "word_count_ratio": 0.985
+ },
+ "malayalam": {
+  "hour_words": 4870,
+  "piece_words": 4816,
+  "same_words_share_of_hour": 0.92,
+  "word_count_ratio": 0.989
+ },
+ "marathi": {
+  "hour_words": 14785,
+  "piece_words": 14511,
+  "same_words_share_of_hour": 0.955,
+  "word_count_ratio": 0.981
+ },
+ "punjabi": {
+  "hour_words": 2720,
+  "piece_words": 2716,
+  "same_words_share_of_hour": 0.989,
+  "word_count_ratio": 0.999
+ },
+ "tamil": {
+  "hour_words": 8695,
+  "piece_words": 8590,
+  "same_words_share_of_hour": 0.918,
+  "word_count_ratio": 0.988
+ },
+ "telugu": {
+  "hour_words": 12142,
+  "piece_words": 11887,
+  "same_words_share_of_hour": 0.931,
+  "word_count_ratio": 0.979
+ }
+}

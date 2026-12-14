@@ -1,0 +1,46 @@
+{
+ "tag": "v13_e4b_tune40",
+ "windows": 40,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 40,
+   "ok": 39,
+   "secs": 153,
+   "cards_per_s": 0.261,
+   "still_bad": {
+    "ads only": 1
+   },
+   "out_tokens_mean": 1305
+  },
+  {
+   "pass": 2,
+   "windows": 1,
+   "ok": 0,
+   "secs": 21,
+   "cards_per_s": 0.047,
+   "still_bad": {
+    "ads only": 1
+   },
+   "out_tokens_mean": 1037
+  },
+  {
+   "pass": 3,
+   "windows": 1,
+   "ok": 0,
+   "secs": 21,
+   "cards_per_s": 0.048,
+   "still_bad": {
+    "ads only": 1
+   },
+   "out_tokens_mean": 1385
+  }
+ ],
+ "seconds": 196,
+ "left_without_good_card": {
+  "285587519_04": "ads only"
+ },
+ "items": 626,
+ "news_items": 560,
+ "items_per_window": 15.65
+}

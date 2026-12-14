@@ -1,0 +1,212 @@
+[
+ {
+  "seed": "T01",
+  "hour": "20",
+  "id": "284869672_09",
+  "lang": "bengali",
+  "channel": "News18BanglaYT"
+ },
+ {
+  "seed": "T02",
+  "hour": "20",
+  "id": "284869494_11",
+  "lang": "hindi",
+  "channel": "GoodNewsTodayYT"
+ },
+ {
+  "seed": "T03",
+  "hour": "20",
+  "id": "284870119_10",
+  "lang": "gujarati",
+  "channel": "ZeeKalakGujaratiYT"
+ },
+ {
+  "seed": "T04",
+  "hour": "20",
+  "id": "284869021_00",
+  "lang": "hindi",
+  "channel": "totalnewsharyanayt"
+ },
+ {
+  "seed": "T05",
+  "hour": "20",
+  "id": "284869349_10",
+  "lang": "malayalam",
+  "channel": "ReporterTvYT"
+ },
+ {
+  "seed": "T06",
+  "hour": "20",
+  "id": "284869459_06",
+  "lang": "hindi",
+  "channel": "ETNowSwadeshYT"
+ },
+ {
+  "seed": "T07",
+  "hour": "20",
+  "id": "284868278_02",
+  "lang": "english",
+  "channel": "ETNowYT"
+ },
+ {
+  "seed": "T08",
+  "hour": "20",
+  "id": "284870338_00",
+  "lang": "english",
+  "channel": "NDTV24x7"
+ },
+ {
+  "seed": "T09",
+  "hour": "20",
+  "id": "284870862_05",
+  "lang": "telugu",
+  "channel": "HMTVTeluguYT"
+ },
+ {
+  "seed": "T10",
+  "hour": "20",
+  "id": "284870967_04",
+  "lang": "marathi",
+  "channel": "JaiMaharastraMarathi"
+ },
+ {
+  "seed": "T11",
+  "hour": "22",
+  "id": "285586680_09",
+  "lang": "telugu",
+  "channel": "TNewsTelugu"
+ },
+ {
+  "seed": "T12",
+  "hour": "22",
+  "id": "285588254_10",
+  "lang": "hindi",
+  "channel": "News18UP"
+ },
+ {
+  "seed": "T13",
+  "hour": "22",
+  "id": "285586828_03",
+  "lang": "hindi",
+  "channel": "NewsIndia24x7UP"
+ },
+ {
+  "seed": "T14",
+  "hour": "22",
+  "id": "285585903_10",
+  "lang": "english",
+  "channel": "RepublicWorldYT"
+ },
+ {
+  "seed": "T15",
+  "hour": "22",
+  "id": "285590104_01",
+  "lang": "hindi",
+  "channel": "IndiaTvYT"
+ },
+ {
+  "seed": "T16",
+  "hour": "22",
+  "id": "285589433_10",
+  "lang": "english",
+  "channel": "CnbcTv18YT"
+ },
+ {
+  "seed": "T17",
+  "hour": "22",
+  "id": "285584816_02",
+  "lang": "hindi",
+  "channel": "NewsStateUP"
+ },
+ {
+  "seed": "T18",
+  "hour": "22",
+  "id": "285586091_07",
+  "lang": "marathi",
+  "channel": "Zee24TaasMarathiYT"
+ },
+ {
+  "seed": "T19",
+  "hour": "22",
+  "id": "285586754_04",
+  "lang": "gujarati",
+  "channel": "SandeshNewsGujarati"
+ },
+ {
+  "seed": "T20",
+  "hour": "22",
+  "id": "285587992_04",
+  "lang": "tamil",
+  "channel": "News7TamilYT"
+ },
+ {
+  "seed": "T21",
+  "hour": "23",
+  "id": "285679154_08",
+  "lang": "hindi",
+  "channel": "TotalTv"
+ },
+ {
+  "seed": "T22",
+  "hour": "23",
+  "id": "285679423_08",
+  "lang": "english",
+  "channel": "ETNowYT"
+ },
+ {
+  "seed": "T23",
+  "hour": "23",
+  "id": "285679778_09",
+  "lang": "marathi",
+  "channel": "Zee24TaasMarathiYT"
+ },
+ {
+  "seed": "T24",
+  "hour": "23",
+  "id": "285679327_11",
+  "lang": "tamil",
+  "channel": "PolimerNewsYT"
+ },
+ {
+  "seed": "T25",
+  "hour": "23",
+  "id": "285680496_06",
+  "lang": "hindi",
+  "channel": "Bharat242"
+ },
+ {
+  "seed": "T26",
+  "hour": "23",
+  "id": "285679602_02",
+  "lang": "bengali",
+  "channel": "ABPAnandaYT"
+ },
+ {
+  "seed": "T27",
+  "hour": "23",
+  "id": "285679229_04",
+  "lang": "hindi",
+  "channel": "ZeeNewsYT"
+ },
+ {
+  "seed": "T28",
+  "hour": "23",
+  "id": "285678788_01",
+  "lang": "hindi",
+  "channel": "ETNowSwadeshYT"
+ },
+ {
+  "seed": "T29",
+  "hour": "23",
+  "id": "285679562_00",
+  "lang": "malayalam",
+  "channel": "ReporterTvYT"
+ },
+ {
+  "seed": "T30",
+  "hour": "23",
+  "id": "285680139_10",
+  "lang": "gujarati",
+  "channel": "IndiaNewsGujarati"
+ }
+]

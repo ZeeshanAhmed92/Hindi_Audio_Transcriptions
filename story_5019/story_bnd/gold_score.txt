@@ -1,0 +1,15 @@
+Hindi     F1 0.886  stories  106 (gold  104)  ads   2  2.2 s
+English   F1 0.667  stories   24 (gold   15)  ads   1  1.6 s
+Gujarati  F1 0.900  stories   11 (gold    9)  ads   0  1.0 s
+Telugu    F1 0.646  stories   47 (gold   52)  ads   3  1.6 s
+Marathi   F1 0.791  stories   87 (gold  100)  ads   4  1.8 s
+Punjabi   F1 0.516  stories   10 (gold   21)  ads   0  1.6 s
+Kannada   F1 0.638  stories   34 (gold   35)  ads   4  1.7 s
+Tamil     F1 0.606  stories   23 (gold   10)  ads   2  0.7 s
+Bengali   F1 0.579  stories   20 (gold   18)  ads   4  0.5 s
+Odia      F1 0.636  stories   10 (gold   12)  ads   1  0.7 s
+pooled 9   0.750   (R1 >= .742, R2 >= .797)
+English    0.667
+28 Nov mix 0.738   (R2 >= .77)
+seen langs (hi gu te kn ta en) pooled 0.762 | unseen (mr pa bn or) pooled 0.719
+setting: xlmr epoch 1 threshold 0.15 (dev mean-lang F1 0.7425, type agreement 0.9618)

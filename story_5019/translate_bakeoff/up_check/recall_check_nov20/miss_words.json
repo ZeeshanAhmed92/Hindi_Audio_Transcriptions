@@ -1,0 +1,386 @@
+{
+"356657223_068": {
+"hindu": false,
+"hindus": true,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu); says 'voter(s)' not 'vote(s)'"
+},
+"356760372_005": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"356759469_012": {
+"hindu": false,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": true,
+"word_step_why": "says only 'Hindutva'"
+},
+"356759444_017": {
+"hindu": true,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"356760372_086": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"356759419_045": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"356759843_047": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"356759644_043": {
+"hindu": false,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": true,
+"word_step_why": "says only 'Hindutva'"
+},
+"356759569_169": {
+"hindu": false,
+"hindus": true,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu); says 'voter(s)' not 'vote(s)'"
+},
+"357206030_011": {
+"hindu": false,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": true,
+"word_step_why": "says only 'Hindutva'"
+},
+"357206030_013": {
+"hindu": false,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": true,
+"word_step_why": "says only 'Hindutva'"
+},
+"357206030_032": {
+"hindu": false,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": true,
+"word_step_why": "says only 'Hindutva'"
+},
+"357206030_035": {
+"hindu": false,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": true,
+"word_step_why": "says only 'Hindutva'"
+},
+"357203420_030": {
+"hindu": true,
+"hindus": true,
+"vote": false,
+"voter": true,
+"hindutva": true,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357203392_072": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357203420_058": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357204348_051": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357824590_010": {
+"hindu": true,
+"hindus": false,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357824120_022": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357823758_013": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": true,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357824021_009": {
+"hindu": true,
+"hindus": true,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357824120_031": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"357824120_030": {
+"hindu": false,
+"hindus": true,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu); says 'voter(s)' not 'vote(s)'"
+},
+"357824021_020": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": true,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357824454_025": {
+"hindu": true,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357824021_022": {
+"hindu": true,
+"hindus": false,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357823955_054": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357824120_046": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"357823955_055": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu); says 'voter(s)' not 'vote(s)'"
+},
+"357824590_032": {
+"hindu": true,
+"hindus": true,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357824454_041": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357824590_035": {
+"hindu": true,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357824120_060": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"357823955_064": {
+"hindu": true,
+"hindus": false,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357824120_068": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"357823955_070": {
+"hindu": false,
+"hindus": true,
+"vote": false,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu); says 'voter(s)' not 'vote(s)'"
+},
+"357823955_078": {
+"hindu": true,
+"hindus": false,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357966404_008": {
+"hindu": false,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": true,
+"word_step_why": "says only 'Hindutva'"
+},
+"357965586_019": {
+"hindu": true,
+"hindus": false,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357965621_025": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"357967016_044": {
+"hindu": true,
+"hindus": true,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357965586_033": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357966746_040": {
+"hindu": true,
+"hindus": false,
+"vote": true,
+"voter": true,
+"hindutva": false,
+"word_step_why": "says 'voter(s)' not 'vote(s)'"
+},
+"357965586_036": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"357967016_048": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"357967016_053": {
+"hindu": true,
+"hindus": false,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "'Hindu' and 'vote' words are in different passages of the story"
+},
+"357967016_064": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+},
+"357967016_067": {
+"hindu": false,
+"hindus": true,
+"vote": true,
+"voter": false,
+"hindutva": false,
+"word_step_why": "says 'Hindus' (not stemmed to hindu)"
+}
+}

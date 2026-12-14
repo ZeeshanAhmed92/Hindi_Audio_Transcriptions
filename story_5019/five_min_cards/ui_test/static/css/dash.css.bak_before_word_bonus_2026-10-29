@@ -1,0 +1,2689 @@
+/* ============================================================
+   Monitoring dashboard theme — broadcast-intelligence system.
+   Neutral-grey base lit by two soft gradients, glass cards over it,
+   cyan reserved for live/CTA/active-state, indigo-violet reserved
+   for the preview panel surface. Severity stays functional
+   amber/red/green, never competing with the brand accent.
+
+   Readability rules the palette: operators read small Devanagari and
+   uppercase labels on this page all day. The base is a mid-dark GREY rather
+   than a near-black navy — near-black behind near-white type halates and the
+   thin strokes of Devanagari smear — and every step of the text scale clears
+   4.5:1 on the card surface, secondary text included.
+   ============================================================ */
+
+:root {
+  /* ---- Base: near-black navy, flat surfaces, one step apart.
+     This was a neutral grey (#212429 with translucent glass panels) and the
+     Search page carried the navy alone. One product, one palette: the
+     difference between pages should be what is ON them, not what they are made
+     of — an operator moving from Alerts to Search should not feel they changed
+     application. The values below are Search's, promoted; the grey ones are
+     gone rather than overridden, so nothing can drift back.
+     Flat, not glass: the lit gradient is a percentage of the box it paints,
+     and on a table of a thousand rows its "top light" never reaches its fade —
+     the whole card sat under 5% white, which over navy is grey. ---- */
+  --bg:            #070b14;
+  --surface:       rgba(16, 22, 38, .96);   /* effective ≈ #101626 */
+  --surface-2:     rgba(26, 34, 55, .92);
+  --surface-3:     #263149;
+  /* Opaque twin of --surface, for anything that FLOATS over page content —
+     menus, popovers, sticky headers. A translucent panel there lets the rows
+     underneath read straight through it. */
+  --surface-solid: #101626;
+  /* Black, for a band that heads a panel — a step BELOW the page, where every
+     other surface is a step above it. */
+  --panel-head:    #05070e;
+
+  /* Hairline rules — light catching an edge, tinted to the navy they sit on. */
+  --border:        rgba(140, 160, 200, .17);
+  --border-strong: rgba(140, 160, 200, .30);
+  /* Hover edge: a control being pointed at brightens its rule instead of
+     changing its fill, so the row under it does not shift in tone. */
+  --border-bright: rgba(150, 175, 220, .48);
+
+  /* Violet: the accent for "the thing you asked for" — the row in the player,
+     a selected row, a primary action. Cyan (--lime) stays what it has always
+     been: live, and the primary CTA. */
+  --accent:        #7c5cff;
+  --accent-soft:   rgba(124, 92, 255, .16);
+  --accent-line:   rgba(124, 92, 255, .45);
+  /* One step darker for :hover, and the ink an outlined button writes in.
+     Both derived from --accent, so the entire button scheme — and the
+     wordmark — moves together if the accent is ever retuned. */
+  --accent-hi:     #6b4bf0;
+  --accent-ink:    #b9a6ff;
+
+  /* Three steps, all of which clear 4.5:1 on --surface (≈8:1, 8:1, 5.5:1) —
+     hierarchy comes from size and weight, not from fading text out. */
+  --text:          #f4f7fa;
+  --muted:         #c2cbd8;
+  --faint:         #9ba6b5;
+  /* Headings sit one step ABOVE body text: pure white. Page titles, card
+     header strips, table column heads, field labels and section labels — the
+     furniture that says what you are looking at — so a heading is never the
+     same weight of white as the rows under it. */
+  --head:          #ffffff;
+
+  /* ---- Brand: cyan — reserved for live indicator, primary CTA,
+     active tab/nav state, and section labels. Never a wash.
+     (Named --lime for continuity: every rule already points at these
+     tokens, so the hue moved without touching a single call site.) ---- */
+  --lime:          #22d3ee;
+  --lime-dim:      rgba(34, 211, 238, .16);
+  --lime-ink:      #04202b;
+
+  /* ---- Gold — the SEARCH accent, and only that: the marked words inside a
+     result, the "Matched:" readings under it, and the roman gloss beside a
+     native spelling on Reports and the Word Bank. One hue for "this is the
+     thing you searched for, and here is how it reads in English", so the eye
+     can find every one of them on a page without reading a word.
+
+     Deliberately clear of the two neighbours it could be confused with: the
+     cyan accent means live/CTA/active-state, and amber (--med) means medium
+     severity. Gold sits above amber in lightness and carries no background on
+     the smaller glosses, so a row full of readings never reads as a row full
+     of warnings. ---- */
+  --gold:          #ffc94d;
+  --gold-dim:      rgba(255, 201, 77, .15);
+  --gold-line:     rgba(255, 201, 77, .42);
+  /* words found APART (Distant): orange, clearly not the gold of a match */
+  --apart:         #ff8a3d;
+  --apart-bg:      rgba(255, 138, 61, .16);
+  --apart-line:    rgba(255, 138, 61, .55);
+  /* One step back from --gold, for the secondary half of a gold statement
+     ("of 3,648" beside the counts). Still gold, so the strip reads as one
+     thing rather than gold facts on grey furniture. */
+  --gold-soft:     rgba(255, 201, 77, .62);
+  /* Ink for text ON a solid gold fill — the same job --lime-ink does for cyan. */
+  --gold-ink:      #2b1d00;
+
+  /* ---- Brand: indigo-violet — reserved for ONE surface
+     (preview panel frame / brand mark). ---- */
+  --indigo-deep:     #3b2a8c;
+  --indigo-bright:   #6b4fe0;
+  --indigo-gradient: linear-gradient(135deg, var(--indigo-deep), var(--indigo-bright));
+
+  /* ---- Functional severity — amber / red / green, always distinct
+     from the brand accents. Red is two steps lighter than the fill it labels
+     (#ef4444, still the tint and border colour below): on the lighter grey
+     surface the darker red fell under 4.5:1 as badge text, and severity is
+     the token that gets to own red. Note it now matches .tag.src-youtube
+     exactly — the only red left that clears contrast on this surface. Safe
+     only because that tag exists on Settings alone, which has no severity;
+     if a source tag ever lands on an alert row, move the TAG, not this. ---- */
+  --high:          #f87171;
+  --high-bg:       rgba(239,68,68,.12);
+  --med:           #f5a623;
+  --med-bg:        rgba(245,166,35,.12);
+  --low:           #22c55e;
+  --low-bg:        rgba(34,197,94,.12);
+  --danger:        #ef4444;
+
+  /* ---- Chart marks. Neither brand accent can carry data: cyan means
+     live/CTA and indigo means the preview surface, so an accent bar would
+     read as "this day is selected". These two are the data hues, and they are
+     the validated pair — they clear the OKLCH lightness band, the chroma
+     floor, 3:1 contrast, and separate at ΔE 15.6 under deuteranopia (24.0
+     normal). The surface is an input to that check: it is now the grey
+     #2e333a, against which the pair holds 4.6:1 and 3.2:1. Re-validate
+     before changing either, or the surface. ---- */
+  --viz-1:       #0ea5b9;             /* volume — hours transcribed */
+  --viz-1-track: rgba(14, 165, 185, .18);
+  --viz-2:       #8b5cf6;             /* alerts raised */
+
+  /* ---- Per-channel identity palette (blue/violet/pink/cyan family —
+     never overlapping severity or brand hues) ---- */
+  --chan-0: #4cc9f0;
+  --chan-1: #9d8cff;
+  --chan-2: #f72585;
+  --chan-3: #22d3ee;
+  --chan-4: #748ffc;
+  --chan-5: #e36bae;
+  --chan-6: #5b8def;
+  --chan-7: #b388ff;
+
+  /* ---- Sticky geometry. Three things pin to the top of the window — the
+     masthead, the filter bar under it, and the preview panel beside the list —
+     and each has to know how tall the ones above it are. --filterbar-h is
+     published by makeFilterBar() (it changes: chips wrap, the bar grows a
+     second row), and falls back to 0 on the pages that have no filter bar. ---- */
+  /* The bar carries a glyph over an 11.5px label now, not 18px words, so it
+     needs a third less height than it did. Everything that pins under it reads
+     this, so the two cannot drift. */
+  --nav-h:         76px;
+  /* The page's box, as tokens because the masthead has to use the same one.
+     Anything full-bleed that heads the content reads these, so nothing can be
+     capped at a different width from the thing it sits over. */
+  --page-max:      1720px;
+  --page-pad:      22px;
+  /* Violet: the active tab, and the accent the Search page runs on. One hue
+     for "this is where you are / this is the thing you asked for". */
+  --nav-accent:      #8b5cf6;
+  --nav-accent-wash: rgba(139, 92, 246, .12);
+  --filterbar-h:   0px;
+  --below-filters: calc(var(--nav-h) + var(--filterbar-h) + 14px);
+
+  --radius:        14px;
+  --radius-sm:     10px;
+  --ease: cubic-bezier(.2,.7,.3,1);
+  --font: "Inter", -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+          "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada",
+          "Noto Sans Tamil", "Noto Sans Telugu", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* body is min-height, NOT height: a sticky child is contained by its parent's
+   box, and `height: 100%` made that box exactly one viewport tall — so the
+   masthead stopped sticking about 880px down and scrolled away, taking the
+   filter bar's 116px offset with it and leaving rows sliding through the gap
+   above it. min-height lets the box grow with the document, which is what
+   every sticky offset on the page is measured against. */
+html { height: 100%; }
+body { min-height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a.link-cta { color: var(--accent-ink); font-weight: 600; }
+button { font-family: inherit; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2c3752; border-radius: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::selection { background: var(--lime-dim); color: var(--text); }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes livepulse {
+  0%   { transform: scale(1);    opacity: 1; }
+  70%  { transform: scale(2.1);  opacity: 0; }
+  100% { transform: scale(2.1);  opacity: 0; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slide-in { from { transform: translateX(30px); opacity: 0; } }
+@keyframes pop-in {
+  from { opacity: 0; transform: scale(.85); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ---------------- Top navigation ---------------- */
+/* The bar spans the window; what is IN it spans the page. Both boxes come from
+   the same two tokens as .page, so the brand's left edge and the content's left
+   edge cannot drift apart — which is exactly what they did when the page hit its
+   max-width (on a wide screen, or on any screen zoomed out) and the masthead
+   went on stretching. */
+.topnav {
+  height: var(--nav-h);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50;
+}
+.nav-inner {
+  display: flex; align-items: center; gap: 26px;
+  height: 100%; max-width: var(--page-max); margin: 0 auto;
+  padding: 0 var(--page-pad);
+}
+/* Brand lockup: the globe is the artwork, the wordmark is LIVE TEXT.
+   In the supplied logo the "MONITORING" line is only 3.3% of the artwork's
+   height — at any bar-sized rendering it lands under 4px and turns to mush,
+   and it would need a 270px-tall logo to clear 9px. As type it is crisp at
+   any size. Colours below are sampled from the artwork itself so the two
+   halves of the lockup still read as one thing.
+   The globe keeps its own dark-navy field (its shadowed limb and the backdrop
+   share a luminance, so it cannot be keyed to transparency) and is therefore
+   presented as a rounded tile. */
+.brand {
+  display: flex; align-items: center; gap: 15px;
+  margin-right: 4px; padding-right: 24px;
+  border-right: 1px solid var(--border);
+}
+.brand:hover { text-decoration: none; }
+/* Hairline ring only — the tile keeps its lit edge and drops the cast shadow,
+   like every other panel on the page. */
+.brand-mark {
+  display: block; height: 54px; width: auto; border-radius: 13px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+/* Column, stretched: the tagline's flanking rules fill whatever the wordmark
+   above them leaves over, so the two lines stay the same width. */
+.brand-name { display: flex; flex-direction: column; align-items: stretch; }
+.brand-word {
+  font-size: 19px; font-weight: 800; letter-spacing: -.02em;
+  line-height: 1; color: #fff; white-space: nowrap;
+}
+/* "Planet" and the rules flanking MONITORING were a cyan→violet sweep, chosen
+   when cyan was the product's CTA colour. It no longer is: every button is the
+   accent, and a masthead running the old gradient made the one thing on screen
+   that never changes the only thing still wearing the old scheme. Kept as a
+   gradient, not flattened — the wordmark should still have depth — but both
+   ends of it are now the accent. */
+.brand-word em {
+  font-style: normal;
+  background: linear-gradient(95deg, #9d84ff 0%, var(--accent) 45%, #6a3df0 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand-tag {
+  display: flex; align-items: center; gap: 7px; margin-top: 5px;
+  font-size: 8.5px; font-weight: 700; letter-spacing: .34em;
+  text-transform: uppercase; color: #fff; white-space: nowrap;
+}
+.brand-tag::before, .brand-tag::after {
+  content: ""; height: 2px; flex: 1 1 auto; min-width: 16px; border-radius: 2px;
+}
+.brand-tag::before { background: linear-gradient(90deg, transparent, var(--accent)); }
+.brand-tag::after  { background: linear-gradient(90deg, var(--accent), transparent); }
+/* Fixed height, centred in the tall bar, so the active underline sits just
+   under its tab instead of stranded at the bottom edge of the masthead. */
+/* min-width:0 is what lets this flex item shrink below its content width. A
+   flex item's automatic minimum size is its CONTENT, so without it the tab row
+   simply pushed the bar wider than the window and the overflow rule below could
+   never engage. */
+.nav-links {
+  display: flex; gap: 2px; flex: 1; min-width: 0; height: 100%; align-items: stretch;
+}
+/* As large as the window can carry. The nine tab names read as fine print
+   beside a 23px page heading, but they cannot simply BE 23px: measured, the
+   nine of them need 1259px at that size and the brand lockup beside them costs
+   a fixed 432px, so a 1691px bar — wider than a 1440px laptop, where the tabs
+   would start scrolling sideways to reach Settings.
+   So it scales: 18px on a 1920 screen (1475px of bar, comfortable), ~15px at
+   1440, and never below the 13.5px it has always been, so no narrow window is
+   worse off than before. */
+/* A tab is a glyph over its name, both in one colour, and the whole cell
+   lights up when it is the page you are on: violet type, violet icon, a violet
+   rule along the bottom edge of the bar and the faintest violet wash behind
+   it. That is four signals for one state, which is deliberate — the bar is
+   read at a glance from across a desk. (This replaced 2px of cyan under
+   full-strength text, which is why --lime's token note still calls itself the
+   active-nav colour; the nav is violet now, everything else about that token
+   is unchanged.) */
+.nav-links a {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 7px; padding: 0 15px; height: 100%;
+  position: relative; text-decoration: none;
+  color: var(--faint); font-weight: 600; font-size: 11.5px;
+  letter-spacing: .01em; white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color .15s var(--ease), background-color .15s var(--ease);
+}
+.nav-links a svg {
+  width: 20px; height: 20px; flex: 0 0 auto;
+  fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.nav-links a:hover { color: var(--text); text-decoration: none; }
+.nav-links a.active {
+  color: var(--nav-accent); font-weight: 700;
+  background: var(--nav-accent-wash); border-bottom-color: var(--nav-accent);
+}
+
+/* Unread alerts, on the bell. Sits on the icon's corner rather than after the
+   label, so the count is found by looking at the glyph — which is what the
+   glyph is there for. */
+.nav-badge {
+  position: absolute; top: 12px; left: 50%; margin-left: 4px;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  background: var(--danger); color: #fff;
+  font-size: 10px; font-weight: 800; line-height: 17px; text-align: center;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+/* The tabs stop fitting at about 1280px, not at 900px: measured, the NINE of
+   them need 849px at the floor size and the brand lockup beside them costs a
+   fixed 432px. The 900px figure dates from when there were eight and the bar
+   was shorter, so every window between 900 and 1280 was pushing the DOCUMENT
+   sideways — the exact failure this rule exists to prevent, and the worst kind,
+   because a body that scrolls sideways drags every page with it and the
+   offender is never the page you are looking at.
+   The bar scrolls from 1300px down; the masthead only shrinks below 900. */
+@media (max-width: 1300px) {
+  .nav-links { overflow-x: auto; scrollbar-width: none; }
+  .nav-links::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 900px) {
+  :root { --nav-h: 68px; --page-pad: 14px; }
+  .nav-inner { gap: 14px; }
+  .brand { padding-right: 14px; gap: 11px; }
+  .brand-mark { height: 42px; border-radius: 10px; }
+  .brand-word { font-size: 16px; }
+  .brand-tag { font-size: 8px; letter-spacing: .28em; margin-top: 4px; }
+  .nav-links a { padding: 0 10px; font-size: 10.5px; gap: 5px; }
+  .nav-links a svg { width: 18px; height: 18px; }
+}
+
+/* ---------------- Page frame ---------------- */
+.page { padding: 16px var(--page-pad) 30px; max-width: var(--page-max); margin: 0 auto; }
+.page-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 18px;
+}
+.page-title { display: flex; align-items: baseline; gap: 12px; }
+/* Page names rank UNDER the company wordmark in the bar above, so they stay
+   compact and in sentence case — every template already writes its own
+   capitalisation, which an uppercase transform was throwing away. */
+.page-title h1 {
+  color: var(--head);
+  font-size: 23px; font-weight: 800;
+  letter-spacing: -.02em; line-height: 1.2;
+}
+.page-title .count { color: var(--muted); font-size: 13px; font-weight: 600; }
+.page-actions { display: flex; align-items: center; gap: 9px; }
+
+/* ---------------- Buttons ----------------
+
+   One colour, the accent, on every page. It began as the Word Bank's own
+   scheme and is now the product's: before, a button was grey here, cyan there
+   and violet on Search, so the same action changed colour as you walked
+   between pages and nothing on screen told you which was the live one.
+
+   Filled and outlined, not one flat purple: a page puts controls that change
+   something (Apply, Add, Export) beside controls that only close or dismiss,
+   and a wall of identical buttons hides which is which. Both are the same
+   accent — one wears it as the fill, one as the ink. */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--accent); color: #fff;
+  border: 1px solid var(--accent); border-radius: var(--radius-sm);
+  padding: 7px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition: background .15s var(--ease), border-color .15s var(--ease),
+              color .15s var(--ease), transform .08s var(--ease);
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--accent-hi); border-color: var(--accent-hi); filter: none;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+/* The main action on a page is the same purple as its neighbours, carrying its
+   weight and a lit edge instead of a second colour. A different HUE for
+   "primary" is what made a page read as two accents at once. */
+.btn.primary {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+  font-weight: 700; box-shadow: 0 3px 10px rgba(124, 92, 255, .30);
+}
+.btn.primary:hover:not(:disabled) { background: var(--accent-hi); filter: none; }
+.btn.ghost { background: transparent; border-color: var(--accent-line); color: var(--accent-ink); }
+.btn.ghost:hover:not(:disabled) {
+  color: #fff; border-color: var(--accent); background: var(--accent-soft);
+}
+/* Destructive actions keep the accent at rest and turn red under the pointer,
+   where the click is about to happen — Remove on the Word Bank, and anything
+   else that cannot be taken back. */
+.btn.danger-ghost, .bank-del { color: var(--accent-ink); }
+.btn.danger-ghost:hover:not(:disabled),
+.bank-del:hover:not(:disabled) {
+  background: var(--high-bg); border-color: var(--high); color: var(--high);
+}
+.btn.icon-only { padding: 7px 9px; }
+.btn svg { display: block; }
+.kebab {
+  background: none; border: 1px solid transparent; color: var(--muted);
+  border-radius: var(--radius-sm); padding: 6px 8px; cursor: pointer; font-size: 15px;
+  line-height: 1; transition: background .15s, color .15s;
+}
+.kebab:hover { background: var(--surface-2); color: var(--text); }
+
+/* ---------------- Filter bar ---------------- */
+/* The strip that says what the page below is showing, so it is lit like a
+   header rather than sunk into the page: top-lit glass, a brighter rule, and
+   labels at full text strength. It was a 10.5px grey label over a translucent
+   panel — the two things an operator checks first were the two faintest
+   things on the page. */
+/* It PINS under the masthead: which slice of the archive you are looking at has
+   to stay on screen and stay changeable while you read down a long result set —
+   scrolling back to the top to move a date, then scrolling down again to find
+   your place, is the whole cost of not pinning it.
+   The fill is --surface-solid, not the translucent --surface every other panel
+   uses: rows travelling underneath a glass bar read straight through it. */
+/* Filled with the PAGE's own colour, so it reads as no fill at all while
+   staying opaque — it is sticky, and rows travelling underneath a transparent
+   bar read straight through the filters. */
+.filterbar {
+  position: sticky; top: var(--nav-h); z-index: 45;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 13px 16px; margin-bottom: 14px;
+}
+.filter-group { display: flex; flex-direction: column; gap: 5px; }
+.filter-label {
+  font-size: 11.5px; font-weight: 700; letter-spacing: .2px;
+  color: var(--head); text-transform: none;
+}
+.filter-control {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); padding: 6px 11px;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  cursor: pointer; min-height: 34px;
+  white-space: nowrap; transition: border-color .15s var(--ease), background .15s var(--ease);
+}
+.filter-control:hover { border-color: var(--border-bright); }
+.filter-control .chev { color: var(--muted); font-size: 9px; margin-left: 3px; transition: transform .15s var(--ease); }
+.dd.open .filter-control .chev { transform: rotate(180deg); }
+.filter-control.is-placeholder { color: var(--muted); font-weight: 500; }
+/* A set filter is brighter than an unset one, and that is the whole of the
+   difference: "Custom range" or "Today" in the same weight as "All Keywords"
+   beside it. Bolding it made one control shout across a row of three that are
+   the same kind of thing. */
+.filter-control .dt-text, .filter-control .dd-text { font-weight: 500; }
+.filter-control input[type="search"], .filter-control input[type="text"] {
+  background: transparent; border: 0; outline: 0; color: var(--text);
+  font-family: inherit; font-size: 13px; font-weight: 600; width: 170px;
+}
+.filter-control input::placeholder { color: var(--muted); font-weight: 500; }
+.chip-row { display: flex; align-items: center; gap: 6px; min-height: 33px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 6px; padding: 4px 9px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid; cursor: default; user-select: none;
+  transition: opacity .15s var(--ease), transform .1s var(--ease);
+}
+.chip .x { cursor: pointer; opacity: .75; font-size: 12px; line-height: 1; transition: opacity .1s; }
+.chip .x:hover { opacity: 1; }
+.chip.off { opacity: .35; }
+.chip:active { transform: scale(.96); }
+.chip.sev-high   { color: var(--high);   background: var(--high-bg);   border-color: rgba(239,68,68,.4); }
+.chip.sev-medium { color: var(--med);    background: var(--med-bg);    border-color: rgba(245,166,35,.4); }
+.chip.sev-low    { color: var(--low);    background: var(--low-bg);    border-color: rgba(34,197,94,.4); }
+.chip.st-new     { color: var(--text);   background: rgba(255,255,255,.06); border-color: var(--border-strong); }
+.chip.st-viewed  { color: var(--low);    background: var(--low-bg);    border-color: rgba(34,197,94,.4); }
+.clear-filters {
+  margin-left: auto; align-self: center; color: var(--text);
+  font-size: 13px; font-weight: 700; background: none; border: 0; cursor: pointer;
+  transition: color .15s;
+}
+/* Base is already full-strength text, so hover takes the CTA accent — this is
+   a control, and it has to answer the pointer with something. */
+.clear-filters:hover { color: var(--accent-ink); }
+
+/* Dropdown (multi-select) */
+.dd { position: relative; }
+.dd-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 60;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); min-width: 232px; max-height: 320px;
+  padding: 6px; box-shadow: 0 16px 36px rgba(0,0,0,.6);
+  /* column + inner scroller, so the filter box stays put while the list
+     under it scrolls (165 channels is a long scroll to lose it in) */
+  display: flex; flex-direction: column; overflow: hidden;
+  visibility: hidden; opacity: 0; transform: translateY(-4px); pointer-events: none;
+  transition: opacity .15s var(--ease), transform .15s var(--ease), visibility .15s;
+}
+.dd.open .dd-menu { visibility: visible; opacity: 1; transform: translateY(0); pointer-events: auto; }
+.dd-list { overflow-y: auto; min-height: 0; }
+.dd-search {
+  display: flex; align-items: center; gap: 7px; flex: 0 0 auto;
+  padding: 6px 8px; margin-bottom: 5px;
+  border: 1px solid var(--border-strong); border-radius: 6px;
+  background: var(--surface); color: var(--muted);
+}
+.dd-search:focus-within { border-color: var(--accent-line); color: var(--text); }
+.dd-search input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: none;
+  color: var(--text); font-size: 13px; font-family: inherit;
+}
+.dd-search input::placeholder { color: var(--muted); }
+.dd-item {
+  display: flex; align-items: center; gap: 9px; padding: 7px 9px;
+  border-radius: 6px; cursor: pointer; font-size: 13px; transition: background .1s;
+}
+.dd-item:hover { background: var(--surface-3); }
+.dd-item input { accent-color: var(--accent); }
+.dd-empty { padding: 9px; font-size: 13px; }
+.dd-sep { border-top: 1px solid var(--border); margin: 5px 0; }
+
+/* A menu or popover is absolutely positioned inside its .dd, but .card carries
+   a backdrop-filter and so is its own stacking context — which CONFINES the
+   menu to the card whatever its z-index, and let the next card down the page
+   paint straight over the Reports channel picker. The card holding an open
+   menu is raised instead; nothing else can lift a descendant out. Stays under
+   the sticky nav (z-index 50), which should still cover the page.
+   CARDS ONLY. setDdOpen() puts this class on `.card, .filterbar`, and the
+   filter bar is sticky — so `position: relative` here overwrote that and the
+   bar fell out of its pinned place the instant any of its own dropdowns
+   opened. Measured: pinned at top=134, and top=-272 one click later, which is
+   its position in the document. It needs nothing from this rule: being sticky
+   already positions it and it already carries a higher z-index. */
+.card.dd-host { position: relative; z-index: 40; }
+
+/* ---------------- Date range popover (two-month calendar) ---------------- */
+.dt-pop {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 60;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 0; overflow: hidden;
+  visibility: hidden; opacity: 0; transform: translateY(-4px); pointer-events: none;
+  box-shadow: 0 22px 48px rgba(0,0,0,.66);
+  transition: opacity .15s var(--ease), transform .15s var(--ease), visibility .15s;
+  cursor: default;
+}
+/* Opened by a control near the right edge of the window, where a 620px panel
+   would otherwise run off the page. */
+.dt-pop.flip-right { left: auto; right: 0; }
+.dd.open .dt-pop { visibility: visible; opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+.dtp { display: flex; align-items: stretch; }
+/* Named ranges answer most of the question in one click; the calendar is for
+   the rest. Down the side, so the panel reads left-to-right as coarse then
+   fine, and so the month grids keep a fixed width whatever the preset list. */
+.dtp-presets {
+  display: flex; flex-direction: column; gap: 2px; flex: 0 0 132px;
+  padding: 12px 8px; border-right: 1px solid var(--border);
+  background: rgba(0,0,0,.16);
+}
+.dtp-preset {
+  text-align: left; background: none; border: 0; border-radius: 6px;
+  color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 600;
+  padding: 7px 10px; cursor: pointer; white-space: nowrap;
+  transition: background .12s var(--ease), color .12s var(--ease);
+}
+.dtp-preset:hover { background: var(--surface-3); color: var(--text); }
+.dtp-preset.active { background: var(--accent); color: #fff; font-weight: 700; }
+
+.dtp-main { display: flex; flex-direction: column; min-width: 0; }
+.dtp-cals { display: flex; gap: 22px; padding: 12px 14px 4px; }
+.dtp-cal { width: 218px; }
+.dtp-cal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; margin-bottom: 8px; min-height: 26px;
+}
+.dtp-month { font-size: 13px; font-weight: 700; color: var(--text); flex: 1; text-align: center; }
+.dtp-nav {
+  flex: 0 0 26px; height: 26px; border-radius: 6px; cursor: pointer;
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+  color: var(--muted); font-size: 15px; line-height: 1;
+  transition: color .12s, border-color .12s;
+}
+.dtp-nav:hover { color: var(--text); border-color: var(--accent); }
+/* The forward arrow on the FIRST month is the single-month layout's only way
+   forward; with both months on screen the one on the second month serves. */
+.dtp-next-solo { display: none; }
+/* Seven equal columns, so the weekday header sits exactly over its column. */
+.dtp-dow, .dtp-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.dtp-dow span {
+  text-align: center; font-size: 11px; font-weight: 700; color: var(--muted);
+  padding-bottom: 5px;
+}
+.dtp-day {
+  height: 28px; border: 0; background: none; cursor: pointer;
+  color: var(--text); font-family: inherit; font-size: 12.5px;
+  border-radius: 0; position: relative;
+  transition: background .1s var(--ease), color .1s var(--ease);
+}
+.dtp-day:hover { background: var(--surface-3); }
+/* Days of the neighbouring month are shown rather than blanked — the grid
+   keeps its shape and a range crossing a month boundary stays continuous —
+   but they recede, and clicking one is still a valid pick. */
+.dtp-day.out { color: var(--faint); }
+.dtp-day.today { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+/* The whole span between the two ends is shaded, which is the point of a
+   range calendar: the selection is one continuous band, not two dates the
+   reader has to hold in their head. */
+.dtp-day.in-range { background: var(--accent-soft); color: var(--text); }
+.dtp-day.edge {
+  background: var(--accent); color: #fff; font-weight: 800;
+}
+.dtp-day.edge-from { border-radius: 6px 0 0 6px; }
+.dtp-day.edge-to { border-radius: 0 6px 6px 0; }
+.dtp-day.edge-from.edge-to { border-radius: 6px; }
+
+.dtp-times {
+  display: flex; flex-wrap: wrap; gap: 10px 22px;
+  padding: 10px 14px; border-top: 1px solid var(--border); margin-top: 8px;
+}
+.dtp-time { display: flex; align-items: center; gap: 5px; }
+.dtp-time-label {
+  font-size: 11.5px; font-weight: 700; color: var(--text);
+  width: 34px; flex: 0 0 34px;
+}
+.dtp-colon { color: var(--muted); font-weight: 700; }
+.dtp-time select {
+  background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: 6px; padding: 5px 6px; font-family: inherit; font-size: 13px;
+  color-scheme: dark; cursor: pointer; transition: border-color .15s;
+}
+.dtp-time select:focus { outline: none; border-color: var(--accent); }
+.dtp-foot {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; border-top: 1px solid var(--border);
+  background: rgba(0,0,0,.16);
+}
+.dtp-summary { flex: 1; font-size: 12px; min-width: 0; }
+
+/* Narrow windows (and the Queue/Reports forms inside them) get one month and
+   the presets across the top — 620px of popover does not fit beside a filter
+   bar that has already wrapped. */
+@media (max-width: 760px) {
+  .dtp { flex-direction: column; }
+  .dtp-presets {
+    flex: 0 0 auto; flex-direction: row; flex-wrap: wrap;
+    border-right: 0; border-bottom: 1px solid var(--border);
+  }
+  .dtp-cal[data-side="1"] { display: none; }
+  .dtp-next-solo { display: block; }
+}
+
+/* ---------------- Cards / split layout ---------------- */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.split { display: flex; gap: 14px; align-items: flex-start; }
+.split-main { flex: 1 1 63%; min-width: 0; }
+/* The preview panel pins below the masthead AND the sticky filter bar, and is
+   ITS OWN SCROLL REGION rather than a tall block inside the page: with a video,
+   a meta grid and a transcript in it, it runs past the bottom of the window,
+   and as part of the page the only way to reach its foot was to scroll the
+   RESULTS list to the end — the panel's bottom arriving as a side effect of
+   running out of rows. Capped to the visible space and scrolled internally, so
+   the list and the panel move independently. */
+.split-side {
+  flex: 0 0 35%; min-width: 340px;
+  position: sticky; top: var(--below-filters);
+  max-height: calc(100vh - var(--below-filters) - 18px);
+  display: flex; flex-direction: column;
+  overflow: hidden;   /* also what clips the indigo header to the card radius */
+}
+/* The header stays put; everything below it scrolls under it. min-height:0 is
+   what lets a flex child actually scroll instead of growing to fit. */
+.split-side > .card-strip { flex: 0 0 auto; }
+.split-side > .preview-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* The panel's scrollbar is drawn on a visible track, wider than the page's,
+   and the gutter is reserved whether or not it is currently needed: a scroll
+   region inside a card has no other way of saying that there is more below,
+   and an overlay scrollbar that only appears once the pointer is already
+   inside it cannot. */
+.split-side > .preview-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;   /* not `thin`: 6px of Firefox hairline is the thing
+                              being complained about, not a design */
+  scrollbar-color: #3c4a6b rgba(0, 0, 0, .28);
+}
+.split-side > .preview-scroll::-webkit-scrollbar { width: 12px; }
+.split-side > .preview-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, .28); border-radius: 7px;
+}
+.split-side > .preview-scroll::-webkit-scrollbar-thumb {
+  background: #3c4a6b; border-radius: 7px;
+  border: 3px solid transparent; background-clip: content-box;
+}
+.split-side > .preview-scroll::-webkit-scrollbar-thumb:hover { background: #4a5c85; }
+/* Alerts / Search / Reports: the preview panel drops under the list rather
+   than shrinking below its own minimum. Stacked, the page scroll IS the
+   panel's scroll, so it gives its height cap and inner scroller back. */
+@media (max-width: 1200px) {
+  .split { flex-direction: column; }
+  .split-side {
+    position: static; min-width: 0; width: 100%; flex: 1 1 auto;
+    max-height: none;
+  }
+  .split-side > .preview-scroll { overflow-y: visible; }
+}
+
+.card-strip {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px; border-bottom: 1px solid var(--border);
+}
+.card-strip .strip-title {
+  font-size: 11.5px; font-weight: 800; letter-spacing: 1.4px; color: var(--lime);
+  text-transform: uppercase;
+}
+.strip-tools { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+/* A strip with no title is still a right-hand toolbar: space-between would
+   otherwise drop the only child against the left edge, under the first column
+   heading. */
+.card-strip > .strip-tools:only-child { margin-left: auto; }
+/* A switch with its label, sitting in a card strip. */
+.strip-toggle {
+  display: inline-flex; align-items: center; gap: 7px;
+  white-space: nowrap; cursor: pointer; user-select: none;
+}
+.strip-toggle:has(input:checked) { color: var(--text); }
+.strip-tools select {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: 6px; padding: 4px 8px; font-family: inherit; font-size: 12px;
+}
+.view-toggle { display: flex; border: 1px solid var(--border-strong); border-radius: 6px; overflow: hidden; }
+.view-toggle button {
+  background: var(--surface-2); border: 0; color: var(--muted); padding: 5px 8px; cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.view-toggle button.active { background: var(--surface-3); color: var(--text); }
+.view-toggle button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------------- Table (Alerts / Search) ---------------- */
+.tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.tbl thead th {
+  text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: .9px;
+  color: var(--muted); text-transform: uppercase;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.tbl tbody td {
+  padding: 13px 14px; border-bottom: 1px solid var(--border);
+  vertical-align: top; font-size: 12.5px;
+  /* Every column here has a fixed width (table-layout: fixed), so a token
+     with nowhere to wrap does not widen its cell — it spills out of it and
+     draws straight over the next column's text. That is how the Reports
+     chunk id (20260804/2200) came to print on top of the transcript beside
+     it. Only ever engages on a word that would otherwise overflow. */
+  overflow-wrap: anywhere;
+}
+.tbl tbody tr { cursor: pointer; transition: background .12s var(--ease), box-shadow .12s var(--ease); }
+.tbl tbody tr:hover { background: rgba(255,255,255,.025); }
+/* Selected has to beat hover, or the row you picked looks less picked than the
+   one the pointer is passing over. */
+.tbl tbody tr.selected { background: rgba(255,255,255,.09); box-shadow: inset 3px 0 0 var(--lime); }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+
+/* Search groups its results by how exactly the matched spelling reads as the
+   term, and only sorts by air time inside a group. This announces the seam,
+   so a date that steps backwards there reads as a new group and not a bug. */
+.tbl tbody tr.band-sep { cursor: default; background: rgba(255,255,255,.02); }
+.tbl tbody tr.band-sep:hover { background: rgba(255,255,255,.02); }
+/* Gold, like the marks and readings it is announcing: this line says the
+   rows under it matched a LOOSER spelling than the one typed, which is the
+   same subject as every other gold thing on the page. Muted grey read as
+   furniture and got skipped, so a date stepping backwards at the seam still
+   looked like a bug. */
+.tbl tbody tr.band-sep td {
+  padding: 8px 14px; color: var(--gold); font-size: 11px;
+  font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  white-space: normal;
+  background: var(--gold-dim);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.cell-time { color: var(--text); font-weight: 700; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cell-time .sub { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 2px; }
+/* A second line directly inside any cell — the Chunk column's hour under its
+   date. Same treatment as the one under a time, which is what it is. */
+.tbl tbody td > .sub { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 2px; }
+
+/* "+5" under a search hit's time: this row stands for a continuous mention
+   that also matched in five more chunks just after it. Quiet — it qualifies
+   the row, it is not a second fact about it — but present, so a grouped run
+   never passes for a single utterance. */
+.fold-tag {
+  display: inline-block; margin-top: 4px;
+  background: rgba(255,255,255,.06); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 0 7px; font-size: 10.5px; font-weight: 700;
+  font-variant-numeric: tabular-nums; cursor: help;
+}
+
+/* "words found apart" beside a search hit's text: every word of the spelling
+   is in this segment, none of them next to each other. Warmer than .fold-tag
+   because it is a caveat on the match rather than a note about the row —
+   without it a proximity hit shows a highlight the operator cannot connect to
+   what they typed. Inline, following the sentence it qualifies. */
+.apart-tag {
+  display: inline-block; margin-left: 6px; vertical-align: middle;
+  background: var(--apart-bg); color: var(--apart);
+  border: 1px solid var(--apart-line); border-radius: 999px;
+  padding: 0 7px; font-size: 10.5px; font-weight: 700;
+  white-space: nowrap; cursor: help;
+}
+
+/* nowrap: a badge is a single label, and the table cells it sits in carry
+   overflow-wrap: anywhere for long unbreakable ids — which was breaking
+   "Medium" into "Mediu / m" whenever the column was a few pixels short. The
+   column is sized to hold the longest word instead. Same for .pill. */
+.badge {
+  display: inline-block; border: 1px solid; border-radius: 6px;
+  padding: 2.5px 9px; font-size: 11px; font-weight: 700;
+  white-space: nowrap;
+  animation: pop-in .18s var(--ease);
+}
+.badge.sev-high   { color: var(--high); background: var(--high-bg); border-color: rgba(239,68,68,.45); }
+.badge.sev-medium { color: var(--med);  background: var(--med-bg);  border-color: rgba(245,166,35,.45); }
+.badge.sev-low    { color: var(--low);  background: var(--low-bg);  border-color: rgba(34,197,94,.45); }
+
+/* Same reading surface as .tr-row-text on the feed, and set the same way. */
+.alert-text {
+  font-size: 14.5px; line-height: 1.75; word-break: break-word;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;  /* full text lives in the preview panel */
+}
+.alert-text mark, .preview-transcript mark, .tr-row-text mark,
+.alert-corrected mark {
+  background: var(--gold-dim); color: var(--gold);
+  border: 1px solid var(--gold-line); border-radius: 4px;
+  padding: 0 4px; font-weight: 600;
+}
+/* the ByT5-corrected copy of the transcript, shown when a match came from it */
+.alert-corrected {
+  margin-top: 5px; font-size: 13.5px; line-height: 1.65;
+  color: var(--muted); word-break: break-word;
+}
+.alert-corrected .corr-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: #7fb4ff; margin-right: 6px;
+}
+/* "Matched: modi, congress" — the roman reading of the words that actually
+   matched. Wears the same gold as the <mark> in the sentence above it, so
+   the two read as the same fact stated twice: where, then what. */
+.matched-row {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 7px; margin-top: 7px;
+}
+.matched-label {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted); flex: 0 0 auto;
+}
+.matched-list { display: inline-flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.matched-word {
+  color: var(--gold); background: var(--gold-dim);
+  border: 1px solid var(--gold-line); border-radius: 999px;
+  padding: 1px 9px; font-size: 11.5px; font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* A word found APART from the others (Distant): one chip per word, in the
+   orange of .apart-tag, so the row never reads as the phrase. */
+.matched-word.apart {
+  color: var(--apart); background: var(--apart-bg);
+  border-color: var(--apart-line); cursor: help;
+}
+
+.kw-row { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
+.kw-row .kw-tag {
+  display: inline-block; background: rgba(255,255,255,.05); color: var(--text);
+  border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px;
+  font-size: 11px; font-weight: 600;
+}
+/* fuzzy-tier (near-match) matches: dashed border + ≈ prefix */
+.kw-row .kw-tag.kw-fuzzy { border-style: dashed; color: var(--muted); }
+/* matched in the ByT5-corrected transcript: blue-tinted border + ✎ prefix */
+.kw-row .kw-tag.kw-corrected { border-color: rgba(127,180,255,.55); }
+
+/* The roman reading of a native-script word, riding inside its chip. Muted
+   and hairline-separated: the transcript's own spelling stays the subject,
+   this is the gloss beside it. It is absent until the service answers, so
+   nothing here may reserve space or the row would jump. */
+.kw-row .kw-tag .kw-roman {
+  margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--border);
+  color: var(--gold); font-weight: 500; opacity: .9;
+}
+/* Same gloss in a table cell (Reports and the Word Bank: under each
+   wrong/right word) and inline in a group header. :empty keeps an unanswered
+   slot from adding a blank line under every word. */
+.roman-hint {
+  margin-top: 2px; font-size: 10.5px; color: var(--gold);
+  opacity: .9; font-weight: 600;
+}
+.roman-hint:empty { display: none; }
+.roman-hint.inline { margin: 0 4px 0 2px; font-size: 11px; }
+/* ---- Alerts: the keyword level ---------------------------------------- */
+
+/* A whole row is the target — the keyword, its counts and its last-heard are
+   all one question ("what did this word catch"), so there is no smaller thing
+   worth aiming at. */
+.kw-summary tbody tr { cursor: pointer; }
+.kw-sum-name { font-weight: 700; color: var(--head); font-size: 13.5px; }
+.kw-sum-unread { margin-left: 8px; }
+.kw-sum-sub { font-size: 11px; margin-top: 3px; }
+/* Tabular, because the column exists to be compared down its length. */
+.kw-sum-n { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13.5px; }
+.kw-summary .pill + .pill { margin-left: 5px; }
+
+/* The breadcrumb replaces the strip title on the second level, so the way back
+   sits where the name of where-you-are already was. */
+#alerts-crumb .crumb-back { color: var(--accent-ink); font-weight: 700; }
+#alerts-crumb .crumb-back:hover { color: var(--accent); text-decoration: none; }
+#alerts-crumb .crumb-sep { color: var(--faint); margin: 0 6px; font-weight: 400; }
+
+/* Word Bank: the three spelling columns. The native spelling leads at full
+   strength with its Latin reading under it in the gold every roman gloss on
+   the product wears — so it is never read as the English spelling in the
+   column beside it, which is a fact somebody typed rather than a phonetic
+   guess, and carries the accent to say so. */
+.wb-spell { line-height: 1.35; }
+.wb-eng { color: var(--accent-ink); font-weight: 600; letter-spacing: .01em; }
+/* Nine columns, so the headers have to be allowed a second line. .tbl thead th
+   is nowrap product-wide, which does not widen a fixed-width column — it spills
+   the text out of it, and "IN TRANSCRIPTS" and "ON NEW" ran into each other and
+   printed as one word. */
+body.on-wordbank .tbl thead th { white-space: normal; line-height: 1.3; }
+
+/* ---- Word Bank: bulk import ------------------------------------------- */
+
+.wb-import { margin-bottom: 14px; }
+.imp-body { padding: 14px 16px 16px; }
+.imp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.imp-steps > li { display: flex; align-items: flex-start; gap: 12px; }
+.imp-n {
+  flex: 0 0 22px; height: 22px; margin-top: 3px; border-radius: 50%;
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  color: var(--text); font-size: 11.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.imp-say { margin: 6px 0 0; font-size: 12px; color: var(--muted); max-width: 70ch; }
+.imp-say b { color: var(--text); font-weight: 600; }
+.imp-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.imp-report { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+/* The counts, before the detail. An import is judged on four numbers and the
+   operator should not have to read a table to find them. */
+.imp-tally { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.imp-tally .pill { font-size: 11.5px; }
+.imp-note { margin: 10px 0 0; font-size: 12px; color: var(--muted); max-width: 78ch; }
+.imp-note.warn { color: var(--gold); }
+.imp-note.bad { color: var(--high); }
+/* Held rows get a box, not a line of gold text: saving applies everything
+   else to the archive at once, so what is NOT being applied has to be the
+   thing nobody scrolls past. */
+.imp-held {
+  margin: 12px 0 0; padding: 10px 12px; max-width: 86ch;
+  border: 1px solid var(--gold-line); border-radius: 6px;
+  background: var(--gold-dim); font-size: 12px; color: var(--text);
+}
+.imp-held b { color: var(--gold); }
+.imp-held-why { margin-top: 6px; color: var(--muted); }
+.imp-held-why b { color: var(--text); }
+/* A big sheet is checked for minutes: its progress uses the sweep bar's track. */
+.imp-track { margin-top: 4px; }
+.imp-indeterminate { width: 30%; animation: imp-slide 1.4s ease-in-out infinite; }
+@keyframes imp-slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.imp-act { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+
+.imp-rows { margin-top: 12px; max-height: 460px; overflow: auto; }
+.imp-rows table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.imp-rows th {
+  position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 600;
+  font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted); background: var(--surface-solid);
+  padding: 6px 8px; border-bottom: 1px solid var(--border);
+}
+.imp-rows td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.imp-rows tr:last-child td { border-bottom: 0; }
+.imp-rows .r-no { color: var(--faint); width: 48px; }
+.imp-rows .r-why { color: var(--muted); }
+.imp-rows tr.is-skipped { opacity: .6; }
+.imp-rows tr.is-warn td { background: rgba(226, 178, 74, .07); }
+.imp-rows td.r-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The chunks a held row would rewrite, quoted under its reasons: reading them
+   is the review, so they sit where the reason is read. */
+.imp-rows .r-ex { margin-top: 4px; color: var(--faint); font-size: 11px; }
+.imp-rows .wb-held-sub { color: var(--gold); font-weight: 600; }
+.imp-more { margin-top: 8px; font-size: 11.5px; color: var(--faint); }
+
+/* A switched-off pair reads as switched off — but only its data does. The
+   whole row used to carry the opacity, which dimmed Enable, Undo and Remove
+   along with it; on the one pair in the bank that most needs undoing, the
+   controls for undoing it looked unavailable. Opacity cannot be raised back up
+   on a child, so the actions cell is simply left out of it. */
+.tbl tbody tr.is-off td:not(:last-child) { opacity: .45; }
+/* Why an uploaded pair is switched off. In the actions cell because that is
+   the cell the opacity above leaves alone, and the reason is the thing to read
+   before pressing Enable. */
+.wb-hold {
+  margin-top: 6px; max-width: 46ch; white-space: normal;
+  font-size: 11px; line-height: 1.35; color: var(--gold);
+}
+
+/* ---- Word Bank: sweep every pair -------------------------------------- */
+
+/* Sits between the card strip and the table, so the run it reports on and the
+   rows it is changing read as one thing. */
+.sweep-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  background: rgba(124, 92, 255, .07); font-size: 12.5px;
+}
+.sweep-say { flex: 1 1 320px; color: var(--muted); }
+.sweep-say b { color: var(--text); }
+.sweep-say .mono { color: var(--text); }
+.sweep-say .faint { color: var(--faint); margin-left: 6px; }
+.sweep-track {
+  flex: 0 0 100%; height: 4px; border-radius: 2px;
+  background: rgba(255, 255, 255, .08); overflow: hidden;
+}
+.sweep-fill {
+  height: 100%; background: var(--accent); border-radius: 2px;
+  transition: width .4s ease;
+}
+
+.cell-channel { display: flex; align-items: center; gap: 9px; }
+.chan-logo-wrap { position: relative; flex: 0 0 30px; }
+.chan-logo {
+  width: 30px; height: 30px; border-radius: 7px; object-fit: cover; display: block;
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+}
+.chan-logo.ph {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 12px; font-weight: 700;
+}
+.chan-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  border: 1.5px solid var(--surface); flex: 0 0 9px;
+}
+.chan-logo-wrap .chan-dot {
+  position: absolute; right: -2px; bottom: -2px;
+}
+.chan-name { font-weight: 700; font-size: 13px; min-width: 0; }
+.chan-name .sub { display: block; color: var(--muted); font-weight: 400; font-size: 11px; margin-top: 1px; }
+/* One line each, in a column narrow enough that "Inida News Haryana YT" would
+   otherwise take three of them and set the height of the row. The full name is
+   on the cell's title.
+   A step down in size, and the gutter between the sentence and the logo does
+   the separating instead of cell padding: at 13px in a 16% column even "NDTV
+   India YT" clipped to "NDTV Indi…", and a channel column that cannot hold a
+   channel's name is not worth the width it takes. */
+.srch-table .chan-name, .srch-table .chan-name .sub {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.srch-table .chan-name { font-size: 12px; }
+.srch-table td:last-child { padding-left: 4px; }
+
+/* Live indicator — lime, pulsing, used only for actively-recording channels */
+.live-pulse {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--lime);
+  text-transform: uppercase;
+}
+.live-pulse .dot-wrap { position: relative; width: 7px; height: 7px; }
+.live-pulse .dot-wrap::before, .live-pulse .dot-wrap::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--lime);
+}
+.live-pulse .dot-wrap::after { animation: livepulse 1.7s ease-out infinite; }
+
+.pill {
+  display: inline-block; border-radius: 6px; padding: 3px 10px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.pill.st-new    { color: var(--text); background: rgba(255,255,255,.08); }
+.pill.st-viewed { color: var(--low); background: var(--low-bg); }
+/* Job lifecycle: done / failed / stopped. Without these a job status renders
+   as bare text next to its neighbours' pills. */
+.pill.sev-high  { color: var(--high); background: var(--high-bg); }
+.pill.sev-low   { color: var(--low);  background: var(--low-bg); }
+.pill.sev-med   { color: var(--med);  background: var(--med-bg); }
+.pill.st-off    { color: var(--faint); background: rgba(255,255,255,.05); }
+.pill-sub { display: block; color: var(--faint); font-size: 10.5px; margin-top: 4px; }
+
+.cell-actions { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+/* transcripts: toggle between raw ASR and the ByT5-corrected copy */
+.tr-corr-toggle {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--faint); cursor: pointer; font-size: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+.tr-corr-toggle:hover { border-color: #7fb4ff; color: #7fb4ff; }
+.tr-corr-toggle.active { background: rgba(127,180,255,.14); border-color: #7fb4ff; color: #7fb4ff; }
+.tr-row-text .tr-corr { color: var(--muted); }
+.icon-ghost {
+  background: none; border: 0; color: var(--faint); cursor: pointer;
+  padding: 5px; font-size: 13px; border-radius: 6px; transition: background .15s, color .15s;
+}
+.icon-ghost:hover { background: var(--surface-2); color: var(--muted); }
+
+.tbl-empty { padding: 46px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* ---------------- Pagination ---------------- */
+/* The whole footer strip is gold: it is one statement — how much of the
+   result set is on screen, how much is left, and the controls for getting
+   more — and splitting it into gold numbers on grey labels made the numbers
+   read as the only part worth reading. */
+.tbl-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 16px; border-top: 1px solid var(--border-strong);
+  font-size: 12.5px; color: var(--gold);
+}
+/* Secondary text inside the strip stays in the family, one step back.
+   NOT .muted: the footer borrows that class for "Could not load more: …",
+   and an error painted in the accent would read as part of the tally. */
+.tbl-foot .faint { color: var(--gold-soft); }
+.pager { display: flex; align-items: center; gap: 4px; }
+.pager button {
+  min-width: 28px; height: 28px; border-radius: 6px;
+  background: var(--surface-2); border: 1px solid var(--gold-line);
+  color: var(--gold); cursor: pointer; font-size: 12px; font-weight: 600;
+  transition: background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+/* The page you are on, in the same gold the switches use for "this one is
+   on". Dark ink, because a solid gold pill needs contrast, not more gold. */
+.pager button.active { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+.pager button:hover:not(.active):not(:disabled) { background: var(--gold-dim); border-color: var(--gold); }
+.pager button:disabled { opacity: .4; cursor: default; }
+.pager .ell { padding: 0 4px; color: var(--gold-soft); }
+.tbl-foot-right { display: flex; align-items: center; gap: 16px; }
+/* How much is loaded and how much is left. These are the numbers watched
+   while a long search fills in, so they take the accent instead of reading as
+   part of the grey label beside them. Tabular figures so a counter ticking up
+   does not shift the text around it. */
+.count-gold {
+  color: var(--gold); font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tbl-foot-right select {
+  background: var(--surface-2); color: var(--gold); border: 1px solid var(--gold-line);
+  border-radius: 6px; padding: 4px 7px; font-family: inherit; font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------------- Preview panel ---------------- */
+/* Its header is a card header like any other. It used to be a saturated
+   indigo gradient, back when the page around it was grey and the panel was
+   meant to read as a reserved surface; against navy it is the brightest thing
+   on the page, and the panel it heads is not the most important thing on it.
+   The accent is now a 3px edge — the same mark the played row carries — which
+   says "this is the preview" without the panel shouting it. */
+.preview-header {
+  background: rgba(124, 92, 255, .10);
+  border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.preview-header .strip-title { color: var(--head); }
+
+.preview-empty {
+  padding: 60px 24px; text-align: center; color: var(--faint); font-size: 13px;
+}
+.preview-video-wrap {
+  position: relative; background: #000; border-radius: var(--radius-sm);
+  overflow: hidden; margin: 14px 14px 0; aspect-ratio: 16/9;
+  border: 1px solid var(--border-strong);
+  animation: fade-up .25s var(--ease);
+}
+.preview-video-wrap video { width: 100%; height: 100%; display: block; background: #000; }
+.preview-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  justify-content: center; flex-direction: column; gap: 10px;
+  background: rgba(5,5,5,.78); color: var(--muted); font-size: 12.5px;
+  transition: opacity .15s;
+}
+.spinner {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid var(--border-strong); border-top-color: var(--lime);
+  animation: spin .9s linear infinite;
+}
+/* ---- transport: the video's only seek bar ----
+   The <video> carries no native controls, so this row is all of them: play,
+   the bar, mute, and the broadcast time at each end. Taller than the 4px
+   read-only progress line it replaces, because it is now a control you have to
+   hit with a pointer. */
+.preview-timerange {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px 0; font-size: 12px; color: var(--muted); font-weight: 600;
+}
+/* The grab area, and the reason it is a separate element from the bar it
+   contains: a 7px target is a miss waiting to happen, and this is the control
+   most often reached for. It was tried as `.bar::after { top:-7px; bottom:-7px }`
+   and silently did nothing — .bar has overflow:hidden to keep the fill inside
+   its rounded ends, and that clips its own pseudo-element. Measured before and
+   after: 7px of clickable height, now 23px. */
+.preview-timerange .bar-hit {
+  flex: 1; display: flex; align-items: center;
+  padding: 8px 0; cursor: pointer;
+  touch-action: none;                     /* or a drag scrolls the page instead */
+}
+/* Focusable, so the arrow keys can be reached by keyboard alone, but the ring
+   is drawn on the bar rather than the padding box — a 23px halo around a 7px
+   line reads as a bug. */
+.preview-timerange .bar-hit:focus { outline: none; }
+.preview-timerange .bar-hit:focus-visible .bar {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+.preview-timerange .bar {
+  position: relative; width: 100%; height: 7px; border-radius: 4px;
+  background: var(--surface-3); overflow: hidden;
+}
+.preview-timerange .bar > div { position: absolute; top: 0; bottom: 0; }
+/* The played portion of the transport. Search used to override this to
+   violet while Alerts and Transcripts kept it cyan — the same player, two
+   colours, depending on which page you opened it from. */
+#preview-t-bar {
+  left: 0; width: 0%; background: var(--accent); z-index: 1;
+  transition: width .2s linear;
+}
+/* Where the chunk you came here for sits inside the hour, and the window the
+   trim marks describe. Both are drawn OVER the fill — under it they would be
+   swallowed the moment the playhead passed them. The trim reads as two
+   handles rather than a block, so it stays legible on the played side of the
+   bar and the unplayed side alike. */
+.tp-chunk { background: rgba(255, 255, 255, .34); z-index: 2; }
+.tp-trim {
+  background: rgba(255, 201, 77, .22); z-index: 3;
+  border-left: 2px solid var(--gold); border-right: 2px solid var(--gold);
+}
+.tp-btn {
+  flex: 0 0 auto; width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center;
+  background: none; border: 0; border-radius: 7px; cursor: pointer;
+  color: var(--text); font-size: 11px; line-height: 1;
+}
+.tp-btn:hover { background: var(--surface-3); }
+
+/* ---- trim ----
+   Its own row, under the bar whose playhead sets it: the two readouts are the
+   marks, and they sit beside the buttons that write them rather than under a
+   menu. Empty they read --:--:--, which is the control saying "no window set,
+   the clip will be this chunk". */
+.preview-trim {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding: 10px 16px 0;
+}
+.preview-trim .trim-btn { white-space: nowrap; }
+.trim-read {
+  padding: 5px 9px; border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong); background: var(--surface-2);
+  color: var(--faint); font-size: 12px; font-weight: 700; letter-spacing: .02em;
+}
+/* A set mark is gold and solid-edged, like every other "this is the window"
+   on the product. */
+.trim-read.set {
+  border-style: solid; border-color: var(--gold-line);
+  background: var(--gold-dim); color: var(--gold);
+}
+.trim-spacer { flex: 1 1 auto; min-width: 0; }
+
+/* ---- the panel's two states ----
+   Idle it is something to read: transcript, its export, and one button
+   offering to cut a clip. Clipping it is something to aim: the marks, the
+   window, and the file. Neither state shows the other's controls, so there is
+   never a button on screen that has nothing to act on — an Export text beside
+   a hidden transcript being exactly that. */
+#preview-panel:not(.clipping) .clip-only { display: none; }
+/* The whole actions row goes, not its buttons one by one: both of them —
+   Export and Create Clip — act on the chunk you are no longer reading. */
+#preview-panel.clipping .preview-actions,
+#preview-panel.clipping .preview-tabs,
+#preview-panel.clipping .preview-transcript,
+#preview-panel.clipping .preview-more { display: none; }
+.meta-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 11px 18px;
+  padding: 14px 16px; animation: fade-up .25s var(--ease) .05s backwards;
+}
+.meta-item .meta-label {
+  font-size: 10.5px; color: var(--muted); font-weight: 700;
+  letter-spacing: .6px; text-transform: uppercase;
+}
+.meta-item .meta-value { font-size: 13.5px; font-weight: 700; margin-top: 2px; word-break: break-word; color: var(--text); }
+.meta-item .meta-value.muted { color: var(--muted); font-weight: 400; }
+/* A value too long for half the panel takes the whole row instead of wrapping
+   into a column two words wide. */
+.meta-item.wide { grid-column: 1 / -1; }
+
+/* "मोदी › मोदी जी" — the parent term, then the sub-keyword that actually
+   matched. The parent is the subject and stays at full strength; the sub is a
+   qualification of it, so it takes the search gold that every other "this is
+   the spelling that matched" on the product wears. One pair per line: two
+   pairs comma-joined read as four separate keywords. */
+.meta-value .kw-pair {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px;
+  margin-top: 3px; line-height: 1.4;
+}
+.meta-value .kw-pair:first-child { margin-top: 0; }
+.meta-value .kw-parent { color: var(--text); }
+.meta-value .kw-arrow { color: var(--faint); font-weight: 400; }
+.meta-value .kw-sub {
+  color: var(--gold); background: var(--gold-dim);
+  border: 1px solid var(--gold-line); border-radius: 999px;
+  padding: 0 8px; font-size: 12.5px; font-weight: 600;
+}
+.preview-actions {
+  display: flex; gap: 8px; padding: 3px 16px 13px; flex-wrap: wrap;
+}
+.preview-tabs {
+  display: flex; gap: 2px; padding: 0 16px; border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.preview-tabs button {
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .8px;
+  padding: 10px 10px; cursor: pointer; text-transform: uppercase;
+  transition: color .15s var(--ease), border-color .15s var(--ease);
+}
+.preview-tabs button.active { color: var(--accent-ink); border-bottom-color: var(--accent); }
+/* No height cap and no scroller of its own: the panel around it is the scroll
+   region now, and a scrollbar inside a scrollbar means the operator picks the
+   wrong one half the time. */
+.preview-transcript {
+  padding: 13px 16px; font-size: 14.5px; line-height: 1.85;
+  word-break: break-word;
+  animation: fade-in .2s var(--ease);
+}
+
+/* ---------------- Settings ---------------- */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.tabs button {
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  color: var(--muted); font-size: 13.5px; font-weight: 600;
+  padding: 10px 16px; cursor: pointer; transition: color .15s var(--ease), border-color .15s var(--ease);
+}
+.tabs button.active { color: var(--head); font-weight: 700; border-bottom-color: var(--accent); }
+
+/* Fields STRETCH, so every field's label starts at the same y and the row's
+   headings read as one line — whatever height the controls under them turn out
+   to be. Bottom-aligning them instead tied each heading's position to its own
+   control: a chips box two pixels taller than the select beside it, or a 20px
+   switch against a 34px input, and the heading moved with it.
+   Anything in the row that is NOT a field — the submit button, a status note —
+   still sits on the controls' baseline. */
+.form-row { display: flex; align-items: stretch; gap: 12px; flex-wrap: wrap; }
+.form-row > :not(.form-field) { align-self: flex-end; }
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+/* A switch standing in for a control in a form row. The row is bottom-aligned,
+   so a field holding a 20px switch instead of a 34px input came out 13px
+   shorter — and its LABEL sat that far below the labels either side of it,
+   which is the whole reason a row of three headings didn't read as a row.
+   Same box as an input, switch centred in it. */
+.form-field > .switch-cell { display: flex; align-items: center; min-height: 34px; }
+.form-field > .switch-cell > .switch { align-self: center; }
+.form-field label { font-size: 11.5px; color: var(--head); font-weight: 700; }
+/* The filter-bar dropdown and date-range controls are reused inside the New
+   Job / New Review forms. There the field stretches to the row instead of
+   hugging its own text, so the chevron has to be pushed to the trailing edge
+   and a long channel name has to ellipsize rather than overflow the box. */
+.form-field .filter-control { justify-content: space-between; }
+.form-field .filter-control .dd-text,
+.form-field .filter-control .dt-text { overflow: hidden; text-overflow: ellipsis; }
+/* Right-hand fields would otherwise open their menu off the card edge. */
+.form-row > .form-field:last-child .dd-menu,
+.form-row > .form-field:last-child .dt-pop { left: auto; right: 0; }
+.input, select.input {
+  background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  padding: 7px 11px; font-family: inherit; font-size: 13px; min-height: 34px;
+  transition: border-color .15s var(--ease);
+}
+.input::placeholder { color: var(--muted); }
+.input:focus { outline: none; border-color: var(--accent); }
+
+/* flex-basis is the MAIN axis, and .form-field is a COLUMN — so `flex: 0 0
+   36px` was setting the height, and the Whole-word toggle in the add form
+   rendered 36x36: a rounded square, not a switch. `auto` keeps the explicit
+   36x20 in a row, a column and a table cell alike. */
+.switch {
+  position: relative; display: inline-block; width: 36px; height: 20px;
+  flex: 0 0 auto; align-self: flex-start;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch .track {
+  position: absolute; inset: 0; border-radius: 10px; background: var(--surface-3);
+  border: 1px solid var(--border-strong); cursor: pointer; transition: background .15s var(--ease);
+}
+.switch .track::before {
+  content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--muted); top: 2px; left: 2px; transition: transform .15s var(--ease), background .15s var(--ease);
+}
+/* ON is gold, everywhere a switch appears — channel transcription, keyword
+   enabled, whole-word matching. One colour for "this is switched on", read
+   the same way down a column of 168 channels without reading the labels. */
+.switch input:checked + .track { background: var(--gold-dim); border-color: var(--gold); }
+.switch input:checked + .track::before { transform: translateX(16px); background: var(--gold); }
+.switch input:focus-visible + .track { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.variant-chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.variant-chip {
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  border-radius: 6px; padding: 2px 4px 2px 8px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.variant-chip.custom { border-style: dashed; border-color: var(--accent-line); }
+.variant-chip .chip-x {
+  background: none; border: 0; color: var(--faint); cursor: pointer;
+  font-size: 13px; line-height: 1; padding: 0 3px; border-radius: 4px;
+}
+.variant-chip .chip-x:hover { color: var(--high); background: var(--high-bg); }
+.chip-add-input {
+  min-height: 24px; padding: 2px 8px; font-size: 12px; width: 130px;
+  border-style: dashed; background: transparent;
+}
+/* ---- Add a sub-keyword ----
+   The last row of the sub-keyword list, and built to read as one: same width,
+   same height, same radius, dashed instead of solid to say it is not filled in
+   yet. It used to be a 240px box whose "+ add sub-keyword (e.g. rupaye for…"
+   placeholder was cut off mid-word — so the widest thing in the panel was
+   telling the operator the least. */
+/* The typing half of the variants chips box. */
+.subkw-add-input {
+  flex: 1 0 140px; min-width: 140px; padding: 0;
+  background: transparent; border: 0; outline: none;
+  color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 600;
+}
+.subkw-add-input::placeholder { color: var(--muted); font-weight: 500; }
+.subkw-add-input:disabled { opacity: .5; }
+.ww-tag {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--muted); border: 1px solid var(--border-strong); border-radius: 4px;
+  padding: 1px 5px; margin-left: 7px; vertical-align: 1px; white-space: nowrap;
+}
+/* Whole-word matching wears the same switch as every other on/off in the
+   product. It was a bare browser checkbox — a grey square that neither
+   matched the switch six pixels above it in the add form nor read as "on"
+   at a glance. */
+.ww-toggle {
+  display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted);
+  margin: 2px 0 10px; cursor: pointer; user-select: none;
+}
+.ww-toggle .switch { align-self: center; }
+/* The label goes bright when the rule is actually in force, so a scan of the
+   panel says which keywords are whole-word without reading the switch. */
+.ww-toggle:has(input:checked) { color: var(--text); }
+.lang-label { font-size: 11px; color: var(--muted); font-weight: 700; margin: 6px 0 3px; text-transform: uppercase; letter-spacing: .6px; }
+
+/* ---- Keyword panel: header, and the other-languages toggle ----
+   The panel is tall — sub-keywords, a corpus scan and up to nineteen
+   languages of chips — so it carries its own close control. The link that
+   opened it sits in the row above and scrolls out of reach the moment the
+   panel is worth reading. */
+.kwp-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin: 2px 0 9px;
+}
+.kwp-title { font-size: 13px; color: var(--muted); }
+.kwp-title b { color: var(--head); }
+
+/* A chevron that turns when its section opens — on the "N variants" link and
+   on the other-languages button, so both say which way they will go. */
+.kw-expand { display: inline-flex; align-items: center; gap: 5px; }
+.kw-expand .chev, .lang-toggle .chev {
+  font-size: 9px; color: var(--faint); transition: transform .15s var(--ease);
+}
+.kw-expand.open .chev, .lang-toggle.open .chev { transform: rotate(180deg); }
+
+/* Opening a keyword shows ONE language. The rest are here, behind a control
+   of their own: nineteen sections of chips is not a panel anyone reads, and
+   it buried everything under it. */
+.lang-toggle {
+  display: inline-flex; align-items: center; gap: 7px; margin: 9px 0 2px;
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+  border-radius: 999px; padding: 4px 12px; cursor: pointer;
+  font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--muted);
+  transition: color .15s var(--ease), border-color .15s var(--ease);
+}
+.lang-toggle:hover { color: var(--text); border-color: var(--accent); }
+.lang-toggle .faint { font-weight: 400; }
+.other-langs {
+  border-left: 2px solid var(--border-strong);
+  padding-left: 11px; margin: 4px 0 2px;
+}
+.section-label {
+  font-size: 11.5px; color: var(--head); font-weight: 800; text-transform: uppercase;
+  letter-spacing: .7px; margin: 12px 0 5px; padding-top: 9px; border-top: 1px solid var(--border);
+}
+
+/* Corpus-suggestion chips (settings panel + search strip) */
+.kw-suggest { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border); }
+/* What a keyword alerts on, by the Search page's tabs. */
+.kw-plan { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border); }
+.plan-block { margin-top: 8px; }
+.plan-head { font-size: 12.5px; margin-bottom: 4px; }
+.plan-state { color: var(--faint); font-size: 11.5px; margin-left: 6px; }
+.plan-state.busy { color: var(--gold); }
+.plan-tab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.plan-tab-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+                  color: var(--muted); min-width: 150px; }
+.plan-tab-label.plan-exact { color: var(--low, #3fb950); }
+.plan-tab-label.plan-close { color: var(--accent); }
+.plan-tab-label.plan-distant { color: var(--gold); }
+.plan-chip.plan-removed { opacity: .6; text-decoration: line-through; }
+
+.kw-suggest-body { margin-top: 7px; }
+.suggest-chip {
+  background: var(--surface-2); border: 1px dashed var(--border-strong);
+  border-radius: 6px; padding: 2px 4px 2px 8px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 4px; color: var(--text);
+}
+.suggest-chip .s-count { font-size: 10.5px; color: var(--faint); font-weight: 700; }
+.suggest-chip .s-accept, .suggest-chip .s-dismiss {
+  background: none; border: 0; cursor: pointer; font-size: 13px;
+  line-height: 1; padding: 0 3px; border-radius: 4px; color: var(--faint);
+}
+.suggest-chip .s-accept:hover { color: var(--accent-ink); background: var(--accent-soft); }
+.suggest-chip .s-dismiss:hover { color: var(--high); background: var(--high-bg); }
+
+/* Search page: term chips inside the search control + suggestion strip */
+.chips-control { flex-wrap: wrap; cursor: text; }
+/* The same control on Keywords, where it sits in a form field that stretches:
+   the typing area takes whatever the chips leave instead of the fixed 170px a
+   filter-bar control gets, and the chips stay left rather than being pushed
+   apart by the form field's space-between. */
+.form-field .chips-control { justify-content: flex-start; }
+.form-field .chips-control input { flex: 1 1 150px; min-width: 150px; width: auto; }
+.term-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+/* ---- one-line chips ----
+   The chips stay on the row they started on and scroll sideways once they fill
+   it, instead of wrapping and making the control taller. Used where the box
+   shares a row with other controls, which a growing box pushes around.
+   min-width: 0 on the chip strip is what allows it to be narrower than its
+   contents — without it a flex item refuses to shrink past them and the input
+   beside it gets squeezed to nothing instead. */
+.chips-control.one-line { flex-wrap: nowrap; overflow: hidden; }
+.chips-control.one-line .term-chips {
+  flex: 0 1 auto; min-width: 0; flex-wrap: nowrap;
+  overflow-x: auto; scrollbar-width: none;
+}
+/* And the chips themselves keep their width. A flex item shrinks by default,
+   so without this eleven of them were squeezed to slivers — "p×  ze×  ×  ×" —
+   each one narrower than the word inside it. They are a fixed size; it is the
+   strip that scrolls. */
+.chips-control.one-line .term-chip { flex: 0 0 auto; }
+.chips-control.one-line .term-chips::-webkit-scrollbar { display: none; }
+.chips-control.one-line input { flex: 1 0 120px; min-width: 120px; }
+.term-chip {
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  border-radius: 6px; padding: 1px 3px 1px 7px; font-size: 12px;
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+}
+/* A chip now holds a whole boolean expression, which can be long. Cap it and
+   ellipsize rather than letting one chip stretch the filter bar; the full text
+   is on the title attribute. */
+.term-chip > span:first-child, .term-chip { max-width: 340px; }
+.term-chip { overflow: hidden; }
+.term-chip .chip-text { overflow: hidden; text-overflow: ellipsis; }
+.term-chip .chip-x {
+  cursor: pointer; color: var(--faint); font-size: 11px;
+  padding: 0 3px; border-radius: 4px;
+}
+.term-chip .chip-x:hover { color: var(--high); background: var(--high-bg); }
+.tag {
+  display: inline-block; background: rgba(255,255,255,.06); color: var(--text);
+  border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px; font-size: 11px; font-weight: 600;
+}
+/* How a channel is captured, tagged on its source URL. Two feeds behave
+   differently enough to be worth telling apart at a glance — a multicast
+   stream off the dish, and a YouTube live page — so each gets its own hue,
+   neither of which is a severity or the search gold. */
+.tag.src-udp     { color: #7dd3fc; border-color: rgba(125,211,252,.4); background: rgba(125,211,252,.1); }
+.tag.src-youtube { color: #f87171; border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.1); }
+.tag.src-other   { color: var(--muted); }
+
+/* Toast */
+/* ---- back to top ----
+   Bottom-right, above the toasts rather than beside them: a toast is a message
+   that leaves on its own, and a control that moves when one arrives is a
+   control you have to look for twice. */
+.to-top {
+  position: fixed; right: 22px; bottom: 74px; z-index: 99;
+  width: 38px; height: 38px; padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--accent-line); border-radius: 10px;
+  background: var(--accent); color: #fff; cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .45);
+  opacity: 1; transform: translateY(0);
+  transition: opacity .18s var(--ease), transform .18s var(--ease),
+              filter .15s var(--ease);
+}
+.to-top:hover { filter: brightness(1.12); }
+/* Hidden means OUT, not display:none — it fades and drops rather than
+   vanishing, so it reads as the page's own furniture arriving. `.hidden`
+   carries !important, so this element uses its own state class. */
+.to-top.is-out {
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+}
+#toast-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface-3); border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--lime); color: var(--text);
+  border-radius: var(--radius-sm); padding: 10px 15px; font-size: 12.5px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.5); animation: slide-in .18s var(--ease);
+  max-width: 380px;
+}
+.toast.error { border-left-color: var(--danger); }
+.toast.ok { border-left-color: var(--low); }
+
+/* Misc */
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+/* Overrides .faint on the same element: a search running on rule-based
+   spellings looks exactly like a word the archive does not contain, so the
+   one line that says otherwise must not be the faintest thing on the page. */
+.faint.warn, .warn { color: var(--med); font-weight: 600; }
+.link-btn {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: inherit; font: inherit; text-decoration: underline;
+}
+.mono { font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+
+/* ---------------- Transcripts feed (grouped, editorial) ---------------- */
+.tr-feed { padding: 4px 0; transition: opacity .15s var(--ease); }
+.tr-feed.loading { opacity: .35; }
+.tr-group { animation: fade-up .3s var(--ease) backwards; }
+.tr-group + .tr-group { border-top: 1px solid var(--border); }
+/* A channel's header band. The feed is one long column of alternating headers
+   and rows, so the header takes a lit surface of its own — otherwise a channel
+   name is just larger text somewhere in the scroll, and an operator paging
+   through 21,000 pages loses track of whose segment they are reading. */
+.tr-group-head {
+  display: flex; align-items: center; gap: 13px; flex-wrap: wrap;
+  padding: 14px 16px 13px;
+  /* One step under the card's own header strip, which sits directly above the
+     first group: two identically-lit bands stacked read as one tall band. */
+  background: rgba(124, 92, 255, .06);
+  border-bottom: 1px solid var(--border-strong);
+}
+.tr-group-head .chan-logo-wrap { flex: 0 0 42px; }
+.tr-group-head .chan-logo { width: 42px; height: 42px; border-radius: 9px; }
+.tr-group-head .chan-dot { width: 12px; height: 12px; flex: 0 0 12px; border-width: 2px; }
+/* Sentence case, like every other heading: these are channel names, and
+   upper-casing them threw away the capitalisation they are stored with. */
+.tr-group-title {
+  color: var(--head);
+  font-size: clamp(17px, 1.7vw, 22px); font-weight: 800; letter-spacing: -.02em;
+  line-height: 1.1;
+}
+.tr-group-meta { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: .3px; }
+
+.tr-row {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 12px 16px; border-top: 1px solid var(--border);
+  cursor: pointer; transition: background .12s var(--ease), box-shadow .12s var(--ease);
+}
+.tr-group-head + .tr-row { border-top: none; }
+/* Violet, like every other row that lights up on this palette. */
+.tr-row:hover { background: rgba(124, 92, 255, .08); }
+.tr-row.selected { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+.tr-row-time {
+  flex: 0 0 92px; font-weight: 700; font-size: 13.5px; color: var(--text);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tr-row-time .tr-row-date { display: block; color: var(--muted); font-weight: 500; font-size: 11px; margin-top: 2px; }
+/* The transcript itself — the one thing on the page that is actually READ, and
+   most of it is Devanagari, whose matras and half-forms are the first strokes
+   to go at a small size. Set a step up from UI text, with the leading to match. */
+.tr-row-text {
+  flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.75;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  word-break: break-word;
+}
+/* Sized to its content, not to a fixed 96px. That width was there to hold a
+   "0:20" under the severity badge; with the duration gone the only things
+   left are the badge (59px at its widest, "Medium") and a 26px toggle, and
+   most rows carry neither — measured 0 of 25 on a typical page. A fixed basis
+   would have kept the whole gutter reserved for the exception. */
+.tr-row-meta {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+
+
+/* ============================================================
+   Surfaces, chrome and shared components under the grey theme
+   ============================================================ */
+
+/* Flat. The two white radial washes that used to sit behind everything were
+   lighting a grey page; over this navy they are a grey film across the top of
+   every page, brightest exactly where the masthead and the filters are. */
+body { background: var(--bg); }
+
+/* Anything that floats over page content needs the opaque surface — a
+   translucent menu lets the rows beneath it read through and the two sets of
+   text interleave. */
+.dd-menu, .dt-pop { background: var(--surface-solid); }
+::-webkit-scrollbar-thumb { background: #2c3752; }
+
+/* The masthead is the darkest thing on the page, not the lightest: it is the
+   frame, and the page is what you are reading. */
+.topnav {
+  background: #05080f;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Flat navy and a hairline. NO drop shadow: a card is separated from the page
+   by being a clear step lighter than it plus its own rule, and a long black
+   shadow under every panel just laid a dark smudge along the top of whatever
+   came next. The one shadow left is the 1px inset line along the top edge,
+   which is a highlight rather than a shadow — blue, so it belongs to this
+   palette instead of desaturating the edge it lights. */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 rgba(150, 180, 255, .07);
+}
+
+/* Card and page headings drop the uppercase tracking for sentence case — the
+   reference reads as a product, and SHOUTING LABELS read as a control panel.
+   A card's header is a LIT BAND, one step brighter than the card under it, so
+   the boundary between "what this list is" and the list itself is a change in
+   surface and not a hairline the eye has to hunt for.
+   :not(.preview-header) because this rule sits after the preview panel's own
+   header and would otherwise paint grey over its reserved indigo surface. */
+/* Violet, not white: every wash on this palette is the accent at low alpha,
+   because white over navy is grey and a grey band over a navy card reads as a
+   different material rather than the same one, lit. */
+.card-strip:not(.preview-header) {
+  border-bottom-color: var(--border); padding: 14px 18px;
+  background: rgba(124, 92, 255, .06);
+}
+.preview-header { padding: 14px 18px; }
+/* Only the header at the top of a card takes the card's rounded corners; a
+   strip further down is a mid-card band and must stay square. */
+.card > .card-strip:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+.card-strip .strip-title {
+  color: var(--head); text-transform: none; letter-spacing: -.01em;
+  font-size: 15px; font-weight: 800;
+}
+.strip-tools { font-size: 12.5px; }
+.page-head { margin-bottom: 16px; }
+/* Column headings: the row that says what each column IS. They were 10.5px of
+   grey uppercase — the least legible type on a page of dense tables — and are
+   now full-strength text on a band that reads as a header. */
+.tbl thead th {
+  background: rgba(124, 92, 255, .06);
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--head); font-size: 11.5px; font-weight: 800; letter-spacing: .7px;
+}
+.tbl tbody td { border-bottom-color: var(--border); font-size: 13px; }
+/* The row under the pointer, and the row you picked. Both light up violet —
+   the page's one accent — where they used to be washes of white, which on
+   navy greys the row instead of marking it. Selected has to beat hover, or the
+   row you chose looks less chosen than the one you are passing over. */
+.tbl tbody tr:hover { background: rgba(124, 92, 255, .08); }
+.tbl tbody tr.selected > td,
+.tbl tbody tr.is-playing > td {
+  background: var(--accent-soft); border-bottom-color: var(--accent-line);
+}
+.tbl tbody tr.selected, .tbl tbody tr.is-playing { background: none; box-shadow: none; }
+.tbl tbody tr.selected > td:first-child,
+.tbl tbody tr.is-playing > td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.tbl tbody tr.band-sep,
+.tbl tbody tr.band-sep:hover { background: rgba(124, 92, 255, .045); }
+.pill,
+.badge,
+.lang-tag { border-radius: 999px; }
+.btn { border-radius: 999px; }
+/* The cyan→violet gradient that used to live here is gone: it was the second
+   accent that made a primary button a different colour from the page it sat
+   on. The fill is declared once, with the rest of the button scheme. */
+
+/* Segmented control — one pill track, the active segment lit. */
+.view-toggle {
+  border: 1px solid var(--border); border-radius: 999px;
+  background: rgba(255, 255, 255, .04); padding: 2px; gap: 2px;
+}
+.view-toggle button {
+  background: transparent; border-radius: 999px; padding: 4px 14px;
+  font-size: 11.5px; font-weight: 600;
+}
+/* Hardcoded cyan, which is why it survived the sweep over var(--lime) — the
+   list/grid toggle was the last cyan control left on the Alerts page. */
+.view-toggle button.active {
+  background: var(--accent-soft); color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+
+.ov-stamp { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ov-section { margin-bottom: 16px; }
+
+/* Refetch holds the previous render at reduced opacity rather than blanking
+   to a skeleton — the numbers stay readable and nothing reflows. */
+.ov-loading { opacity: .45; transition: opacity .2s var(--ease); }
+
+/* ---- notices (recorder down, throttled, unconfigured model) ---- */
+.ov-notices { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.ov-notices:empty { display: none; }
+.ov-notice {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: linear-gradient(90deg, rgba(245, 166, 35, .10), rgba(245, 166, 35, 0) 42%),
+              var(--surface);
+  border: 1px solid var(--border); border-left: 2px solid var(--med);
+  border-radius: var(--radius-sm); padding: 11px 15px; font-size: 12.5px;
+  animation: fade-up .25s var(--ease);
+}
+.ov-notice.bad {
+  border-left-color: var(--high);
+  background: linear-gradient(90deg, rgba(239, 68, 68, .12), rgba(239, 68, 68, 0) 42%),
+              var(--surface);
+}
+.ov-notice .n-icon { flex: 0 0 auto; line-height: 1.3; }
+
+/* ---- KPI cards ----
+   Four columns for the four tiles. It was six, for six tiles; left at six after
+   the two hours cards came out, the row would have filled two thirds of the
+   width and trailed off into empty grid. */
+.ov-kpis {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 14px; margin-bottom: 16px;
+}
+.kpi-card {
+  position: relative; overflow: hidden; padding: 15px 16px 14px;
+  min-width: 0; animation: fade-up .3s var(--ease) backwards;
+}
+/* The accent belongs to the metric, so each card carries its own --accent and
+   every tinted piece inside reads from it. */
+.kpi-card::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: .55;
+}
+.kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.kpi-icon {
+  width: 38px; height: 38px; border-radius: 11px; flex: 0 0 38px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  /* Hairline ring only — no cast glow under the tile. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.kpi-spark { flex: 0 1 auto; min-width: 0; opacity: .95; }
+.kpi-spark svg { display: block; }
+.kpi-foot {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 10px; margin-top: 16px;
+}
+/* Every line in these tiles is at full strength — the metric's name, its
+   figure and the qualifier under it. There are four things on a tile and each
+   is worth reading, so the ranking between them is carried by SIZE and WEIGHT
+   (12.5px/700 label, 26px/800 figure, 12px/500 note) rather than by fading two
+   of the three down to grey. */
+.kpi-label {
+  font-size: 12.5px; font-weight: 700; color: var(--head);
+  letter-spacing: .01em; min-width: 0;
+}
+/* Proportional figures: tabular-nums makes a number this large read loose. */
+.kpi-value {
+  font-size: 26px; font-weight: 800; letter-spacing: -.025em;
+  line-height: 1; white-space: nowrap; color: var(--head);
+}
+.kpi-card.lead .kpi-value { font-size: 30px; }
+.kpi-value .unit { font-size: 13px; font-weight: 600; color: var(--text); margin-left: 3px; }
+.kpi-sub {
+  font-size: 12px; color: var(--text); font-weight: 500; margin-top: 9px;
+  padding-top: 9px; border-top: 1px solid var(--border); line-height: 1.5;
+}
+.kpi-sub .bad { color: var(--high); font-weight: 600; }
+.kpi-sub a.kpi-cta { color: var(--accent-ink); font-weight: 700; }
+/* On its own line and quieter than the fact above it: this tile refreshes
+   every 30 minutes while its three neighbours refresh every 30 seconds, and
+   without the stamp it would read as being just as live as they are. */
+.kpi-stamp {
+  display: block; margin-top: 4px; font-size: 10.5px; font-weight: 600;
+  color: var(--faint); letter-spacing: .01em;
+}
+
+/* ---- top-keywords board ---- */
+/* A readout, not a list of links: no page can be deep-linked to one keyword and
+   one window yet, so the rows must not offer the pointer the rest of the tables
+   earn. */
+.kw-board tbody tr { cursor: default; }
+.kw-rank {
+  font-size: 15px; font-weight: 800; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The count and its bar on one line: the number is the fact, the bar is only
+   there so the shape of the day reads without adding up figures. */
+.kw-bar-row { display: flex; align-items: center; gap: 11px; }
+.kw-mentions {
+  flex: 0 0 52px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.kw-bar-row .meter { flex: 1 1 auto; min-width: 40px; }
+/* Direction is carried by the arrow and the weight, NOT by green/red: those two
+   are severity everywhere else here, and a term being said more often today is
+   not a severity. */
+.kw-rise { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.kw-rise.up { color: var(--text); font-weight: 700; }
+.kw-rise.down { color: var(--muted); }
+.kw-rise.flat { color: var(--faint); }
+
+/* ---- charts ---- */
+.ov-charts { display: grid; grid-template-columns: 1fr 1fr; }
+.chart-fig { padding: 18px 20px 14px; border-left: 1px solid var(--border); min-width: 0; }
+.ov-charts > .chart-fig:first-child { border-left: 0; }
+.chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.chart-title { color: var(--head); font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
+.chart-caption { font-size: 12px; color: var(--muted); margin: 2px 0 12px; }
+.chart-total { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chart-wrap { position: relative; }
+.chart-wrap svg { display: block; width: 100%; }
+.chart-wrap .band { outline: none; }
+.band-ring { opacity: 0; fill: rgba(255, 255, 255, .08); transition: opacity .12s; }
+.chart-wrap .band:hover .band-ring,
+.chart-wrap .band:focus-visible .band-ring { opacity: 1; }
+.chart-empty { padding: 42px 0; text-align: center; color: var(--faint); font-size: 12.5px; }
+
+.chart-tip {
+  position: absolute; z-index: 30; pointer-events: none;
+  background: rgba(47, 52, 60, .97); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); padding: 9px 12px; font-size: 12px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .7); white-space: nowrap;
+  opacity: 0; transform: translate(-50%, -100%); transition: opacity .12s var(--ease);
+}
+.chart-tip.on { opacity: 1; }
+.chart-tip .t-date { font-weight: 700; margin-bottom: 4px; }
+.chart-tip .t-row { color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart-tip .t-row b { color: var(--text); font-weight: 700; }
+.chart-tip .t-partial { color: var(--med); font-size: 11px; margin-top: 3px; }
+
+/* ---- job cards ---- */
+.ov-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; align-items: start; }
+.ov-cols.ov-cols-1 { grid-template-columns: 1fr; }
+.job-list { padding: 4px 0; }
+.job-row {
+  display: grid; grid-template-columns: 1fr 190px 90px; gap: 14px;
+  align-items: center; padding: 13px 18px; border-top: 1px solid var(--border);
+  transition: background .12s var(--ease);
+}
+.job-list > .job-row:first-child { border-top: 0; }
+.job-row:hover { background: rgba(255, 255, 255, .05); }
+.job-name { font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+.job-sub { color: var(--muted); font-size: 11.5px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.job-right { text-align: right; }
+
+/* Meter: the track is a lighter step of the fill's OWN hue, so state reads
+   across the whole bar — including a failed job whose fill is 0% wide. */
+.meter { height: 6px; border-radius: 999px; background: var(--viz-1-track); overflow: hidden; }
+.meter > i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--viz-1), #22d3ee);
+  transition: width .3s var(--ease);
+}
+.meter.done { background: rgba(34, 197, 94, .18); }
+.meter.done > i { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.meter.bad  { background: rgba(239, 68, 68, .2); }
+.meter.bad  > i { background: var(--high); box-shadow: none; }
+.meter.idle { background: rgba(255, 255, 255, .07); }
+.meter.idle > i { background: var(--faint); box-shadow: none; }
+
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px; border-top: 1px solid var(--border);
+  font-size: 12.5px; color: var(--muted);
+}
+
+/* ---- channels ---- */
+/* Seven columns need room; below that the table scrolls inside its own card
+   instead of widening the page. */
+/* Ten channels before the scroll starts (a row is ~71px, the sticky header
+   ~41px). The card used to cut off at six, which put the quiet-but-broken
+   channels below the fold on a board whose whole job is to surface them. */
+.chan-scroll { max-height: 751px; overflow: auto; }
+.chan-scroll .tbl { min-width: 680px; }
+/* The header pins while rows scroll under it. Two things are needed to stop
+   the rows reading through it: an OPAQUE fill (the theme's 2%-white table
+   header is see-through), and border-collapse:separate — with collapsed
+   borders a sticky th paints below the table's border layer and the row
+   underneath ghosts into the header text. */
+.chan-scroll .tbl { border-collapse: separate; border-spacing: 0; }
+.chan-scroll .tbl thead th { position: sticky; top: 0; z-index: 2; }
+/* Opaque twin of the header band above (--surface plus the card's top-light
+   plus the header tint), since a sticky cell cannot be translucent. */
+/* Opaque, because it is sticky and rows pass under it — the token surface
+   is translucent, so this one states a colour. It has to be the SAME colour
+   the shared thead paints, or the channel table reads as a different
+   table. */
+.chan-scroll .tbl thead th { background: #131a2c; }
+.lang-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--muted); border: 1px solid var(--border); padding: 2px 9px;
+}
+.state-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--faint); margin-right: 6px; vertical-align: 1px;
+}
+
+/* ---- failed recordings, in the channel row ----
+   The count is a control, not a label: it opens the hours that failed and the
+   button that re-queues them. Styled as text so it does not compete with the
+   LIVE dot beside it, but it carries the red the count always had. */
+.fail-toggle {
+  display: block; margin-top: 3px; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 11px; font-weight: 700; color: var(--high);
+  cursor: pointer; text-align: left;
+}
+.fail-toggle:hover { text-decoration: underline; }
+.fail-detail > td { background: var(--high-bg); padding: 10px 14px 12px; }
+.fail-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 8px; font-size: 12px;
+}
+.fail-hours { display: flex; flex-wrap: wrap; gap: 6px; }
+.fail-hour {
+  font-size: 11px; font-weight: 600; color: var(--text);
+  background: rgba(255, 255, 255, .07); border: 1px solid var(--border);
+  padding: 3px 8px; white-space: nowrap;
+}
+.fail-why { margin-top: 8px; font-size: 11px; color: var(--muted); }
+.fail-why .mono { color: var(--high); }
+
+/* Two-by-two rather than three-and-an-orphan: with four tiles, three columns
+   left one card alone on a second row. */
+@media (max-width: 1500px) {
+  .ov-kpis { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 1200px) {
+  .ov-charts { grid-template-columns: 1fr; }
+  .ov-charts > .chart-fig + .chart-fig { border-left: 0; border-top: 1px solid var(--border); }
+  .ov-cols { grid-template-columns: 1fr; }
+}
+/* One up: two of these tiles side by side at this width crams a 26px figure
+   and its sub-line into half a phone. (Two columns here would also be a no-op
+   now that the breakpoint above already sets two.) */
+@media (max-width: 860px) {
+  .ov-kpis { grid-template-columns: 1fr; }
+}
+@media (max-width: 780px) {
+  /* Name and status keep the top line; the meter drops to a full-width second
+     row rather than squeezing into a column too narrow to read. */
+  .job-row { grid-template-columns: 1fr auto; }
+  .job-row > :first-child { grid-column: 1; grid-row: 1; }
+  .job-row > .job-right   { grid-column: 2; grid-row: 1; }
+  .job-row > .job-meter   { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* ===========================================================================
+   SEARCH — the page's own furniture
+   ===========================================================================
+   The palette that used to live here is now the product's, in :root — one
+   theme, so a page differs from another by what is on it rather than what it
+   is made of. What is left below is Search's LAYOUT: the query bar, the tabs,
+   the results table's geometry and the preview panel's, none of which any
+   other page has.
+   ------------------------------------------------------------------------ */
+
+/* ---- the summary is the results card's header ----
+   It counts the rows below it and nothing else, so it is joined to them: one
+   panel, the summary as its head, the tab strip as the seam, the list under
+   that. Two separate boxes with a gap between them made the count read as a
+   fact about the page rather than about this list.
+   The violet edge marks the head of the panel. It stops there deliberately —
+   it is the same 4px mark the row in the player carries, and a violet line
+   running the whole length of the list would leave that row nothing to be
+   marked WITH. */
+body.on-search .srch-stats {
+  background: var(--panel-head);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius) var(--radius) 0 0;
+  margin-bottom: 0;
+}
+/* Square where the two meet, or the card's corners cut into the head above it. */
+body.on-search .split-main > .card { border-radius: 0 0 var(--radius) var(--radius); }
+/* Head and seam are one black band above the list — the counts and the tab
+   name both describe the rows rather than being rows, and black is what says
+   so. The hairline between them is the card's own top border. */
+body.on-search .srch-tabs { background: var(--panel-head); }
+
+/* ---- query bar ----
+   The two groups take the same flex basis as the two columns below them
+   (.split-main / .split-side, same 14px gap), so the field and the Search
+   button end exactly at the results card's right edge and Save/Clear line up
+   over the player. Deliberately the same numbers in both places — they are one
+   grid, and a bar that ran full width made the page read as two designs. */
+.srch-bar {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+}
+/* Pinned under the masthead: the query is the one control you reach for
+   without knowing where you are in the list, and scrolling 500 rows back to
+   change a word was the whole cost of leaving it in the flow.
+   The 12px that separated it from the filters becomes PADDING, so the frozen
+   bar is 58 unbroken pixels — as a margin it was a transparent stripe with
+   result rows sliding through it between two pinned bars. */
+body.on-search .srch-bar {
+  position: sticky; top: var(--nav-h); z-index: 46;
+  background: var(--bg);
+  margin-bottom: 0; padding-bottom: 12px;
+}
+/* What pins under it has to know how tall it is. Deterministic — one row of
+   46px controls that cannot wrap — so it is a constant rather than something
+   JS has to measure and publish. */
+body.on-search { --srchbar-h: 58px; }
+/* The band tabs pin under the search bar, for the same reason the search bar
+   pins under the masthead: they are a CONTROL, not a heading. Scrolling 200
+   rows into "distant spellings" and then having to scroll all the way back up
+   to return to the exact matches was the whole cost of leaving them in the
+   flow — the tab you want is the one you cannot see. Background is opaque
+   (--panel-head, set above) so result rows pass behind rather than through,
+   and z-index sits under .srch-bar's 46 so the two stack in reading order
+   rather than fighting. */
+body.on-search .srch-tabs {
+  position: sticky;
+  /* THREE bars pin above this on Search, not two: masthead, then .srch-bar,
+     then .filterbar — which this page re-pins to nav+srchbar just below. Its
+     height is not a constant (chips wrap, the bar grows a second row), so read
+     the --filterbar-h that makeFilterBar() measures and publishes rather than
+     hard-coding one. Pinning at nav+srchbar alone put the tabs at exactly the
+     filter bar's own offset, where z-index 44 parked them permanently behind
+     it: the rule was live and correct-looking, and nothing appeared to happen.
+     No +14px breathing gap on purpose — a transparent stripe between two
+     pinned bars is a gap result rows scroll through, which is the mistake
+     .srch-bar's padding-bottom already exists to avoid. */
+  top: calc(var(--nav-h) + var(--srchbar-h) + var(--filterbar-h));
+  z-index: 44;
+}
+body.on-search .filterbar { top: calc(var(--nav-h) + var(--srchbar-h)); }
+.srch-bar-left {
+  flex: 1 1 63%; min-width: 0;
+  display: flex; align-items: center; gap: 10px;
+}
+.srch-field { flex: 1 1 auto; min-width: 0; }
+/* One geometry for the whole bar and the masthead above it: 46px tall, 12px
+   corners, the same violet on the field's icon as on the active tab. The field
+   was a 52px pill for one pass and read as a different component sitting under
+   the header rather than part of it. */
+.srch-field .filter-control.chips-hosted {
+  width: 100%; min-height: 46px; border-radius: 12px;
+  padding: 6px 16px; gap: 10px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-strong);
+}
+.srch-field .filter-control.chips-hosted:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.srch-field .filter-control.chips-hosted > svg {
+  color: var(--nav-accent); flex: 0 0 auto; width: 17px; height: 17px;
+}
+/* The typing area takes whatever the chips leave, rather than the fixed 170px
+   a filter-bar control gets. That width is right for a control that IS 170px
+   wide; here the field is most of the page, and it clipped a typed query at
+   about twenty characters with 700px of empty bar beside it — "mahaveer jain
+   and Chandraprakash Dwivedi" showed as "mahaveer jain and Ch". Same shape as
+   the .form-field override above, which fixed this on Keywords.
+   min-width stays low so a row already full of chips squeezes the input
+   instead of wrapping: the bar's height is hard-coded in --srchbar-h, and
+   what pins below it reads that constant. */
+.srch-field .filter-control.chips-hosted input {
+  font-size: 14px;
+  flex: 1 1 240px; min-width: 120px; width: auto;
+}
+/* Size only. The fill used to be declared here because .btn.primary carried a
+   cyan CTA this page deliberately did not use; now that every button on the
+   product is the accent, this is just the big one. */
+.srch-bar .btn.primary.srch-go {
+  height: 46px; padding: 0 22px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 700; gap: 8px;
+  box-shadow: 0 6px 18px rgba(124, 92, 255, .32);
+}
+/* One "clear" per page: the bar's own button would sit two controls away from
+   Clear All doing exactly the same thing. */
+body.on-search .filterbar .clear-filters { display: none; }
+.srch-bar-right {
+  flex: 0 0 35%; min-width: 340px;
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+}
+.srch-bar-right .btn { height: 46px; border-radius: 12px; padding: 0 16px; gap: 8px;
+                       font-size: 13px; font-weight: 600; }
+/* Icons in this bar are the masthead's icons: same stroke weight, same size,
+   same relationship to their label. */
+.srch-bar .btn svg { stroke-width: 1.7; }
+
+/* ---- saved searches ---- */
+.saved-wrap { position: relative; }
+.saved-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60;
+  min-width: 280px; max-height: 340px; overflow-y: auto;
+  background: var(--surface-solid); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm); padding: 6px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+}
+.saved-menu button.saved-new {
+  width: 100%; text-align: left; padding: 9px 11px; border-radius: 8px;
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  color: var(--text); font: inherit; font-weight: 600; cursor: pointer;
+}
+.saved-row {
+  display: flex; align-items: center; gap: 8px; padding: 8px 11px;
+  border-radius: 8px; cursor: pointer;
+}
+.saved-row:hover { background: var(--surface-2); }
+.saved-row .s-name { flex: 1 1 auto; font-size: 13px; font-weight: 600; }
+.saved-row .s-sub { color: var(--faint); font-size: 11px; }
+.saved-row .s-del {
+  border: 0; background: none; color: var(--faint); cursor: pointer;
+  font-size: 14px; padding: 2px 4px;
+}
+.saved-row .s-del:hover { color: var(--high); }
+.saved-empty { padding: 10px 11px; color: var(--faint); font-size: 12px; }
+
+/* ---- expanded query ---- */
+.srch-expanded {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 12px; padding: 0 4px;
+}
+.eq-label {
+  color: var(--faint); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .09em; text-transform: uppercase; flex: 0 0 auto;
+}
+/* One row each -- typed, full forms, the query's transliterations, its
+   translations, synonyms, then the spellings the search matched -- named on
+   the left, so a translation never reads as one more spelling of the word. */
+.srch-expanded { align-items: flex-start; }
+.srch-expanded > .eq-label { padding-top: 7px; }
+.eq-chips { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; }
+.eq-line { display: flex; align-items: flex-start; gap: 10px; }
+.eq-glabel {
+  flex: 0 0 120px; padding-top: 6px; overflow-wrap: anywhere;
+  color: var(--faint); font-size: 11px; font-weight: 700;
+}
+.eq-gchips { display: flex; flex-wrap: wrap; gap: 7px; min-width: 0; align-items: center; }
+.eq-translation .eq-chip { border-color: var(--accent-line); }
+/* the language a variant is in, ahead of the spelling */
+.eq-lang {
+  color: var(--faint); font-size: 10px; font-weight: 700; margin-right: 6px;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.eq-none { color: var(--faint); font-size: 11.5px; padding-top: 5px; }
+/* The query's variants behind their own button: one tab per kind, the panel
+   scrolls rather than pushing the results down the page. */
+.eq-dd { display: inline-block; }
+.eq-dd-btn { min-height: 28px; padding: 3px 10px; font-size: 12px; }
+.eq-dd-btn .eq-count { margin-left: 2px; }
+.eq-dd-menu { min-width: 560px; max-width: min(820px, calc(100vw - 32px)); max-height: 440px; padding: 8px; }
+.eq-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; margin-bottom: 8px;
+           border-bottom: 1px solid var(--border); flex: 0 0 auto; }
+.eq-tab {
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.eq-tab:hover { color: var(--text); border-color: var(--border-bright); }
+.eq-tab.is-on { color: var(--accent-ink); border-color: var(--accent-line); }
+.eq-count {
+  display: inline-block; min-width: 16px; padding: 0 5px; border-radius: 999px;
+  background: var(--surface-3); color: var(--muted); font-size: 10.5px; font-weight: 700; text-align: center;
+}
+.eq-dd-list { display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+@media (max-width: 640px) {
+  .eq-dd-menu { min-width: 0; width: calc(100vw - 32px); left: auto; right: 0; }
+}
+@media (max-width: 640px) {
+  .eq-line { flex-direction: column; gap: 4px; }
+  .eq-glabel { flex: none; padding-top: 0; }
+}
+.eq-chip {
+  font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--muted);
+}
+.eq-chip.is-typed { color: var(--text); border-color: var(--border-bright); }
+/* A chip carrying a tooltip says WHY that spelling is in the results — the
+   reading it round-tripped to and its score. Only chips that have one get the
+   cue, so the cursor is the affordance: without it the tooltip is a secret. */
+.eq-chip[title] { cursor: help; border-bottom-style: dotted; }
+/* A labelled pill, not a 26px chevron: it has to say how many more spellings
+   there are, and — once open — that pressing it puts them away again. */
+.eq-more {
+  border: 1px solid var(--border); background: var(--surface-2);
+  color: var(--muted); border-radius: 999px; height: 26px; padding: 0 11px;
+  cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 700;
+  line-height: 1; white-space: nowrap;
+}
+.eq-more.is-open { color: var(--accent); border-color: var(--accent-line); }
+.eq-more:hover { border-color: var(--border-bright); color: var(--text); }
+
+/* ---- the result-set summary ---- */
+/* One line, always. It wrapped, which put Group repeats and Sort by on a row
+   of their own under four counts — two bars of furniture above the results
+   instead of one. nowrap plus a shrinkable stat is what holds them together;
+   the labels ellipsize long before the row would break. */
+.srch-stats {
+  display: flex; align-items: center; gap: 16px; flex-wrap: nowrap;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 14px;
+}
+.srch-stats .stat {
+  display: flex; align-items: center; gap: 9px; min-width: 0;
+}
+.srch-stats .stat > span { min-width: 0; }
+.srch-stats .stat b, .srch-stats .stat-label {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.srch-stats .stat-ico {
+  width: 26px; height: 26px; flex: 0 0 auto; border-radius: 8px;
+  display: grid; place-items: center; font-size: 12px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.srch-stats .stat b {
+  display: block; color: var(--head); font-size: 14.5px; font-weight: 800;
+  line-height: 1.15;
+}
+/* The date is a phrase where the others are a number, so it takes the size of
+   one and not the weight of four digits. */
+#stat-range b { font-size: 13px; }
+.srch-stats .stat-label {
+  display: block; color: var(--faint); font-size: 11px; font-weight: 600;
+}
+.stats-tools {
+  margin-left: auto; flex: 0 0 auto;
+  display: flex; align-items: center; gap: 16px;
+}
+
+/* ---- results ---- */
+.srch-tabs {
+  display: flex; align-items: center; gap: 18px;
+  padding: 0 18px; border-bottom: 1px solid var(--border);
+}
+.srch-tabs button {
+  background: none; border: 0; cursor: pointer; padding: 14px 2px;
+  color: var(--head); font: inherit; font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+}
+.srch-tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+.srch-tabs button { display: flex; align-items: center; gap: 7px; color: var(--faint); }
+.srch-tabs button:hover { color: var(--head); }
+.srch-tabs button.active { color: var(--accent); }
+/* How many results are behind a tab you are not on — the reason to press it. */
+.tab-count {
+  padding: 1px 7px; border-radius: 999px;
+  background: var(--surface-3); color: var(--muted);
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0;
+}
+.srch-tabs button.active .tab-count { background: var(--accent-soft); color: var(--accent); }
+/* The Partial tab, split by WHO the transcript names next to the matched word
+   (Vivek Joshi, Pralhad Joshi...). A filter, not a fold: "All" is the default,
+   and every row is in exactly one chip. */
+.who-chips {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 10px 18px; border-bottom: 1px solid var(--border);
+}
+.who-chips .who-label {
+  color: var(--faint); font-size: 11px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; margin-right: 4px;
+}
+.who-chips button {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 4px 10px; border-radius: 999px; font: inherit; font-size: 12px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+}
+.who-chips button:hover { border-color: var(--border-strong); color: var(--head); }
+.who-chips button.active { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-line); }
+.who-chips button .tab-count { font-size: 10px; }
+.who-chips button.who-more { background: none; border-style: dashed; color: var(--accent-ink); }
+/* The query's furniture lives in the results column, so it ends where the
+   results end — the three rows used to run the full width of the page while
+   the card under them stopped at 63%, and the player could not start until
+   they were all past. */
+body.on-search .split-main > .srch-expanded,
+body.on-search .split-main > #filterbar,
+body.on-search .split-main > .srch-stats { width: 100%; }
+body.on-search .split-main > .srch-expanded { padding: 0 2px; }
+/* No column heads: every row says what it is (a time, a sentence, a channel),
+   and four words of furniture above 500 rows only pushed the first result
+   down. */
+.srch-table thead { display: none; }
+.srch-table td { vertical-align: top; }
+/* Fixed layout, or the browser sizes columns from the widest row it happens
+   to have: the sentence is the column that matters and it was being squeezed
+   by a long channel name three hundred rows down. The widths are on the
+   colgroup so they hold whichever band the table starts with. */
+.srch-table { table-layout: fixed; }
+.srch-table .col-time { width: 12%; }
+.srch-table .col-chan { width: 17%; }
+/* Two columns are gone and the sentence has both. No duration: every row is a
+   20- or 30-second chunk, which is a fact about how the audio was cut and not
+   about the result. No play button either — the whole row opens the chunk in
+   the player, so the button was a second target for a click the row already
+   takes, in a column 9% wide.
+   That leaves the sentence at 72% of the table, up from 50%. */
+/* ---- preview panel, Search's version ----
+   Three changes the page asked for and the other two pages did not: no header
+   strip, no scroll region of its own (the panel is read down the page with
+   everything else), and the actions directly under the video. */
+body.on-search .preview-header { display: none; }
+/* Pinned under the masthead while the results scroll past it: what you are
+   watching should not leave the screen because you looked further down the
+   list. Sticky, NOT its own scroll region — the panel is short enough to sit
+   whole in the window now, which is the condition that makes pinning it
+   honest. `top` clears the masthead only; the filter bar pins in the other
+   column and the two never overlap. */
+body.on-search .split-side {
+  position: sticky; top: calc(var(--nav-h) + var(--srchbar-h) + 14px);
+  max-height: none; overflow: visible;
+}
+body.on-search .split-side > .preview-scroll {
+  overflow: visible; max-height: none;
+  display: flex; flex-direction: column;
+}
+body.on-search .preview-video-wrap { order: 1; }
+body.on-search .preview-timerange  { order: 2; }
+/* Export and Create Clip sit directly under the player, and the trim row
+   replaces them in place when clipping starts — the controls appear where the
+   button that summoned them was, not somewhere else in the panel. */
+body.on-search .preview-actions    { order: 3; }
+body.on-search .preview-trim       { order: 4; }
+body.on-search .meta-grid          { order: 5; }
+body.on-search .preview-tabs       { order: 6; }
+body.on-search .preview-transcript { order: 7; }
+/* Ordered like the rest, or it defaults to 0 and the "Show more" for the
+   transcript sorts above the video. */
+body.on-search .preview-more       { order: 8; }
+body.on-search .preview-actions { flex-wrap: wrap; }
+body.on-search .preview-tabs { display: flex; align-items: center; gap: 14px; }
+body.on-search .preview-tabs .hl-toggle { margin-left: auto; }
+
+/* ---- the panel has to fit one screen ----
+   Everything below exists so the video, its controls, the facts about the
+   chunk and the first lines of what was said are all reachable WITHOUT
+   scrolling — the panel does not scroll on its own here, so anything it cannot
+   fit pushes the page instead.
+
+   The grid keeps its two columns — the height comes out of the two things
+   that have no natural size, the video and the transcript, plus a little air
+   everywhere else. */
+body.on-search .meta-grid { gap: 12px 18px; padding: 14px 16px; }
+/* Quieter labels than the rest of the product uses: sentence case, no
+   letter-spacing, regular weight. Eight shouted UPPERCASE labels made the
+   facts under the video compete with the transcript beside them; here the
+   label is the caption and the value is the thing. */
+body.on-search .meta-item .meta-label {
+  font-size: 11px; font-weight: 500; letter-spacing: 0;
+  text-transform: none; color: var(--faint);
+}
+body.on-search .meta-item .meta-value {
+  font-size: 13.5px; font-weight: 600; margin-top: 3px; overflow-wrap: anywhere;
+}
+
+/* ---- the actions under the video ----
+   Shape only now; the fill comes from the product-wide button scheme, which is
+   the violet this panel used to have to declare for itself.
+   The trim row's buttons are the same objects as the actions row's and are
+   styled with them: they sit one above the other in the same panel, and two
+   button heights there would read as two unrelated toolbars. */
+body.on-search .preview-actions .btn,
+body.on-search .preview-trim .btn {
+  height: 34px; border-radius: 9px; padding: 0 14px;
+  font-size: 12.5px; font-weight: 600;
+}
+/* The icon is part of the label, not a bullet before it. */
+body.on-search .preview-actions .btn svg,
+body.on-search .preview-trim .btn svg { flex: 0 0 auto; }
+
+/* Full width at 16:9 and nothing else. The height was capped at 280px for one
+   pass, which is not a way to make a video smaller: the BOX shrank while its
+   width stayed, so the frame fitted itself inside and hung black bars down
+   both sides. Dropping the five metadata rows bought back more height than
+   the cap ever did. */
+body.on-search .preview-video-wrap { margin: 12px 14px 0; }
+body.on-search .preview-timerange { padding: 8px 16px 0; }
+body.on-search .preview-trim { padding: 8px 16px 0; }
+/* The playhead, in the same violet as Export text and the Search button — it
+   is the page's accent, and this bar is the one thing in the panel that moves.
+   The FILL only: the marks drawn over it are not the playhead and must not
+   wear its colour. */
+body.on-search .preview-actions { padding: 3px 16px 11px; }
+
+body.on-search .preview-transcript { padding: 12px 16px 4px; font-size: 13.5px;
+                                     line-height: 1.7; }
+.preview-transcript.clamped {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.preview-more {
+  display: block; margin: 0 16px 12px auto; padding: 4px 2px;
+  background: none; border: 0; cursor: pointer;
+  color: var(--nav-accent); font: inherit; font-size: 12px; font-weight: 700;
+}
+.preview-more:hover { text-decoration: underline; }
+
+/* ---- Search: two result groups, then the match level (user, 2026-10-21) ----
+   Mentions (the words are said) and Related coverage (found by meaning) are the
+   two things a search returns; Exact..Distant and Strong/Weaker are levels
+   INSIDE them, so they are a second, quieter row of buttons rather than peers
+   of the groups. Related is marked in cyan, the page's other accent, so the
+   group you are in is clear from the colour of its edge. */
+.srch-tabs { display: block; padding: 0; }
+.srch-tabs .grp-tabs {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  border-bottom: 1px solid var(--border);
+}
+.srch-tabs .grp {
+  display: grid; gap: 3px; justify-items: start; text-align: left;
+  padding: 12px 18px 10px; border: 0; border-bottom: 3px solid transparent;
+  background: none; cursor: pointer; font: inherit;
+  letter-spacing: 0; text-transform: none; color: var(--muted);
+}
+.srch-tabs .grp + .grp { border-left: 1px solid var(--border); }
+.srch-tabs .grp-title {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14.5px; font-weight: 700; color: var(--text);
+}
+.srch-tabs .grp-sub { font-size: 12px; font-weight: 500; color: var(--faint); }
+.srch-tabs .grp-warn { color: var(--gold); font-weight: 700; }
+.srch-tabs .grp:hover .grp-title { color: var(--head); }
+.srch-tabs .grp.active { background: var(--surface-solid); border-bottom-color: var(--accent); }
+.srch-tabs .grp.active .grp-title { color: var(--head); }
+.srch-tabs .grp.active .tab-count { background: var(--accent-soft); color: var(--accent-ink); }
+.srch-tabs .grp[data-grp="r"].active { border-bottom-color: var(--lime); }
+.srch-tabs .grp[data-grp="r"].active .tab-count { background: var(--lime-dim); color: var(--lime); }
+.srch-tabs .grp:disabled { cursor: default; opacity: .55; }
+.srch-tabs .sub-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 18px;
+  border-bottom: 1px solid var(--border); background: var(--surface-solid);
+}
+.srch-tabs .sub-tabs button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+  border: 1px solid var(--border-strong); border-radius: 7px; background: none;
+  color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600;
+  letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.srch-tabs .sub-tabs button:hover { color: var(--head); border-color: var(--border-bright); }
+.srch-tabs .sub-tabs button.active { background: var(--surface-3); color: var(--head); border-color: var(--border-bright); }
+.srch-tabs .sub-tabs button.active .tab-count { background: var(--accent-soft); color: var(--accent-ink); }
+.srch-tabs button:focus-visible { outline: 2px solid var(--lime); outline-offset: -2px; }
+
+/* Related coverage explains itself before its rows. */
+.rel-note { border-bottom: 1px solid var(--border); }
+.rel-explain { padding: 10px 18px; display: grid; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.rel-explain p { margin: 0; max-width: 92ch; }
+.rel-explain b { color: var(--text); }
+.rel-caution {
+  border: 1px solid var(--gold-line); background: var(--gold-dim);
+  border-radius: 8px; padding: 8px 12px; color: var(--text); max-width: 92ch;
+}
+.rel-caution b { color: var(--gold); }
+.rel-note .who-chips { border-bottom: 0; padding-top: 0; }
+
+/* The match level of each row: a label under its time, and a coloured edge for
+   every level looser than Exact. Exact rows keep a plain edge on purpose: the
+   violet edge is the mark of the row in the player, and the selected row has
+   to stay the only one carrying it. */
+.lvl-tag {
+  display: block; width: max-content; max-width: 100%; margin-top: 5px;
+  padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--muted); white-space: nowrap; cursor: help;
+}
+.lvl-tag.lvl-1 { color: var(--accent-ink); border-color: var(--accent-line); }
+.lvl-tag.lvl-2 { color: var(--gold); border-color: var(--gold-line); background: var(--gold-dim); }
+.lvl-tag.lvl-3 { color: var(--apart); border-color: var(--apart-line); background: var(--apart-bg); }
+.lvl-tag.lvl-4 { color: var(--lime); border-color: rgba(34, 211, 238, .45); background: var(--lime-dim); }
+.lvl-tag.lvl-5 { color: var(--faint); border-style: dashed; }
+.tbl tbody tr.lvl-1:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--accent-line); }
+.tbl tbody tr.lvl-2:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--gold-line); }
+.tbl tbody tr.lvl-3:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--apart-line); }
+.tbl tbody tr.lvl-4:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 rgba(34, 211, 238, .55); }
+.tbl tbody tr.lvl-5:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--border-strong); }
+/* Best matches (test, 2026-10-28): the AI reranker's group and its yes / no answer per row. */
+.lvl-tag.lvl-6 { color: var(--gold); border-color: var(--gold-line); }
+.tbl tbody tr.lvl-6:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 var(--gold-soft); }
+.rr-tag {
+  display: block; width: max-content; margin-top: 4px; padding: 1px 6px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; cursor: help;
+}
+.rr-tag.rr-yes { color: var(--lime); background: var(--lime-dim); }
+.rr-tag.rr-no { color: var(--faint); border: 1px dashed var(--border-strong); }
+
+/* One heading per said-day inside a tab, with that day's count. */
+.tbl tbody tr.day-sep,
+.tbl tbody tr.day-sep:hover { background: var(--surface-2); cursor: default; }
+.tbl tbody tr.day-sep td {
+  padding: 7px 14px; font-size: 11.5px; font-weight: 700; color: var(--head);
+  letter-spacing: .04em; white-space: normal;
+}
+.tbl tbody tr.day-sep td span { float: right; color: var(--faint); font-weight: 600; letter-spacing: 0; }
+
+/* How an abbreviation was read (letters, full form): one line above the results. */
+.srch-overview {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 8px 14px; margin-bottom: 12px;
+}
+.ov-reads { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--muted); }
+.ov-reads b { color: var(--head); font-weight: 700; }
+/* Related coverage while the meaning search is still running: present, not pressable. */
+.srch-tabs .grp.grp-pending { cursor: progress; opacity: .7; }
+.srch-tabs .grp.grp-pending .grp-sub { font-style: italic; }
+
+/* ---- Search: Keyword / Sentence switch and the sentence results (user, 2026-10-22) ----
+   Keyword is the default and the switch sits at the start of the query bar, where
+   the choice is made before typing. Sentence results are one list in two
+   sections, Highly relevant (violet) then Relevant (cyan), with none of the
+   keyword furniture: no match-level tabs, no Mentions / Related split, no AND /
+   OR / NOT, no expanded spellings, no Excel export (it exports keyword tabs). */
+.mode-switch {
+  display: inline-flex; flex: 0 0 auto; height: 46px; padding: 4px; gap: 4px;
+  border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-solid);
+}
+.mode-switch .mode-btn {
+  border: 0; border-radius: 9px; padding: 0 14px; background: none; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0;
+}
+.mode-switch .mode-btn:hover { color: var(--head); }
+.mode-switch .mode-btn.is-on { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.mode-switch .mode-btn[data-mode="sentence"].is-on { background: var(--lime-dim); color: var(--lime); box-shadow: inset 0 0 0 1px rgba(34, 211, 238, .45); }
+.mode-switch .mode-btn:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+body.sent-mode #ops-wrap,
+body.sent-mode #export-xlsx,
+body.sent-mode #expanded-query,
+body.sent-mode #srch-overview,
+body.sent-mode #who-chips,
+body.sent-mode #rel-note { display: none !important; }
+.sent-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px;
+  padding: 12px 18px 11px; border-bottom: 1px solid var(--border); background: var(--surface-solid);
+}
+.sent-title { display: grid; gap: 3px; font-size: 14.5px; font-weight: 700; color: var(--head); }
+.sent-sub { font-size: 12px; font-weight: 500; color: var(--faint); max-width: 80ch; }
+.sent-counts { display: flex; gap: 8px; }
+.tier-chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 7px;
+  border: 1px solid var(--border-strong); font-size: 12.5px; font-weight: 700; color: var(--text); cursor: help;
+}
+.tier-chip b { padding: 0 7px; border-radius: 10px; font-size: 11.5px; }
+.tier-chip.tier-hi { border-color: var(--accent-line); }
+.tier-chip.tier-hi b { background: var(--accent-soft); color: var(--accent-ink); }
+.tier-chip.tier-rel { border-color: rgba(34, 211, 238, .45); }
+.tier-chip.tier-rel b { background: var(--lime-dim); color: var(--lime); }
+.sent-note { padding: 10px 18px; border-bottom: 1px solid var(--border); display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.sent-note p { margin: 0; max-width: 100ch; }
+.sent-note b { color: var(--text); }
+.tier-tag {
+  display: block; width: max-content; max-width: 100%; margin-top: 5px;
+  padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; cursor: help;
+}
+.tier-tag.tier-hi { color: var(--accent-ink); border-color: var(--accent-line); background: var(--accent-soft); }
+.tier-tag.tier-rel { color: var(--lime); border-color: rgba(34, 211, 238, .45); background: var(--lime-dim); }
+.tbl tbody tr.tier-row.tier-rel:not(.selected):not(.is-playing) > td:first-child { box-shadow: inset 3px 0 0 rgba(34, 211, 238, .55); }
+.tbl tbody tr.tier-sep,
+.tbl tbody tr.tier-sep:hover { background: var(--surface-2); cursor: default; }
+.tbl tbody tr.tier-sep td {
+  padding: 8px 14px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: normal;
+}
+.tbl tbody tr.tier-sep.tier-hi td { color: var(--accent-ink); box-shadow: inset 3px 0 0 var(--accent); }
+.tbl tbody tr.tier-sep.tier-rel td { color: var(--lime); box-shadow: inset 3px 0 0 var(--lime); }
+.tbl tbody tr.tier-sep td span { float: right; color: var(--faint); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.sent-why { margin-top: 4px; font-size: 11.5px; color: var(--faint); }
+.tbl-empty.sent-empty b { color: var(--head); }

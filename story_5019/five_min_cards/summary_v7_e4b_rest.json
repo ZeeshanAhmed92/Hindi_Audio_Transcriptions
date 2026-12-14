@@ -1,0 +1,50 @@
+{
+ "tag": "v7_e4b_rest",
+ "windows": 143,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 143,
+   "ok": 130,
+   "secs": 404,
+   "cards_per_s": 0.354,
+   "still_bad": {
+    "ads only": 13
+   },
+   "out_tokens_mean": 1123
+  },
+  {
+   "pass": 2,
+   "windows": 13,
+   "ok": 5,
+   "secs": 79,
+   "cards_per_s": 0.165,
+   "still_bad": {
+    "ads only": 8
+   },
+   "out_tokens_mean": 1353
+  },
+  {
+   "pass": 3,
+   "windows": 8,
+   "ok": 3,
+   "secs": 54,
+   "cards_per_s": 0.147,
+   "still_bad": {
+    "ads only": 5
+   },
+   "out_tokens_mean": 1488
+  }
+ ],
+ "seconds": 537,
+ "left_without_good_card": {
+  "285585828_04": "ads only",
+  "285587519_04": "ads only",
+  "285586202_07": "ads only",
+  "285588105_07": "ads only",
+  "285588332_07": "ads only"
+ },
+ "items": 1427,
+ "news_items": 1265,
+ "items_per_window": 9.98
+}

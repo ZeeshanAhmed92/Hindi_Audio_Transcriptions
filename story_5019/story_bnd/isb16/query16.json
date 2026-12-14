@@ -1,0 +1,772 @@
+{
+"heart attack deaths": {
+"live_rows": 1,
+"added": [],
+"raw3": [
+{
+"si": 10320,
+"isim": 0.65,
+"rr": 0.0118,
+"band": "dropped"
+},
+{
+"si": 6834,
+"isim": 0.566,
+"rr": 0.0092,
+"band": "dropped"
+},
+{
+"si": 2691,
+"isim": 0.545,
+"rr": 0.0218,
+"band": "dropped"
+}
+],
+"secs": 3.3
+},
+"factory fire": {
+"live_rows": 46,
+"added": [],
+"raw3": [
+{
+"si": 8775,
+"isim": 0.605,
+"rr": 0.0014,
+"band": "dropped"
+},
+{
+"si": 5979,
+"isim": 0.6,
+"rr": 0.0016,
+"band": "dropped"
+},
+{
+"si": 8770,
+"isim": 0.594,
+"rr": 0.0017,
+"band": "dropped"
+}
+],
+"secs": 1.8
+},
+"rape case": {
+"live_rows": 76,
+"added": [],
+"raw3": [
+{
+"si": 6612,
+"isim": 0.688,
+"rr": 0.0309,
+"band": "dropped"
+},
+{
+"si": 6899,
+"isim": 0.616,
+"rr": 0.0038,
+"band": "dropped"
+},
+{
+"si": 2099,
+"isim": 0.597,
+"rr": 0.0228,
+"band": "dropped"
+}
+],
+"secs": 2.1
+},
+"income tax notice": {
+"live_rows": 5,
+"added": [],
+"raw3": [
+{
+"si": 2522,
+"isim": 0.586,
+"rr": 0.0066,
+"band": "dropped"
+},
+{
+"si": 4860,
+"isim": 0.583,
+"rr": 0.0036,
+"band": "dropped"
+},
+{
+"si": 5660,
+"isim": 0.577,
+"rr": 0.0057,
+"band": "dropped"
+}
+],
+"secs": 2.4
+},
+"loan app harassment": {
+"live_rows": 0,
+"added": [],
+"raw3": [
+{
+"si": 6569,
+"isim": 0.569,
+"rr": 0.0025,
+"band": "dropped"
+},
+{
+"si": 658,
+"isim": 0.547,
+"rr": 0.0003,
+"band": "dropped"
+},
+{
+"si": 8663,
+"isim": 0.546,
+"rr": 0.0005,
+"band": "dropped"
+}
+],
+"secs": 1.7
+},
+"election commission": {
+"live_rows": 93,
+"added": [],
+"raw3": [
+{
+"si": 155,
+"isim": 0.698,
+"rr": 0.0696,
+"band": "dropped"
+},
+{
+"si": 9999,
+"isim": 0.675,
+"rr": 0.0161,
+"band": "dropped"
+},
+{
+"si": 9580,
+"isim": 0.665,
+"rr": 0.0737,
+"band": "dropped"
+}
+],
+"secs": 2.1
+},
+"earthquake": {
+"live_rows": 14,
+"added": [],
+"raw3": [
+{
+"si": 21,
+"isim": 0.523,
+"rr": 0.0066,
+"band": "dropped"
+},
+{
+"si": 5397,
+"isim": 0.512,
+"rr": 0.0041,
+"band": "dropped"
+},
+{
+"si": 3041,
+"isim": 0.505,
+"rr": 0.0045,
+"band": "dropped"
+}
+],
+"secs": 2.4
+},
+"army chief": {
+"live_rows": 13,
+"added": [],
+"raw3": [
+{
+"si": 5420,
+"isim": 0.67,
+"rr": 0.0513,
+"band": "dropped"
+},
+{
+"si": 10879,
+"isim": 0.631,
+"rr": 0.0379,
+"band": "dropped"
+},
+{
+"si": 4116,
+"isim": 0.609,
+"rr": 0.0065,
+"band": "dropped"
+}
+],
+"secs": 2.2
+},
+"drunk driving": {
+"live_rows": 3,
+"added": [],
+"raw3": [
+{
+"si": 4246,
+"isim": 0.648,
+"rr": 0.006,
+"band": "dropped"
+},
+{
+"si": 2504,
+"isim": 0.63,
+"rr": 0.0031,
+"band": "dropped"
+},
+{
+"si": 1303,
+"isim": 0.596,
+"rr": 0.0116,
+"band": "dropped"
+}
+],
+"secs": 2.3
+},
+"cow smuggling": {
+"live_rows": 5,
+"added": [],
+"raw3": [
+{
+"si": 10719,
+"isim": 0.561,
+"rr": 0.0021,
+"band": "dropped"
+},
+{
+"si": 40,
+"isim": 0.542,
+"rr": 0.0057,
+"band": "dropped"
+},
+{
+"si": 9598,
+"isim": 0.519,
+"rr": 0.01,
+"band": "dropped"
+}
+],
+"secs": 2.1
+},
+"sensex today": {
+"live_rows": 11,
+"added": [],
+"raw3": [
+{
+"si": 7790,
+"isim": 0.715,
+"rr": 0.0007,
+"band": "dropped"
+},
+{
+"si": 10193,
+"isim": 0.674,
+"rr": 0.0024,
+"band": "dropped"
+},
+{
+"si": 5805,
+"isim": 0.674,
+"rr": 0.0248,
+"band": "dropped"
+}
+],
+"secs": 2.0
+},
+"organ donation": {
+"live_rows": 0,
+"added": [],
+"raw3": [
+{
+"si": 5440,
+"isim": 0.661,
+"rr": 0.0036,
+"band": "dropped"
+},
+{
+"si": 6643,
+"isim": 0.602,
+"rr": 0.0019,
+"band": "dropped"
+},
+{
+"si": 6308,
+"isim": 0.593,
+"rr": 0.0071,
+"band": "dropped"
+}
+],
+"secs": 2.3
+},
+"human trafficking": {
+"live_rows": 4,
+"added": [],
+"raw3": [
+{
+"si": 10304,
+"isim": 0.624,
+"rr": 0.0091,
+"band": "dropped"
+},
+{
+"si": 2922,
+"isim": 0.614,
+"rr": 0.0078,
+"band": "dropped"
+},
+{
+"si": 10871,
+"isim": 0.601,
+"rr": 0.0207,
+"band": "dropped"
+}
+],
+"secs": 2.3
+},
+"mid day meal": {
+"live_rows": 0,
+"added": [],
+"raw3": [
+{
+"si": 5551,
+"isim": 0.661,
+"rr": 0.0036,
+"band": "dropped"
+},
+{
+"si": 4848,
+"isim": 0.605,
+"rr": 0.0019,
+"band": "dropped"
+},
+{
+"si": 5654,
+"isim": 0.505,
+"rr": 0.0023,
+"band": "dropped"
+}
+],
+"secs": 1.8
+},
+"plastic ban": {
+"live_rows": 2,
+"added": [],
+"raw3": [
+{
+"si": 2286,
+"isim": 0.548,
+"rr": 0.0032,
+"band": "dropped"
+},
+{
+"si": 6833,
+"isim": 0.545,
+"rr": 0.0051,
+"band": "dropped"
+},
+{
+"si": 2691,
+"isim": 0.543,
+"rr": 0.0043,
+"band": "dropped"
+}
+],
+"secs": 2.5
+},
+"crop damage": {
+"live_rows": 11,
+"added": [],
+"raw3": [
+{
+"si": 8015,
+"isim": 0.644,
+"rr": 0.1134,
+"band": "dropped"
+},
+{
+"si": 8016,
+"isim": 0.635,
+"rr": 0.0668,
+"band": "dropped"
+},
+{
+"si": 9768,
+"isim": 0.626,
+"rr": 0.2379,
+"band": "dropped"
+}
+],
+"secs": 2.6
+},
+"bullet train": {
+"live_rows": 11,
+"added": [],
+"raw3": [
+{
+"si": 5418,
+"isim": 0.591,
+"rr": 0.0047,
+"band": "dropped"
+},
+{
+"si": 3358,
+"isim": 0.565,
+"rr": 0.0015,
+"band": "dropped"
+},
+{
+"si": 6556,
+"isim": 0.55,
+"rr": 0.0034,
+"band": "dropped"
+}
+],
+"secs": 1.9
+},
+"lathi charge": {
+"live_rows": 10,
+"added": [],
+"raw3": [
+{
+"si": 10250,
+"isim": 0.666,
+"rr": 0.0051,
+"band": "dropped"
+},
+{
+"si": 1670,
+"isim": 0.611,
+"rr": 0.0015,
+"band": "dropped"
+},
+{
+"si": 5087,
+"isim": 0.608,
+"rr": 0.0013,
+"band": "dropped"
+}
+],
+"secs": 2.6
+},
+"silver price": {
+"live_rows": 35,
+"added": [
+{
+"si": 11080,
+"isim": 0.648,
+"rr": 0.5996,
+"band": "Match"
+},
+{
+"si": 2527,
+"isim": 0.558,
+"rr": 0.437,
+"band": "Lower"
+}
+],
+"raw3": [
+{
+"si": 5077,
+"isim": 0.667,
+"rr": 0.1023,
+"band": "dropped"
+},
+{
+"si": 11080,
+"isim": 0.648,
+"rr": 0.5996,
+"band": "Match"
+},
+{
+"si": 2527,
+"isim": 0.558,
+"rr": 0.437,
+"band": "Lower"
+}
+],
+"secs": 2.1
+},
+"unemployment": {
+"live_rows": 16,
+"added": [],
+"raw3": [
+{
+"si": 9194,
+"isim": 0.559,
+"rr": 0.0053,
+"band": "dropped"
+},
+{
+"si": 8735,
+"isim": 0.557,
+"rr": 0.005,
+"band": "dropped"
+},
+{
+"si": 4848,
+"isim": 0.548,
+"rr": 0.0107,
+"band": "dropped"
+}
+],
+"secs": 1.8
+},
+"nia raids": {
+"live_rows": 3,
+"added": [],
+"raw3": [
+{
+"si": 4242,
+"isim": 0.652,
+"rr": 0.0005,
+"band": "dropped"
+},
+{
+"si": 6312,
+"isim": 0.641,
+"rr": 0.021,
+"band": "dropped"
+},
+{
+"si": 10702,
+"isim": 0.604,
+"rr": 0.0049,
+"band": "dropped"
+}
+],
+"secs": 2.2
+},
+"leopard sighting": {
+"live_rows": 5,
+"added": [],
+"raw3": [
+{
+"si": 10719,
+"isim": 0.579,
+"rr": 0.0036,
+"band": "dropped"
+},
+{
+"si": 2090,
+"isim": 0.534,
+"rr": 0.0028,
+"band": "dropped"
+},
+{
+"si": 2116,
+"isim": 0.519,
+"rr": 0.0015,
+"band": "dropped"
+}
+],
+"secs": 1.9
+},
+"dam water level": {
+"live_rows": 1,
+"added": [],
+"raw3": [
+{
+"si": 24,
+"isim": 0.687,
+"rr": 0.0093,
+"band": "dropped"
+},
+{
+"si": 9873,
+"isim": 0.663,
+"rr": 0.0557,
+"band": "dropped"
+},
+{
+"si": 2680,
+"isim": 0.613,
+"rr": 0.1084,
+"band": "dropped"
+}
+],
+"secs": 2.1
+},
+"digital arrest": {
+"live_rows": 3,
+"added": [],
+"raw3": [
+{
+"si": 527,
+"isim": 0.701,
+"rr": 0.0059,
+"band": "dropped"
+},
+{
+"si": 6632,
+"isim": 0.672,
+"rr": 0.002,
+"band": "dropped"
+},
+{
+"si": 7504,
+"isim": 0.652,
+"rr": 0.0028,
+"band": "dropped"
+}
+],
+"secs": 1.9
+},
+"communal clash": {
+"live_rows": 15,
+"added": [],
+"raw3": [
+{
+"si": 9640,
+"isim": 0.616,
+"rr": 0.0268,
+"band": "dropped"
+},
+{
+"si": 3386,
+"isim": 0.616,
+"rr": 0.0141,
+"band": "dropped"
+},
+{
+"si": 182,
+"isim": 0.606,
+"rr": 0.0048,
+"band": "dropped"
+}
+],
+"secs": 1.9
+},
+"gaza ceasefire": {
+"live_rows": 10,
+"added": [],
+"raw3": [
+{
+"si": 524,
+"isim": 0.61,
+"rr": 0.0196,
+"band": "dropped"
+},
+{
+"si": 10877,
+"isim": 0.596,
+"rr": 0.1787,
+"band": "dropped"
+},
+{
+"si": 4505,
+"isim": 0.591,
+"rr": 0.0153,
+"band": "dropped"
+}
+],
+"secs": 2.0
+},
+"pakistan army": {
+"live_rows": 33,
+"added": [],
+"raw3": [
+{
+"si": 8783,
+"isim": 0.712,
+"rr": 0.0767,
+"band": "dropped"
+},
+{
+"si": 8782,
+"isim": 0.631,
+"rr": 0.0869,
+"band": "dropped"
+},
+{
+"si": 1720,
+"isim": 0.626,
+"rr": 0.0854,
+"band": "dropped"
+}
+],
+"secs": 1.8
+},
+"gdp growth": {
+"live_rows": 23,
+"added": [],
+"raw3": [
+{
+"si": 4852,
+"isim": 0.701,
+"rr": 0.0927,
+"band": "dropped"
+},
+{
+"si": 9750,
+"isim": 0.669,
+"rr": 0.0498,
+"band": "dropped"
+},
+{
+"si": 11081,
+"isim": 0.663,
+"rr": 0.0184,
+"band": "dropped"
+}
+],
+"secs": 2.2
+},
+"domestic violence": {
+"live_rows": 11,
+"added": [],
+"raw3": [
+{
+"si": 203,
+"isim": 0.598,
+"rr": 0.0648,
+"band": "dropped"
+},
+{
+"si": 1670,
+"isim": 0.592,
+"rr": 0.0048,
+"band": "dropped"
+},
+{
+"si": 5435,
+"isim": 0.585,
+"rr": 0.0335,
+"band": "dropped"
+}
+],
+"secs": 1.8
+},
+"nehru birth anniversary": {
+"live_rows": 51,
+"added": [
+{
+"si": 8667,
+"isim": 0.47,
+"rr": 0.4578,
+"band": "Context"
+}
+],
+"raw3": [
+{
+"si": 7462,
+"isim": 0.481,
+"rr": 0.0027,
+"band": "dropped"
+},
+{
+"si": 8413,
+"isim": 0.48,
+"rr": 0.0025,
+"band": "dropped"
+},
+{
+"si": 658,
+"isim": 0.48,
+"rr": 0.0011,
+"band": "dropped"
+}
+],
+"secs": 2.3
+}
+}

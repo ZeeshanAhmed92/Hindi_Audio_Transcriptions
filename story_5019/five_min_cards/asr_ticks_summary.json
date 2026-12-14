@@ -1,0 +1,122 @@
+[
+ {
+  "tick": 0,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 204.8,
+  "indic_done_s": 204.8,
+  "english_done_s": 23.5,
+  "piece_secs_median": 14.03,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 1,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 195.4,
+  "indic_done_s": 195.4,
+  "english_done_s": 23.2,
+  "piece_secs_median": 14.31,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 2,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 214.4,
+  "indic_done_s": 214.4,
+  "english_done_s": 23.0,
+  "piece_secs_median": 14.74,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 3,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 217.8,
+  "indic_done_s": 217.8,
+  "english_done_s": 22.8,
+  "piece_secs_median": 14.79,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 4,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 246.1,
+  "indic_done_s": 246.1,
+  "english_done_s": 23.0,
+  "piece_secs_median": 14.41,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 5,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 270.0,
+  "indic_done_s": 270.0,
+  "english_done_s": 22.1,
+  "piece_secs_median": 15.17,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 6,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 190.9,
+  "indic_done_s": 190.9,
+  "english_done_s": 22.9,
+  "piece_secs_median": 13.63,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 7,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 190.1,
+  "indic_done_s": 190.1,
+  "english_done_s": 22.8,
+  "piece_secs_median": 13.76,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 8,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 211.9,
+  "indic_done_s": 211.9,
+  "english_done_s": 22.0,
+  "piece_secs_median": 14.36,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 9,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 192.4,
+  "indic_done_s": 192.4,
+  "english_done_s": 22.3,
+  "piece_secs_median": 13.8,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 10,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 245.3,
+  "indic_done_s": 245.3,
+  "english_done_s": 22.3,
+  "piece_secs_median": 15.21,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 11,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 205.3,
+  "indic_done_s": 205.3,
+  "english_done_s": 21.8,
+  "piece_secs_median": 14.12,
+  "audio_min": 449.2
+ }
+]

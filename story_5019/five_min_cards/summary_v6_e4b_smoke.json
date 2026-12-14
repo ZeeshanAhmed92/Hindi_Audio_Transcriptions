@@ -1,0 +1,31 @@
+{
+ "tag": "v6_e4b_smoke",
+ "windows": 8,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 8,
+   "ok": 7,
+   "secs": 139,
+   "cards_per_s": 0.058,
+   "still_bad": {
+    "failed": 1
+   },
+   "out_tokens_mean": 2611
+  },
+  {
+   "pass": 2,
+   "windows": 1,
+   "ok": 1,
+   "secs": 107,
+   "cards_per_s": 0.009,
+   "still_bad": {},
+   "out_tokens_mean": 6604
+  }
+ ],
+ "seconds": 246,
+ "left_without_good_card": {},
+ "items": 134,
+ "news_items": 134,
+ "items_per_window": 16.75
+}

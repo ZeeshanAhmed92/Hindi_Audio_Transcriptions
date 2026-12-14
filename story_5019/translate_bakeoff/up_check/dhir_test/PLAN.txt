@@ -1,0 +1,16 @@
+Dhir-5B-A1.7B test, written 2026-11-23 BEFORE any run (user: "download dhir 5b and test it").
+Model: zenteiq-ai/Dhir-5B-A1.7B-GGUF Q8_0 (5.4 GB, Apache-2.0), llama.cpp branch zenteiq-research/llama.cpp dhir-support
+(39a801c), built with CUDA 12.8 from pip into ~/.cache/dhir. Yardstick = Gemma 4 12B QAT q4_0, numbers from earlier runs on
+the same 2x RTX 3060 with the same server settings (-np 16 -c 98304 --kv-unified -ub 256 q8_0 KV, greedy, 32 workers).
+Inputs are the frozen 12B test inputs; prompts are the LIVE prompts, word for word.
+ 1 Story split, Aaj Tak hand-marked hour: split.py p1 + verify.py, eval_seg.py.  12B: p1 F1 0.79, with check 0.83.
+ 2 Two 14 Nov ticks (09:5, 19:8; 78 clips): first pass + one NEW/SAME check per cut (live code path).  12B: ticks_timing.json.
+ 3 Context line, live prompt (ctxpipe.CQ) on the 1,004 prepared stories.  12B: 1.25 stories/s; the 60 read stories
+   55 right / 3 small / 2 wrong (labels.json); same labelling rules, read by me, no LLM.
+ 4 Translation, 300-chunk bake-off sample (run_llm.py, style gemma), compare.py checks vs Sarvam. Report only.
+PASS RULES (fixed now):
+ - Split: Aaj Tak F1 with check >= 0.80.
+ - Context: of the 60 read stories, right >= 52 and wrong <= 3.
+ - Speed: a step is worth moving to Dhir only if it is >= 1.3x faster than the 12B on the same inputs AND passes quality.
+ - Translation: no pass rule; Sarvam stays unless the user picks otherwise.
+Nothing live changes: no index, nothing written to stories/; :5019/:5014 restored on the unchanged index_ctx.

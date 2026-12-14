@@ -1,0 +1,121 @@
+{
+"X1": {
+"hits": [
+{
+"item": 72,
+"slot": 285223091,
+"win": 0,
+"start": 65,
+"end": 117,
+"channel": "PolimerNewsYT",
+"lang": "tamil",
+"p": 0.9722,
+"dense": 0.6319
+},
+{
+"item": 71,
+"slot": 285223091,
+"win": 0,
+"start": 54,
+"end": 65,
+"channel": "PolimerNewsYT",
+"lang": "tamil",
+"p": 0.8844,
+"dense": 0.6958
+},
+{
+"item": 330,
+"slot": 285225015,
+"win": 0,
+"start": 156,
+"end": 181,
+"channel": "PuthiyaThalaimurai",
+"lang": "tamil",
+"p": 0.3717,
+"dense": 0.5932
+},
+{
+"item": 536,
+"slot": 285226034,
+"win": 0,
+"start": 115,
+"end": 165,
+"channel": "V6NewsTelugu",
+"lang": "telugu",
+"p": 0.3201,
+"dense": 0.5675
+},
+{
+"item": 310,
+"slot": 285224358,
+"win": 0,
+"start": 24,
+"end": 48,
+"channel": "HMTVTeluguYT",
+"lang": "telugu",
+"p": 0.2197,
+"dense": 0.4908
+},
+{
+"item": 596,
+"slot": 285224358,
+"win": 1,
+"start": 325,
+"end": 401,
+"channel": "HMTVTeluguYT",
+"lang": "telugu",
+"p": 0.1754,
+"dense": 0.5351
+},
+{
+"item": 76,
+"slot": 285223201,
+"win": 0,
+"start": 43,
+"end": 123,
+"channel": "SunNewsTVYT",
+"lang": "tamil",
+"p": 0.1567,
+"dense": 0.5593
+},
+{
+"item": 331,
+"slot": 285225015,
+"win": 0,
+"start": 181,
+"end": 208,
+"channel": "PuthiyaThalaimurai",
+"lang": "tamil",
+"p": 0.1388,
+"dense": 0.5369
+},
+{
+"item": 168,
+"slot": 285223016,
+"win": 0,
+"start": 0,
+"end": 52,
+"channel": "News18GujratYT",
+"lang": "gujarati",
+"p": 0.12,
+"dense": 0.4598
+},
+{
+"item": 172,
+"slot": 285223016,
+"win": 0,
+"start": 236,
+"end": 284,
+"channel": "News18GujratYT",
+"lang": "gujarati",
+"p": 0.0784,
+"dense": 0.4836
+}
+],
+"n_strict": 4,
+"n_wide": 10,
+"cand": 119,
+"secs": 53.23,
+"rerank_secs": 52.77
+}
+}

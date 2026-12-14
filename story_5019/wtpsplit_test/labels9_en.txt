@@ -1,0 +1,76 @@
+# PLAN9 my labels in english-topic-all-doc's list (Health Business Elections Education Lifestyle World Sports Entertainment
+# Science Auto), by reading the Sarvam English (and the gold text) BEFORE the English model ran on stories. "/" = either
+# label is right. (no fit) = no label applies (no Crime / National / State / Politics / Travel / Religion in this list);
+# Elections = party politics only. Written 2026-11-26.
+Hindi	1	World	Trump-Modi phone call headline
+Hindi	7	Auto	Delhi no fuel without PUC
+Hindi	11	World	Modi-Trump call report
+Hindi	21	Auto	PUC rule Delhi
+Hindi	38	(no fit)	Premanand ashram disciple death
+Hindi	41	Auto	PUC mandatory Delhi NCR
+Hindi	59	(no fit)	stray dogs kill child Beed
+Hindi	66	(no fit)	Nagaur moneylender threat
+Hindi	76	(no fit)	temple swept into river
+Hindi	86	World	UAE Saudi relations
+Gujarati	1	Business	markets, results, RBI
+Gujarati	3	Business	fund manager interview
+Gujarati	5	Science / Business	Samsung phone review
+Gujarati	7	Science / Business	Redmi phone unboxing
+Gujarati	9	Business	insurance for homemakers
+Telugu	10	Sports	air pistol silver medal
+Telugu	14	Business	QR digital payments to cash
+Telugu	24	(no fit)	cemetery noises story
+Telugu	33	Elections	YCP protest Vijayawada
+Telugu	34	Elections	Chalo Jurala call, police alert
+Telugu	39	Elections	Vijayawada protest tension
+Telugu	44	Elections	Congress raids on opposition farmhouses
+Telugu	45	Education	Lokesh on education system
+Telugu	48	World	Nepal tragedy (English output is a loop)
+Telugu	51	Elections	Congress raids on farmhouses
+Marathi	1	(no fit)	ticketless rail passengers fined
+Marathi	4	(no fit)	drought, ministers' tours
+Marathi	24	(no fit)	drought, Thorat demand
+Marathi	33	Elections	Election Commission notices
+Marathi	49	Elections	MP meets Jarange, political spat
+Marathi	57	(no fit)	farmers vs railway land acquisition
+Marathi	63	(no fit)	President's Gujarat visit
+Marathi	71	(no fit)	agriculture minister drought tour
+Marathi	72	(no fit)	crop damage inspection
+Marathi	92	(no fit)	Konkan return traffic jam
+Kannada	2	Elections	Vande Mataram row in assembly
+Kannada	5	Health	fake medicines, pharmacies shut
+Kannada	10	World	Afghanistan Pakistan attack
+Kannada	11	(no fit)	elephant attack Mysuru
+Kannada	14	Elections	BJP bandh Jagalur
+Kannada	16	(no fit)	Kasturirangan report special
+Kannada	23	Elections	special session, political duel
+Kannada	24	Elections	BJP bandh Jagalur
+Kannada	30	(no fit)	Kasturirangan report protest, Sringeri bandh
+Kannada	32	Elections	Jagalur bandh
+Tamil	1	(no fit)	cybercrime bank scam
+Tamil	2	(no fit)	man on laptop while riding bike
+Tamil	3	(no fit)	youth dies injecting drug
+Tamil	4	(no fit)	panchayat fund embezzlement case
+Tamil	5	(no fit)	land grab case ex-minister
+Tamil	7	(no fit)	boy rider hits child
+Tamil	8	(no fit)	elderly woman murdered
+Tamil	10	Science	China space farming
+Bengali	1	Entertainment	Parineeti Chopra film
+Bengali	4	Elections	MPs meet Amit Shah / Modi
+Bengali	5	(no fit)	TMC leader bail rejected
+Bengali	7	(no fit)	arms haul South 24 Parganas
+Bengali	8	(no fit)	land scam questioning
+Bengali	10	Elections	political speech
+Bengali	12	(no fit)	Abhishek at CID office
+Bengali	13	(no fit)	ex-MLA arrested
+Bengali	15	(no fit)	TMC worker hacked to death
+Bengali	18	(no fit)	poet tribute in assembly
+Odia	1	(no fit)	river flood
+Odia	2	(no fit)	rain warning fishermen
+Odia	3	(no fit)	eviction drive Sambalpur
+Odia	5	Elections	'achhe din' political jibe
+Odia	7	Education	teacher appointments RTE
+Odia	8	(no fit)	tigress death Similipal
+Odia	9	(no fit)	ganja seized
+Odia	10	(no fit)	illegal buildings sealed
+Odia	12	Elections	BJD political remark

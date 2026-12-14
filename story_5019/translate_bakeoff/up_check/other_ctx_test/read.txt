@@ -1,0 +1,265 @@
+
+######## [b1] AI impact on jobs   old 21  new 22   +1 -0 ~0
+ADD   357965724_049 CnbcBajarYT 19:45 other 332w  context/Lower p=0.337
+      CTX: AI technology impact on IT sector and investment opportunities · Nilesh Shah, Kotak AMC, SAP, Amazon
+      Welcome back after the break, and we are talking with Nilesh Shah of Kotak AMC. Nilesh bhai, now let's move on. The way you're seeing it, the AI trade reversal that we're seeing, in IT stocks, we've seen a major fall in global markets. Now, a lot of investment has been made there, and as you said, they are now booking profits from there. We are still starting there. We
+
+######## [b1] Punjab police officer death   old 10  new 9   +0 -1 ~0
+LOST  357823988_023 NDTV24x7 18:39 other 217w  direct/Lower p=0.349
+      CTX: Alleged custodial torture and death of a truck driver in a police station · TVK government, Chief Minister C. Joseph Bujai, Balakrishna
+      Let me cut across to my colleague Vijay, who's joining us on the broadcast. Vijay, tell us more about this. That's right, you know, in Madurai, in That's right. You know, in Madurai, inside the police station restroom, a person, a truck driver, was found unconscious, and later police revealed he was partially hanged and found dead inside the police restroom. Now, the TMK and other parties have questioned the
+
+######## [b1] NCP merger talks   old 98  new 99   +1 -0 ~0
+ADD   357203476_013 NDTVIndiaYT 13:15 other  10w  context/Match p=0.99
+      CTX: Political merger discussions between NCP factions · NCP, Supriya Sule, Ajit Pawar
+      Thank you very much, Sujata, for providing all this information.
+
+######## [b1] India US trade talks   old 53  new 52   +1 -2 ~0
+ADD   357967903_001 ETNowYT 19:00 news   35w  context/Lower p=0.33
+      CTX: India · Commodity market analysis and trading trends · ET Now, Commodity Central
+      One headline, one decision, one disruption and commodity markets move. Tracking the trends, decoding the triggers and identifying the opportunities. Because in commodities, the next move starts before the next headline. Commodity Central Only on
+LOST  357203026_034 DDIndiaYT 13:33 other 1294w  direct/Lower p=0.349
+      CTX: India's economic and technological transformation towards becoming a developed nation by 2047 · India, Prime Minister, Global South
+      First of all, thank you for having me on this show. As you rightly said, the last few years, the last 10-12 years have been one of the most transformative in Indian history. And because of this transformation, you are seeing a certain capability which India is also exploring in the globe. This transformation, you are seeing a certain capability which India is also exploring in the global stage. You
+LOST  357203281_019 ETNowSwadeshYT 13:13 other  56w  direct/Lower p=0.347
+      CTX: Market triggers and economic indicators for the upcoming week · Sunidhi, ET Now Swadesh
+      Let's talk about what key triggers the market will be watching next week. What are the news items that the market will be keeping an eye on? Our colleague Sunidhi has joined us. Sunidhi, tell us, what are the major triggers? So, let's take a look at the top triggers for next week, starting with India.
+
+######## [b1] foreign portfolio investors selling   old 5  new 6   +1 -0 ~0
+ADD   357965759_014 CnbcTv18YT 19:31 other 1178w  context/Lower p=0.398
+      CTX: Foreign Institutional Investors (FII) inflows and Indian stock market performance · Nimesh, Nigel, Shriram, Hormuz, Nifty 500
+      Hello and welcome to this edition of Editors Playbook. Joining me now, Nimesh, Nigel, Shriram, and Hormuz. Guys, thanks very much. You know, let me get started with our Mean King. Guys, thanks very much. You know, let me get started with our meme king Hormuz, who was invoking the spirit of what the race against time, which I'm told is a very popular movie where he said, So, Nimesh,
+
+######## [b1] Russian attack on Zaporizhzhia   old 61  new 62   +1 -0 ~1
+ADD   357203700_060 Tv9BharatvarshYT 13:57 other  31w  context/Match p=0.737
+      CTX: Russia-Ukraine War · Russian army, TV9 Bharatvarsh
+      Further, the Russian army has advanced, and this is somehow Russia's number one news network in the country. And you are watching TV Nine Bharatvarsh Fikr, your concern is the country's.
+MOVED 356656692_050 ZeeNewsYT 08:24 other  41w  direct/Match p=0.614 (was direct/Lower)
+      CTX: Odessa, Ukraine · Russian attack and fire · Russia, Odessa
+      Some major news related to it In Ukraine, two people have died and seven have been injured in a Russian attack on the city of Odessa. The attack destroyed a house, which caught fire, and firefighters brought the blaze under control.
+
+######## [b1] Goa assembly election campaign   old 15  new 15   +0 -0 ~1
+MOVED 357203111_002 AajTakYT 13:02 other 701w  direct/Match p=0.631 (was direct/Lower)
+      CTX: Viksit Goa Summit and political discussion on the BJP's performance and seat projections · Pramod Sawant, BJP, Congress
+      Thank you for joining us. And I will share a special conversation with Pramod Sawant, the Chief Minister of Goa, at the Viksit Goa Summit. Once again, I extend a very warm welcome to all of you to the developing Goa Panchayat. If politics is discussed by the sea, and along with that, if there is a state where the BJP has been in power continuously for a long time
+
+######## [b1] Royal Enfield motorcycle launch   old 8  new 9   +1 -0 ~0
+ADD   356759296_040 ETNowSwadeshYT 09:38 other  59w  context/Match p=0.78
+      CTX: Delhi NCR, India · Motorcycle launch and food tour · Royal Enfield, Times Drive Show
+      Let's wait and find out what the price will be because it will be crucial to the success of this motorcycle in the Indian market, and with that, it's time for a small break on the Times Drive show. But stick around because, once we're back, we'll take you food hopping in and around Delhi NCR, including Tughlakabad Kusha.
+
+######## [b2] farmers protest   old 52  new 52   +1 -1 ~0
+ADD   356759993_050 DDKisanYT 09:51 other  28w  context/Lower p=0.354
+      CTX: Labor shortage and wage issues in agriculture
+      As I told you, the way I explained it, I gave you money, whether you like it or not, you understand. We need labor. We will go home.
+LOST  357823889_012 IndiaTodayYT 18:11 other 468w  direct/Lower p=0.439
+      CTX: Karnataka and Tamil Nadu, India · Inter-state water dispute and internal political rift within the Congress party · D.K. Shivakumar, MK Stalin, Manickam Tagore
+      So now, Anaga comes back and joins me on the conversation here. Anaga, while the Mekadatu war was between two states, Karnataka and Tamil Nadu, and that's still the case, but it's also showing signs of an internal rift within the Congress, and that's what's come to the surface today with those comments being made by both sides. The Congress, and that's what's come to the surface today with those
+
+######## [b2] criminal arrested   old 238  new 239   +1 -0 ~0
+ADD   357203560_003 News24YT 13:01 other  12w  context/Lower p=0.426
+      CTX: Murder case and police remand of an accused · Accused person, Punjab-numbered SUV, police
+      I have sent it, although the accused is claiming to be innocent.
+
+######## [b2] flight cancellations   old 182  new 183   +1 -0 ~0
+ADD   356657415_017 NewsXYT 08:26 other 307w  direct/Lower p=0.535
+      CTX: Massive aviation disruption and air traffic control system failure · Homeland Security Secretary Mark Warner Mullen, US government agencies, air traffic control systems
+      Brian continues to be with us on the broadcast. Brian, you know, of course, a statement has been made and nothing is being ruled out at this point. Has been made, and nothing is being ruled out at this point in time in this part of the stage. But of course, another observation that they've made is that their air traffic control systems have been outdated for some time, and
+
+######## [b2] stock market fall   old 39  new 39   +0 -0 ~2
+MOVED 357965828_016 ETNowSwadeshYT 19:30 other 1604w  direct/Match p=0.684 (was direct/Lower)
+      CTX: Stock market analysis and economic outlook · Rajesh Sehgal, Panmitry Ventures, Nifty, Nifty Bank, Fed, CPI
+      A very special guest. Rajesh Sehgal, Managing Partner of Panmitry Ventures, the giant of the market, Rajesh Ji, thank you very much for taking the time. Welcome to your Eighteen House Swadesh. Rajesh Ji, the market has made a major course correction. Now, what's happening is that in the earning season, in the very last leg, in a day or two, the earning support might lag behind. In Nifty, from
+MOVED 357965759_014 CnbcTv18YT 19:31 other 1178w  direct/Match p=0.62 (was direct/Lower)
+      CTX: Foreign Institutional Investors (FII) inflows and Indian stock market performance · Nimesh, Nigel, Shriram, Hormuz, Nifty 500
+      Hello and welcome to this edition of Editors Playbook. Joining me now, Nimesh, Nigel, Shriram, and Hormuz. Guys, thanks very much. You know, let me get started with our Mean King. Guys, thanks very much. You know, let me get started with our meme king Hormuz, who was invoking the spirit of what the race against time, which I'm told is a very popular movie where he said, So, Nimesh,
+
+######## [b2] gold price   old 61  new 60   +0 -1 ~3
+LOST  356759494_041 NDTVProfitYT 09:51 other 1575w  direct/Lower p=0.463
+      CTX: Mutual fund risk ratings and riskometer changes · Mahima Vachr, Santosh Joseph, HDFC, ICICI, Quant, Artibilla, SunLife, Franklin Templeton
+      Hello and welcome. You are watching Your Money Matters here at NDTV Profit. I am Mahima Vachr. Hello, welcome. You're watching Your Money Matters here at NDTV Profit. I'm Mahima Vachrajani. In today's episode of Your Money Matters, we're going to take up two different topics, of course, as always. The first one is where we're going to talk about mutual fund risk ratings. Now, what are these? What should
+MOVED 357967903_022 ETNowYT 19:18 other 366w  direct/Your words p=0.486 (was direct/Match)
+      CTX: Business performance and revenue growth trends in the gold and silver jewelry industry · Mr. Ragharwal, jewelry business network
+      Okay, okay, but. So, it is also growing. Okay. Okay, but Mr. Ragharwal, can you give us these numbers specifically in terms of how much growth is coming from your gold jewelry business, how much is coming from your silver jewelry business, and then you do have the lab-crowned diamonds business as well? So, silver jewelry will grow roughly at around 45 to 50 percent from last year to this
+MOVED 356657055_042 CnbcBajarYT 08:48 other 351w  direct/Lower p=0.475 (was direct/Match)
+      CTX: Investment advice on gold and silver prices for festive season · Kumar Jain, Jigar Soni, Priyank Upadhyay, Cnbc Bajar
+      Welcome to the commodity report after the break. We are discussing gold, silver festive buying, and future investments. Our guests, Kumar Jain Jigar Soni and Priyank Upadhyay, are connected with us. Priyankji, now you are looking at both gold and silver from us. What level are you looking at in the future, and if we have to choose between gold and silver, who should we prefer? I wanted to know
+MOVED 357965724_016 CnbcBajarYT 19:18 other 362w  direct/Lower p=0.399 (was direct/Match)
+      CTX: India · Festive buying and market trends · Kumar Jain, Jigar Soni, Priyank Upadhyay
+      Welcome to the commodity report after the break. We are discussing gold, silver festive buying, and future investments. Our guests, Kumar Jain Jigar Soni and Priyank Upadhyay, are connected with us. Priyankji, now you are looking at both gold and silver from us. What level are you looking at in the future, and if we have to choose between gold and silver, who should we prefer? I wanted to know
+
+######## [b2] river pollution   old 48  new 49   +1 -0 ~0
+ADD   357966606_028 ZeeNCR 19:29 other  21w  context/Match p=0.714
+      CTX: Delhi, India · Water quality concerns and chemical contamination in the Yamuna River · Government, Opposition
+      Lia met Questions are being raised about the water quality, and the opposition has also accused the government of introducing chemicals.
+
+######## [b2] fake news case   old 18  new 17   +0 -1 ~0
+LOST  357965862_061 GoodNewsTodayYT 19:40 other 223w  direct/Lower p=0.356
+      CTX: Fact-checking viral social media news and rumors · Sargam Panch Srivastava
+      Good News To Today, it feels good because it's not just the news that's rampant. Hello, I am Sargam Panch Srivastava with you, and you're seeing the fact-check. In the world of social media, now it's not just news, but half-baked truths and false claims also spread at lightning speed. Sometimes the story behind a video is changed, and sometimes old pictures are... New conspiracies are presented with colorful embellishments,
+
+######## [b2] court verdict   old 25  new 26   +1 -0 ~0
+ADD   357965794_019 CnnNews18 19:18 other 160w  context/Lower p=0.543
+      CTX: Legal dispute and Supreme Court judgment regarding water sharing and project permissions · Karnataka Chief Minister, Supreme Court, Tamil Nadu, Meghadatu project
+      Baz, I'm running quite short on time. Mr. Satyakumar, any last word? I have 30 seconds left. Para 16 of the Supreme Court judgment is very clear with respect to Meghdatu, wherein there The Supreme Court judgment is very clear with respect to Meghdatu, wherein they, if you interpret the paragraph, it is very clear they have to get the consensus of the lower parent state. But with respect to
+
+######## [b2] land dispute   old 69  new 72   +3 -0 ~0
+ADD   357823889_012 IndiaTodayYT 18:11 other 468w  direct/Lower p=0.524
+      CTX: Karnataka and Tamil Nadu, India · Inter-state water dispute and internal political rift within the Congress party · D.K. Shivakumar, MK Stalin, Manickam Tagore
+      So now, Anaga comes back and joins me on the conversation here. Anaga, while the Mekadatu war was between two states, Karnataka and Tamil Nadu, and that's still the case, but it's also showing signs of an internal rift within the Congress, and that's what's come to the surface today with those comments being made by both sides. The Congress, and that's what's come to the surface today with those
+ADD   356759969_047 DDIndiaYT 09:54 other  88w  context/Lower p=0.368
+      CTX: South Africa · Land occupation protests and racial tensions · South African government, white minority, protesters
+      Turn the lights down and just put this. Turn the lights down and just put this on. It's right behind you. Johan. There's nothing this government can do. With or without you, people are going to occupy land. We require no permission from you, from the president, from no one. We don't care. We can do whatever you want to do. Who are you to tell us whether we can
+ADD   356759444_031 NDTV24x7 09:27 other  46w  context/Lower p=0.362
+      CTX: Karnataka and Tamil Nadu, India · Dispute over the Mekedatu project · Karnataka state government, Tamil Nadu state government, Vijagopal
+      My colleague Vijagopal is still with me on the broadcast. Vijagopal, there seems to be a big face-off right there. If you could just walk us through what exactly is panning out here, we destroyed both the states, Karnataka state government, and Samil Nadu state government.
+
+######## [b2] party merger   old 95  new 96   +1 -0 ~2
+ADD   357203476_013 NDTVIndiaYT 13:15 other  10w  context/Match p=0.791
+      CTX: Political merger discussions between NCP factions · NCP, Supriya Sule, Ajit Pawar
+      Thank you very much, Sujata, for providing all this information.
+MOVED 357823758_079 TimesNowNavbharatTVYT 18:50 news   38w  direct/Match p=0.656 (was context/Match)
+      CTX: Maharashtra, India · NCP political merger and factional rivalry · Devendra Fadnavis, Sunetra Pawar, Sanjay Raut, NCP
+      Political turmoil is intensifying in Maharashtra. CM Fadnavis met Sunetra Pawar Varsha at the bungalow for about an hour and a half. Sanjay Raut claims that the merger will soon be a game of politics and will end.
+MOVED 357204348_021 CnnNews18 13:20 other 385w  direct/Match p=0.588 (was direct/Lower)
+      CTX: Political merger speculations between NCP factions · NCP (Sharad Pawar and Ajit Pawar factions), Supriya Sule, Sunetra Pawar, Sanjay Raut, BJP
+      HR to be Mala Prashna Vicharle, and I am accountable to Mala Mana Pasun Ananduil, Monunatsmi Hajjodun Vinantikatiya Vishava, Majagodung Paratmutta Dene Karun Kamala that's a Karana Swatatnai, Jadushi, Maja Bhavatsa, and Imaza, and he Pakta Baunai. Amcha Sangatitles Sagre Mothe Padadikari Netians and Dadan Sabola Zaleka Hosa. Tini Karan Hake Dantakata Don Rashtavadi Congressman Rashtavadi Congress Jai Pakta. Rashtavadi Congressman. Rashtavadi Congress Avancha Nitrutwakaji Rashtavadi Congress. Ani Parasam to
+
+######## [b2] opposition leaders meeting   old 148  new 151   +4 -1 ~1
+ADD   357206030_022 TimesNowNavbharatTVYT 13:06 other 111w  context/Match p=0.699
+      CTX: Political analysis and debate regarding the upcoming elections · Akhilesh Yadav, BJP, Samajwadi Party, AIMIM, Dr. Kaushal Kant Mishra, Vivek Sailes, Syed Jawad Bhai, Maulana Sajid Rashidi
+      And if not, then try to understand what the SP is saying: three very special guests have joined us, a very grand panel has joined us today. Who is connected with you? I will get you in touch. Doctor Kaushal Kant Mishra is connected with us. Vivek Sailes of the Bharatiya Janata Party is connected with us. Syed Jawad Bhai of the Samajwadi Party has joined. Young Vibrant spokesperson of
+ADD   357966200_027 NewsNationYT 19:28 other  42w  context/Lower p=0.496
+      CTX: 2026 Assembly Elections · RLD, BJP, Ankur Saxena, Kapish Srivastava, Akhilesh Yadav, Asaduddin Owaisi, Jayant Chaudhary
+      The guest joining us now is Ankur Saxena, the spokesperson. Kapish Srivastava is the spokesperson for the RLD. In a little while, BJP guests will also join us. So, you both are very, very welcome. We are starting with Kapish Bhai first.
+ADD   357823889_014 IndiaTodayYT 18:16 other  13w  context/Lower p=0.46
+      CTX: Political negotiation and all-party meeting regarding state governance · DMK, BJP, DK Shiv Kumar's government, Vijaya government
+      Now, shifting focus. Negotiate on the same. This is where it all stands.
+ADD   356657391_055 NewsNationYT 08:39 other  10w  context/Lower p=0.397
+      CTX: Anti-India activities and parliamentary debate · Leader of the Opposition, Parliament
+      Thank you all for watching this discussion on anti-India activities.
+LOST  356759469_010 NDTVIndiaYT 09:08 other 338w  direct/Lower p=0.357
+      CTX: UP Assembly Elections · AIMIM, Azad Samaj Party, Owaisi, Chandrashekhar Azad, BJP, Samajwadi Party, Congress, India Alliance
+      Ranveer is constantly with us. Ranveer, both parties have come together, but will they be able to deliver on the ground the kind of success both parties are claiming in the elections? What is being seen on the ground? Look, the number game seems so easy: if twenty to twenty-two percent of the Dalit population and eighteen to twenty percent of the Muslim population come together, forty percent of the
+MOVED 357824590_004 Bharat242 18:01 other  45w  direct/Lower p=0.539 (was direct/Match)
+      CTX: 2027 UP Assembly Elections · BJP, Congress, Samajwadi Party, Anand Dubey, S. K. Nigam, Dr. Pooja Mishra, Nisha Chaudhary, Sarvesh Pathak
+      With us are BJP spokesperson Anand Dubey, Congress spokesperson S. K. Nigam, Samajwadi Party spokesperson Dr. Pooja Mishra, who is participating in the discussion, Nisha Chaudhary, RL-G spokesperson, and Sarvesh Pathak, who is present as a political analyst. I welcome all the guests very much.
+
+######## [b2] oil prices   old 92  new 91   +0 -1 ~2
+LOST  356656835_047 ZeeNCR 08:46 other  17w  direct/Lower p=0.409
+      CTX: Delhi, India · Fuel price update · Preeta
+      Let's move on, Preeta. Now you tell us what are the prices of petrol and diesel today?
+MOVED 357203196_042 CnbcBajarYT 13:30 other 161w  direct/Match p=0.675 (was direct/Your words)
+      CTX: Economic outlook and oil price impact on Indian equity markets · Indian equity markets, crude oil importers
+      First of all, thank you so much for inviting me to the show. And happy Diwali to all the viewers. I think the macros you will see today are much better than they were two years ago. So, from a market standpoint, I think the last hike was in September 2024. And for the last twenty-four to twenty-six months, we probably haven't been anywhere near that high. Today's macros, I
+MOVED 356759818_034 WionTvYT 09:37 other 887w  direct/Your words p=0.506 (was direct/Match)
+      CTX: Rising inflation rates, crude oil prices, and RBI/Fed monetary policy · RBI, Fed, FMCG companies, fuel companies
+      Okay. And what are you making of the inflation bit over here? Of course. Okay, and what are you making of the inflation bit over here? Of course, there's crude oil prices which have been rising and that's weighing on inflation. But apart from that, how do you see inflation playing out? Do you think it's going to weigh heavy on the rupee? Yeah, it is. And if you remember,
+
+######## [b2] festival preparations   old 148  new 148   +0 -0 ~2
+MOVED 356759569_037 ABPNewsYT 09:07 other  89w  direct/Match p=0.737 (was direct/Lower)
+      CTX: Mumbai and Lucknow, India · Chhath Mahaparv festival (Kharna) · Acharya Atre Maidan, Laxman Mela Maidan, Gomti River
+      Watch the full news on 9 Second News. The second day of the four-day Chhath Mahaparv will begin today with Kharna, followed by a 36-hour fast. People will fast every day and then partake of a prasad of jaggery kheer and roti in the evening. Preparations for Chhath Puja have been made at Acharya Atre Maidan in Ghatkopar, Mumbai, with over a hundred ponds constructed. The festivities of Chhath Mahaparv
+MOVED 356759419_057 IndiaTvYT 09:48 other 200w  direct/Match p=0.61 (was direct/Your words)
+      CTX: Bihar, Uttar Pradesh, and Delhi, India · Chhath Puja festival · CM Samrat, CM Yogi, Sun God, Chhathi Maiya
+      And today is the second day of the festival of faith, Chhath, for Sam Curran, the all-rounder from England, on the Scan Now and Download Beato OTT app. Today is Khara. Today, offerings will be prepared and offered to the Sun God and Chhathi Maiya, after which the thirty-six-hour-long, waterless fast will begin. On the other hand, the administration is busy preparing at the ghats. The first offering will be
+
+######## [b2] chief minister statement   old 236  new 239   +3 -0 ~0
+ADD   357203980_048 Bharat242 13:32 other  18w  context/Lower p=0.501
+      CTX: Meerut, Uttar Pradesh · Tribute to martyrs and address by Chief Minister · Yogi Adityanath, martyrs of the Indian Armed Forces
+      Thank you very much, Sir. We once again salute the indomitable valor and patriotism of all of you.
+ADD   357965929_025 IndiaTodayYT 19:25 other 269w  context/Lower p=0.445
+      CTX: Controversy over voter list deletions and allegations of electoral fraud · Election Commission of India, Yogi Adityanath, BJP, Congress
+      Kiss the Election Commission. A current PDA vote Election Commission name Une Latta Dhamkaya hai. Election Commission name Une Lata Dhamkaya Abo E Kur Satai La Hindu Book Bat Nahi Karingi. Yeto Mokumantri Mokum Tri Jagara Bai Ingevatai Amedo Patazayar Gander and Gamawai Amdo Jante. Kuchikarlu India lines on a Jara Hautapradish. So good jantane money bana Liao Septari Kai Tazar. Jesdentariko gived patas. Galat Nihikata or Jav India lines
+ADD   357823988_023 NDTV24x7 18:39 other 217w  context/Lower p=0.388
+      CTX: Alleged custodial torture and death of a truck driver in a police station · TVK government, Chief Minister C. Joseph Bujai, Balakrishna
+      Let me cut across to my colleague Vijay, who's joining us on the broadcast. Vijay, tell us more about this. That's right, you know, in Madurai, in That's right. You know, in Madurai, inside the police station restroom, a person, a truck driver, was found unconscious, and later police revealed he was partially hanged and found dead inside the police restroom. Now, the TMK and other parties have questioned the
+
+######## [b2] rupee falls   old 22  new 22   +1 -1 ~1
+ADD   357965828_019 ETNowSwadeshYT 19:41 other 1030w  context/Lower p=0.371
+      CTX: Indian equity market performance and FII investment trends · Manoj Baheti, Carnelian Asset Management, FIIs
+      Okay, Rajesh Ji, thank you very much for joining us today. You guided our audience and shared your insights and outlook on the market with us. Thank you so much. Manoj Baheti, the founder and fund manager of Carnelian Asset Management, Manoj Ji, thank you very much for taking the time. Welcome to your Eighteen O Swadesh, Manoj Ji. If we talk about the long term, our economic fundamentals have
+LOST  356657319_036 NDTVProfitYT 08:45 other  98w  direct/Match p=0.863
+      CTX: Macroeconomic and global equity strategy discussion · Herald Van der Lind, HSBC, Pranjal Bandari
+      Well, Herald Van der Lind, head of equity strategy at Asia Pacific at HSBC, also joining in to what Pranjal Bandari kindly referred to as a triple delight. We of course have love having both of you, and maybe we should try and do this an annual ritual around Diwali. We should get the two of you together and try and talk about both the macro and the global. Herald,
+MOVED 357203196_042 CnbcBajarYT 13:30 other 161w  direct/Your words p=0.498 (was direct/Match)
+      CTX: Economic outlook and oil price impact on Indian equity markets · Indian equity markets, crude oil importers
+      First of all, thank you so much for inviting me to the show. And happy Diwali to all the viewers. I think the macros you will see today are much better than they were two years ago. So, from a market standpoint, I think the last hike was in September 2024. And for the last twenty-four to twenty-six months, we probably haven't been anywhere near that high. Today's macros, I
+
+######## [b3] road accident deaths   old 271  new 272   +1 -0 ~0
+ADD   357824153_011 NewsXYT 18:17 other 628w  context/Lower p=0.487
+      CTX: Discussion on road safety and speeding following a fatal mini-bus accident · Anurag Khushresh, Trax Road NGO
+      Joining me on the broadcast is Anurag Kuy. This tragedy in the very first place. Joining me on the broadcast is Anurag Khushresh, President Trax Road NGO, Road Safety. Thank you very much, Anurag, for speaking with New Zealand on this big story coming in from Kaziranga in Assam. My first question will remain: the history of this particular mini-bus. When you look at it, you see that there are
+
+######## [b3] power cut   old 14  new 15   +1 -0 ~0
+ADD   357823496_074 ZeeNewsYT 18:49 other 260w  context/Lower p=0.414
+      CTX: Potential global blackout and infrastructure collapse due to satellite failure
+      Imagine you're on the phone with someone important, and the signal is weak, so you're standing halfway across the room. But even here, your mobile network isn't working, and you can't talk even if you want to. When you return to the room, the TV is already off. You think of going outside, but you can't find your way. You want to use GPS, but even GPS is off. In
+
+######## [b3] air pollution   old 276  new 277   +2 -1 ~0
+ADD   356657415_005 NewsXYT 08:06 other 447w  direct/Match p=0.946
+      CTX: Severe air pollution and smog crisis · India Gate, Rashtrapati Bhavan, PM2.5 and PM10 levels
+      Of course, that was my colleague Brian joining us from Kautilia Mark. But here's another report that he's filed from the India Gate. Take a look. File from the India gate. Take a look. The very India Gate, and here the air quality continues to soar in a very alarming number. The air quality here stands up to 406, which is again in the very severe category itself. You can
+ADD   356759917_118 ZeeNCR 09:54 other   1w  context/Match p=0.864
+      CTX: Delhi NCR, India · Severe air pollution and poor Air Quality Index (AQI)
+      Yes.
+LOST  357965519_036 DDKisanYT 19:41 other  22w  direct/Lower p=0.429
+      CTX: India · Air quality index report · Bhumi
+      Thank you very much, Bhumi, for providing our viewers with an overview of the air quality in major cities across the country.
+
+######## [b3] rising prices   old 41  new 41   +0 -0 ~1
+MOVED 356759818_034 WionTvYT 09:37 other 887w  direct/Match p=0.719 (was direct/Your words)
+      CTX: Rising inflation rates, crude oil prices, and RBI/Fed monetary policy · RBI, Fed, FMCG companies, fuel companies
+      Okay. And what are you making of the inflation bit over here? Of course. Okay, and what are you making of the inflation bit over here? Of course, there's crude oil prices which have been rising and that's weighing on inflation. But apart from that, how do you see inflation playing out? Do you think it's going to weigh heavy on the rupee? Yeah, it is. And if you remember,
+
+######## [b3] police encounter   old 131  new 130   +0 -1 ~0
+LOST  356657415_034 NewsXYT 08:47 other 374w  direct/Match p=0.606
+      CTX: Kishtwar, Jammu and Kashmir, India · Funeral of two Special Operations Group (SOG) officers killed in a suspected terror attack · Sabi Chand, Rashpal Kumar
+      We turn our focus to some more breaking news coming in. Kishtawar, of course, has paid a tearful. Breaking news coming in. Kishtawar, of course, has paid a tearful farewell to two special police officers martyred in a suspected terror attack. Babi Chand and Rashpal Kumar, both posted with the special operations group, were laid to rest with full honours. The two officers had gone missing while proceeding for duty
+
+######## [b3] bomb blast   old 32  new 33   +1 -0 ~0
+ADD   356656885_044 RepublicBharatYT 08:33 news   26w  direct/Lower p=0.33
+      CTX: Sao Paulo, Brazil · Chemical plant explosion and fire
+      A massive explosion at a chemical plant in Sao Paulo, Brazil, caused a huge fire that injured twelve people. The surrounding areas and homes were evacuated.
+
+######## [b3] parliament session   old 19  new 22   +3 -0 ~0
+ADD   356657391_055 NewsNationYT 08:39 other  10w  context/Match p=0.678
+      CTX: Anti-India activities and parliamentary debate · Leader of the Opposition, Parliament
+      Thank you all for watching this discussion on anti-India activities.
+ADD   357203392_064 IndiaTvSpeedYT 13:28 other  28w  context/Match p=0.605
+      CTX: Parliamentary proceedings or political debate · Indian Ministers, public, democracy
+      The strength of our democracy even ministers are subject to a grilling cross-examination, and the program receives tremendous public support. Please do not change your stance. You are
+ADD   356760372_105 IndiaTvSpeedYT 09:46 other  28w  context/Match p=0.598
+      CTX: Parliamentary proceedings or political debate · Indian Ministers, public
+      The strength of our democracy even ministers are subject to a grilling cross-examination, and the program receives tremendous public support. Please do not change your stance. You are
+
+######## [b3] metro project   old 27  new 28   +1 -0 ~1
+ADD   357824253_034 CnnNews18 18:48 other  39w  context/Lower p=0.46
+      CTX: Noida, Uttar Pradesh · Inauguration and extension of the Aqua Line metro · Smriti Mishra, Purnima, Rohini
+      Well, absolutely. Purnima and Rohini, just stay with me. I would like to go across. Inauguration. Well, absolutely. Purnima and Rohini, just stay with me. I would like to go across to Smriti Mishra, who's joining me from Noida.
+MOVED 357824253_032 CnnNews18 18:46 other 266w  direct/Match p=0.596 (was direct/Your words)
+      CTX: Inauguration of the Wadapani to Poonamali metro stretch and its impact on commute time · Chennai Metro, Purnima
+      Well, absolutely, Purnuman. You know, for the Chennai commuter. And back home. Well, absolutely, Purnuma. And you know, for the Chennai commuter, what has really changed? You know, which crucial areas are now better connected by metro, and how much time can people actually save? Well, the Wadapani to Purnamali stretch was one of the much-awaited inaugurations. Many, in fact, said that it takes about one or two hours to
+
+######## [b3] India Pakistan relations   old 147  new 154   +7 -0 ~0
+ADD   357203867_024 RepublicWorldYT 13:23 other 116w  direct/Match p=0.832
+      CTX: A viral video of an Indian man slapping a Pakistani influencer · Manish, Pakistani influencer
+      Today, we have Manish joining us on Republic World. We are going to speak about the fight that took place last week and also the viral video. There's a video that is going viral on the internet. We are going to speak about that as well. Welcome to Republic, Manish. Thank you so much, sir. Thank you. Manish, as I said in my introduction, there's this video that has gone
+ADD   356759868_022 RepublicWorldYT 09:27 other 209w  direct/Match p=0.737
+      CTX: A physical altercation and viral video involving an Indian influencer and a Pakistani influencer · Manish, Pakistani influencer
+      Today, we have Manish joining us on Republic World. We are going to speak about the fight that took place last week and also the viral video. There's a video that is going viral on the internet. We are going to speak about that as well. Welcome to Republic, Manish. Thank you so much, sir. Thank you. Manish, as I said in my introduction, there's this video that has gone
+ADD   356656716_006 DDNews2 08:01 other 108w  direct/Match p=0.574
+      CTX: Children's Day, Chhath Mahaparv festival, and Under-19 Asia Cup finals · Droupadi Murmu, India, Pakistan
+      And there are many more news stories coming up, Ajay absolutely. And today the country is celebrating Children's Day. The President will meet with President Droupadi Murmu at Rashtrapati Bhavan. Children, teachers, and parents of the country, and the atmosphere of Chhath Mahaparv is also all around. Today, with Kharna, the journey of a thirty-six-hour difficult, fasting-less fast will begin. Along with this, there are also many news stories on
+ADD   357824354_035 DDIndiaYT 18:47 other  20w  direct/Lower p=0.431
+      CTX: Under-19 Asia Cup cricket tournament · India, Pakistan
+      The fifth ODI and this big win of India in the under-190 Disha Cup final against Pakistan. Thanks a lot.
+ADD   357965929_008 IndiaTodayYT 19:02 other  36w  context/Lower p=0.523
+      CTX: India under-19 cricket team defeating Pakistan · Nikhil Naz, India under-19 team, Pakistan team
+      We have Nikhil Naz joining us on the broadcast with more details about the very match and how it. Joining us on the broadcast with more details about the very match and how it played out.
+ADD   357824021_064 NDTVIndiaYT 18:58 other 262w  context/Lower p=0.363
+      CTX: India vs. Pakistan Under-19 Asia Cup Cricket Final · India Under-19 Cricket Team, Pakistan Under-19 Cricket Team
+      Hello, welcome to News Headquarters. I am Ashutosh Chaturvedi, and this is the biggest news of the moment from the sports field: India has won the Cricket Under-19 Asia Cup title by defeating Pakistan. This match was being played in Oman, and in a very exciting and interesting match, India defeated Pakistan on the last ball in Al-Emirate, Oman. So, this is the big news from the sports field. From
+ADD   357965794_005 CnnNews18 19:04 other 296w  context/Lower p=0.343
+      CTX: India Under-19 Asia Cup cricket final against Pakistan · Rakesh Rao, India Under-19 cricket team, Pakistan Under-19 cricket team
+      But that is where the India Under-19 Asia Cup stands with India beating Pakistan into a neck-to-neck battle. I think we're back with Mr. Rake Ishrao. Sir, you can pick up from where you left. You were talking about how all-rounders are important for the team and how the future does look bright. Absolutely. See, because whiteball cricket is all about all-rounders, you need to have all-rounders. Absolutely. See, because

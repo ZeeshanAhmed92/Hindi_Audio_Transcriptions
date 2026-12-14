@@ -1,0 +1,26 @@
+{
+ "tag": "g12_np16",
+ "ports": [
+  11441,
+  11442
+ ],
+ "workers": 32,
+ "sources": 92,
+ "cards": 210,
+ "seconds": 576,
+ "cards_per_s_after_1min": 0.393,
+ "hour_windows": 1104,
+ "projected_min_per_broadcast_hour": 46.8,
+ "projected_min_per_hour_80_sources": 40.7,
+ "tick_done_s": {
+  "0": 289.4,
+  "1": 557.1
+ },
+ "bad_json": 0,
+ "errors": 0,
+ "truncated": 0,
+ "items_mean": 6.0,
+ "in_tokens_mean": 1655,
+ "out_tokens_mean": 625,
+ "card_secs_median": 75.99
+}

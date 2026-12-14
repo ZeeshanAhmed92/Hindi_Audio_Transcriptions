@@ -1,0 +1,95 @@
+# PLAN5 labels, my reading of read6.txt (n = block number; g good / b borderline / j junk), 2026-11-24
+# topic: g = about the topic or reports it happening; b = touches it (advisory, general concern, consequence); j = not about it
+1 j child online-safety guidelines, not child marriage
+2 j cyber fraud risk to children, not child marriage
+3 j fertility planning by age, not child marriage
+4 j bull attack + murder after love marriage, no child marriage
+5 b LG market visit: traffic among local issues, no jam
+6 b smog; congestion only as a consequence
+7 b snow blocks roads, traffic restored
+8 b same as 5
+9 g lawyers' march jammed Hazratganj for two hours
+10 j Yamuna cleaning for Chhath ghats
+11 b metro extension to ease congestion
+12 j Nvidia CEO scandal
+13 b smog cuts visibility for traffic
+14 b same as 13
+15 b Bengaluru metro; congestion as the problem it solves
+16 g protest caused a jam on GT Road
+17 b snowfall affected road traffic
+18 b Chhath traffic advisory, diversions
+19 g funeral procession stuck in a jam half an hour
+20 b protest SOP, traffic arrangements
+21 g long jam after expressway accident
+22 b Chhath traffic restrictions advisory
+23 b same as 18
+24 b trade fair traffic advisory
+25 j stray bull, not dogs
+26 j rape cases / explicit content
+27 j Nvidia CEO scandal
+28 b monkey attack; stray-dog attacks only as the lead-in
+29 b tigress and cubs on a road, no attack
+30 j Tiger Shroff, not a tiger
+31 b same as 29
+32 j diabetes
+33 j diabetes and sleep
+34 j Nvidia CEO scandal
+35 j Rameshwaram pilgrimage
+36 j diabetes myths
+37 g Tata Medical Center, housing for cancer patients' families
+38 j drug addiction
+39 j jewellery heist
+40 j diabetes insulin
+41 j gestational diabetes
+42 g victim of fake bank website / call fraud
+43 b children's exposure to cyber fraud (general)
+44 b Tinder privacy fine; dating scams only in the intro
+45 j jewellery heist
+46 g Mahadev online betting scam raids
+47 j Tilak ceremony; v2 summary's "Ludo fraud" is NOT in the text (came from a neighbour story)
+48 g Mahadev online betting scam
+49 g Mahadev online betting scam
+50 b US rehab fraud using fake websites
+51 g fake PM Diwali offer cyber scam
+52 j rape cases / explicit content
+53 g counterfeit printing gang busted
+54 j cash seizure, no fake notes
+55 g counterfeit currency gang
+56 g counterfeit printing gang
+57 g counterfeit currency Kollam
+58 g counterfeit currency / hawala Kollam
+59 j bulletin opener
+60 b gang killing of a property dealer, no war between gangs
+61 b gangster arrested
+62 b gang-linked murder probe
+63 j businessman's death, no gang
+64 j gang rape, not gang war
+65 b wanted gangster arrested after firing
+66 b same as 60
+67 j extortion threat to Kejriwal, brother denies any gang link
+68 b military crackdown on gangs
+69 j mafia rule, police lathi charge in the past
+70 b speech: custodial deaths as one grievance
+71 b Balochistan: custodial deaths in a list of abuses
+72 b speech mentions custodial deaths
+73 g lorry driver died in police custody
+74 g alleged custodial death in Karnal
+75 b open drug and liquor sale protest, no ban
+76 j banned meat
+77 b same as 75
+78 j jewellery heist
+79 j banned beauty creams
+80 j rape cases / explicit content
+81 b same as 75
+82 b illegal liquor crackdown, no ban
+83 j pollution report (construction dust)
+84 b firing to scare a road construction firm
+85 b speech: Modi built national highways
+86 b speech: road widening project credit
+87 b same as 84
+88 b bridge project done, not a highway
+89 b protest demanding roads and bridges
+90 j Panipat traffic jams and pollution
+91 j construction worker on a road
+92 b new bridge on a state highway
+93 b expressways named only

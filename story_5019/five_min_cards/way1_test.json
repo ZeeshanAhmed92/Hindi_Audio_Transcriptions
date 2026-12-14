@@ -1,0 +1,72 @@
+{
+ "v13": {
+  "entries": 59810,
+  "cand_median_ctx": 258,
+  "ctx_over_384": 18,
+  "topics": "172/173 (no limit 172)",
+  "context": "31/37 wrong 3 (no limit 32)",
+  "misspelt": "31/37 wrong 1 (no limit 32)",
+  "pairs": 2007,
+  "secs": 16
+ },
+ "join 0.5": {
+  "entries": 37221,
+  "cand_median_ctx": 213,
+  "ctx_over_384": 17,
+  "topics": "170/173 (no limit 171)",
+  "context": "30/37 wrong 3 (no limit 30)",
+  "misspelt": "31/37 wrong 1 (no limit 31)",
+  "pairs": 660,
+  "secs": 14
+ },
+ "join 0.6": {
+  "entries": 48319,
+  "cand_median_ctx": 228,
+  "ctx_over_384": 18,
+  "topics": "171/173 (no limit 172)",
+  "context": "31/37 wrong 3 (no limit 32)",
+  "misspelt": "31/37 wrong 1 (no limit 32)",
+  "pairs": 201,
+  "secs": 11
+ },
+ "join 0.7": {
+  "entries": 55204,
+  "cand_median_ctx": 240,
+  "ctx_over_384": 18,
+  "topics": "171/173 (no limit 172)",
+  "context": "31/37 wrong 3 (no limit 32)",
+  "misspelt": "31/37 wrong 1 (no limit 32)",
+  "pairs": 30,
+  "secs": 13
+ },
+ "label 0.5": {
+  "entries": 59810,
+  "cand_median_ctx": 299,
+  "ctx_over_384": 23,
+  "topics": "172/173 (no limit 172)",
+  "context": "31/37 wrong 3 (no limit 32)",
+  "misspelt": "31/37 wrong 1 (no limit 32)",
+  "pairs": 1556,
+  "secs": 22
+ },
+ "label 0.6": {
+  "entries": 59810,
+  "cand_median_ctx": 272,
+  "ctx_over_384": 20,
+  "topics": "172/173 (no limit 172)",
+  "context": "31/37 wrong 3 (no limit 32)",
+  "misspelt": "31/37 wrong 1 (no limit 32)",
+  "pairs": 393,
+  "secs": 12
+ },
+ "label 0.7": {
+  "entries": 59810,
+  "cand_median_ctx": 262,
+  "ctx_over_384": 18,
+  "topics": "172/173 (no limit 172)",
+  "context": "31/37 wrong 3 (no limit 32)",
+  "misspelt": "31/37 wrong 1 (no limit 32)",
+  "pairs": 34,
+  "secs": 6
+ }
+}

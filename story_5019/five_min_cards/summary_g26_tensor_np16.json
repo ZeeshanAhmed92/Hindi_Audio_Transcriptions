@@ -1,0 +1,24 @@
+{
+ "tag": "g26_tensor_np16",
+ "ports": [
+  11443
+ ],
+ "workers": 16,
+ "sources": 92,
+ "cards": 137,
+ "seconds": 585,
+ "cards_per_s_after_1min": 0.246,
+ "hour_windows": 1104,
+ "projected_min_per_broadcast_hour": 74.9,
+ "projected_min_per_hour_80_sources": 65.1,
+ "tick_done_s": {
+  "0": 361.2
+ },
+ "bad_json": 0,
+ "errors": 0,
+ "truncated": 0,
+ "items_mean": 7.23,
+ "in_tokens_mean": 1620,
+ "out_tokens_mean": 661,
+ "card_secs_median": 57.4
+}

@@ -1,0 +1,36 @@
+{
+ "tag": "g12_3h",
+ "ports": [
+  11441,
+  11442
+ ],
+ "workers": 32,
+ "sources": 276,
+ "cards": 3270,
+ "seconds": 8134,
+ "cards_per_s_after_1min": 0.404,
+ "hour_windows": 3270,
+ "projected_min_per_broadcast_hour": 135.1,
+ "projected_min_per_hour_80_sources": 39.1,
+ "tick_done_s": {
+  "0": 695.4,
+  "1": 1471.3,
+  "2": 2161.2,
+  "3": 2767.3,
+  "4": 3493.1,
+  "5": 4238.8,
+  "6": 4865.3,
+  "7": 5561.1,
+  "8": 6212.3,
+  "9": 6872.4,
+  "10": 7596.5,
+  "11": 8134.1
+ },
+ "bad_json": 29,
+ "errors": 0,
+ "truncated": 29,
+ "items_mean": 6.19,
+ "in_tokens_mean": 1654,
+ "out_tokens_mean": 606,
+ "card_secs_median": 72.64
+}

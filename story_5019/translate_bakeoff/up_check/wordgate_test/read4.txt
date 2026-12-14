@@ -1,0 +1,224 @@
+[1] Q='sugarcane farmers' 356657175_063 IndiaNewsYT 08:58 35w | A:context/Lower L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: Western Uttar Pradesh, India · Formation of the 27th state government · Sugarcane farmers, political parties
+    START: The sweetness of sugarcane is the hottest arena for the soil of the fields and politics. Where is the equation changing, and whose advantage is it? Who is forming the 27th government in Western UP?
+    WORDS: …The sweetness of sugarcane is the hottest arena for the soil of the fields…
+[2] Q='sugarcane farmers' 357202943_039 DDKisanYT 13:33 137w | A:context/Lower L:direct/Lower LC:direct/Your words LN:direct/Your words
+    CTX: Katghari village, Chhattisgarh · Youth-led agricultural entrepreneurship and self-employment · Seven women from Mau, Uttar Pradesh
+    START: In the Janjgir-Champa district of Chhattisgarh, seven young women have discovered a new way to earn a living by making sugarcane farming a means of self-employment. These seven friends, who hail from the Mau district of Uttar Pradesh, have started
+    WORDS: …discovered a new way to earn a living by making sugarcane farming a means of self-employment. These seven friends, who hail…
+[3] Q='sugarcane farmers' 357203336_051 IndiaNewsYT 13:53 70w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: Western Uttar Pradesh, India · Political power dynamics and opinion polling regarding sugarcane politics
+    START: The sweetness of sugarcane is the most intense arena of the soil of the fields and politics. Where are the equations changing, and who is facing the brunt of Western UP? Whose government is it becoming? Because when it comes
+    WORDS: …The sweetness of sugarcane is the most intense arena of the soil of the…
+[4] Q='sugarcane farmers' 357203672_040 TotalTv 13:45 43w | A:context/Match L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: Meerut, Uttar Pradesh, India · Van District Van Product scheme and infrastructure development · Cane farmers, Meerut district government
+    START: Now, under the Van District Van Product scheme, the sports equipment industry is gaining a new identity. Cane farmers in Meerut have received record payments. Farmers are receiving free electricity in their fields and free water in the canals. Today,
+    WORDS: …the sports equipment industry is gaining a new identity. Cane farmers in Meerut have received record payments. Farmers are receiving free…
+[5] Q='sugarcane farmers' 357202943_046 DDKisanYT 13:51 289w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: -
+    START: Hello, you are watching DD Kisan. I am AI Krishi, and today we will provide complete information about farming-related advice for various states in India. If we talk about Arunachal Pradesh, farmers here should sow peas in the field. Harvest
+    WORDS: …various states in India. If we talk about Arunachal Pradesh, farmers here should sow peas in the field. Harvest the ripe… || …nurseries for sowing Boro paddy in the hilly areas, harvest sugarcane, and harvest the ripe Sali paddy crop in the lower…
+[6] Q='sugarcane farmers' 357966200_041 NewsNationYT 19:38 80w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Uttar Pradesh, India · Political debate on agriculture and farming · Kapish Srivastava, Samajwadi Party, Rohit
+    START: They don't even grow sugarcane, so we don't have to worry about them. Can you even plant radishes in a container? This is farming, right? So, you're a farmer, right? At least give us some. Rohit, our friend, is responsible,
+    WORDS: …They don't even grow sugarcane, so we don't have to worry about them. Can you…
+[7] Q='nuclear power' 356759144_029 AajTakYT 09:30 135w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Shenzhen, China · APEC Summit trilateral meeting · Donald Trump, Vladimir Putin, Xi Jinping
+    START: And another big piece of news, I'll tell you first, the world's three major powers, and on one platform, these three big leaders, US President Donald Trump, Russian President Vladimir Putin, and Chinese President Xi Jinping, are going to hold
+    WORDS: …of news, I'll tell you first, the world's three major powers, and on one platform, these three big leaders, US President… || …one place. The big leaders will also discuss reducing the nuclear arms race here. China's Jinping, Russia's Putin, and America's Trump…
+[8] Q='nuclear power' 356759370_020 IndiaTodayYT 09:27 295w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Shenzhen, China · APEC Summit trilateral meeting · Donald Trump, Xi Jinping, Vladimir Putin, Olivia Wells, US White House
+    START: If Bharat Nirvachan Ayok is Sabka Sanchalan Kartahe or Iniki Hamne appeal key, he proman hai in ke namab dalwa ye swe maddatas and big breaking news coming in on a trilateral meet between Donald Trump, Xi Jinping, and Vladimir
+    WORDS: …Jinping, and Vladimir Putin, the presidents of the three economic powerhouses, US, Russia, and China, to hold a trilateral meeting next… || …be taking place on the sidelines of the EPIC summit. Nuclear arms control is possibly going to be on the agenda…
+[9] Q='nuclear power' 356759519_115 News18IndiaYT 09:35 482w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Bahrain, Iran, and Gulf region · Escalating military conflict and potential all-out war between the US and Iran · Iran's Revolutionary Guard Corps (IRGC), US Navy's Fifth Fleet, International Atomic Energy Agency (IAEA)
+    START: Currently, the biggest and most sensational news coming out of the Middle East is a piece of news that has caused a stir from the Pentagon to the White House. Iran's Revolutionary Guard Corps (IRGC) has claimed that it has
+    WORDS: …been determined that not a single particle of its enriched nuclear material will leave the country. On one hand, the destruction… || …and on the other hand, the increasing tension around the nuclear underground, are witnessing that America and Iran are now on…
+[10] Q='nuclear power' 356759719_056 Tv9Bharatvarsh 09:30 123w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Middle East, Iran · Iran-Israel conflict and nuclear tensions · Trump, Netanyahu, Iran, USA, Israel
+    START: On one hand, Trump's character is praised, but let's assume that America and Israel are in a good mood because both are in trouble. On the other hand, Netanyahu certainly feels the way he experienced the defeat. There will be
+    WORDS: …be a change in leadership, and the Democrats coming to power with a majority in both houses is a setback for… || …that the target of Iran, what the target is, the nuclear... whatever... whatever... They want to eliminate him and change the…
+[11] Q='nuclear power' 357823430_038 Tv9Bharatvarsh 18:35 607w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: North Korea · Succession planning and potential leadership transition · Kim Jong-un, Kim Ju-e
+    START: "Don't catch fire from Havel's Wire," Kim Jong-un's health and the biggest stir in the corridors of power in Pyongyang are coming from North Korea. Who will be in charge of North Korea's next command? Will Kim Joo-eun, the dictator's
+    WORDS: …Jong-un's health and the biggest stir in the corridors of power in Pyongyang are coming from North Korea. Who will be… || …this report shows you the preparations for the transfer of power. Reports from North Korea, as well as from citizens and…
+[12] Q='nuclear power' 357823430_044 Tv9Bharatvarsh 18:44 409w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: North Korea · Succession of power and potential leadership transition · Kim Jong-un, Kim Ju-e, Kim dynasty
+    START: Kim Jong's health and the biggest buzz in Pyongyang's power corridors is the question of who will take over the reins of North Korea, the dictator's close thirteen-year-old daughter, Kim Joo-pyong. This report shows you who is preparing to be
+    WORDS: …Kim Jong's health and the biggest buzz in Pyongyang's power corridors is the question of who will take over the… || …revealed a shocking revelation in preparation for the transfer of power. According to the report, Kim Jong Un is preparing to…
+[13] Q='nuclear power' 357824354_008 DDIndiaYT 18:05 298w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Shenzhen, China · Trilateral summit between US, China, and Russia · Donald Trump, Xi Jinping, Vladimir Putin, nuclear arms reduction
+    START: House. It comes at a complicated moment, a moment in the relations between the two countries. And the White House has already said that you know the talks, he will bring up the nuclear cuts issue at the talks. He
+    WORDS: …that you know the talks, he will bring up the nuclear cuts issue at the talks. He warmly embraced Xi after… || …war with Iran and other tensions between the world's foremost powers, Trump will also hold a bilateral working lunch and a…
+[14] Q='startup funding' 356657032_020 CnbcAwaazYT 08:44 85w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Startup interview regarding nutrition business and fundraising
+    START: One last question: you started with a very low investment. Do you still have any plans regarding investment? Are you planning for fundraising? How are you working in this direction? Look, we don't have any specific focus like that right
+    WORDS: …One last question: you started with a very low investment. Do you still have any…
+[15] Q='startup funding' 356759494_011 NDTVProfitYT 09:11 197w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Interview with a telecom executive on the growth of Indian startups and Airtel's expansion · Sunil Mithal, Airtel
+    START: I want to start by asking an 18-year-old from Ludhiana. About as well. I want to start by asking an 18-year-old from Ludhiana: if you were starting out at this moment in this Naya Bharat today and you didn't have
+    WORDS: …I want to start by asking an 18-year-old from Ludhiana. About as well. I… || …assets to convince the lenders to give me money. The startup world is raging and going forward. Tons of money is…
+[16] Q='startup funding' 356760872_022 ETNowYT 09:22 297w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Entrepreneurship and startup ecosystem growth
+    START: So what is the one piece of advice you would give to your 18-year-old self in Ludhiana? One piece of advice you would give to your 18-year-old self in Ludhiana? Never lose curiosity. Just keep digging deeper into whatever your
+    WORDS: …the right track. But all those years of effort then start to fall in place one by one. And you can…
+[17] Q='startup funding' 357203448_003 NDTV24x7 13:00 717w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: -
+    START: And my guest in this edition of Walk the Talk is tech evangelist, well-known investor, and now author Rajan Anandan. Rajan, welcome. Thank you for taking our time. Thank you for having me. Rajan Anandan has a new book out
+    WORDS: …very unique moment when, because of the energy of its startup, it's really lifting into orbit. So, start by explaining the… || …we've seen in the past. Why? Because of venture capital funding, you think India is really poised for a lift-off, Rajan?…
+[18] Q='startup funding' 357203448_004 NDTV24x7 13:03 213w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Growth of venture capital and IPO markets for startups · SEBI, Indian startups
+    START: Fourth is capital. 15 years ago, there was really no venture capital. Just over the last 15 years ago, there was no real, there was really no venture capital. Just over the last decade, we've seen a five-fold increase in
+    WORDS: …Thanks to a SEBI regulation change in 2021, we had startups starting to go public because before 2021, if you were…
+[19] Q='startup funding' 357203448_005 NDTV24x7 13:04 81w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Growth of the startup ecosystem and innovation · India Stack, RDI, space and defense sectors
+    START: And the last and very, very important part of this is a very supportive government when it comes to. Very important part of this is a very supportive government when it comes to innovation and entrepreneurship. The India stack, the
+    WORDS: 
+[20] Q='startup funding' 357203448_024 NDTV24x7 13:27 288w | A:- L:direct/Lower LC:direct/Your words LN:direct/Your words
+    CTX: India · Investment in deep tech startups and pension fund management · IVCA (Indian Venture Capital Association), Rajan, Peak15
+    START: Indian pension funds don't invest in the venture ecosystem, they don't invest in startups. So, actually, pension funds in the developed world have benefited more from the success of the Actually, pension funds in the developed world have benefited more
+    WORDS: …don't invest in the venture ecosystem, they don't invest in startups. So, actually, pension funds in the developed world have benefited… || …amount of pension savings into these kind of deep tech startups, there could be a big backlash. So, how do you…
+[21] Q='startup funding' 357203448_026 NDTV24x7 13:29 619w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Growth of venture-funded startups and public market capitalization · InfoH, MakeMyTrip, Eternal, Lenskart, Meesho, Paytm, Nykaa
+    START: Nation. So let's talk about data. On data, let's look at some interesting data points, Raho. In 2019, if you look at venture-funded startups that were public in India or public anywhere, with over a billion of market cap, we
+    WORDS: …data points, Raho. In 2019, if you look at venture-funded startups that were public in India or public anywhere, with over… || …will India have its first 100 billion market cap venture-funded startup? And I said could be by 2030, right? Which surprised…
+[22] Q='startup funding' 357203448_030 NDTV24x7 13:38 1565w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Startup ecosystem corporate governance and lessons from failed ventures · IVCA, GoMechanic, BYJU'S
+    START: So, let's spend a moment talking about things like Go Mechanic or Bai Juice, which kind of unraveled. We've spoken about things going right. When things go wrong, and I don't want to get into any one particular company, what
+    WORDS: …learned from that? What are the lessons for the larger startup ecosystem in India where you, as an investor, in some… || …in a matter of two or three years. Lots of funding, very fast rounds, and so on and so forth. So,…
+[23] Q='startup funding' 357203448_033 NDTV24x7 13:48 285w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · AI technology adoption and investment in Indian startups · HCL, Sarvam AI, Indian IT services companies
+    START: Now, it'll require them to. Of company is. So I do think that there's a massive opportunity ahead. Now, it will require them to build new skills, but not the skills to go build new foundation models. But how do
+    WORDS: …of the global 2,000 companies. What do the AI technology startups out of India need or globally need? They need access…
+[24] Q='startup funding' 357203504_001 NDTVProfitYT 13:00 111w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Growth of the startup ecosystem and ease of doing business · Indian young entrepreneurs, international investors
+    START: More people will be successful in today's era, as opposed to a handful of people who came from that time. They're not going to struggle with license raws, they're not going to struggle with all the red tape and bureaucracy
+    WORDS: …assets to convince the lenders to give me money. The startup world is raging and going forward. Tons of money is…
+[25] Q='startup funding' 357823529_003 DDNews2 18:03 1091w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Foreign Direct Investment (FDI) growth and "China Plus One" supply chain shift · Dr. Ranjit Mehta, DD News
+    START: First of all, Ranjit Ji, we would like to know from you, this new picture that has come out, the positive belief towards investment that is visible in the industries, what kind of economic growth does it indicate, and what
+    WORDS: …of India, if you look at our entrepreneurial ability, the startup ecosystem, we are the third-largest startup ecosystem in the world… || …are already more than two and a half lakh registered startups in our country. Whereas, when Startup India was launched in…
+[26] Q='startup funding' 357823628_005 ETNowYT 18:03 789w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Stock market analysis and earnings growth projections · Nifty-50, ET Now
+    START: Okay, so I think there are two or three things why we are bullish. I'm not a strategist, so $29,30,000 was more of a directional this thing. But my view is that we saw some. You know this thing. But
+    WORDS: …to make capital attractive for companies to raise money, for startups to support the IPO. I think we need. For startups…
+[27] Q='startup funding' 357824488_038 CNBCPrimeHD 18:51 110w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Entrepreneurship and startup ecosystem growth
+    START: Go back to your 18-year-old self. What is the advice that you will give an 18-year-old today who was looking to start up? This country gives you the opportunity. Would give an 18-year-old today who was looking to start up.
+    WORDS: …you will give an 18-year-old today who was looking to start up? This country gives you the opportunity. Would give an… || …is open 100% in almost every sector. Government is encouraging startups. Go and build enterprises for yourself and, importantly, for this…
+[28] Q='startup funding' 357965691_035 CnbcAwaazYT 19:44 81w | A:context/Lower L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Startup funding and distribution strategy · Nutrition startup founder
+    START: Okay, one last question: you started with very little investment. Do you still have any plans regarding investment? Are you planning for fundraising? How are you working in this direction? Look, we don't have any focus like that right now.
+    WORDS: …Okay, one last question: you started with very little investment. Do you still have any plans…
+[29] Q='startup funding' 357965759_007 CnbcTv18YT 19:13 548w | A:context/Lower L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Growth of Indian gaming startups and AI-driven entrepreneurship · Ankit (interviewee), Indian developers, IIT/SPILANI students
+    START: If you zoom out, and I was on a startup show recently, I shot for 8-9 days. If you zoom out, and I was on a startup show recently, I shot for eight, nine days, so I was like, met
+    WORDS: …If you zoom out, and I was on a startup show recently, I shot for 8-9 days. If you zoom… || …eight, nine days, so I was like, met 80, 90 startups from all over the country. And I think one takeaway…
+[30] Q='property prices' 356657032_004 CnbcAwaazYT 08:08 283w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: Noida, Uttar Pradesh, India · Real estate investment advice for residential property · Cnbc Awaaz, Moneycontrol, Noida Extension developers
+    START: I need your opinion on an investment in a stressed developer's project. Sorry, stressed, trusted. This is a trusted developer saying this, sir. They haven't written down the details yet; they've just written a rough estimate that the investment purpose
+    WORDS: …and many developers, definitely big developers, have benefited a lot. Prices have gone up a lot, but along with that, small… || …their services. I think they can definitely get you a property in that area that's ready to move in and within…
+[31] Q='property prices' 357203812_018 WionTvYT 13:11 98w | A:direct/Match L:context/Lower LC:context/Lower LN:context/Lower
+    CTX: Spain · Mass protests against rising housing prices · Amnesty International, Spanish police
+    START: More than 3 million people took to the streets across Spain on Wednesday to protest the country. More than three million people took to the streets across Spain on Wednesday to protest the country's deepening housing prices. Despite heavy rainfall,
+    WORDS: …across Spain on Wednesday to protest the country's deepening housing prices. Despite heavy rainfall, demonstrations were held in Madrid, Barcelona and…
+[32] Q='property prices' 357965862_067 GoodNewsTodayY 19:46 774w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Haryana, India · Urbanization vs. traditional farming · Rahul (fitness influencer), unnamed farmer
+    START: The news that is going viral is about a place in Haryana where farming is done in the middle of luxurious apartments. We have investigated this news to see if the truth and lies have come to light. In this
+    WORDS: …believe that in the urban areas of NCR and Haryana, property... Given the increasing date, the farmer is probably waiting for…
+[33] Q='mental health' 356657247_023 IndiaTvYT 08:15 176w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: India · Health benefits of sunlight and yoga
+    START: Our entire life depends on this, and these small things are the festival of worshiping God. Actually, they are very, very big, and people are causing a lot of harm by ignoring them. Now, look at the sun itself; people
+    WORDS: …the light of the sun and daily yoga and heart health? Please explain a little. Yes. When we receive the full… || …full amount of sunlight, the gross, subtle, causal, physical, vital, mental, and scientific body, the awakened, dreaming, and dormant states, all…
+[34] Q='missing children' 357823331_001 NewsNationYT 18:00 637w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: Balochistan, Pakistan · Insurgency and militant attacks by the Baloch Liberation Army (BLA) · Baloch Liberation Army (BLA), Pakistan Army, Munir
+    START: Pakistan's existence is now collapsing like a paper fortress, with flames of rebellion erupting in every corner. Munir's army, thirsty for the blood of the people, is now surrounded on its own land, with the ground slipping from beneath their
+    WORDS: …voices. Thousands of families are wandering in search of their missing loved ones. On the other hand, the BLA attacks have… || …available about loved ones, and in many cases, reports of missing people's bodies being found emerge. Human rights organizations have documented…
+[35] Q='missing children' 357824522_010 CnbcAwaazYT 18:12 295w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Cybercrime and child safety risks from internet and gaming · Schools, parents, cyber experts
+    START: The biggest danger right now is to poor families. Where people don't have rations at home, where they don't have gas or electricity, they still have a phone, and they use it all day. To make a living, these poor
+    WORDS: …day. To make a living, these poor people give their children phones all day. These phones are like a path that… || …people, know that, but those who don't know are the children, and those who don't know are the poor people. Schools…
+[36] Q='missing children' 357966472_039 WionTvYT 19:47 103w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Investigation into missing persons and human rights · Office on Missing Persons, United Nations
+    START: The Office on Missing Persons established by the government. The Office on Missing Persons established by the government in 2018 was tasked with determining the fate of those who disappeared. While the United Nations has cited figures of up to
+    WORDS: …The Office on Missing Persons established by the government. The Office on Missing Persons…
+[37] Q='missing children' 357966472_037 WionTvYT 19:42 744w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Sri Lanka · Civil war aftermath and search for missing persons · LTTE, Presidential Commission, Rajeshwari Chitirava Diwal
+    START: From 1983 to 2009, Sri Lanka was engulfed in a war between government. From 1983 to 2009, Sri Lanka was engulfed in a war between government forces and Tamil separatist rebels. According to UN estimates, over 100,000 people, including many
+    WORDS: …years after the war ended, the long search for the missing continues in the war-ravaged nation. There has been little progress… || …evidence, but they never came. Now those people are also missing and we have no way of finding them. I went…
+[38] Q='honour killing' 356656645_011 Tv9Bharatvarsh 08:02 24w | A:direct/Lower L:- LC:- LN:-
+    CTX: Prayagraj, Uttar Pradesh · Murder over alcohol dispute · Wife (accused), Husband (deceased)
+    START: In Prayagraj, Uttar Pradesh, a woman murdered her husband. The woman crushed her husband's head with a stone. The dispute arose over drinking alcohol.
+    WORDS: 
+[39] Q='honour killing' 356657343_047 News18IndiaYT 08:06 28w | A:direct/Lower L:- LC:- LN:-
+    CTX: Prayagraj, Uttar Pradesh · Murder of a man by his wife · Wife, alcoholic husband
+    START: In Prayagraj, Uttar Pradesh, a wife killed her alcoholic husband by smashing him with stones. The police arrested the accused wife three months ago for a love marriage.
+    WORDS: 
+[40] Q='honour killing' 356759569_079 ABPNewsYT 09:16 37w | A:direct/Lower L:- LC:- LN:-
+    CTX: Hardoi, Uttar Pradesh · Fratricide murder · Brother, sister, police
+    START: In Hardoi, Uttar Pradesh, a brother murdered his sister. The murder was committed by hitting someone on the head with a brick. The police have arrested the accused. The dispute between the two brothers was over something.
+    WORDS: 
+[41] Q='honour killing' 357202998_025 News9English 13:20 36w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Dowry death investigation · Trisha, Charchi
+    START: This is not an ordinary case of cruelty and Dowry death man is definitely a case of murder. According to Charchi, Trisha was messaging and calling up her close family to tell about a desperate situation.
+    WORDS: 
+[42] Q='honour killing' 357203616_016 NewsXYT 13:20 328w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Murder of a woman for refusing advances · Bhavna Sisodia (activist)
+    START: Of what you make of the information that we have on this case so far plays an important role in this. It's very deep-rooted and Petraki not only discriminates, but you know it controls the women's sexuality, controls women's freedom.
+    WORDS: 
+[43] Q='honour killing' 357965486_062 News9English 19:52 67w | A:direct/Lower L:- LC:- LN:-
+    CTX: India · Murder and dowry death investigation · Krishna, Charge Shi
+    START: This is not an ordinary case of cruelty and dowry theft. This is not an ordinary case of cruelty and Dowry death and it's definitely a case of murder. According to Charge Shi, Krishna was messaging and calling up her
+    WORDS: 
+[44] Q='police transfers' 356656692_015 ZeeNewsYT 08:08 66w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: Rajasthan, India · Revocation of police personnel attachment · Rajasthan Police Headquarters, ATS SOG, ANTF, AGTF
+    START: In recognition of their contribution to development, the Rajasthan Police Headquarters has revoked the attachment of thirty-six police personnel deployed in the ATS SOG, ANTF, and AGTF. Complaints had surfaced regarding these police personnel in a vigilance inquiry, and this
+    WORDS: …In recognition of their contribution to development, the Rajasthan Police Headquarters has revoked the attachment of thirty-six police personnel deployed… || …was submitted to the DGP. The ANTF, with its twenty police personnel, has been the most affected.…
+[45] Q='police transfers' 356759943_054 ReporterTvYT 09:49 368w | A:direct/Lower L:- LC:- LN:-
+    CTX: Palakkad, Kerala · Forgery and fraud investigation · Shanavas (Special Village Officer), Pattambi Tehsildar, Palakkad District Collector
+    START: A news report is coming from Palakkad, a place very dear to him, that a special village officer is being punished for forging documents in Palakkad. Kapoor, a special village officer, Shanavas. Pattambi police have registered a case against Shanavas
+    WORDS: …documents in Palakkad. Kapoor, a special village officer, Shanavas. Pattambi police have registered a case against Shanavas for allegedly using the… || …being at work, was brought to Palakkad. Shanavas was being transferred to the Kapur Village office as a Special Village Officer,…
+[46] Q='police transfers' 356656860_051 ReporterTvYT 08:34 355w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: Thrissur, Kerala, India · Investigation into a photographer's role in tracking Bollywood stars for the Lawrence Bishnoi gang · Gurumurthy, Lawrence Bishnoi, Jaison Chamolappan
+    START: Breaking News: A youth connected to the Lawrence Bishnoi gang, who was arrested in Thrissur. Police have taken pictures of Gurumurthy, who worked as a photographer, and have provided them to Lawrence Bishnoi's followers. There are indications that terrorist groups
+    WORDS: …to the Lawrence Bishnoi gang, who was arrested in Thrissur. Police have taken pictures of Gurumurthy, who worked as a photographer,… || …Arunkumar Lawrence Bishnoi, who is currently under arrest, the Thrissur police are now receiving more information from Gurumurthy. Naturally, the police…
+[47] Q='IAS officers' 356656885_081 RepublicBharat 08:39 25w | A:direct/Match L:context/Match LC:context/Match LN:context/Match
+    CTX: Uttar Pradesh, India · Administrative reshuffle and officer transfers · 38 IAS officers, District Magistrates (DMs), Chief Development Officers (CDOs)
+    START: According to 38 IITs, there is a major administrative reshuffle in UP. Officers have been transferred, and new DMs have been appointed in five districts.
+    WORDS: …38 IITs, there is a major administrative reshuffle in UP. Officers have been transferred, and new DMs have been appointed in…
+[48] Q='IAS officers' 357203082_003 SansadTv1 13:03 126w | A:direct/Lower L:- LC:- LN:-
+    CTX: -
+    START: Three special guests are joining me today: Professor Ashok V. Das, who is the former Chairman of the Commission for Agricultural Costs and Prices, Ministry of Agriculture and Farmers Welfare, and currently associated with Professor of Applied Economics, Indian Institute
+    WORDS: 
+[49] Q='contempt of court' 357824556_050 24NewsYT 18:32 69w | A:direct/Lower L:- LC:- LN:-
+    CTX: Kerala, India · Environmental pollution and chemical contamination of a water body · Kuzhikandam stream, High Court
+    START: So, let's go to the first report. The first story is about the authorities who remain inactive even days after the High Court issued a strict order. The plight of the Kuzhikandam stream, which is black with hazardous chemicals and
+    WORDS: …the authorities who remain inactive even days after the High Court issued a strict order. The plight of the Kuzhikandam stream,…
+[50] Q='statue unveiling' 357203951_065 24NewsYT 13:56 164w | A:context/Lower L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: Kasaragod, Kerala · Sculpture unveiling controversy and official correspondence · Sabu Abraham, Thiruvanchoor Radhakrishnan, Neelakandan Avar
+    START: In response to the sculpture unveiling controversy, Kasaragod District Panchayat President Sabu Abraham clarified that the District Panchayat had provided accurate information to the Speaker of the Legislative Assembly, Thiruvanchoor Radhakrishnan, and that he was unaware under what circumstances the
+    WORDS: …In response to the sculpture unveiling controversy, Kasaragod District Panchayat President Sabu Abraham clarified that the…
+[51] Q='film awards' 357203812_027 WionTvYT 13:23 244w | A:direct/Your words L:direct/Your words LC:direct/Your words LN:-
+    CTX: UK · Film release of A Talent for Murder · Helen Mirren, Patricia Highsmith
+    START: Moving on to the world of entertainment, Academy Award winner actor Helen Mirren is stepping into the shoes of celebrated crime novelist Patricia Highsmith for her latest film, A Talent for Murder. Mirren has built a formidable reputation for portraying
+    WORDS: …Moving on to the world of entertainment, Academy Award winner actor Helen Mirren is stepping into the shoes of… || …You know, dialogue is not a necessarily important part of film. And this was dialogue-heavy, and you know, that's a great…
+[52] Q='hockey team' 356656621_064 News9English 08:59 32w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Hockey tournament · Indian hockey team
+    START: As long as the players play good hockey, it doesn't matter what colour they're wearing. Even the players were shocked to see this kind of orange t-shirt. When that final bell rang,
+    WORDS: …As long as the players play good hockey, it doesn't matter what colour they're wearing. Even the players…
+[53] Q='hockey team' 356759118_016 SansadTv1 09:16 133w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Indian Olympic Association (IOA) Executive Council elections · P.T. Usha, IOA, Ice Hockey Association of India, Hockey India, Athletics Federation
+    START: The Indian Olympic Association (IOA) elections have stirred up the sports administration, and the race is now on. Former IOA president P.T. Usha's name has been included in the voter list as a representative of the Ice Hockey Association of
+    WORDS: …in the voter list as a representative of the Ice Hockey Association of India. This move comes after Usha was unable… || …in the SOM election. Similarly, representatives have been appointed for Hockey India, such as Bhola Nath Singh, and for the Athletics…
+[54] Q='hockey team' 356759544_048 News9English 09:50 35w | A:- L:direct/Match LC:direct/Match LN:direct/Match
+    CTX: India · Hockey tournament · Indian hockey team
+    START: As long as the players play good hockey. As long as the players play good hockey, it doesn't matter what colour they're wearing. Even the players were shocked to see this kind of orange t-shirt.
+    WORDS: …As long as the players play good hockey. As long as the players play good hockey, it doesn't…
+[55] Q='hockey team' 357202998_038 News9English 13:31 49w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Hockey match
+    START: As long as the players play good hockey, it doesn't matter what color they're wearing. Even the players were shocked to see this kind of orange. Players play good hockey, it doesn't matter what color they're wearing. Even the players
+    WORDS: …As long as the players play good hockey, it doesn't matter what color they're wearing. Even the players…
+[56] Q='hockey team' 357202998_063 News9English 13:59 22w | A:- L:direct/Lower LC:direct/Lower LN:direct/Lower
+    CTX: India · Hockey tournament · Hockey players
+    START: As long as the players play good hockey, it doesn't matter what colour they're wearing. Even the players were shocked to see.
+    WORDS: …As long as the players play good hockey, it doesn't matter what colour they're wearing. Even the players…

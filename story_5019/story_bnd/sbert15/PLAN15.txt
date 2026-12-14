@@ -1,0 +1,17 @@
+PLAN15 (pre-registered 2026-11-29, before any result). User: "l3cube-pune/indic-sentence-bert-nli check this model and it
+should work for splitting". User target: 31B split accuracy. CPU only (6 threads), production keeps running, no GPU.
+Model: l3cube-pune/indic-sentence-bert-nli (MuRIL base + NLI in 10 Indian languages, CC-BY-4.0), sentence-transformers
+mean pooling, normalised, max 128 tokens. Units = the SAME SaT units as PLAN14 test 2 (story_bnd/data.json for
+train/dev with Gemma 4 31B's final cuts; gold units = split12 regional SaT @0.25 + chunk starts).
+A (unsupervised, how the model is meant to be used = TextTiling): s_k(i) = cos(mean emb units i-k..i-1, mean emb units
+  i..i+k-1), k in {1,2,3,5,8}; cut at local minima of s_k with depth (peak left + peak right - 2 s) >= threshold
+  (0.00..0.60 step .02). No ad merge (no types).
+B (supervised on the embeddings): per unit features = s_k and depth_k (k as A), cos to previous / next unit, the unit's
+  embedding, |mean of 3 before - mean of 3 from i|; logistic regression (standardised, C=1) trained on the TRAIN slots
+  (31B starts, unit 0 not scored); type news/ad/other by a second logistic regression on the unit embedding + mean of
+  i-1..i+1; back-to-back ad starts merged (as the LLM pipeline); threshold grid .05..90.
+Settings (k, threshold) chosen on DEV ONLY = mean over dev languages of chunk-rule F1 vs 31B cuts (score13 rule).
+A and B each scored ONCE on the 10 gold hours with its dev setting.
+PASS (= 31B level, user's target): pooled-9 >= .887 AND 28 Nov channel-mix weighted F1 >= .87 (31B .897 / .88).
+Also reported: vs trained xlm-roberta boundary model (.750 / mix .738) and Qwen3.5-9B (.742); English; seen vs unseen
+languages; CPU time, projected to all 192 28 Nov slot-hours.

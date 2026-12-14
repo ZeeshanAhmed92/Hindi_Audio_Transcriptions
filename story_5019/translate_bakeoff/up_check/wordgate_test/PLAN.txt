@@ -1,0 +1,38 @@
+WORD-STEP TEST, written 2026-11-23 ~17:15 IST BEFORE any code change or run (user: "ok go ahead" on the proposal; "also check
+that do we need to use better reranker or embedding model or similarity matching or what").
+Nothing live changes: a COPY of the :5014 engine (story_engine_wg.py + story_query.py in this folder) on port 5064, same
+index (clips_nov14/stories/index_ctx), same env as live (STORY_QCLEAN=1 STORY_WORDNET=1 STORY_RERANKER=mxbai), reranker on
+GPU 0 beside production (~0.5 GB). Live story_engine.py / story_query.py and :5014 / :5019 untouched. No LLM anywhere;
+every label is my reading.
+
+PART 1 -- the word step ("Your words"), four setups per question (new switches per request, default OFF):
+  A live      : as today (exact words, all in ONE passage of the story's own text)
+  B forms     : 20 Nov switch forms=1 (vote -> voter/voters/voted/voting; arrested -> arrest)
+  C proposal  : forms=1 + plural=1 + gate=1
+                plural = a word whose plural the stemmer skips (-us, -is: Hindus, taxis) also matches its other form
+                         (hindu <-> hindus), only when BOTH forms are in the corpus; general, no word lists
+                gate   = a story found ONLY through the widened rules (not by the exact words) must have best passage
+                         similarity >= 0.30 (the engine's own cut), else it is not added
+  D wide      : C + scope=story (all words anywhere in the story's own text, not one passage; gate applies)
+Question sets: S1 = wordforms_test questions + questions2 (60; seen on 20 Nov), S2 = other_ctx_test questions3 (30;
+never used for word rules), S3 = questions4.json here (30; written now), IN = "Stories on hindu vote", "Stories on under 19
+Asia cup" (answer keys of 20-21 Nov, recall_check_nov20).
+Sanity: A must reproduce the 20 Nov 'off' rows (results.json / results2.json) and B the 20 Nov 'forms' rows.
+Labels: every row that differs from A (added or moved), read by me: good / borderline / junk.
+PASS (C is proposed for :5019 only if ALL hold):
+  1. Hindu vote: C recovers >= 20 of the 27 on-topic misses of 20 Nov, and adds <= 5 junk rows.
+  2. Unseen S2 + S3 (60 Qs): good added > junk added, and junk added <= 6.
+  3. S1 (60 Qs): good added >= junk added.
+  4. C removes no row that A shows; median seconds per search <= A + 1 s.
+  D is reported; its rows beyond C count only if good > junk on S2 + S3 and junk <= C's junk + 3.
+
+PART 2 -- do we need a better reranker / embedding / similarity rule? (diag.py, CPU, no new index, no bulk encode)
+  Labelled stories: Hindu vote and U19 keys (recall_check_nov20), UP elections labels (judge_test.py LAB, by reading).
+  For each: best passage similarity (live Arctic + EmbeddingGemma vectors) and its rank among 22,908 passages; reranker
+  score (best passage, context line + text as live) with mxbai-rerank-base-v1 (live), mxbai-rerank-large-v1,
+  bge-reranker-v2-m3 (all on disk).
+  Report: (a) the step where each on-topic story is lost; (b) per reranker: AUC on-topic vs junk/off-topic, and on-topic
+  kept at the same junk count as live; (c) on-topic under the 0.30 similarity cut and what 0.25 would add (passages read).
+  A reranker is proposed only if it beats mxbai base on BOTH AUC and on-topic kept at equal junk, on EACH of the 3 topics.
+  A new embedding model is not encoded in this test (11-02 and 11-16 tests: none beat Arctic + Gemma); proposed for a
+  separate test only if (c) shows the similarity cut loses > 10% of on-topic stories on a topic.

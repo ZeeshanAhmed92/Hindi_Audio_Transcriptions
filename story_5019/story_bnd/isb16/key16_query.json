@@ -1,0 +1,821 @@
+{
+"Q1a": {
+"q": "heart attack deaths",
+"story": 2691,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.545,
+"rr": 0.0218
+},
+"Q1b": {
+"q": "heart attack deaths",
+"story": 10320,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.65,
+"rr": 0.0118
+},
+"Q1c": {
+"q": "heart attack deaths",
+"story": 6834,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.566,
+"rr": 0.0092
+},
+"Q2a": {
+"q": "factory fire",
+"story": 8775,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.605,
+"rr": 0.0014
+},
+"Q2b": {
+"q": "factory fire",
+"story": 8770,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.594,
+"rr": 0.0017
+},
+"Q2c": {
+"q": "factory fire",
+"story": 5979,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.6,
+"rr": 0.0016
+},
+"Q3a": {
+"q": "rape case",
+"story": 2099,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.597,
+"rr": 0.0228
+},
+"Q3b": {
+"q": "rape case",
+"story": 6612,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.688,
+"rr": 0.0309
+},
+"Q3c": {
+"q": "rape case",
+"story": 6899,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.616,
+"rr": 0.0038
+},
+"Q4a": {
+"q": "income tax notice",
+"story": 2522,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.586,
+"rr": 0.0066
+},
+"Q4b": {
+"q": "income tax notice",
+"story": 4860,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.583,
+"rr": 0.0036
+},
+"Q4c": {
+"q": "income tax notice",
+"story": 5660,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.577,
+"rr": 0.0057
+},
+"Q5a": {
+"q": "loan app harassment",
+"story": 658,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.547,
+"rr": 0.0003
+},
+"Q5b": {
+"q": "loan app harassment",
+"story": 6569,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.569,
+"rr": 0.0025
+},
+"Q5c": {
+"q": "loan app harassment",
+"story": 8663,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.546,
+"rr": 0.0005
+},
+"Q6a": {
+"q": "election commission",
+"story": 9999,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.675,
+"rr": 0.0161
+},
+"Q6b": {
+"q": "election commission",
+"story": 155,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.698,
+"rr": 0.0696
+},
+"Q6c": {
+"q": "election commission",
+"story": 9580,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.665,
+"rr": 0.0737
+},
+"Q7a": {
+"q": "earthquake",
+"story": 21,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.523,
+"rr": 0.0066
+},
+"Q7b": {
+"q": "earthquake",
+"story": 3041,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.505,
+"rr": 0.0045
+},
+"Q7c": {
+"q": "earthquake",
+"story": 5397,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.512,
+"rr": 0.0041
+},
+"Q8a": {
+"q": "army chief",
+"story": 10879,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.631,
+"rr": 0.0379
+},
+"Q8b": {
+"q": "army chief",
+"story": 4116,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.609,
+"rr": 0.0065
+},
+"Q8c": {
+"q": "army chief",
+"story": 5420,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.67,
+"rr": 0.0513
+},
+"Q9a": {
+"q": "drunk driving",
+"story": 1303,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.596,
+"rr": 0.0116
+},
+"Q9b": {
+"q": "drunk driving",
+"story": 4246,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.648,
+"rr": 0.006
+},
+"Q9c": {
+"q": "drunk driving",
+"story": 2504,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.63,
+"rr": 0.0031
+},
+"Q10a": {
+"q": "cow smuggling",
+"story": 40,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.542,
+"rr": 0.0057
+},
+"Q10b": {
+"q": "cow smuggling",
+"story": 10719,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.561,
+"rr": 0.0021
+},
+"Q10c": {
+"q": "cow smuggling",
+"story": 9598,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.519,
+"rr": 0.01
+},
+"Q11a": {
+"q": "sensex today",
+"story": 5805,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.674,
+"rr": 0.0248
+},
+"Q11b": {
+"q": "sensex today",
+"story": 7790,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.715,
+"rr": 0.0007
+},
+"Q11c": {
+"q": "sensex today",
+"story": 10193,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.674,
+"rr": 0.0024
+},
+"Q12a": {
+"q": "organ donation",
+"story": 5440,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.661,
+"rr": 0.0036
+},
+"Q12b": {
+"q": "organ donation",
+"story": 6308,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.593,
+"rr": 0.0071
+},
+"Q12c": {
+"q": "organ donation",
+"story": 6643,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.602,
+"rr": 0.0019
+},
+"Q13a": {
+"q": "human trafficking",
+"story": 10304,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.624,
+"rr": 0.0091
+},
+"Q13b": {
+"q": "human trafficking",
+"story": 2922,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.614,
+"rr": 0.0078
+},
+"Q13c": {
+"q": "human trafficking",
+"story": 10871,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.601,
+"rr": 0.0207
+},
+"Q14a": {
+"q": "mid day meal",
+"story": 5551,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.661,
+"rr": 0.0036
+},
+"Q14b": {
+"q": "mid day meal",
+"story": 4848,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.605,
+"rr": 0.0019
+},
+"Q14c": {
+"q": "mid day meal",
+"story": 5654,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.505,
+"rr": 0.0023
+},
+"Q15a": {
+"q": "plastic ban",
+"story": 2691,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.543,
+"rr": 0.0043
+},
+"Q15b": {
+"q": "plastic ban",
+"story": 2286,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.548,
+"rr": 0.0032
+},
+"Q15c": {
+"q": "plastic ban",
+"story": 6833,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.545,
+"rr": 0.0051
+},
+"Q16a": {
+"q": "crop damage",
+"story": 8016,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.635,
+"rr": 0.0668
+},
+"Q16b": {
+"q": "crop damage",
+"story": 8015,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.644,
+"rr": 0.1134
+},
+"Q16c": {
+"q": "crop damage",
+"story": 9768,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.626,
+"rr": 0.2379
+},
+"Q17a": {
+"q": "bullet train",
+"story": 3358,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.565,
+"rr": 0.0015
+},
+"Q17b": {
+"q": "bullet train",
+"story": 6556,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.55,
+"rr": 0.0034
+},
+"Q17c": {
+"q": "bullet train",
+"story": 5418,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.591,
+"rr": 0.0047
+},
+"Q18a": {
+"q": "lathi charge",
+"story": 1670,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.611,
+"rr": 0.0015
+},
+"Q18b": {
+"q": "lathi charge",
+"story": 5087,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.608,
+"rr": 0.0013
+},
+"Q18c": {
+"q": "lathi charge",
+"story": 10250,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.666,
+"rr": 0.0051
+},
+"Q19a": {
+"q": "silver price",
+"story": 5077,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.667,
+"rr": 0.1023
+},
+"Q19b": {
+"q": "silver price",
+"story": 11080,
+"added": true,
+"band": "Match",
+"raw3": true,
+"isim": 0.648,
+"rr": 0.5996
+},
+"Q19c": {
+"q": "silver price",
+"story": 2527,
+"added": true,
+"band": "Lower",
+"raw3": true,
+"isim": 0.558,
+"rr": 0.437
+},
+"Q20a": {
+"q": "unemployment",
+"story": 9194,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.559,
+"rr": 0.0053
+},
+"Q20b": {
+"q": "unemployment",
+"story": 8735,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.557,
+"rr": 0.005
+},
+"Q20c": {
+"q": "unemployment",
+"story": 4848,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.548,
+"rr": 0.0107
+},
+"Q21a": {
+"q": "nia raids",
+"story": 4242,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.652,
+"rr": 0.0005
+},
+"Q21b": {
+"q": "nia raids",
+"story": 10702,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.604,
+"rr": 0.0049
+},
+"Q21c": {
+"q": "nia raids",
+"story": 6312,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.641,
+"rr": 0.021
+},
+"Q22a": {
+"q": "leopard sighting",
+"story": 2116,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.519,
+"rr": 0.0015
+},
+"Q22b": {
+"q": "leopard sighting",
+"story": 2090,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.534,
+"rr": 0.0028
+},
+"Q22c": {
+"q": "leopard sighting",
+"story": 10719,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.579,
+"rr": 0.0036
+},
+"Q23a": {
+"q": "dam water level",
+"story": 24,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.687,
+"rr": 0.0093
+},
+"Q23b": {
+"q": "dam water level",
+"story": 2680,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.613,
+"rr": 0.1084
+},
+"Q23c": {
+"q": "dam water level",
+"story": 9873,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.663,
+"rr": 0.0557
+},
+"Q24a": {
+"q": "digital arrest",
+"story": 7504,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.652,
+"rr": 0.0028
+},
+"Q24b": {
+"q": "digital arrest",
+"story": 527,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.701,
+"rr": 0.0059
+},
+"Q24c": {
+"q": "digital arrest",
+"story": 6632,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.672,
+"rr": 0.002
+},
+"Q25a": {
+"q": "communal clash",
+"story": 182,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.606,
+"rr": 0.0048
+},
+"Q25b": {
+"q": "communal clash",
+"story": 3386,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.616,
+"rr": 0.0141
+},
+"Q25c": {
+"q": "communal clash",
+"story": 9640,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.616,
+"rr": 0.0268
+},
+"Q26a": {
+"q": "gaza ceasefire",
+"story": 4505,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.591,
+"rr": 0.0153
+},
+"Q26b": {
+"q": "gaza ceasefire",
+"story": 524,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.61,
+"rr": 0.0196
+},
+"Q26c": {
+"q": "gaza ceasefire",
+"story": 10877,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.596,
+"rr": 0.1787
+},
+"Q27a": {
+"q": "pakistan army",
+"story": 1720,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.626,
+"rr": 0.0854
+},
+"Q27b": {
+"q": "pakistan army",
+"story": 8782,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.631,
+"rr": 0.0869
+},
+"Q27c": {
+"q": "pakistan army",
+"story": 8783,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.712,
+"rr": 0.0767
+},
+"Q28a": {
+"q": "gdp growth",
+"story": 9750,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.669,
+"rr": 0.0498
+},
+"Q28b": {
+"q": "gdp growth",
+"story": 4852,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.701,
+"rr": 0.0927
+},
+"Q28c": {
+"q": "gdp growth",
+"story": 11081,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.663,
+"rr": 0.0184
+},
+"Q29a": {
+"q": "domestic violence",
+"story": 5435,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.585,
+"rr": 0.0335
+},
+"Q29b": {
+"q": "domestic violence",
+"story": 203,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.598,
+"rr": 0.0648
+},
+"Q29c": {
+"q": "domestic violence",
+"story": 1670,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.592,
+"rr": 0.0048
+},
+"Q30a": {
+"q": "nehru birth anniversary",
+"story": 658,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.48,
+"rr": 0.0011
+},
+"Q30b": {
+"q": "nehru birth anniversary",
+"story": 8413,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.48,
+"rr": 0.0025
+},
+"Q30c": {
+"q": "nehru birth anniversary",
+"story": 7462,
+"added": false,
+"band": "dropped",
+"raw3": true,
+"isim": 0.481,
+"rr": 0.0027
+},
+"Q30d": {
+"q": "nehru birth anniversary",
+"story": 8667,
+"added": true,
+"band": "Context",
+"raw3": false,
+"isim": 0.47,
+"rr": 0.4578
+}
+}

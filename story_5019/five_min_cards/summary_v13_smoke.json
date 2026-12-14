@@ -1,0 +1,20 @@
+{
+ "tag": "v13_smoke",
+ "windows": 16,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 16,
+   "ok": 16,
+   "secs": 123,
+   "cards_per_s": 0.13,
+   "still_bad": {},
+   "out_tokens_mean": 1133
+  }
+ ],
+ "seconds": 123,
+ "left_without_good_card": {},
+ "items": 227,
+ "news_items": 227,
+ "items_per_window": 14.19
+}

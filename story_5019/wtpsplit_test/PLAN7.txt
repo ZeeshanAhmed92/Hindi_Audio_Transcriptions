@@ -1,0 +1,42 @@
+PLAN7 -- wtpsplit (SaT) for story segmentation: regional transcripts vs Sarvam English; + L3Cube punjabi-topic-all-doc
+Written 2026-11-25 before any model output was seen. Nothing live changes; production keeps running.
+
+DATA
+- Gold = ~/.cache/story_test/gold/gold_hours.json: 10 hours, one per language (hi en gu te mr pa kn ta bn or), story starts
+  hand-marked by reading the whole hour (Oct 2026); story texts are the hour's transcript cut at the marks.
+- Regional text = the slot's DB segments (25-s chunks) in seg_index order, joined with single spaces. Gold starts are
+  mapped to DB word positions by aligning the gold words to the DB words (difflib); match ratio reported per hour.
+- English text = Sarvam-translate Q8_0 per chunk, the live pipeline's prompt (system "Translate the text below to English.",
+  user = chunk text, greedy), llama-server on GPU 1 beside production (partial offload, <= ~3 GB). Hindi hour: the existing
+  out_sarvam_aajtak.jsonl (same prompt). English hour: source text is English (no translation).
+
+MODELS
+- SaT sat-12l-sm (best) and sat-3l-sm (fast), CPU, 4 threads. predict_proba once per text; SaT's paragraph mode uses the
+  SAME newline probability as its sentence mode (checked in wtpsplit 2.2.2 code), so one threshold sweep covers both.
+- Story start predicted after every character whose probability > t (next word starts a story); first word always a start
+  (gold also always starts at word 0).
+
+METRIC (primary) = eval_seg.py rule: per chunk, gold starts G and predicted starts P; matched = min(G,P) in the same chunk,
+  leftovers may match in the previous/next chunk; P = tp/predicted, R = tp/gold, F1. Pooled = sums over hours.
+  Secondary: exact chunk (no slack); regional only: +-8 words one-to-one (Oct metric).
+THRESHOLD = leave-one-hour-out: t from a 0.01..0.99 grid maximising pooled F1 on the other 9 hours, applied to the held-out
+  hour (separately per model and per input). Oracle-best t per hour reported as an upper bound only.
+BASELINES (same metric): every chunk = one story start; English: every Sarvam sentence = a story start; Hindi hour:
+  Gemma 4 12B p1v (seg_aajtak_g12b_p1v.json, the 0.83 setup) re-scored with this scorer.
+
+PASS RULES
+R1 SaT as a stand-alone story splitter (each model x input): held-out F1 >= 0.80 on the Hindi hour AND pooled held-out F1
+   >= 0.70 on the other 9 hours AND pooled held-out F1 >= every-chunk baseline + 0.10. PASS if any combination passes.
+R2 regional vs translation (each model, held-out primary F1, 9 hours that have both; English hour excluded):
+   "translation better" if pooled F1(English) - F1(regional) >= +0.05 AND English higher on >= 7 of 9 hours;
+   "regional better" if <= -0.05 AND regional higher on >= 7 of 9; otherwise "no clear difference".
+R3 (report, no rule) SaT as the SENTENCE maker for an LLM splitter on regional text: at the model default threshold (0.25),
+   share of gold starts at a SaT sentence start (exact word / +-3 words), sentences per hour; English: Sarvam punctuation
+   sentences vs SaT on English (chunk-level: gold start chunk has a sentence start).
+R4 punjabi-topic-all-doc (10 labels, no Politics, no ad class):
+   (a) cutter on the Punjabi hour: label every SaT-12l-sm sentence (default t) with the Punjabi model on Punjabi text, cut
+       where the top label changes; same with english-topic-all-doc on the Sarvam English sentences. Usable if F1 >= 0.70.
+   (b) whole gold stories: Punjabi model on Punjabi text vs the Oct gold label; English model on the English text vs MY
+       labels in the English model's label list, written by reading the English before the English model is run.
+       Report accuracy both ways (n = 21, coarse).
+REPORTED, NO RULE: CPU seconds per broadcast hour; Odia is not one of SaT's 85 training languages (reported apart).

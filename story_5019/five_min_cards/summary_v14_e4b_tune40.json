@@ -1,0 +1,31 @@
+{
+ "tag": "v14_e4b_tune40",
+ "windows": 40,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 40,
+   "ok": 39,
+   "secs": 272,
+   "cards_per_s": 0.147,
+   "still_bad": {
+    "ads only": 1
+   },
+   "out_tokens_mean": 1147
+  },
+  {
+   "pass": 2,
+   "windows": 1,
+   "ok": 1,
+   "secs": 53,
+   "cards_per_s": 0.019,
+   "still_bad": {},
+   "out_tokens_mean": 895
+  }
+ ],
+ "seconds": 325,
+ "left_without_good_card": {},
+ "items": 548,
+ "news_items": 457,
+ "items_per_window": 13.7
+}

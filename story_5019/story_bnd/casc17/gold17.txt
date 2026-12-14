@@ -1,0 +1,11 @@
+FULL lo None hi None | gold pooled-9 0.897 mix 0.885 English 0.848 | 28 Nov 31B time 6.97 h (dev agreement 1.0) | reference
+     Hin 0.94 Eng 0.85 Guj 0.82 Tel 0.91 Mar 0.93 Pun 0.88 Kan 0.76 Tam 0.83 Ben 0.79 Odi 0.88
+BND  lo None hi None | gold pooled-9 0.751 mix 0.740 English 0.667 | 28 Nov 31B time 0.00 h (dev agreement 0.7402) | reference
+     Hin 0.89 Eng 0.67 Guj 0.90 Tel 0.65 Mar 0.79 Pun 0.52 Kan 0.64 Tam 0.62 Ben 0.58 Odi 0.64
+V0   lo None hi None | gold pooled-9 0.897 mix 0.879 English 0.811 | 28 Nov 31B time 5.08 h (dev agreement 0.9573) | PASS
+     Hin 0.94 Eng 0.81 Guj 0.82 Tel 0.89 Mar 0.96 Pun 0.79 Kan 0.79 Tam 0.83 Ben 0.79 Odi 0.88
+V1   lo None hi 0.3 | gold pooled-9 0.902 mix 0.888 English 0.848 | 28 Nov 31B time 6.01 h (dev agreement 0.9995) | PASS
+     Hin 0.94 Eng 0.85 Guj 0.82 Tel 0.91 Mar 0.94 Pun 0.88 Kan 0.78 Tam 0.83 Ben 0.79 Odi 0.88
+W    lo 0.08 hi 0.3 | gold pooled-9 0.884 mix 0.865 English 0.778 | 28 Nov 31B time 4.74 h (dev agreement 0.9625) | FAIL
+     Hin 0.94 Eng 0.78 Guj 0.86 Tel 0.88 Mar 0.93 Pun 0.74 Kan 0.73 Tam 0.83 Ben 0.79 Odi 0.83
+C    no setting reaches dev .95 -> not scored

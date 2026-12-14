@@ -1,0 +1,16 @@
+{
+ "  without names as said": {
+  "topics": "167/173 = 96.5%",
+  "context": "33/37 (wrong 4)",
+  "misspelt": "28/37 (wrong 3)",
+  "candidates": 1431,
+  "secs": 24
+ },
+ "  without about": {
+  "topics": "155/173 = 89.6%",
+  "context": "26/37 (wrong 2)",
+  "misspelt": "24/37 (wrong 2)",
+  "candidates": 966,
+  "secs": 8
+ }
+}

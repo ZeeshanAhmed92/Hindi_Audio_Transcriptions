@@ -1,0 +1,2020 @@
+{
+ "summary": {
+  "exact": {
+   "emb(>=.50)": {
+    "results_returned": 719,
+    "est_relevant_found": 483.0,
+    "precision": 0.672,
+    "recall_pooled": 0.552,
+    "recall_mean_per_question": 0.605,
+    "questions_with_0_relevant": 3
+   },
+   "emb(>=.45)": {
+    "results_returned": 1232,
+    "est_relevant_found": 629.0,
+    "precision": 0.511,
+    "recall_pooled": 0.719,
+    "recall_mean_per_question": 0.705,
+    "questions_with_0_relevant": 2
+   },
+   "emb(>=.40)": {
+    "results_returned": 2270,
+    "est_relevant_found": 772.0,
+    "precision": 0.34,
+    "recall_pooled": 0.883,
+    "recall_mean_per_question": 0.829,
+    "questions_with_0_relevant": 1
+   },
+   "emb(>=.35)": {
+    "results_returned": 4464,
+    "est_relevant_found": 788.0,
+    "precision": 0.177,
+    "recall_pooled": 0.901,
+    "recall_mean_per_question": 0.864,
+    "questions_with_0_relevant": 0
+   },
+   "emb(>=.30)": {
+    "results_returned": 9850,
+    "est_relevant_found": 825.5,
+    "precision": 0.084,
+    "recall_pooled": 0.944,
+    "recall_mean_per_question": 0.894,
+    "questions_with_0_relevant": 0
+   },
+   "live": {
+    "results_returned": 1005,
+    "est_relevant_found": 450.5,
+    "precision": 0.448,
+    "recall_pooled": 0.515,
+    "recall_mean_per_question": 0.632,
+    "questions_with_0_relevant": 3
+   },
+   "union_est_relevant": 874.8,
+   "by_style": {
+    "en": {
+     "emb(>=.50)": {
+      "results_returned": 719,
+      "est_relevant_found": 483.0,
+      "precision": 0.672,
+      "recall_pooled": 0.552,
+      "recall_mean_per_question": 0.605,
+      "questions_with_0_relevant": 3
+     },
+     "emb(>=.45)": {
+      "results_returned": 1232,
+      "est_relevant_found": 629.0,
+      "precision": 0.511,
+      "recall_pooled": 0.719,
+      "recall_mean_per_question": 0.705,
+      "questions_with_0_relevant": 2
+     },
+     "emb(>=.40)": {
+      "results_returned": 2270,
+      "est_relevant_found": 772.0,
+      "precision": 0.34,
+      "recall_pooled": 0.883,
+      "recall_mean_per_question": 0.829,
+      "questions_with_0_relevant": 1
+     },
+     "emb(>=.35)": {
+      "results_returned": 4464,
+      "est_relevant_found": 788.0,
+      "precision": 0.177,
+      "recall_pooled": 0.901,
+      "recall_mean_per_question": 0.864,
+      "questions_with_0_relevant": 0
+     },
+     "emb(>=.30)": {
+      "results_returned": 9850,
+      "est_relevant_found": 825.5,
+      "precision": 0.084,
+      "recall_pooled": 0.944,
+      "recall_mean_per_question": 0.894,
+      "questions_with_0_relevant": 0
+     },
+     "live": {
+      "results_returned": 1005,
+      "est_relevant_found": 450.5,
+      "precision": 0.448,
+      "recall_pooled": 0.515,
+      "recall_mean_per_question": 0.632,
+      "questions_with_0_relevant": 3
+     }
+    }
+   }
+  },
+  "exact+close": {
+   "emb(>=.50)": {
+    "results_returned": 719,
+    "est_relevant_found": 708.0,
+    "precision": 0.985,
+    "recall_pooled": 0.196,
+    "recall_mean_per_question": 0.324,
+    "questions_with_0_relevant": 2
+   },
+   "emb(>=.45)": {
+    "results_returned": 1232,
+    "est_relevant_found": 1143.5,
+    "precision": 0.928,
+    "recall_pooled": 0.317,
+    "recall_mean_per_question": 0.475,
+    "questions_with_0_relevant": 0
+   },
+   "emb(>=.40)": {
+    "results_returned": 2270,
+    "est_relevant_found": 1802.0,
+    "precision": 0.794,
+    "recall_pooled": 0.5,
+    "recall_mean_per_question": 0.666,
+    "questions_with_0_relevant": 0
+   },
+   "emb(>=.35)": {
+    "results_returned": 4464,
+    "est_relevant_found": 2677.5,
+    "precision": 0.6,
+    "recall_pooled": 0.743,
+    "recall_mean_per_question": 0.8,
+    "questions_with_0_relevant": 0
+   },
+   "emb(>=.30)": {
+    "results_returned": 9850,
+    "est_relevant_found": 3515.0,
+    "precision": 0.357,
+    "recall_pooled": 0.975,
+    "recall_mean_per_question": 0.923,
+    "questions_with_0_relevant": 0
+   },
+   "live": {
+    "results_returned": 1005,
+    "est_relevant_found": 820.5,
+    "precision": 0.816,
+    "recall_pooled": 0.228,
+    "recall_mean_per_question": 0.503,
+    "questions_with_0_relevant": 1
+   },
+   "union_est_relevant": 3604.8,
+   "by_style": {
+    "en": {
+     "emb(>=.50)": {
+      "results_returned": 719,
+      "est_relevant_found": 708.0,
+      "precision": 0.985,
+      "recall_pooled": 0.196,
+      "recall_mean_per_question": 0.324,
+      "questions_with_0_relevant": 2
+     },
+     "emb(>=.45)": {
+      "results_returned": 1232,
+      "est_relevant_found": 1143.5,
+      "precision": 0.928,
+      "recall_pooled": 0.317,
+      "recall_mean_per_question": 0.475,
+      "questions_with_0_relevant": 0
+     },
+     "emb(>=.40)": {
+      "results_returned": 2270,
+      "est_relevant_found": 1802.0,
+      "precision": 0.794,
+      "recall_pooled": 0.5,
+      "recall_mean_per_question": 0.666,
+      "questions_with_0_relevant": 0
+     },
+     "emb(>=.35)": {
+      "results_returned": 4464,
+      "est_relevant_found": 2677.5,
+      "precision": 0.6,
+      "recall_pooled": 0.743,
+      "recall_mean_per_question": 0.8,
+      "questions_with_0_relevant": 0
+     },
+     "emb(>=.30)": {
+      "results_returned": 9850,
+      "est_relevant_found": 3515.0,
+      "precision": 0.357,
+      "recall_pooled": 0.975,
+      "recall_mean_per_question": 0.923,
+      "questions_with_0_relevant": 0
+     },
+     "live": {
+      "results_returned": 1005,
+      "est_relevant_found": 820.5,
+      "precision": 0.816,
+      "recall_pooled": 0.228,
+      "recall_mean_per_question": 0.503,
+      "questions_with_0_relevant": 1
+     }
+    }
+   }
+  },
+  "negatives": {
+   "M1": {
+    "emb_windows>=0.3": 20,
+    "emb_windows>=0.35": 0,
+    "emb_windows>=0.4": 0,
+    "emb_windows>=0.45": 0,
+    "emb_windows>=0.5": 0,
+    "live_rows": 67
+   },
+   "M2": {
+    "emb_windows>=0.3": 1,
+    "emb_windows>=0.35": 0,
+    "emb_windows>=0.4": 0,
+    "emb_windows>=0.45": 0,
+    "emb_windows>=0.5": 0,
+    "live_rows": 37
+   },
+   "M3": {
+    "emb_windows>=0.3": 28,
+    "emb_windows>=0.35": 6,
+    "emb_windows>=0.4": 0,
+    "emb_windows>=0.45": 0,
+    "emb_windows>=0.5": 0,
+    "live_rows": 2
+   },
+   "M4": {
+    "emb_windows>=0.3": 1,
+    "emb_windows>=0.35": 1,
+    "emb_windows>=0.4": 0,
+    "emb_windows>=0.45": 0,
+    "emb_windows>=0.5": 0,
+    "live_rows": 7
+   }
+  },
+  "time_s": {
+   "emb_median_cpu": 0.337,
+   "live_median": 15.6
+  }
+ },
+ "per_question": [
+  {
+   "q": "T01",
+   "style": "en",
+   "text": "Debate on the history of political violence in West Bengal since the Left Front era",
+   "exact": {
+    "union": 39.25,
+    "live": {
+     "units": 27.0,
+     "rel": 11.5
+    },
+    "emb(>=.50)": {
+     "units": 13.0,
+     "rel": 13.0
+    },
+    "emb(>=.45)": {
+     "units": 27.0,
+     "rel": 20.0
+    },
+    "emb(>=.40)": {
+     "units": 57.0,
+     "rel": 36.5
+    },
+    "emb(>=.35)": {
+     "units": 128.0,
+     "rel": 39.5
+    },
+    "emb(>=.30)": {
+     "units": 250.0,
+     "rel": 39.5
+    }
+   },
+   "exact+close": {
+    "union": 150.25,
+    "live": {
+     "units": 27.0,
+     "rel": 11.5
+    },
+    "emb(>=.50)": {
+     "units": 13.0,
+     "rel": 13.0
+    },
+    "emb(>=.45)": {
+     "units": 27.0,
+     "rel": 27.0
+    },
+    "emb(>=.40)": {
+     "units": 57.0,
+     "rel": 57.0
+    },
+    "emb(>=.35)": {
+     "units": 128.0,
+     "rel": 94.0
+    },
+    "emb(>=.30)": {
+     "units": 250.0,
+     "rel": 152.0
+    }
+   }
+  },
+  {
+   "q": "T02",
+   "style": "en",
+   "text": "Sarpanch candidate Altaf Khan's tractor rally in Deeg during the Rajasthan panchayat elections",
+   "exact": {
+    "union": 2.0,
+    "live": {
+     "units": 18.0,
+     "rel": 2.0
+    },
+    "emb(>=.50)": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.45)": {
+     "units": 3.0,
+     "rel": 2.0
+    },
+    "emb(>=.40)": {
+     "units": 25.0,
+     "rel": 2.0
+    },
+    "emb(>=.35)": {
+     "units": 76.0,
+     "rel": 2.0
+    },
+    "emb(>=.30)": {
+     "units": 375.0,
+     "rel": 2.0
+    }
+   },
+   "exact+close": {
+    "union": 24.75,
+    "live": {
+     "units": 18.0,
+     "rel": 18.0
+    },
+    "emb(>=.50)": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.45)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.40)": {
+     "units": 25.0,
+     "rel": 17.5
+    },
+    "emb(>=.35)": {
+     "units": 76.0,
+     "rel": 21.5
+    },
+    "emb(>=.30)": {
+     "units": 375.0,
+     "rel": 23.0
+    }
+   }
+  },
+  {
+   "q": "T03",
+   "style": "en",
+   "text": "Surya Kiran aerobatic team air show over Bor Talav in Bhavnagar",
+   "exact": {
+    "union": 1.5,
+    "live": {
+     "units": 7.0,
+     "rel": 1.0
+    },
+    "emb(>=.50)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.45)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.40)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.35)": {
+     "units": 14.0,
+     "rel": 1.0
+    },
+    "emb(>=.30)": {
+     "units": 109.0,
+     "rel": 1.0
+    }
+   },
+   "exact+close": {
+    "union": 1.5,
+    "live": {
+     "units": 7.0,
+     "rel": 1.0
+    },
+    "emb(>=.50)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.45)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.40)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.35)": {
+     "units": 14.0,
+     "rel": 1.0
+    },
+    "emb(>=.30)": {
+     "units": 109.0,
+     "rel": 1.0
+    }
+   }
+  },
+  {
+   "q": "T04",
+   "style": "en",
+   "text": "Appeal to make India drug-free on National Unity Day",
+   "exact": {
+    "union": 5.25,
+    "live": {
+     "units": 79.0,
+     "rel": 3.0
+    },
+    "emb(>=.50)": {
+     "units": 16.0,
+     "rel": 6.5
+    },
+    "emb(>=.45)": {
+     "units": 79.0,
+     "rel": 6.5
+    },
+    "emb(>=.40)": {
+     "units": 237.0,
+     "rel": 6.5
+    },
+    "emb(>=.35)": {
+     "units": 406.0,
+     "rel": 6.5
+    },
+    "emb(>=.30)": {
+     "units": 900.0,
+     "rel": 6.5
+    }
+   },
+   "exact+close": {
+    "union": 419.25,
+    "live": {
+     "units": 79.0,
+     "rel": 79.0
+    },
+    "emb(>=.50)": {
+     "units": 16.0,
+     "rel": 16.0
+    },
+    "emb(>=.45)": {
+     "units": 79.0,
+     "rel": 79.0
+    },
+    "emb(>=.40)": {
+     "units": 237.0,
+     "rel": 237.0
+    },
+    "emb(>=.35)": {
+     "units": 406.0,
+     "rel": 400.5
+    },
+    "emb(>=.30)": {
+     "units": 900.0,
+     "rel": 407.5
+    }
+   }
+  },
+  {
+   "q": "T05",
+   "style": "en",
+   "text": "Controversy over Ciza Thomas as vice chancellor of Kerala's technical university and her pension",
+   "exact": {
+    "union": 40.5,
+    "live": {
+     "units": 0.0,
+     "rel": 0.0
+    },
+    "emb(>=.50)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.45)": {
+     "units": 5.0,
+     "rel": 5.0
+    },
+    "emb(>=.40)": {
+     "units": 11.0,
+     "rel": 8.0
+    },
+    "emb(>=.35)": {
+     "units": 22.0,
+     "rel": 8.0
+    },
+    "emb(>=.30)": {
+     "units": 87.0,
+     "rel": 40.5
+    }
+   },
+   "exact+close": {
+    "union": 46.0,
+    "live": {
+     "units": 0.0,
+     "rel": 0.0
+    },
+    "emb(>=.50)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.45)": {
+     "units": 5.0,
+     "rel": 5.0
+    },
+    "emb(>=.40)": {
+     "units": 11.0,
+     "rel": 8.0
+    },
+    "emb(>=.35)": {
+     "units": 22.0,
+     "rel": 13.5
+    },
+    "emb(>=.30)": {
+     "units": 87.0,
+     "rel": 46.0
+    }
+   }
+  },
+  {
+   "q": "T06",
+   "style": "en",
+   "text": "Insurance companies' views on the discussion paper to cut insurance distribution costs",
+   "exact": {
+    "union": 5.5,
+    "live": {
+     "units": 27.0,
+     "rel": 5.0
+    },
+    "emb(>=.50)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.45)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.40)": {
+     "units": 6.0,
+     "rel": 5.0
+    },
+    "emb(>=.35)": {
+     "units": 11.0,
+     "rel": 5.0
+    },
+    "emb(>=.30)": {
+     "units": 43.0,
+     "rel": 5.0
+    }
+   },
+   "exact+close": {
+    "union": 5.5,
+    "live": {
+     "units": 27.0,
+     "rel": 5.0
+    },
+    "emb(>=.50)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.45)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.40)": {
+     "units": 6.0,
+     "rel": 5.0
+    },
+    "emb(>=.35)": {
+     "units": 11.0,
+     "rel": 5.0
+    },
+    "emb(>=.30)": {
+     "units": 43.0,
+     "rel": 5.0
+    }
+   }
+  },
+  {
+   "q": "T07",
+   "style": "en",
+   "text": "Should India cut capital gains tax for foreign portfolio investors to bring them back",
+   "exact": {
+    "union": 21.75,
+    "live": {
+     "units": 62.0,
+     "rel": 16.0
+    },
+    "emb(>=.50)": {
+     "units": 15.0,
+     "rel": 15.0
+    },
+    "emb(>=.45)": {
+     "units": 33.0,
+     "rel": 17.0
+    },
+    "emb(>=.40)": {
+     "units": 60.0,
+     "rel": 24.5
+    },
+    "emb(>=.35)": {
+     "units": 86.0,
+     "rel": 24.5
+    },
+    "emb(>=.30)": {
+     "units": 148.0,
+     "rel": 24.5
+    }
+   },
+   "exact+close": {
+    "union": 66.0,
+    "live": {
+     "units": 62.0,
+     "rel": 46.5
+    },
+    "emb(>=.50)": {
+     "units": 15.0,
+     "rel": 15.0
+    },
+    "emb(>=.45)": {
+     "units": 33.0,
+     "rel": 33.0
+    },
+    "emb(>=.40)": {
+     "units": 60.0,
+     "rel": 54.0
+    },
+    "emb(>=.35)": {
+     "units": 86.0,
+     "rel": 67.0
+    },
+    "emb(>=.30)": {
+     "units": 148.0,
+     "rel": 67.0
+    }
+   }
+  },
+  {
+   "q": "T08",
+   "style": "en",
+   "text": "PM Modi attacks opposition leaders over their foreign trips and warns of a dimagi naxal mindset",
+   "exact": {
+    "union": 242.5,
+    "live": {
+     "units": 9.0,
+     "rel": 9.0
+    },
+    "emb(>=.50)": {
+     "units": 95.0,
+     "rel": 95.0
+    },
+    "emb(>=.45)": {
+     "units": 166.0,
+     "rel": 166.0
+    },
+    "emb(>=.40)": {
+     "units": 319.0,
+     "rel": 242.5
+    },
+    "emb(>=.35)": {
+     "units": 746.0,
+     "rel": 242.5
+    },
+    "emb(>=.30)": {
+     "units": 1349.0,
+     "rel": 242.5
+    }
+   },
+   "exact+close": {
+    "union": 456.0,
+    "live": {
+     "units": 9.0,
+     "rel": 9.0
+    },
+    "emb(>=.50)": {
+     "units": 95.0,
+     "rel": 95.0
+    },
+    "emb(>=.45)": {
+     "units": 166.0,
+     "rel": 166.0
+    },
+    "emb(>=.40)": {
+     "units": 319.0,
+     "rel": 242.5
+    },
+    "emb(>=.35)": {
+     "units": 746.0,
+     "rel": 456.0
+    },
+    "emb(>=.30)": {
+     "units": 1349.0,
+     "rel": 456.0
+    }
+   }
+  },
+  {
+   "q": "T09",
+   "style": "en",
+   "text": "TDP-led alliance wins municipal chairperson posts unopposed in Kadapa and Palnadu districts",
+   "exact": {
+    "union": 8.5,
+    "live": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.50)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.45)": {
+     "units": 14.0,
+     "rel": 8.5
+    },
+    "emb(>=.40)": {
+     "units": 22.0,
+     "rel": 8.5
+    },
+    "emb(>=.35)": {
+     "units": 74.0,
+     "rel": 8.5
+    },
+    "emb(>=.30)": {
+     "units": 295.0,
+     "rel": 8.5
+    }
+   },
+   "exact+close": {
+    "union": 295.0,
+    "live": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.50)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.45)": {
+     "units": 14.0,
+     "rel": 14.0
+    },
+    "emb(>=.40)": {
+     "units": 22.0,
+     "rel": 22.0
+    },
+    "emb(>=.35)": {
+     "units": 74.0,
+     "rel": 74.0
+    },
+    "emb(>=.30)": {
+     "units": 295.0,
+     "rel": 295.0
+    }
+   }
+  },
+  {
+   "q": "T10",
+   "style": "en",
+   "text": "Young tiger moves from Umred forest to Pench in tiger migration",
+   "exact": {
+    "union": 6.0,
+    "live": {
+     "units": 20.0,
+     "rel": 2.5
+    },
+    "emb(>=.50)": {
+     "units": 7.0,
+     "rel": 7.0
+    },
+    "emb(>=.45)": {
+     "units": 8.0,
+     "rel": 7.0
+    },
+    "emb(>=.40)": {
+     "units": 11.0,
+     "rel": 7.0
+    },
+    "emb(>=.35)": {
+     "units": 19.0,
+     "rel": 7.0
+    },
+    "emb(>=.30)": {
+     "units": 40.0,
+     "rel": 7.0
+    }
+   },
+   "exact+close": {
+    "union": 19.25,
+    "live": {
+     "units": 20.0,
+     "rel": 18.5
+    },
+    "emb(>=.50)": {
+     "units": 7.0,
+     "rel": 7.0
+    },
+    "emb(>=.45)": {
+     "units": 8.0,
+     "rel": 8.0
+    },
+    "emb(>=.40)": {
+     "units": 11.0,
+     "rel": 11.0
+    },
+    "emb(>=.35)": {
+     "units": 19.0,
+     "rel": 15.0
+    },
+    "emb(>=.30)": {
+     "units": 40.0,
+     "rel": 15.0
+    }
+   }
+  },
+  {
+   "q": "T11",
+   "style": "en",
+   "text": "Police bust an interstate human egg trafficking racket in Hyderabad",
+   "exact": {
+    "union": 22.0,
+    "live": {
+     "units": 46.0,
+     "rel": 12.0
+    },
+    "emb(>=.50)": {
+     "units": 17.0,
+     "rel": 17.0
+    },
+    "emb(>=.45)": {
+     "units": 23.0,
+     "rel": 23.0
+    },
+    "emb(>=.40)": {
+     "units": 56.0,
+     "rel": 23.0
+    },
+    "emb(>=.35)": {
+     "units": 132.0,
+     "rel": 23.0
+    },
+    "emb(>=.30)": {
+     "units": 396.0,
+     "rel": 23.0
+    }
+   },
+   "exact+close": {
+    "union": 22.0,
+    "live": {
+     "units": 46.0,
+     "rel": 12.0
+    },
+    "emb(>=.50)": {
+     "units": 17.0,
+     "rel": 17.0
+    },
+    "emb(>=.45)": {
+     "units": 23.0,
+     "rel": 23.0
+    },
+    "emb(>=.40)": {
+     "units": 56.0,
+     "rel": 23.0
+    },
+    "emb(>=.35)": {
+     "units": 132.0,
+     "rel": 23.0
+    },
+    "emb(>=.30)": {
+     "units": 396.0,
+     "rel": 23.0
+    }
+   }
+  },
+  {
+   "q": "T12",
+   "style": "en",
+   "text": "Azam Khan taken into ED custody as soon as he walked out of Rampur jail",
+   "exact": {
+    "union": 175.5,
+    "live": {
+     "units": 169.0,
+     "rel": 169.0
+    },
+    "emb(>=.50)": {
+     "units": 93.0,
+     "rel": 93.0
+    },
+    "emb(>=.45)": {
+     "units": 126.0,
+     "rel": 126.0
+    },
+    "emb(>=.40)": {
+     "units": 146.0,
+     "rel": 146.0
+    },
+    "emb(>=.35)": {
+     "units": 165.0,
+     "rel": 149.0
+    },
+    "emb(>=.30)": {
+     "units": 201.0,
+     "rel": 153.0
+    }
+   },
+   "exact+close": {
+    "union": 175.5,
+    "live": {
+     "units": 169.0,
+     "rel": 169.0
+    },
+    "emb(>=.50)": {
+     "units": 93.0,
+     "rel": 93.0
+    },
+    "emb(>=.45)": {
+     "units": 126.0,
+     "rel": 126.0
+    },
+    "emb(>=.40)": {
+     "units": 146.0,
+     "rel": 146.0
+    },
+    "emb(>=.35)": {
+     "units": 165.0,
+     "rel": 149.0
+    },
+    "emb(>=.30)": {
+     "units": 201.0,
+     "rel": 153.0
+    }
+   }
+  },
+  {
+   "q": "T13",
+   "style": "en",
+   "text": "Delhi to Varanasi in about three hours by bullet train as the northern high-speed corridor is approved",
+   "exact": {
+    "union": 34.0,
+    "live": {
+     "units": 103.0,
+     "rel": 31.5
+    },
+    "emb(>=.50)": {
+     "units": 45.0,
+     "rel": 23.5
+    },
+    "emb(>=.45)": {
+     "units": 69.0,
+     "rel": 25.0
+    },
+    "emb(>=.40)": {
+     "units": 88.0,
+     "rel": 28.5
+    },
+    "emb(>=.35)": {
+     "units": 114.0,
+     "rel": 28.5
+    },
+    "emb(>=.30)": {
+     "units": 148.0,
+     "rel": 28.5
+    }
+   },
+   "exact+close": {
+    "union": 111.0,
+    "live": {
+     "units": 103.0,
+     "rel": 99.5
+    },
+    "emb(>=.50)": {
+     "units": 45.0,
+     "rel": 45.0
+    },
+    "emb(>=.45)": {
+     "units": 69.0,
+     "rel": 58.5
+    },
+    "emb(>=.40)": {
+     "units": 88.0,
+     "rel": 71.5
+    },
+    "emb(>=.35)": {
+     "units": 114.0,
+     "rel": 86.5
+    },
+    "emb(>=.30)": {
+     "units": 148.0,
+     "rel": 90.0
+    }
+   }
+  },
+  {
+   "q": "T14",
+   "style": "en",
+   "text": "BYD's luxury brand Denza to launch electric cars in India",
+   "exact": {
+    "union": 4.25,
+    "live": {
+     "units": 39.0,
+     "rel": 4.5
+    },
+    "emb(>=.50)": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.45)": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.40)": {
+     "units": 4.0,
+     "rel": 3.0
+    },
+    "emb(>=.35)": {
+     "units": 13.0,
+     "rel": 3.0
+    },
+    "emb(>=.30)": {
+     "units": 40.0,
+     "rel": 3.0
+    }
+   },
+   "exact+close": {
+    "union": 4.75,
+    "live": {
+     "units": 39.0,
+     "rel": 4.5
+    },
+    "emb(>=.50)": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.45)": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.40)": {
+     "units": 4.0,
+     "rel": 4.0
+    },
+    "emb(>=.35)": {
+     "units": 13.0,
+     "rel": 4.0
+    },
+    "emb(>=.30)": {
+     "units": 40.0,
+     "rel": 4.0
+    }
+   }
+  },
+  {
+   "q": "T15",
+   "style": "en",
+   "text": "Actor's interview about playing Man Singh in Bandit Queen and struggling after rejections",
+   "exact": {
+    "union": 6.0,
+    "live": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.50)": {
+     "units": 0.0,
+     "rel": 0.0
+    },
+    "emb(>=.45)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.40)": {
+     "units": 4.0,
+     "rel": 4.0
+    },
+    "emb(>=.35)": {
+     "units": 8.0,
+     "rel": 6.0
+    },
+    "emb(>=.30)": {
+     "units": 19.0,
+     "rel": 6.0
+    }
+   },
+   "exact+close": {
+    "union": 6.0,
+    "live": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.50)": {
+     "units": 0.0,
+     "rel": 0.0
+    },
+    "emb(>=.45)": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.40)": {
+     "units": 4.0,
+     "rel": 4.0
+    },
+    "emb(>=.35)": {
+     "units": 8.0,
+     "rel": 6.0
+    },
+    "emb(>=.30)": {
+     "units": 19.0,
+     "rel": 6.0
+    }
+   }
+  },
+  {
+   "q": "T16",
+   "style": "en",
+   "text": "Why Indian markets did not fall despite heavy foreign selling and record capital raising",
+   "exact": {
+    "union": 3.0,
+    "live": {
+     "units": 3.0,
+     "rel": 0.0
+    },
+    "emb(>=.50)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.45)": {
+     "units": 10.0,
+     "rel": 3.0
+    },
+    "emb(>=.40)": {
+     "units": 46.0,
+     "rel": 3.0
+    },
+    "emb(>=.35)": {
+     "units": 81.0,
+     "rel": 3.0
+    },
+    "emb(>=.30)": {
+     "units": 142.0,
+     "rel": 3.0
+    }
+   },
+   "exact+close": {
+    "union": 102.5,
+    "live": {
+     "units": 3.0,
+     "rel": 1.0
+    },
+    "emb(>=.50)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.45)": {
+     "units": 10.0,
+     "rel": 6.5
+    },
+    "emb(>=.40)": {
+     "units": 46.0,
+     "rel": 25.0
+    },
+    "emb(>=.35)": {
+     "units": 81.0,
+     "rel": 43.0
+    },
+    "emb(>=.30)": {
+     "units": 142.0,
+     "rel": 103.0
+    }
+   }
+  },
+  {
+   "q": "T17",
+   "style": "en",
+   "text": "Mumbai crime branch arrests a twelfth accused from Sonipat in the Bollywood firing case",
+   "exact": {
+    "union": 7.0,
+    "live": {
+     "units": 18.0,
+     "rel": 6.0
+    },
+    "emb(>=.50)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.45)": {
+     "units": 5.0,
+     "rel": 5.0
+    },
+    "emb(>=.40)": {
+     "units": 27.0,
+     "rel": 6.0
+    },
+    "emb(>=.35)": {
+     "units": 208.0,
+     "rel": 6.0
+    },
+    "emb(>=.30)": {
+     "units": 655.0,
+     "rel": 6.0
+    }
+   },
+   "exact+close": {
+    "union": 17.0,
+    "live": {
+     "units": 18.0,
+     "rel": 6.0
+    },
+    "emb(>=.50)": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.45)": {
+     "units": 5.0,
+     "rel": 5.0
+    },
+    "emb(>=.40)": {
+     "units": 27.0,
+     "rel": 16.0
+    },
+    "emb(>=.35)": {
+     "units": 208.0,
+     "rel": 16.0
+    },
+    "emb(>=.30)": {
+     "units": 655.0,
+     "rel": 16.0
+    }
+   }
+  },
+  {
+   "q": "T18",
+   "style": "en",
+   "text": "Water shortage protests in Sangli and Hingoli as drought grips Maharashtra",
+   "exact": {
+    "union": 2.75,
+    "live": {
+     "units": 10.0,
+     "rel": 3.0
+    },
+    "emb(>=.50)": {
+     "units": 30.0,
+     "rel": 2.5
+    },
+    "emb(>=.45)": {
+     "units": 68.0,
+     "rel": 2.5
+    },
+    "emb(>=.40)": {
+     "units": 149.0,
+     "rel": 2.5
+    },
+    "emb(>=.35)": {
+     "units": 308.0,
+     "rel": 2.5
+    },
+    "emb(>=.30)": {
+     "units": 806.0,
+     "rel": 2.5
+    }
+   },
+   "exact+close": {
+    "union": 189.0,
+    "live": {
+     "units": 10.0,
+     "rel": 10.0
+    },
+    "emb(>=.50)": {
+     "units": 30.0,
+     "rel": 30.0
+    },
+    "emb(>=.45)": {
+     "units": 68.0,
+     "rel": 68.0
+    },
+    "emb(>=.40)": {
+     "units": 149.0,
+     "rel": 109.5
+    },
+    "emb(>=.35)": {
+     "units": 308.0,
+     "rel": 189.0
+    },
+    "emb(>=.30)": {
+     "units": 806.0,
+     "rel": 189.0
+    }
+   }
+  },
+  {
+   "q": "T19",
+   "style": "en",
+   "text": "Weather department forecasts rain in Saurashtra and south Gujarat due to a western disturbance",
+   "exact": {
+    "union": 88.75,
+    "live": {
+     "units": 36.0,
+     "rel": 36.0
+    },
+    "emb(>=.50)": {
+     "units": 95.0,
+     "rel": 78.5
+    },
+    "emb(>=.45)": {
+     "units": 113.0,
+     "rel": 79.5
+    },
+    "emb(>=.40)": {
+     "units": 154.0,
+     "rel": 79.5
+    },
+    "emb(>=.35)": {
+     "units": 216.0,
+     "rel": 79.5
+    },
+    "emb(>=.30)": {
+     "units": 335.0,
+     "rel": 79.5
+    }
+   },
+   "exact+close": {
+    "union": 185.5,
+    "live": {
+     "units": 36.0,
+     "rel": 36.0
+    },
+    "emb(>=.50)": {
+     "units": 95.0,
+     "rel": 95.0
+    },
+    "emb(>=.45)": {
+     "units": 113.0,
+     "rel": 105.0
+    },
+    "emb(>=.40)": {
+     "units": 154.0,
+     "rel": 126.0
+    },
+    "emb(>=.35)": {
+     "units": 216.0,
+     "rel": 126.0
+    },
+    "emb(>=.30)": {
+     "units": 335.0,
+     "rel": 185.5
+    }
+   }
+  },
+  {
+   "q": "T20",
+   "style": "en",
+   "text": "Air Chief Marshal Ashutosh Dixit becomes the 29th chief of the Indian Air Force",
+   "exact": {
+    "union": 27.0,
+    "live": {
+     "units": 40.0,
+     "rel": 30.0
+    },
+    "emb(>=.50)": {
+     "units": 24.0,
+     "rel": 24.0
+    },
+    "emb(>=.45)": {
+     "units": 30.0,
+     "rel": 24.0
+    },
+    "emb(>=.40)": {
+     "units": 33.0,
+     "rel": 24.0
+    },
+    "emb(>=.35)": {
+     "units": 37.0,
+     "rel": 24.0
+    },
+    "emb(>=.30)": {
+     "units": 55.0,
+     "rel": 24.0
+    }
+   },
+   "exact+close": {
+    "union": 32.75,
+    "live": {
+     "units": 40.0,
+     "rel": 33.0
+    },
+    "emb(>=.50)": {
+     "units": 24.0,
+     "rel": 24.0
+    },
+    "emb(>=.45)": {
+     "units": 30.0,
+     "rel": 29.0
+    },
+    "emb(>=.40)": {
+     "units": 33.0,
+     "rel": 30.5
+    },
+    "emb(>=.35)": {
+     "units": 37.0,
+     "rel": 31.5
+    },
+    "emb(>=.30)": {
+     "units": 55.0,
+     "rel": 31.5
+    }
+   }
+  },
+  {
+   "q": "T21",
+   "style": "en",
+   "text": "How China is ahead of America in the AI race through electricity and data centre capacity",
+   "exact": {
+    "union": 18.25,
+    "live": {
+     "units": 17.0,
+     "rel": 13.5
+    },
+    "emb(>=.50)": {
+     "units": 18.0,
+     "rel": 18.0
+    },
+    "emb(>=.45)": {
+     "units": 20.0,
+     "rel": 18.0
+    },
+    "emb(>=.40)": {
+     "units": 24.0,
+     "rel": 18.0
+    },
+    "emb(>=.35)": {
+     "units": 43.0,
+     "rel": 18.0
+    },
+    "emb(>=.30)": {
+     "units": 122.0,
+     "rel": 18.0
+    }
+   },
+   "exact+close": {
+    "union": 23.0,
+    "live": {
+     "units": 17.0,
+     "rel": 17.0
+    },
+    "emb(>=.50)": {
+     "units": 18.0,
+     "rel": 18.0
+    },
+    "emb(>=.45)": {
+     "units": 20.0,
+     "rel": 19.0
+    },
+    "emb(>=.40)": {
+     "units": 24.0,
+     "rel": 19.0
+    },
+    "emb(>=.35)": {
+     "units": 43.0,
+     "rel": 20.0
+    },
+    "emb(>=.30)": {
+     "units": 122.0,
+     "rel": 22.0
+    }
+   }
+  },
+  {
+   "q": "T22",
+   "style": "en",
+   "text": "Bank CEO on FCNR deposits, loan growth guidance and plans to add branches",
+   "exact": {
+    "union": 2.0,
+    "live": {
+     "units": 1.0,
+     "rel": 0.0
+    },
+    "emb(>=.50)": {
+     "units": 0.0,
+     "rel": 0.0
+    },
+    "emb(>=.45)": {
+     "units": 2.0,
+     "rel": 0.0
+    },
+    "emb(>=.40)": {
+     "units": 4.0,
+     "rel": 2.0
+    },
+    "emb(>=.35)": {
+     "units": 6.0,
+     "rel": 2.0
+    },
+    "emb(>=.30)": {
+     "units": 20.0,
+     "rel": 2.0
+    }
+   },
+   "exact+close": {
+    "union": 5.0,
+    "live": {
+     "units": 1.0,
+     "rel": 1.0
+    },
+    "emb(>=.50)": {
+     "units": 0.0,
+     "rel": 0.0
+    },
+    "emb(>=.45)": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.40)": {
+     "units": 4.0,
+     "rel": 4.0
+    },
+    "emb(>=.35)": {
+     "units": 6.0,
+     "rel": 5.0
+    },
+    "emb(>=.30)": {
+     "units": 20.0,
+     "rel": 5.0
+    }
+   }
+  },
+  {
+   "q": "T23",
+   "style": "en",
+   "text": "Shiv Sena factions clash over credit and the name for the new Nanded sub-district hospital",
+   "exact": {
+    "union": 1.5,
+    "live": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.50)": {
+     "units": 12.0,
+     "rel": 1.0
+    },
+    "emb(>=.45)": {
+     "units": 61.0,
+     "rel": 1.0
+    },
+    "emb(>=.40)": {
+     "units": 127.0,
+     "rel": 1.0
+    },
+    "emb(>=.35)": {
+     "units": 279.0,
+     "rel": 1.0
+    },
+    "emb(>=.30)": {
+     "units": 770.0,
+     "rel": 1.0
+    }
+   },
+   "exact+close": {
+    "union": 26.0,
+    "live": {
+     "units": 2.0,
+     "rel": 2.0
+    },
+    "emb(>=.50)": {
+     "units": 12.0,
+     "rel": 1.0
+    },
+    "emb(>=.45)": {
+     "units": 61.0,
+     "rel": 25.5
+    },
+    "emb(>=.40)": {
+     "units": 127.0,
+     "rel": 25.5
+    },
+    "emb(>=.35)": {
+     "units": 279.0,
+     "rel": 25.5
+    },
+    "emb(>=.30)": {
+     "units": 770.0,
+     "rel": 25.5
+    }
+   }
+  },
+  {
+   "q": "T24",
+   "style": "en",
+   "text": "CRPF COBRA commandos and anti-Naxal forces march in the National Unity Day parade",
+   "exact": {
+    "union": 17.25,
+    "live": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.50)": {
+     "units": 33.0,
+     "rel": 16.5
+    },
+    "emb(>=.45)": {
+     "units": 73.0,
+     "rel": 16.5
+    },
+    "emb(>=.40)": {
+     "units": 198.0,
+     "rel": 16.5
+    },
+    "emb(>=.35)": {
+     "units": 481.0,
+     "rel": 16.5
+    },
+    "emb(>=.30)": {
+     "units": 917.0,
+     "rel": 16.5
+    }
+   },
+   "exact+close": {
+    "union": 557.5,
+    "live": {
+     "units": 3.0,
+     "rel": 3.0
+    },
+    "emb(>=.50)": {
+     "units": 33.0,
+     "rel": 33.0
+    },
+    "emb(>=.45)": {
+     "units": 73.0,
+     "rel": 73.0
+    },
+    "emb(>=.40)": {
+     "units": 198.0,
+     "rel": 198.0
+    },
+    "emb(>=.35)": {
+     "units": 481.0,
+     "rel": 339.5
+    },
+    "emb(>=.30)": {
+     "units": 917.0,
+     "rel": 557.5
+    }
+   }
+  },
+  {
+   "q": "T25",
+   "style": "en",
+   "text": "Noida police encounter kills a criminal carrying a 50,000 rupee reward, three policemen injured",
+   "exact": {
+    "union": 29.0,
+    "live": {
+     "units": 63.0,
+     "rel": 22.0
+    },
+    "emb(>=.50)": {
+     "units": 23.0,
+     "rel": 23.0
+    },
+    "emb(>=.45)": {
+     "units": 34.0,
+     "rel": 29.0
+    },
+    "emb(>=.40)": {
+     "units": 55.0,
+     "rel": 33.0
+    },
+    "emb(>=.35)": {
+     "units": 138.0,
+     "rel": 33.0
+    },
+    "emb(>=.30)": {
+     "units": 403.0,
+     "rel": 33.0
+    }
+   },
+   "exact+close": {
+    "union": 43.5,
+    "live": {
+     "units": 63.0,
+     "rel": 42.0
+    },
+    "emb(>=.50)": {
+     "units": 23.0,
+     "rel": 23.0
+    },
+    "emb(>=.45)": {
+     "units": 34.0,
+     "rel": 34.0
+    },
+    "emb(>=.40)": {
+     "units": 55.0,
+     "rel": 42.0
+    },
+    "emb(>=.35)": {
+     "units": 138.0,
+     "rel": 42.0
+    },
+    "emb(>=.30)": {
+     "units": 403.0,
+     "rel": 42.0
+    }
+   }
+  },
+  {
+   "q": "T26",
+   "style": "en",
+   "text": "Rahul Gandhi's video message asking rally-goers to shop in Delhi so traders do not lose business",
+   "exact": {
+    "union": 13.25,
+    "live": {
+     "units": 143.0,
+     "rel": 22.5
+    },
+    "emb(>=.50)": {
+     "units": 131.0,
+     "rel": 0.0
+    },
+    "emb(>=.45)": {
+     "units": 216.0,
+     "rel": 0.0
+    },
+    "emb(>=.40)": {
+     "units": 362.0,
+     "rel": 0.0
+    },
+    "emb(>=.35)": {
+     "units": 588.0,
+     "rel": 4.0
+    },
+    "emb(>=.30)": {
+     "units": 930.0,
+     "rel": 4.0
+    }
+   },
+   "exact+close": {
+    "union": 561.0,
+    "live": {
+     "units": 143.0,
+     "rel": 143.0
+    },
+    "emb(>=.50)": {
+     "units": 131.0,
+     "rel": 131.0
+    },
+    "emb(>=.45)": {
+     "units": 216.0,
+     "rel": 187.0
+    },
+    "emb(>=.40)": {
+     "units": 362.0,
+     "rel": 260.0
+    },
+    "emb(>=.35)": {
+     "units": 588.0,
+     "rel": 377.0
+    },
+    "emb(>=.30)": {
+     "units": 930.0,
+     "rel": 546.5
+    }
+   }
+  },
+  {
+   "q": "T27",
+   "style": "en",
+   "text": "Poland's government and President Nawrocki clash over control of the constitutional court",
+   "exact": {
+    "union": 24.0,
+    "live": {
+     "units": 18.0,
+     "rel": 18.0
+    },
+    "emb(>=.50)": {
+     "units": 17.0,
+     "rel": 17.0
+    },
+    "emb(>=.45)": {
+     "units": 20.0,
+     "rel": 20.0
+    },
+    "emb(>=.40)": {
+     "units": 21.0,
+     "rel": 21.0
+    },
+    "emb(>=.35)": {
+     "units": 24.0,
+     "rel": 23.0
+    },
+    "emb(>=.30)": {
+     "units": 48.0,
+     "rel": 23.0
+    }
+   },
+   "exact+close": {
+    "union": 24.0,
+    "live": {
+     "units": 18.0,
+     "rel": 18.0
+    },
+    "emb(>=.50)": {
+     "units": 17.0,
+     "rel": 17.0
+    },
+    "emb(>=.45)": {
+     "units": 20.0,
+     "rel": 20.0
+    },
+    "emb(>=.40)": {
+     "units": 21.0,
+     "rel": 21.0
+    },
+    "emb(>=.35)": {
+     "units": 24.0,
+     "rel": 23.0
+    },
+    "emb(>=.30)": {
+     "units": 48.0,
+     "rel": 23.0
+    }
+   }
+  },
+  {
+   "q": "T28",
+   "style": "en",
+   "text": "Cancer drug prices cut, but no relief on patented drugs like Keytruda",
+   "exact": {
+    "union": 8.5,
+    "live": {
+     "units": 17.0,
+     "rel": 8.0
+    },
+    "emb(>=.50)": {
+     "units": 4.0,
+     "rel": 4.0
+    },
+    "emb(>=.45)": {
+     "units": 4.0,
+     "rel": 4.0
+    },
+    "emb(>=.40)": {
+     "units": 5.0,
+     "rel": 5.0
+    },
+    "emb(>=.35)": {
+     "units": 7.0,
+     "rel": 7.0
+    },
+    "emb(>=.30)": {
+     "units": 8.0,
+     "rel": 7.0
+    }
+   },
+   "exact+close": {
+    "union": 13.0,
+    "live": {
+     "units": 17.0,
+     "rel": 12.5
+    },
+    "emb(>=.50)": {
+     "units": 4.0,
+     "rel": 4.0
+    },
+    "emb(>=.45)": {
+     "units": 4.0,
+     "rel": 4.0
+    },
+    "emb(>=.40)": {
+     "units": 5.0,
+     "rel": 5.0
+    },
+    "emb(>=.35)": {
+     "units": 7.0,
+     "rel": 7.0
+    },
+    "emb(>=.30)": {
+     "units": 8.0,
+     "rel": 7.0
+    }
+   }
+  },
+  {
+   "q": "T29",
+   "style": "en",
+   "text": "KSEB says no power cuts in Kerala as it buys 600 MW from the power exchange",
+   "exact": {
+    "union": 12.25,
+    "live": {
+     "units": 19.0,
+     "rel": 10.5
+    },
+    "emb(>=.50)": {
+     "units": 9.0,
+     "rel": 9.0
+    },
+    "emb(>=.45)": {
+     "units": 10.0,
+     "rel": 10.0
+    },
+    "emb(>=.40)": {
+     "units": 12.0,
+     "rel": 11.0
+    },
+    "emb(>=.35)": {
+     "units": 14.0,
+     "rel": 11.0
+    },
+    "emb(>=.30)": {
+     "units": 32.0,
+     "rel": 12.0
+    }
+   },
+   "exact+close": {
+    "union": 15.25,
+    "live": {
+     "units": 19.0,
+     "rel": 13.5
+    },
+    "emb(>=.50)": {
+     "units": 9.0,
+     "rel": 9.0
+    },
+    "emb(>=.45)": {
+     "units": 10.0,
+     "rel": 10.0
+    },
+    "emb(>=.40)": {
+     "units": 12.0,
+     "rel": 11.0
+    },
+    "emb(>=.35)": {
+     "units": 14.0,
+     "rel": 11.0
+    },
+    "emb(>=.30)": {
+     "units": 32.0,
+     "rel": 12.0
+    }
+   }
+  },
+  {
+   "q": "T30",
+   "style": "en",
+   "text": "Gujarat MLA Prakash Varmora gives up his salary and pension",
+   "exact": {
+    "union": 5.75,
+    "live": {
+     "units": 6.0,
+     "rel": 6.0
+    },
+    "emb(>=.50)": {
+     "units": 6.0,
+     "rel": 3.5
+    },
+    "emb(>=.45)": {
+     "units": 6.0,
+     "rel": 3.5
+    },
+    "emb(>=.40)": {
+     "units": 6.0,
+     "rel": 3.5
+    },
+    "emb(>=.35)": {
+     "units": 20.0,
+     "rel": 3.5
+    },
+    "emb(>=.30)": {
+     "units": 207.0,
+     "rel": 3.5
+    }
+   },
+   "exact+close": {
+    "union": 7.0,
+    "live": {
+     "units": 6.0,
+     "rel": 6.0
+    },
+    "emb(>=.50)": {
+     "units": 6.0,
+     "rel": 6.0
+    },
+    "emb(>=.45)": {
+     "units": 6.0,
+     "rel": 6.0
+    },
+    "emb(>=.40)": {
+     "units": 6.0,
+     "rel": 6.0
+    },
+    "emb(>=.35)": {
+     "units": 20.0,
+     "rel": 6.0
+    },
+    "emb(>=.30)": {
+     "units": 207.0,
+     "rel": 6.0
+    }
+   }
+  }
+ ]
+}

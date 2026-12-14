@@ -1,0 +1,300 @@
+{
+ "_4h": {
+  "entries": 25594,
+  "candidates_median": 114,
+  "candidates_max": 1455,
+  "queries_over_384": 5,
+  "queries": 60,
+  "context": {
+   "first 384": "33/37",
+   "first 768": "33/37",
+   "first 1536": "33/37",
+   "first 3072": "33/37",
+   "all": "33/37"
+  },
+  "misspelt": {
+   "first 384": "33/37",
+   "first 768": "33/37",
+   "first 1536": "33/37",
+   "first 3072": "33/37",
+   "all": "33/37"
+  },
+  "lost_to_budget_384": [],
+  "not_found": [
+   [
+    "context",
+    "impeachment motion against chief election commissioner Gyane",
+    "285587992_04",
+    null,
+    759
+   ],
+   [
+    "context",
+    "discount on diamond jewellery",
+    "285589954_07",
+    null,
+    162
+   ],
+   [
+    "context",
+    "anger over new UGC rules",
+    "285586496_07",
+    null,
+    13
+   ],
+   [
+    "context",
+    "anger over new UGC rules",
+    "285587806_07",
+    null,
+    13
+   ],
+   [
+    "misspelt",
+    "impeachment motion against chief election commissioner Gyane",
+    "285587992_04",
+    null,
+    671
+   ],
+   [
+    "misspelt",
+    "discount on dimond jewelery",
+    "285589954_07",
+    null,
+    110
+   ],
+   [
+    "misspelt",
+    "anger over new U G C rules",
+    "285586496_07",
+    null,
+    13
+   ],
+   [
+    "misspelt",
+    "anger over new U G C rules",
+    "285587806_07",
+    null,
+    13
+   ]
+  ]
+ },
+ "_v13": {
+  "entries": 59810,
+  "candidates_median": 258,
+  "candidates_max": 3166,
+  "queries_over_384": 18,
+  "queries": 60,
+  "context": {
+   "first 384": "31/37",
+   "first 768": "31/37",
+   "first 1536": "31/37",
+   "first 3072": "32/37",
+   "all": "32/37"
+  },
+  "misspelt": {
+   "first 384": "31/37",
+   "first 768": "31/37",
+   "first 1536": "31/37",
+   "first 3072": "32/37",
+   "all": "32/37"
+  },
+  "lost_to_budget_384": [
+   [
+    "context",
+    "Rahul Gandhi on the protest against the Election Commission",
+    "285589732_01",
+    1583,
+    3166
+   ],
+   [
+    "misspelt",
+    "Rahul Gandhi on the protest against the Elecshun Comission",
+    "285589732_01",
+    1814,
+    2357
+   ]
+  ],
+  "not_found": [
+   [
+    "context",
+    "impeachment motion against chief election commissioner Gyane",
+    "285588488_07",
+    null,
+    1618
+   ],
+   [
+    "context",
+    "impeachment motion against chief election commissioner Gyane",
+    "285588566_04",
+    null,
+    1618
+   ],
+   [
+    "context",
+    "Suvendu Adhikari reopens cases of Left Front violence",
+    "285588566_04",
+    null,
+    203
+   ],
+   [
+    "context",
+    "anger over new UGC rules",
+    "285586496_07",
+    null,
+    59
+   ],
+   [
+    "context",
+    "anger over new UGC rules",
+    "285587806_07",
+    null,
+    59
+   ],
+   [
+    "misspelt",
+    "impeachment motion against chief election commissioner Gyane",
+    "285588488_07",
+    null,
+    1502
+   ],
+   [
+    "misspelt",
+    "impeachment motion against chief election commissioner Gyane",
+    "285588566_04",
+    null,
+    1502
+   ],
+   [
+    "misspelt",
+    "Shubhendu Adhikary reopens cases of Left Front violence",
+    "285588566_04",
+    null,
+    258
+   ],
+   [
+    "misspelt",
+    "anger over new U G C rules",
+    "285586496_07",
+    null,
+    53
+   ],
+   [
+    "misspelt",
+    "anger over new U G C rules",
+    "285587806_07",
+    null,
+    53
+   ]
+  ]
+ },
+ "_v13_window_first": {
+  "entries": 59810,
+  "candidates_median": 258,
+  "candidates_max": 3166,
+  "queries_over_384": 18,
+  "queries": 60,
+  "context": {
+   "first 384": "31/37",
+   "first 768": "31/37",
+   "first 1536": "31/37",
+   "first 3072": "32/37",
+   "all": "32/37"
+  },
+  "misspelt": {
+   "first 384": "31/37",
+   "first 768": "31/37",
+   "first 1536": "31/37",
+   "first 3072": "32/37",
+   "all": "32/37"
+  },
+  "lost_to_budget_384": [
+   [
+    "context",
+    "Rahul Gandhi on the protest against the Election Commission",
+    "285589732_01",
+    1591,
+    3166
+   ],
+   [
+    "misspelt",
+    "Rahul Gandhi on the protest against the Elecshun Comission",
+    "285589732_01",
+    1839,
+    2357
+   ]
+  ],
+  "not_found": [
+   [
+    "context",
+    "impeachment motion against chief election commissioner Gyane",
+    "285588488_07",
+    null,
+    1618
+   ],
+   [
+    "context",
+    "impeachment motion against chief election commissioner Gyane",
+    "285588566_04",
+    null,
+    1618
+   ],
+   [
+    "context",
+    "Suvendu Adhikari reopens cases of Left Front violence",
+    "285588566_04",
+    null,
+    203
+   ],
+   [
+    "context",
+    "anger over new UGC rules",
+    "285586496_07",
+    null,
+    59
+   ],
+   [
+    "context",
+    "anger over new UGC rules",
+    "285587806_07",
+    null,
+    59
+   ],
+   [
+    "misspelt",
+    "impeachment motion against chief election commissioner Gyane",
+    "285588488_07",
+    null,
+    1502
+   ],
+   [
+    "misspelt",
+    "impeachment motion against chief election commissioner Gyane",
+    "285588566_04",
+    null,
+    1502
+   ],
+   [
+    "misspelt",
+    "Shubhendu Adhikary reopens cases of Left Front violence",
+    "285588566_04",
+    null,
+    258
+   ],
+   [
+    "misspelt",
+    "anger over new U G C rules",
+    "285586496_07",
+    null,
+    53
+   ],
+   [
+    "misspelt",
+    "anger over new U G C rules",
+    "285587806_07",
+    null,
+    53
+   ]
+  ]
+ }
+}

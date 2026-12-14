@@ -1,0 +1,44 @@
+('IN', 'B', 'added') {'g': 12, 'b': 3}
+('IN', 'B', 'moved context->direct') {'g': 4}
+('IN', 'C', 'added') {'g': 22, 'b': 7}
+('IN', 'C', 'moved context->direct') {'g': 8}
+('IN', 'D', 'added') {'g': 26, 'b': 12}
+('IN', 'D', 'moved context->direct') {'g': 8}
+('S1', 'B', 'added') {'j': 11, 'g': 8, 'b': 5}
+('S1', 'B', 'moved context->direct') {'j': 1, 'g': 1}
+('S1', 'C', 'added') {'j': 3, 'b': 5, 'g': 2}
+('S1', 'C', 'moved context->direct') {'j': 1, 'g': 1}
+('S1', 'D', 'added') {'j': 30, 'g': 9, 'b': 15}
+('S1', 'D', 'moved context->direct') {'j': 2, 'g': 9}
+('S2', 'B', 'added') {'j': 15, 'g': 5, 'b': 8}
+('S2', 'C', 'added') {'j': 1, 'g': 5, 'b': 3}
+('S2', 'D', 'added') {'g': 6, 'j': 3, 'b': 4}
+('S2', 'D', 'moved context->direct') {'b': 1, 'g': 1}
+('S3', 'B', 'added') {'b': 5, 'j': 5, 'g': 3}
+('S3', 'C', 'added') {'j': 2}
+('S3', 'D', 'added') {'b': 5, 'j': 6, 'g': 1}
+('S3', 'D', 'moved context->direct') {'g': 1, 'b': 1}
+B S2+S3 added: good 8 border 13 junk 20
+B S1 added: good 8 border 5 junk 11
+C S2+S3 added: good 5 border 3 junk 3
+C S1 added: good 2 border 5 junk 3
+D S2+S3 added: good 7 border 9 junk 9
+D S1 added: good 9 border 15 junk 30
+hindu vote A: rows 181; of the 27 on-topic misses found 0 (direct 0); borderline misses found 0/19
+hindu vote B: rows 196; of the 27 on-topic misses found 12 (direct 12); borderline misses found 3/19
+hindu vote C: rows 210; of the 27 on-topic misses found 22 (direct 22); borderline misses found 7/19
+hindu vote D: rows 219; of the 27 on-topic misses found 26 (direct 26); borderline misses found 12/19
+   C still misses 357823955_054 'Hindu' and 'vote' words are in different passages of the story sim 0.386
+   C still misses 357824454_041 'Hindu' and 'vote' words are in different passages of the story sim 0.345
+   C still misses 357965586_019 'Hindu' and 'vote' words are in different passages of the story sim 0.326
+   C still misses 357965586_033 'Hindu' and 'vote' words are in different passages of the story sim 0.351
+   C still misses 357967016_067 says 'Hindus' (not stemmed to hindu) sim 0.261
+
+PASS RULES (PLAN.txt) for C = forms + plural + gate:
+ 1. Hindu vote: 22 of 27 on-topic misses recovered (>= 20), junk added 0 (<= 5)            PASS
+ 2. Unseen S2+S3 (60 Qs): good 5 > junk 3, junk 3 <= 6                                      PASS
+ 3. S1 (60 Qs): good 2 vs junk 3 (needs good >= junk)                                       FAIL (by 1 row; 5 borderline)
+ 4. no A row lost (0), median 0.6 s = A                                                     PASS
+ => C FAILS the pre-registered rule (rule 3). D: S1 good 9 / junk 30, S2+S3 good 7 / junk 9 -> FAILS.
+ C still misses 5 of 27: 4 = 'Hindu' and 'vote' in different passages, 1 = sim 0.261 (gate).
+ Junk C let in: trading/talking (trade talks), lead/meet from leaders/meeting, attacked (terror), bordering+fire, raided.

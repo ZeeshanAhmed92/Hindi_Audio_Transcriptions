@@ -1,0 +1,25 @@
+{
+ "fetch": {
+  "runs": 3,
+  "total_s": 443
+ },
+ "asr": {
+  "runs": 36,
+  "total_s": 5749,
+  "ticks": 36,
+  "tick_mean_s": 159.7,
+  "tick_median_s": 160.2,
+  "tick_max_s": 223.1
+ },
+ "sat": {
+  "runs": 3,
+  "total_s": 2288
+ },
+ "window_production_down": {
+  "runs": 1,
+  "total_s": 10015,
+  "start": "2026-11-29 15:45:46",
+  "end": "2026-11-29 18:32:41",
+  "note": "stopped before story splitting (user); model trials"
+ }
+}

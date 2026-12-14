@@ -1,0 +1,26 @@
+FIFTH TEST, written 2026-11-24 BEFORE the GPU window, the re-ingest and any v2 search (user: developer spec "make the
+changes ... do all now"; choices: Qwen2.5-7B-AWQ on vLLM, stop production for the window, no Qdrant yet).
+
+V2 = re-ingested 14 Nov stories (teaser check, long-story re-split, Gemma 12B context with the original ASR text ->
+Summary / Themes / Entities / Context) + 2-3 sentence window vectors + story-card vectors + FTS5 (porter) on whole
+stories and windows + Qwen query planner + Qwen batched judge (12 per prompt, high -> Direct, medium -> Related) +
+two-hop sweep; judge queue cap 300 stories per search. Engine ~/.cache/v2_test/engine_v2.py on :5074 (all switches on by
+the launcher, default off in code), page copy on :5079. Live :5014 / :5019 untouched.
+BASELINE LC = live settings, rows already run on 23 Nov (up_check/wordgate_test/results4.json, setup LC).
+Prompt examples in the spec that came from the test questions (Anvay / Aryan Dravid) were replaced with generic ones.
+
+QUESTIONS: S5 + S6 (60 topic, questions5/6.json), S7 (30 names, questions7.json), IN (Stories on hindu vote, Stories on
+under 19 Asia cup), AD ("anything on rahul dravid son anvay dravid", seen).
+STORY IDS: a re-split part (<id>.<k>) counts as its parent story; a story is in Direct if any part is.
+LABELS (my reading, never the LLM's verdict): every story whose presence in Direct differs from LC; the 20-21 Nov Hindu
+vote / U19 keys and my labels5.txt reused where the pair is there; > 10 changed rows on one side of one question -> read
+the 10 with the lowest md5(question|story), scale that side. S7 rules as PLAN4.
+
+PASS (all four):
+  1. Topic (S5 + S6 + IN): dGood - dJunk > 0 AND junk entering Direct <= good entering Direct.
+  2. Names (S7): dGood - dJunk > 0.
+  3. Known misses: AD >= 5 of the 7 Anvay Dravid stories in Direct; Hindu vote: >= 3 of the 5 stories LC still misses in
+     Direct AND >= 22 of the 27 on-topic key stories in Direct (no loss vs LC).
+  4. No question errors out (engine error or timeout).
+Reported, not a rule: seconds to first rows and to the end per search, LLM tokens, GPU memory, stories not judged (cap).
+If V2 passes, it is PROPOSED; going live needs a GPU for vLLM -- the user decides. Nothing live changes without the OK.

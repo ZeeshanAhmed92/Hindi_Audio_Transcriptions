@@ -1,0 +1,28 @@
+[
+ {
+  "hour": "2026-11-14 09",
+  "tick": 5,
+  "clips": 39,
+  "cuts": 285,
+  "first_pass_s": 86.1,
+  "percut_s": 56.0,
+  "batched_s": 56.4,
+  "percut_same": 23,
+  "batched_same": 112,
+  "agree": 182,
+  "batched_failures": 0
+ },
+ {
+  "hour": "2026-11-14 19",
+  "tick": 8,
+  "clips": 39,
+  "cuts": 285,
+  "first_pass_s": 100.9,
+  "percut_s": 49.2,
+  "batched_s": 45.7,
+  "percut_same": 61,
+  "batched_same": 132,
+  "agree": 202,
+  "batched_failures": 0
+ }
+]

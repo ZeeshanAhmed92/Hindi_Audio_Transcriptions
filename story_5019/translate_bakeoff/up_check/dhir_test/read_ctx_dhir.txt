@@ -1,0 +1,518 @@
+
+######## 357824087_101 News 18 India 18:56 106w twins 0
+STORY: This book, which is being called unsuccessful and is being questioned, has come at a time when assembly elections will be held in seven states of the country in the coming year. The BJP government is currently in power in five states, the Congress in one, and the Aam Aadmi Party in one. This is the state where there are 940 assembly seats and 132 Lok Sabha seats, all of which come from these states. Therefore, it cannot be dismissed by saying that a book is just a book and has nothing to do with its launch. The timing of a book's launch is very important.
+BEFORE: opposition, but the BJP is constantly questioning his leadership and electoral performance. The book has come at a time when the entire BJP, including PM Modi and CM Yogi, is questioning Rahul Gandhi's political launch.
+AFTER: Sonia Gandhi's remarks about her relationship with Prime Minister Narendra Modi are very important. She comments on what Sonia Gandhi says on pages 462 and 463 of the book. Sonia Gandhi says that it has
+12B:  India · Upcoming assembly elections · Rahul Gandhi, Sonia Gandhi, BJP, Congress, Aam Aadmi Party, book launch   [negative/politics]
+DHIR: BJP, Congress, AAP, Rahul Gandhi, Sonia Gandhi, PM Modi, CM Yogi   [neutral/politics]   parts {'names': 'BJP, Congress, AAP, Rahul Gandhi, Sonia Gandhi, PM Modi, CM Yogi'}
+
+######## 357202998_050 News 9 English 13:45 601w twins 0
+STORY: And as we wrap things up on this edition of Global Lens, an unlikely player is making waves in K-pop. South Korean brokerage Samsung Securities has created Lumina, an entirely AI-generated girl group. Unlike virtual bands that rely on human singers or motion capture, Lumina's music, the visuals, and all members are all produced using artificial intelligence. And their debut single has already topped 3 million YouTube views. Artificial intelligence, and their debut single has already topped 3 million YouTube views in just five weeks. This K-pop girl group is entirely AI-generated. But what's even more unusual is that they were created by a stock brokerage. At a time when AI is sending shivers through the music industry, Lumina's debut single passed 3 million YouTube views around five weeks after being launched. Passed 3 million YouTube views around 5 weeks
+BEFORE: and to help the public to identify genuine banknotes more easily. These improvements reinforce the bank's commitment to protecting the integrity of the currency and ensuring that the public can transact with confidence. With confidence.
+AFTER: And that's all the time we have for you in this edition of Global Lens. We're going to catch you again tomorrow. Many thanks for watching. ...
+12B:  South Korea · Launch of an AI-generated K-pop girl group · Samsung Securities, Lumina, Um Sei Won   [neutral/entertainment]
+DHIR: -   [positive/entertainment]   parts {}
+
+######## 357966711_076 24 News 19:55 123w twins 0
+STORY: If we say that the discussion is being stopped in the atmosphere today by challenging Narendra Modi's debate, it is a crucial struggle, a crucial struggle for the opposition in the country. In the years leading up to that struggle, if a system is weakened in a state ruled by its main party, what a situation it is, especially with Satchidanandan as the leader at the national level. Left-wing movements, the Congress, and democratic secular movements stand together to strongly protest against the communal fascism promoted by the BJP and RSS. This isn't a problem of yesterday; all parties have been united on this issue from the beginning. All parties except the RSS and BJP, all democratic believers, and the people stand together.
+BEFORE: struggle? It's a struggle against Gyanesh Kumar. Apparently, it's not like that. It's the beginning of a big struggle that will last until 2029. After Diwali, Rahul Gandhi is going to restart the struggle again.
+AFTER: However, we know that election-related matters and election-mission-related matters are widely discussed at the national level, but... That's not the problem in Kerala. The problem is that the people of Kerala gave such a large
+12B:  India · Opposition protest against BJP/RSS communalism · Narendra Modi, BJP, RSS, Congress, Satchidanandan   [negative/politics]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: "Politics | Kerala | Election-related matters\nTone: positive | Category: politics\nThe government's mandate in Kerala has been marked by unity and protest against communal issues." 
+
+######## 356759943_005 Reporter Tv 09:01 98w twins 0
+STORY: The headlines that have happened so far and are currently happening, the first round report of the district of Nedumangad. In the case of attempting to arrest a female PG doctor at the hospital, the accused doctor has been arrested. Despite receiving a complaint from the medical college premises around noon, the Nedumangad police filed the FIR only by night, which is a serious lapse on the part of the police. There are allegations that efforts are being made to protect the accused, and the Health Minister has reported that strict action will be taken against the doctor.
+BEFORE: fourteenth of November, Saturday, the twenty-eighth of Thulam, Super Saturday, dear viewers, are you watching? With hot coffee and hot news, and news updates, let's see Coffee V Tarun now, two minutes past nine o'clock.
+AFTER: Breaking News: Gurumurthy Lawrence Bishnoi, the photographer of the gang arrested in Thrissur, Bollywood stars. ...
+12B:  Nedumangad, Kerala, India · Arrest of a doctor for assaulting a female PG doctor · Nedumangad police, Health Minister   [negative/crime & law]
+DHIR: -   [neutral/crime & law]   parts {}
+
+######## 356657175_065 India News HD 08:59 32w twins 4
+STORY: A major accident occurred in New Orleans, USA, and in Mississippi. A tanker collided with a cruise ship in the river, causing chaos as the ship capsized, with 129 passengers on board.
+BEFORE: The sweetness of sugarcane is the hottest arena for the soil of the fields and politics. Where is the equation changing, and whose advantage is it? Who is forming the 27th government in Western UP?
+AFTER: (none)
+TWIN: In New Orleans, a river cruise ship capsized after colliding with a tanker on the Mississippi River, injuring several people.
+TWIN: An accident occurred in New Orleans, USA, where a ship collided with a river cruise boat, carrying approximately 150 passengers.
+TWIN: The claim of a collision between a tanker and a cruise ship in New Orleans, USA, targeting all passengers and crew members, according to the Mayor of New Orleans, the
+TWIN: The news of the rescue is great from New Orleans, USA. It's worth mentioning that a major accident occurred in the Mississippi River when a large tanker collided violently with
+12B:  New Orleans, Mississippi, USA · Cruise ship capsizing after colliding with a tanker   [negative/weather & disaster]
+DHIR: major accident involving a tanker and cruise ship collision   [neutral/international]   parts {'event': 'major accident involving a tanker and cruise ship collision'}
+
+######## 356656740_002 Wion Tv 08:00 43w twins 0
+STORY: The United States lists an hours-long ground stop at the nation's airport. The United States lists an hours-long ground stop at the nation's airports, with top officials explaining that the disruption was not due to a cyber attack or a sweeping Microsoft outage.
+BEFORE: start with the top headlines of the channel. That car, and over the next half an hour, I'll take you through all the global news actions. Let's start with the top headlines of the sack.
+AFTER: Mossad Director Roman Goffman. Mossad Director Oman Goffman was in Washington for a meeting about Iran with his CIA counterpart John Radcliffe, according to reports. ...
+12B:  United States · Airport ground stop and flight disruptions · United States airports, Microsoft   [neutral/other]
+DHIR: ground stop · United States, Mossad, Roman Goffman, John Radcliffe   [neutral/international]   parts {'event': 'ground stop', 'names': 'United States, Mossad, Roman Goffman, John Radcliffe'}
+
+######## 357965452_132 News 18 Delhi NCR 19:46 41w twins 0
+STORY: Regarding the controversial statement by MLA Nandkishore Gujar from Roni, who said that Azam Khan was suffering the consequences of his sins and should go to the seventy-two Huroons, Shivpal Yadav said that he was meeting Azam Khan in Rampur Jail.
+BEFORE: ... A video of Samajwadi Party MP from Pratapgarh, S.P. Singh Patel, went viral. Donga News does not confirm the viral video.
+AFTER: In Sitapur, a case of taking a bribe in the name of Anganwadi selection has been filed, with BJP MLA Gyan Tiwari accused of taking a bribe of two lakh twenty thousand rupees. He was
+12B:  Rampur, Uttar Pradesh · Political rivalry and statements regarding imprisoned leader · Nandkishore Gujar, Azam Khan, Shivpal Yadav   [neutral/politics]
+DHIR: -   [neutral/politics]   parts {}
+
+######## 356656692_028 Zee News 08:15 60w twins 0
+STORY: First, let's talk about Maharashtra. A case of a young woman being fatally attacked with a knife due to unrequited love has come to light in Ambernath, Maharashtra. The accused, near the Housing Board Gurudwara, stabbed Vishakha Gaikwad multiple times. The young woman is currently hospitalized in critical condition. Police have launched four teams to search for the absconding accused.
+BEFORE: ... Now, let's show you five major and important news stories related to crime from this time.
+AFTER: In Kolhar, Vijayapura district of Karnataka, a property dispute has turned violent, resulting in the death of two people and injuring three others. In a case involving injuries, an FIR has been registered against twelve
+12B:  Ambernath, Maharashtra · Fatal stabbing and attempted murder · Vishakha Gaikwad, unnamed accused   [negative/crime & law]
+DHIR: -   [neutral/crime & law]   parts {}
+
+######## 357203951_034 24 News 13:28 54w twins 3
+STORY: After hours of uncertainty in the United States, the FAA allowed domestic American flights to resume by restoring air traffic, but information indicates that many flights are delayed due to a communication failure that affects air route traffic control centers handling flights across the country, which has led to the suspension of air travel.
+BEFORE: points out the government's negligence in failing to curb pollution in Delhi, attributing it to the government's failure to enforce regulations and the inefficiency of testing. The assessment is that it is disrupting public life.
+AFTER: Even though Chip manufacturing company Nvidia CEO Padam Jenson resigned in connection with the alleged affair with a spy, the controversy in America does not end. Reports suggest that many prominent figures, including US Commerce
+TWIN: According to data from FlightAware, a flight tracking website, approximately fifteen thousand flights were delayed or canceled in the United States on Friday. The report reveals that a major technical
+TWIN: Following the air traffic crisis in the United States, the FAA suspended flights and then restored them. Air services were affected for more than four hours.
+TWIN: In the United States, flights across the country were suspended on Friday and have now been lifted, according to the Federal Aviation Administration (FAA). This suspension was due to a
+12B:  United States · FAA air traffic control system communication failure and flight suspension · Federal Aviation Administration (FAA)   [neutral/international]
+DHIR: air travel crisis · FAA, Nvidia CEO, US Department of Commerce   [neutral/None]   parts {'event': 'air travel crisis', 'names': 'FAA, Nvidia CEO, US Department of Commerce'}
+
+######## 356656860_021 Reporter Tv 08:07 19w twins 1
+STORY: The number of satellites has also increased. In most parts of Delhi, the Air Quality Index is above 300.
+BEFORE: ... With air pollution severe in Delhi, the number of patients visiting hospitals is increasing, with the majority seeking treatment for respiratory ailments and getting admitted.
+AFTER: The successful launch of the Starship placed twenty-four satellites into orbit and returned the spacecraft to the launch pad. The first stage booster failed to catch the spacecraft, and the scientific community was disappointed. The
+TWIN: And now the news is that the air pollution level in Delhi NCR has been in a very serious and dangerous condition for several days due to the continuous air
+12B:  Delhi, India · Severe air pollution and high AQI levels · Delhi residents, hospitals   [negative/weather & disaster]
+DHIR: Starship launch   [positive/science & technology]   parts {'event': 'Starship launch'}
+
+######## 356657343_097 News 18 India 08:25 75w twins 4
+STORY: I am the leader of the opposition, while an FIR has been registered against Kangana Ranaut in Shimla regarding a social media post. An FIR has been registered against Kangana for her comments on the Gandhi family. So, big news is coming out. An FIR has been registered in Shimla against Kangana Ranaut, the MP from Mandi, regarding a social media post. The FIR was filed because Kangana Ranaut had commented on the Gandhi family.
+BEFORE: ... I am going to America. A neuropsychiatric consultation is necessary in New York. Now it's messed up, and I'm worried.
+AFTER: Meanwhile, ahead of the 2027 assembly elections in Uttar Pradesh, the BJP has launched a major campaign regarding election preparations. Chief Minister Yogi Adityanath attended the party's important meeting held in Lucknow. State President Pankaj
+TWIN: An FIR was registered in Shimla against actress and BJP MP from Mandi, Himachal Pradesh, Kangana Ranaut, following an alleged controversial comment about Congress leader Sonia Gandhi and the Gandhi
+TWIN: Moving on to other news, we will now talk about Kangana Ranaut, against whom an FIR has been registered in Shimla. Posting about the Gandhi family has backfired on Kangana
+TWIN: An FIR has been registered against Kangana Ranaut for her comments about the Gandhi family, with three sections of the law registered at Baluganj police station in Shimla.
+TWIN: So, let's begin and find out what the first news is from Himachal Pradesh, where an FIR has been registered against BJP MP Kangana Ranaut. The case is related to
+12B:  Shimla, Himachal Pradesh · FIR registration for inflammatory social media posts · Kangana Ranaut, Gandhi family, Atul Sharma   [negative/crime & law]
+DHIR: FIR against Kangana Ranaut for comments on Gandhi family   [neutral/crime & law]   parts {'event': 'FIR against Kangana Ranaut for comments on Gandhi family'}
+
+######## 357966200_050 News Nation 19:44 202w twins 0
+STORY: Rohit Bhai, please ask them how much the sugarcane price was when Akhilesh Yadav became the Chief Minister in 2012, what was the MSP for a quintal of wheat, what was the MSP for paddy, and also tell me the cost price of pulses, how much has it increased today. Tell me about today's inflation, it has tripled today's inflation is forty rupees per quintal, you are increasing it, forty rupees per quintal, you are increasing it, sometimes you increased it by twenty-five rupees, why did you increase it? And your government has been in power for ten years, shame on you, shame on you. Inflation has quadrupled in ten years. In ten years, what was the MSP in five years? What was the price of sugarcane in five years? Look at the price of sugar today; it has increased
+BEFORE: have become the number one party. We're saying this now, so come and answer quickly. Improve from now on, brother. We've even submitted an affidavit to the Supreme Court, so why isn't it being implemented?
+AFTER: Sameer Bhai has a big vehicle; I rarely drive it. Sameer Bhai, that vehicle's engine will also break down. You have such an expensive car, and even that car's engine will break down. You only
+12B:  Uttar Pradesh, India · Political protest/criticism regarding agricultural prices and inflation · Akhilesh Yadav, Rohit Bhai   [negative/politics]
+DHIR: -   [negative/politics]   parts {}
+
+######## 356657319_025 NDTV Profit 08:31 211w twins 0
+STORY: Karen, do you agree with that assessment? Because as far as part two is concerned, I understand already. Karan, do you agree with that assessment? Because as far as part two is concerned, I understand already 60% of it is short, but the release has been pushed to Diwali 2028 because of the extensive visual effects and the motion capture work that is still required on the film. But how do you look at it for the kind of offering this is? You think this is smart franchise planning, the sequel? It's already in the making. Or you think the producer is taking an even bigger financial risk before that first film has completed its commercial journey? Bigger financial risk before that first film has completed its commercial journey. So, I don't want to comment on the exact cost because
+BEFORE: But if you consider 2000 crore, then all your calculations are bound to go wrong. But that base figure is wrong. Whatever the world may say, it has cost them 1200 crore, not 2000 crore.
+AFTER: The second idea about the franchise, I think that's a good thing because once you have part one. The second idea about the franchise, I think that's a good thing because once you have part
+12B:  India · Production and financial planning of a high-budget film sequel   [neutral/entertainment]
+DHIR: -   [positive/entertainment]   parts {'ndtv profit, 2026-11-14 08': '31:40'}
+
+######## 357823529_003 DD News 18:03 1091w twins 2
+STORY: First of all, Ranjit Ji, we would like to know from you, this new picture that has come out, the positive belief towards investment that is visible in the industries, what kind of economic growth does it indicate, and what kind of impact would you like to explain to us? The report you just showed definitely shows that India, after so many geopolitical challenges, including the West Asia crisis, is still the fastest-growing major economy in the world. There are many reasons for this. First of all, if people anywhere in the world want to invest, they definitely... India has entered into more than thirty-eight FTA (Free Trade Agreement) with various countries in the last two years, including the EU, UK, New Zealand, and the US. It is running with many countries, so it means that India is a globally
+BEFORE: possibilities. I would like to introduce you to our guests: Dr. Ranjit Mehta, the CEO, and... The Secretary General is H.P.D.C.C.I., and Dr. N.C. Maheshwari is the President of Farside Group. We welcome both guests.
+AFTER: We will continue this discussion, but before that, let's take a break. Stay tuned with DD News. ...
+TWIN: Secondly, there are two reasons for the rally that has come in India. As Gautam Bhai said, the FIIs are starting to return money, there are a few sides to
+TWIN: Okay, so I think there are two or three things why we are bullish. I'm not a strategist, so $29,30,000 was more of a directional this thing. But my view
+12B:  India · Foreign Direct Investment (FDI) growth and "China Plus One" supply chain shift · Dr. Ranjit Mehta, DD News   [positive/business & economy]
+DHIR: investment growth · Ranjit Ji, DD News, India   [positive/business & economy]   parts {'event': 'investment growth', 'names': 'Ranjit Ji, DD News, India'}
+
+######## 357965963_078 India Tv Speed 19:30 82w twins 1
+STORY: Rahul Gandhi called the BJP and RSS fascist. In Hyderabad, Rahul said that fascist forces are born when the system collapses. They think they know everything, so they don't listen to anyone and just shout. Rahul said that India's democracy ended in 2014, and since then, fascist people have been roaming openly. The BJP has taken control of constitutional institutions. Rahul said that the Congress fought for India's independence and is now fighting to save the constitution. We will definitely defeat Modi.
+BEFORE: need to research the nature of the person coming to you. Then, Rajat Ji has mastered the art of asking questions without pestering them. This is not an easy task, and he has done it.
+AFTER: Haryana's CM, Nath Singh Saini, strongly criticized the Congress and AAP in Patiala, Punjab, and said that a large number of people are joining the BJP. The people of Punjab have decided to form a
+TWIN: Rahul Gandhi called the BJP and RSS fascists. In Hyderabad, Rahul said that fascist forces are born when the system collapses. They feel they know everything, so they don't listen
+12B:  Hyderabad, Telangana, India · Political rally and campaign speech · Rahul Gandhi, BJP, RSS, Congress   [negative/politics]
+DHIR: political speech by Rahul Gandhi   [positive/politics]   parts {'event': 'political speech by Rahul Gandhi'}
+
+######## 356760722_005 Zee Business 09:03 117w twins 0
+STORY: Doctor Sameer, in the current scenario, when there are pressures regarding survival. In this context, how can we work on personal well-being? I think loneliness is a real problem, and I don't think it's just about organization. We talk less about loneliness, and we're not giving it enough importance in addressing it. There are two aspects to loneliness: meaningful relationships. And the second thing is, mindfulness of living. Mindfulness of living means how we can experience the fullness of every moment in our lives. Whether you are an entrepreneur, a media personality, a doctor, or anyone, a student, it doesn't matter why you are, what you are, or where you live. Mental health has to be there.
+BEFORE: their problems. It is an emotional problem because one doesn't know how to get out of it. It has no mentor at home. Can kind of share and seek guidance and reflect on the challenges.
+AFTER: One of the top priorities for everyone, I think, is access to workplace mental health for your teams, whether it's a small organization or a large one. Help should be available with affordability, but also,
+12B:  India · Mental health awareness and workplace well-being · Doctor Sameer, Doctor Kumar   [positive/health]
+DHIR: mental health awareness   [positive/health]   parts {'event': 'mental health awareness'}
+
+######## 357824219_043 Cnbc Tv 18 18:47 222w twins 1
+STORY: What's the toughest battle that you fought in the last 50 years? That it continues like that. What's the toughest battle that you fought in the last 50 years? I think the toughest battles, if I leave the early years out, where daily living was a challenge, because I come from a very small background, as you know, in terms of building my business career from almost nothing. But the biggest battles truly have been the Telecom Wars, which have been covered by you many times. And those were existential crises several times for the company, for the organization. Many times. And those were existential crises several times for the company, for the organization. And when you saw some of your friends' peers falling around you on a daily basis, company going bankrupt, folding up, MA, and from 12 operators
+BEFORE: society, good for the communities that we work in, and should be really a success story for the country, not just for ourselves and shareholders. That will be my hope, that it continues like that.
+AFTER: You know, I know we're at the end of our time, but I do want to ask you this. You talked about the biggest battle at this point in time. We're now down to a
+TWIN: What's the toughest battle that you fought in the last 50 years? I think the toughest battle is, if I leave the early years out, where daily living was a
+12B:  India · Telecom industry consolidation and competition · Reliance Industries, Mukesh Ambani   [neutral/business & economy]
+DHIR: Telecom sector · telecom companies, operators   [positive/business & economy]   parts {'event': 'Telecom sector', 'names': 'telecom companies, operators'}
+
+######## 357966268_042 Republic Bharat 19:32 195w twins 0
+STORY: But I believe, I believe that Jamuna ji... I don't believe it's completely clean, and the audience, two days is not my topic, but I'm still telling you, even today, you can see an iron bridge, ATO Nizamuddin, ND, any one, one car, one scooter, one motorcycle, it's all standing there. And from that, making a plastic bundle, if we want to clean our rivers, if we want to clean the Jamuna, then we ourselves have to understand, what is a government? Just throw a flower, man, I'm talking to my audience, if you do this, it's priceless. I will just put you down for the whole debate, please don't do this. We also want to understand that governments keep coming and going. It was the Aam Aadmi Party's, then the BJP's, and tomorrow it will be yours again. The
+BEFORE: my camera will go, brother. When you go, you will go. Go at ten o'clock tonight. I've told you not to go. Go at night. I've stopped you a little. When you go, go then.
+AFTER: Bolo, blog writer, what are you saying? Listen now, yes, let me hear it. So, stop this personality. Why do you live in your own big frame and pressure us? In a cage, I mean,
+12B:  Delhi, India · Yamuna river pollution and waste management · Aam Aadmi Party, BJP, Congress, Vijayanand Sachdeva   [negative/society]
+DHIR: -   [neutral/None]   parts None
+DHIR RAW: 'Tone: neutral | Category: politics | Context: Jamuna river cleaning effort, Delhi\n\nThe story reports on ongoing efforts to clean the Jamuna river, noting that infrastructure like an iron bridge remains standing and plastic bundles are being used to collect waste. It criticizes the frequent changes i' 
+
+######## 356657223_030 India Tv Speed 08:15 59w twins 0
+STORY: Nineteen people were rescued by rescuers after they became trapped under a bridge in northern Italy due to rising water levels. They were caught under a railway bridge over the Roia River, where the water level had risen rapidly. The weather in northern Italy has been very bad for the past few days, causing significant problems throughout the region.
+BEFORE: shot down seventy-one Ukrainian drones. The Ukrainian army also launched a massive attack on Russia. The Ukrainian army claimed that five major Russian oil refineries, including Omaxe and Kirishi, have been attacked since October 30th.
+AFTER: This is a court where good and bad bands play, every celebrity, politician, sports personality, whoever it may be, in any field, just wait for Rajat ji to call them if they made it to
+12B:  Northern Italy · Flooding and rescue operation · Roia River   [negative/weather & disaster]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: weather & disaster | Context: northern Italy | Event: rising water levels\n\nRescued nineteen people after a bridge collapse | Names: none\n\nOther channels show no news at this time | Names: none' 
+
+######## 357824219_022 Cnbc Tv 18 18:16 119w twins 0
+STORY: One is connectivity. We should always. This group to be positioned? One is connectivity. We should always be a leader in connectivity, whether it's on terrestrial radios, fiber, or coming from space. This is one area which is what we do for a living. I mean, this is an area we must be very strong at. Then, on top of that, many of my customers, especially enterprise customers, are looking for compute, are looking for data centers, or looking for sovereign cloud. Those things we have to strap on for enterprise customer rather than going outside. Cloud. Those things we have to strap on for enterprise customer rather than going outside. We need to provide to them these services.
+BEFORE: business? And do you believe that potentially in five years, this pivot that you make from a telecom company to now sovereign cloud, data center, fintech, how would you like this group to be positioned?
+AFTER: Now, the next question is: we sell GBs. We used to sell minutes, we moved to selling GBs. Now, as Kavan, my son, talks about the time is going to come to start selling tokens.
+12B:  India · Telecom company business strategy and expansion into data centers and sovereign cloud   [neutral/business & economy]
+DHIR: -   [positive/business & economy]   parts {}
+
+######## 356656574_035 DD Kisan 08:28 73w twins 0
+STORY: As steps are taken forward, new paths automatically open up. After an effort, happiness arrives here; there is discovery. The soil here gives birth to gold. The picture of the fields here is changed. We will show you the path to smart agriculture in developing India, from education to abundant crops, a picture that will change your perspective on agriculture. To know, watch Agri Ki Udaan, education and research only on DD Kisan.
+BEFORE: of intellectual Salil Chaudhary, the mystery of his life, and the life of Helen, the most charming dancer and actress of Bollywood, watch Rangoli, Rangoli only on DD National at 8 AM on November 15th.
+AFTER: Hmm hmm hmm hmm hmm hmm hmm DD Kisan is the pride of a changing India. Yes. ...
+12B:  India · Promotion of smart agriculture and farming research · DD Kisan, Agri Ki Udaan   [positive/education]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: education | Context: developing India | Event: smart agriculture initiative | Names: DD Kisan, Salil Chaudhary, Helen' 
+
+######## 356759196_014 Cnbc Awaaz 09:20 723w twins 4
+STORY: Look, Lakshman Ji, definitely, I think he has come back aggressively. We can't say any one particular reason for this, whether it's the only real reason for this, whether it's a deeper correction into AI stocks in the USA, or the whole thing that has come up regarding the Gulf, regarding war, the whole thing that has come up is that our... Very good, or relatively quite good, the results for the first quarter and then the second quarter, and after that, there's also a commentary, mostly post-results, I think there's quite optimistic commentary, is it just because of that? Is it because of the Government of India's softer approach towards taxation? I think it's a combination, I think everyone is adding to the bits of positivity. And as far as what you were talking about now, whether we can
+BEFORE: ... Pankaj Jain Sahab.
+AFTER: So, we, as brokers, handhold our clients and try to guide them to the best pockets, the best of the pockets, in the sense that we don't want them to speculate. Play that very short-term
+TWIN: First and foremost, we need to understand why there's been pressure in the market for the past two years. Firstly, we need to consider the global... Geo has seen political
+TWIN: So, this will be my opening remarks, opening buyer, yes Rajesh Ji. If we talk about the positive side, as you also said, the earnings support is good for the
+TWIN: I think the last year has been quite a challenging period for the Indian stock market. We've seen a lot of volatility. Earnings growth was missing somewhere. If we talk
+TWIN: And on the IPOs, you've been an active watcher of IPOs. You've been an active investor in some of them as well. And I'm not just talking about the Watcher
+12B:  India · Indian stock market analysis and Foreign Institutional Investor (FII) trends · Lakshman Ji, Cnbc Awaaz   [neutral/business & economy]
+DHIR: -   [positive/business & economy]   parts {}
+
+######## 356760017_054 News 18 Delhi NCR 09:37 42w twins 0
+STORY: What was your name? My name is Dr. Surendra Ojha. Dr. Surendra Ojha, are you a good doctor? What is your specialization? I am an eye specialist because you are a doctor, so you will probably be able to talk better today.
+BEFORE: eat it all up completely. After that, if you don't meet me in the evening, you won't meet me anymore. Now I remember the song from my mother's hand very, very much, very, very much.
+AFTER: We're talking about eating, especially in cities like Delhi, where you find new flavors and new foods at every corner. Tell me, how often do you eat out in a week? I try very little
+12B:  Delhi NCR, India · Interview with a medical professional · Dr. Surendra Ojha   [neutral/health]
+DHIR: -   [neutral/None]   parts None
+DHIR RAW: 'Tone: neutral | Category: health | Context: Delhi NCR | Event: personal anecdote about food habits and family\n\nDr. Ojha discusses eating habits in Delhi cities, while other channels report no news.' 
+
+######## 357966746_036 Bharat 24 19:30 164w twins 0
+STORY: In the 2027 elections, the Bharatiya Janata Party is determined to form the government for the third time and is working among the people. However, the challenge of forming alliances and improving the results, as Dubey Sahib wants, cannot be denied, can it? And especially the 2024 Lok Sabha elections and the results that followed, Western UP is not important, but look at Purnima Ji. The Bharatiya Janata Party always learns from the past. If there are any mistakes, we work on them. Atal Bihari Vajpayee Ji, the senior leader of the Bharatiya Janata Party and our guide, used to say that a Bharatiya Janata Party worker either wins or learns. If there is any shortcoming, we work to learn from it. And that's why the party constantly holds meetings, organizes contemplation camps, and conducts coordination meetings with the workers
+BEFORE: All the party's senior leaders will be there, and all sorts of things will be deliberated upon. And certainly, whatever comes out of it will go to the workers, and all the workers will wholeheartedly...
+AFTER: Okay, Dr. Pooja Mishra was a big support in terms of Jat voters. There was great support from the farmers, and the name is Jayant Chaudhary, but now there's a distance. So, after this distance,
+12B:  Western UP, India · 2027 Uttar Pradesh Assembly Elections · Bharatiya Janata Party (BJP), Atal Bihari Vajpayee   [neutral/politics]
+DHIR: -   [positive/politics]   parts {}
+
+######## 356759569_072 ABP News 09:15 17w twins 1
+STORY: In Sonbhadra, Uttar Pradesh, a brawl broke out at a tribal fair between people from two villages.
+BEFORE: ... In Uttar Pradesh's Farrukhabad, two groups clashed over a monetary transaction, resulting in a fierce fight with sticks and clubs between the two sides, injuring more than five people.
+AFTER: A dispute occurred in Shahjahanpur, where a gang involved in printing counterfeit notes was exposed. Over a lakh rupees in counterfeit currency, a printer, and a mobile phone were seized. Police are investigating the gang
+TWIN: In Sonbhadra, a brawl broke out at a tribal fair, with sticks and batons being used in a minor dispute.
+12B:  Sonbhadra, Uttar Pradesh · Brawl at a tribal fair · People from two villages   [negative/society]
+DHIR: -   [neutral/crime & law]   parts {}
+
+######## 356657271_045 NDTV World 08:31 9w twins 1
+STORY: As always, we start with the headlines for you.
+BEFORE: ... Cricket and beyond. For all the insights and everything around the game, catch me, Kaurav Gala, on NDTV.
+AFTER: First up, a British Member of Parliament blames Indian workers for colonizing the UK's high streets, forgetting that Britain looted $45 trillion from India. ...
+TWIN: Let's turn to the next news.
+12B:  India, UK · News headlines segment · NDTV World   [neutral/other]
+DHIR: political commentary · NDTV, British MP   [neutral/politics]   parts {'event': 'political commentary', 'names': 'NDTV, British MP'}
+
+######## 357823955_075 India Tv 18:43 88w twins 0
+STORY: You add it, right? The government is providing the system for that. The Election Commission is providing the arrangements for that. If you add it, it's a big festival, getting votes added. If it's your religion and our religion, then on what basis will the parties go to ask for votes? The first thing is that everyone should come together. The media also has a role in this, the public has a role. Whatever the aware people are, their job is to ensure that everyone's vote is added.
+BEFORE: votes also has an owner. So, we know how and when a vote was cut. Well, I didn't say it was cut intentionally; I said it might have been cut by mistake or by oversight.
+AFTER: Now, the thing is, the PDA, PDA was doing it. Recently, the alliance that happened in Uttar Pradesh, the PDA, and the DA disappeared. Professor Sahib is smiling. He knows that now only 'P' is
+12B:  Uttar Pradesh, India · Election voting process and voter turnout · Election Commission of India, PDA alliance   [neutral/politics]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: politics | Context: elections in India | Event: vote counting process | Names: Election Commission, parties, voters' 
+
+######## 356759519_093 News 18 India 09:13 9w twins 0
+STORY: The FAA has now lifted the ban, but flights...
+BEFORE: ... This decision is also significant because this is the first time a nationwide ground stop has been implemented in the United States since the 9/11 terrorist attack.
+AFTER: The schedule will take time to settle down and the entire city of Delhi NCR is in the grip of poisonous air. The Air Quality Index (AQI) remains above 400 in several areas of the
+12B:  United States · Lifting of a nationwide ground stop on flights · FAA   [positive/international]
+DHIR: air quality improvement   [positive/government & policy]   parts {'event': 'air quality improvement'}
+
+######## 357824120_063 News 24 18:37 86w twins 0
+STORY: Now, the question is that the Muslim vote has indeed increased in Uttar Pradesh, and is that why Yogi Adityanath said that Akhilesh Yadav won't demand the withdrawal of the S.I.R. (Special Investigation Teams)? Now, the question is that voices both in support and against the S.I.R. are rising within the Bharatiya Janata Party itself. On one hand, the Home Minister says that the infiltrators' vote is being cut, and on the other hand, the Chief Minister is saying that the Hindus' vote is being cut.
+BEFORE: that the Voter ID card should be metal and have biometrics in it, so that biometrics are not the same for two people in the whole world. So that there wouldn't be any further discrepancies.
+AFTER: I am in Bulandshahr. As I mentioned, one-third of the population in the rural areas of Bulandshahr is Muslim, and that's why I thought, after going there and meeting some people, it got late, and
+12B:  Uttar Pradesh, India · S.I.R. (Special Investigation Teams) and voter demographics · Yogi Adityanath, Akhilesh Yadav, BJP, Muslim and Hindu voters   [negative/politics]
+DHIR: -   [neutral/politics]   parts {}
+
+######## 357202998_012 News 9 English 13:10 23w twins 0
+STORY: How lawless can Gurugram get? A woman biker who was chased, car driver rammed into her and she was flung off the road.
+BEFORE: in 2026 in India. Women are not allowed to ride a motorcycle, but this is what I've chose for myself. Not allowed to ride a motorcycle, so but this is what I've chose for myself.
+AFTER: This is not an ordinary case of cruelty and dowry death, but it is definitely a case of murder. According to Chaji, Kusha was messaging and calling up her close family to tell about a
+12B:  Gurugram, Haryana, India · Road rage attack and assault on a woman biker · Woman biker, car driver   [negative/crime & law]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: crime & law | Context: Gurugram, India | Event: road accident involving a woman biker\nThe woman was chased and hit by a car in Gurugram, India. Women are not allowed to ride motorcycles, but she chose to ride herself.' 
+
+######## 356657247_035 India Tv 08:26 203w twins 0
+STORY: You too are incarnations of Brahma, Vishnu, and Mahesh these days. You are the living, embodied form of Charak, Sushruta, and Dhanvantari. You are the one who explains why people are indulging in unhealthy food, junk food, when there are so many good options and such good food available to us. We inherited such good thoughts, such good nature, such good culture, such a good heritage from our ancestors. We had such good education, such good medicine, such a good way of life, and yet we have created havoc and disasters all around us. Oh God, it's a very funny thing, save nature, save yourselves, save your families, save future generations. Only then will this world survive; otherwise, no matter how much money you earn, everyone needs food. One has to live by the air, one has to live by
+BEFORE: ... Come, let's do Anulom Vilom. So, they are understanding this. When will the people of India understand this? Hussain Bhai, please give me some knowledge.
+AFTER: Swami Ji, this is very funny. Oh, are you laughing? Swami Ji, look, this story is very funny. It seems that the whole world is looking towards India's culture, and we are all running towards
+12B:  India · Spiritual discourse on traditional Indian heritage and healthy living · Swami Ji, Hussain Bhai   [neutral/religion & culture]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: "Tone: positive | Category: health | Context: India | Event: cultural awareness and health education\n\nThe story highlights India's cultural heritage and emphasizes the importance of healthy living and food choices. It encourages people to embrace traditional practices and values while also promoting " 
+
+######## 356657343_148 News 18 India 08:54 23w twins 0
+STORY: A team from the Municipal Corporation and the Forest Department rescued a life in the case of businessman Shiva Sharma's death in Lucknow.
+BEFORE: ... In Agra, Uttar Pradesh, a monkey was successfully rescued after being stuck in a tree for thirty hours.
+AFTER: The crime scene was recreated at the flat and balcony area of the accused Shraddha Dubey in a housing society in Greater Noida West, Uttar Pradesh. ...
+12B:  Lucknow, Uttar Pradesh · Death of businessman Shiva Sharma · Shiva Sharma, Municipal Corporation, Forest Department   [negative/crime & law]
+DHIR: -   [positive/crime & law]   parts {}
+
+######## 357823725_019 News 18 Delhi NCR 18:24 57w twins 0
+STORY: In its Kalka Ji gang rape case, the police have filed a charge sheet of 450 pages in Saket Court. On September 22nd, a seventeen-year-old girl was assaulted in Hastakunj. The gang rape that happened was due to the toxic air in Delhi NCR. The Air Quality Index in many areas of the capital is four hundred.
+BEFORE: Delhi NCR Delhi's own channel, from Kesariya to Man Jogi, Re Dil Jhoome Dekho. Celebrate every moment, Kesari, pure words, Juba Kesari, this is News 18 Network, you are watching News 18 Delhi NCR Delhi.
+AFTER: The Lieutenant Governor of Delhi visited the Basant Lok Market and interacted directly with the shopkeepers and customers, assuring them of solutions to the problems of encroachment and traffic parking. ...
+12B:  Delhi, India · Kalka Ji gang rape case · Saket Court, police   [negative/crime & law]
+DHIR: -   [positive/crime & law]   parts {}
+
+######## 357824320_034 Reporter Tv 18:27 212w twins 1
+STORY: The controversy continues over the Speaker's failure to arrive for the unveiling of the statue of Kasaragod Kani, the International Desk reporter. The organizers have stated that they did not receive information, and Speaker Thiruvanchoor Radhakrishnan explained that he did not attend the unveiling because of this. However, the organizers replied that they had provided the Speaker with accurate information and that he would go to Kasaragod. I had decided to buy a ticket for it, and I waited until the last minute to get a proper communication. But because I didn't get that communication, I canceled the ticket and had to go to Kannur on Vande Bharat the next day. Unfortunately, it seems someone has vested interests in making this a controversy. I don't know what circumstances he responded to regarding the district panchayat. Regarding the Speaker's office, what
+BEFORE: of flights, affecting around fifteen lakh passengers, and delaying American services from India. Air India has warned that there is a possibility of disruption, advising passengers to confirm the schedule before departing for the airport.
+AFTER: The landslide in Parakkootam, Kattappanam, Idukki. Sebastian P.J., a native of Kattappana who was working in an cardamom plantation, tragically died after falling. Locals reported that a large pile of rocks fell onto the farm
+TWIN: The controversy continues regarding the Speaker's absence from the unveiling of the statue built by Kanayi Kunhiraman in Twenty Four Kollam Kasaragod. Speaker Thiruvanchoor Radhakrishnan explained that he had taken
+12B:  Kasaragod, Kerala · Controversy over Speaker's absence from statue unveiling · Thiruvanchoor Radhakrishnan, District Panchayat, Kasaragod Kani   [negative/politics]
+DHIR: statue unveiling controversy · Speaker Thiruvanchoor Radhakrishnan, District Panchayat office   [neutral/politics]   parts {'event': 'statue unveiling controversy', 'names': 'Speaker Thiruvanchoor Radhakrishnan, District Panchayat office'}
+
+######## 356656621_054 News 9 English 08:45 90w twins 0
+STORY: Something was amiss. 81 minutes, one shot on goal. Football is played on the pitch and I think clearly Portugal struggled to live up to the hike. We know Vitinia has been playing a lot of games. He won the Champions League as well. What a fantastic run with Paris Saint-Germain. Your number 10 is getting only 46 touches in a whole game. With Paris St. Germain. Your number 10 is getting only 46 touches in a whole game, so that's a big concern, a huge concern in our opinion.
+BEFORE: interpretation? You see about Kerala that he rejected the regressive statement of Mufti. Of Mufti. You cannot say that you're competing with Vujay, a party, a leader like Vijay, or a party like TVK today.
+AFTER: This is a special broadcast because what happened last night was nothing less than a very historic moment. Who's Guardiola and who's Mourinho between you and Viviano? I would call him Mourinho, and I'm not
+12B:  Portugal · UEFA Nations League or International Friendly · Portugal, Vitinha, Paris Saint-Germain   [negative/sports]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: sports | Context: Portugal vs Spain football match | Event: tournament match | Names: Portugal, Spain, Guardiola, Mourinho, Viviano, PSG' 
+
+######## 356759719_090 Tv9 Bharatvarsh 09:57 23w twins 4
+STORY: After Karnataka, PM Modi arrived in Gandhinagar for a visit to Gujarat and will attend a meeting of the Sanskar Dham Trust today.
+BEFORE: banker to every Indian, has truly lifted the ban on flights to America. The ban on thirteen thousand flights due to technical faults has been lifted. The communication system at 22 ATC centers has failed.
+AFTER: CM Yogi has directed to launch a campaign to add the names of those left out of the voter list, with a mission to add fifty voters to every booth. ...
+TWIN: After Karnataka, PM Modi will attend a meeting of the Sanskar Dham Trust in Gandhinagar during his visit to Gujarat. He may also offer prayers at the Ambaji temple in
+TWIN: During his visit to Gujarat, PM Modi will attend a meeting of the Sanskar Dham Trust at Lok Bhavan. The meeting will focus on discussing issues related to the development
+TWIN: During his Gujarat visit, Prime Minister Modi will attend a meeting of the Sanskar Dham Trust at Lok Bhavan. The meeting will focus on discussing issues related to the trust's
+TWIN: PM Modi's another important meeting in Gandhinagar is ongoing with the Sanskar Dham Trust and officials.
+12B:  Gandhinagar, Gujarat · PM Modi's official visit to Gujarat · PM Narendra Modi, Sanskar Dham Trust   [neutral/politics]
+DHIR: -   [None/None]   parts None
+DHIR RAW: 'Positive | Politics | Gandhinagar | PM Modi visits Sanskar Dham Trust meeting\nOther channels report similar events; SBI lifts US flight ban; CM Yogi targets voter list inclusion.' 
+
+######## 356759271_010 Cnn News 18 09:02 24w twins 0
+STORY: The US Federal Aviation Administration means a nationwide ground stop imposed on departing flights. Now, Transportation Secretary Sean Duffy linked the On departing flights.
+BEFORE: its air quality as toxic air grips the region, and AIM study flags concerns over long-term damage to Langhead. Now, Aircare will now document the impact, even as the politics over pollution turns increasingly severe.
+AFTER: Now, Transportation Secretary Sean Duffy linked the outage to overloaded switches and routers. ...
+12B:  USA · Nationwide ground stop of departing flights due to technical issues · US Federal Aviation Administration, Sean Duffy   [negative/other]
+DHIR: nationwide ground stop on departing flights · US Federal Aviation Administration, Transportation Secretary Sean Duffy   [neutral/government & policy]   parts {'event': 'nationwide ground stop on departing flights', 'names': 'US Federal Aviation Administration, Transportation Secretary Sean Duffy'}
+
+######## 356656957_161 ABP News 08:59 33w twins 4
+STORY: During his visit to Gujarat, PM Modi will attend a meeting of the Sanskar Dham Trust at Lok Bhavan. The meeting will focus on discussing issues related to the development of the trust.
+BEFORE: ... ABP News keeps you ahead.
+AFTER: The BJP will launch a "Sangram Bijep" (Battle for Voters) campaign in UP to increase voter turnout, a move that comes as Akhilesh Yadav takes a dig at the BJP for planning strategies to steal
+TWIN: After Karnataka, PM Modi will attend a meeting of the Sanskar Dham Trust in Gandhinagar during his visit to Gujarat today. He will also attend a program at the Ambaji
+TWIN: After Karnataka, PM Modi will attend a meeting of the Sanskar Dham Trust in Gandhinagar during his visit to Gujarat today. He will also attend a program at the Ambaji
+TWIN: After Karnataka, PM Modi will attend a meeting of the Sanskar Dham Trust in Gandhinagar during his visit to Gujarat today. He will also attend a program at the Ambaji
+TWIN: After Karnataka, Prime Minister Modi reached Gandhinagar during his Gujarat tour. Today, he will attend a meeting of the Sanskar Dham Trust.
+12B:  Gandhinagar, Gujarat · PM Modi's Gujarat visit · PM Modi, Sanskar Dham Trust   [neutral/politics]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: "Tone: positive | Category: politics | Context: Gujarat | Event: PM Modi's visit and trust meeting\nOther channels report similar events today; ABP News adds a voter campaign announcement." 
+
+######## 357204348_039 Cnn News 18 13:37 287w twins 0
+STORY: Our air quality generally worsens AQI because of the Delhi celebration, and apart from the other reasons. So, does your wife feel some problems or some symptoms due to the worsened AQI because she is already having such a problem? Some problems or some symptoms due to the worsened AQI because she is already having certain respiratory conditions. Just hospital or room. The message from the hospital is clear. Older people and those with weak lungs are the hardest hit. But even healthy adults are now walking into OPDs. A cuff and doctors say this wave doesn't begin with Diwali. It started much earlier as the festivities began. Now, also at Fortis Memorial Research Institute, chest clinics are seeing a steady rush of patients. Dr. Manoj Kumar Goal, head of the pulmonology and sleep medicine, tells us what he is
+BEFORE: ... Sir, I'm not sure. So, generally, this time period is not going to be a problem. So, generally, this time period is not a problem.
+AFTER: Polluted air doesn't stop at the lungs. Global research, as well as research from India, has linked long-term exposure to PM2.5 with higher blood sugar and a greater risk of diabetes. So, can bad air
+12B:  Delhi, India · Air pollution and respiratory health issues during Diwali · Fortis Memorial Research Institute, Dr. Manoj Kumar Goal   [negative/health]
+DHIR: celebration season   [neutral/health]   parts {'event': 'celebration season'}
+
+######## 356760872_029 ET Now 09:27 14w twins 0
+STORY: Every business is like a piece of land. From the outside, it looks ordinary.
+BEFORE: we uncover the stories and trends fueling the brand economy. Campaigns that go viral. Products that change the game. Ideas that spark culture. This is Brandverse, your window into the world that builds the brands.
+AFTER: The market rewards those who are ready. Ready before the bell. Sharp through the session. Clear. Ready before the bell. Sharp through the session. Clear at the close. That's why every market day on ET
+12B:  India · Brandverse business analysis segment · ET Now, Brandverse   [neutral/business & economy]
+DHIR: -   [positive/business & economy]   parts {}
+
+######## 357966606_062 Zee NCR 19:39 22w twins 0
+STORY: In Ballia, there is enthusiasm among the people regarding the Chhath Mahaparv, with markets bustling with crowds. The traders' faces are bright.
+BEFORE: ... Special arrangements are being made in Lucknow for the security of the Chhath Puja, and strict measures are being taken.
+AFTER: In Jaunpur, the markets are lively with Chhath Mahaparv, and people are reaching the markets in large numbers to shop. Strict security arrangements are in place in the district. ...
+12B:  Ballia, Uttar Pradesh · Chhath Puja festival · local traders and people   [positive/religion & culture]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: society | Context: Ballia, Chhath Mahaparv festival | Event: festival celebration | Names: Ballia, traders, people' 
+
+######## 356656574_027 DD Kisan 08:24 53w twins 0
+STORY: The price of tomatoes in Kamrup Mandi is three thousand rupees. In today's market news, the tomato deals in Bhaav Buxar Mandi have strengthened at four hundred and ten rupees. For now, the only hope is that farmers are getting help from the market news in getting the right price for their produce.
+BEFORE: in October. The average monthly price of mustard in Pichor Mandi was ₹6,780 on November 13th, while the average weekly price of groundnuts was ₹7,706 in the second week of November, after the groundnut deals.
+AFTER: So, in today's market news, that's all for now. I'll take my leave from you. Keep watching, Doordarshan Kisan Namaskar. ...
+12B:  Kamrup, Assam and Bhaav Buxar, Bihar · Agricultural market price updates for tomatoes · DD Kisan, farmers   [neutral/business & economy]
+DHIR: -   [positive/business & economy]   parts {}
+
+######## 357202915_070 Reporter Tv 13:46 56w twins 1
+STORY: Akhilesh Yadav will visit Ayodhya on the 12th of next month to assess the challenges posed by the voters' exodus through the SAR route, which has assigned specific responsibilities to MPs, and the Ayodhya Ram Temple donation controversies, which could be a challenge for the party. He will also visit Jharkhand to support a Dalit youth.
+BEFORE: be actively campaigning in the state, dividing it into eight zones. The BJP's counter-strategies to counter the consolidation of backward Dalit votes and to secure votes are expected to be implemented on a constituency-level basis.
+AFTER: The incident where RJD MLA Naresh Prasad Singh crossed the river on a shoulder-borne vehicle sparked controversy. The incident occurred during a visit to the Vishrampur constituency, where the MLA climbed onto the shoulder of
+TWIN: The date for Akhilesh Yadav's visit to Ayodhya has been fixed for December 12th. He will attend the court of SP chief Ramlala, and his wife, Dimple Yadav, will also
+12B:  Ayodhya, Uttar Pradesh · Political visit and assessment of voter trends · Akhilesh Yadav, Samajwadi Party, Ram Janmabhoomi   [neutral/politics]
+DHIR: Ayodhya visit and election strategies · Akhilesh Yadav, BJP, Naresh Prasad Singh   [neutral/politics]   parts {'event': 'Ayodhya visit and election strategies', 'names': 'Akhilesh Yadav, BJP, Naresh Prasad Singh'}
+
+######## 357965452_161 News 18 Delhi NCR 19:56 22w twins 3
+STORY: Delhi NCR is in the grip of toxic air. The Air Quality Index is above 400 in many areas of the capital.
+BEFORE: case of the Kalakazi gang rape, in which two martyred SPs were killed, the police filed a 450-page chargesheet in Saket Court on September 22nd. The gang rape occurred in Hastakunj with a seventeen-year-old girl.
+AFTER: The Lieutenant Governor of Delhi visited the Basant Lok Market and interacted directly with the shopkeepers and customers. He assured them of solutions to the problems of encroachment, traffic, and parking. ...
+TWIN: He added that the people in Delhi and NCR are not getting any relief from the pollution, forcing them to breathe in suffocating air, with the air quality index (AQI)
+TWIN: Pollution in Delhi has increased people's problems. In many areas, the AQI (Air Quality Index) is above 300. Water is being sprayed from anti-smog guns. The air quality in Delhi
+TWIN: There is no relief from pollution in Delhi NCR; people are forced to breathe in the suffocating air, with the number crossing 350. Why is this happening?
+12B:  Delhi NCR, India · Severe air pollution and hazardous Air Quality Index (AQI) · Delhi NCR residents   [negative/weather & disaster]
+DHIR: air quality crisis   [neutral/society]   parts {'event': 'air quality crisis'}
+
+######## 356657391_011 News Nation 08:08 285w twins 0
+STORY: Professor Gargi Nandi Roy, who has taken up the issue of one-on-one debates, has been criticized by the Leader of the Opposition. Today, she has made a new allegation: "Sir, my phone is being tapped. I know what evidence there is on my phone, and the Prime Minister also knows, Ramesh Ji." And what is Rahul Gandhi's problem, his failed attempts to politically launch and relaunch himself repeatedly? And after that, the baseless issues he raised, like vote theft, how will he stay in the headlines again? So, let's bring up the issue of phone tapping, and you are debating, right? That's in the news. You remember Pegasus, how much Pegasus was hyped up, what happened with Pegasus. A committee was formed under the chairmanship of Justice R. V. Raveendran of the Supreme Court, and twenty-nine phones were presented. No
+BEFORE: and their cases were put on hold. Today, who doesn't know in front of the country that the BJP misuses its own hook, crook, all agencies, and all its powers to suppress those in opposition?
+AFTER: If you want to debate, come to Parliament. Have a debate, but they run away from Parliament, they don't let Parliament function, they themselves forget that they are an LOP. Think about it, it's a
+12B:  India · Allegations of phone tapping and Pegasus spyware · Professor Gargi Nandi Roy, Rahul Gandhi, Prime Minister, Justice R.V. Raveendran   [negative/politics]
+DHIR: political debate and controversy · Professor Gargi Nandi Roy, Leader of the Opposition, Prime Minister, Rahul Gandhi, Supreme Court Justice R. V. Raveendran   [neutral/politics]   parts {'event': 'political debate and controversy', 'names': 'Professor Gargi Nandi Roy, Leader of the Opposition, Prime Minister, Rahul Gandhi, Supreme Court Justice R. V. Raveendran'}
+
+######## 356656957_023 ABP News 08:22 29w twins 1
+STORY: On his visit to Karnataka, Prime Minister Modi inaugurated and laid the foundation stone for development projects worth over fifteen thousand six hundred crore rupees, including a metro line.
+BEFORE: ... Samajwadi Party MP S.P. Singh's controversial statement referred to Durga Puja and the Kanwar Yatra as sham.
+AFTER: The Chhath Mahaparva festival began in Patna with a boat procession. There is considerable enthusiasm among people for this four-day festival. ...
+TWIN: Prime Minister Narendra Modi arrived in Karnataka on Friday and gifted the state development projects worth approximately fifteen thousand six hundred crore rupees. The PM also inaugurated the Pink Line
+12B:  Karnataka, India · Infrastructure development and metro inauguration · Narendra Modi, Bengaluru Metro   [positive/government & policy]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: government & policy | Context: Karnataka | Event: PM inaugurates metro project worth ₹15,600 crore' 
+
+######## 357966606_012 Zee NCR 19:15 197w twins 4
+STORY: Here's the translation of the given Hindi text into English, following the provided guidelines: "Meanwhile, breaking news is emerging. A major news story related to Pakistan has come to light: Pakistan's Minister of Climate Change, Musadiq Masood Malik, will visit India and will also attend the SCO meeting in New Delhi. The Pakistani minister will be visiting India after three years. The Pakistani Ministry of Foreign Affairs has shared this information, and we are now providing you with this significant update. The Pakistani minister is scheduled to visit India. Yes, a major news story related to Pakistan is on your screen." Pakistan's Minister for Climate, Musadiq Masood Malik, is scheduled to visit India. He will attend the SCO meeting in New Delhi. The Pakistani Ministry of Foreign Affairs has announced that a Pakistani minister will be visiting India after three
+BEFORE: ... With the camera person, Panchanan, and Tania Chug Ji, Media Delhi.
+AFTER: Politics is constantly heating up due to allegations of vote rigging. Now, Dhanesh Adlakha, the BJP MLA from the Badkhal assembly seat in Faridabad, has responded to the opposition's allegations in a press conference. Adlakha
+TWIN: Here's the translation of the given Hindi text into English, following the provided guidelines: "Meanwhile, a major news story is coming from Pakistan, where a Pakistani minister is scheduled to
+TWIN: Pakistan's climate minister, Musadiq Masood Malik, will visit India. He will attend the SCO meeting in New Delhi, three years later.
+TWIN: According to Writers, the big news at the moment is that Pakistani ministers will be coming to India for the SCO meeting. This information is being reported. Pakistani Minister Musaddiq
+TWIN: Now, shifting focus, Pakistan is to attend the SCO Civilizational Dialogue in New Delhi later this month, is what we are learning now. Pakistan will be sending its climate minister
+12B:  New Delhi, India · Shanghai Cooperation Organisation (SCO) meeting · Musadiq Masood Malik, Pakistan Ministry of Foreign Affairs   [neutral/international]
+DHIR: visit · Musadiq Masood Malik, SCO   [positive/international]   parts {'event': 'visit', 'names': 'Musadiq Masood Malik, SCO'}
+
+######## 357966472_032 Wion Tv 19:32 264w twins 0
+STORY: Former Bangladesh Prime Minister Sheikh Hasina, who has been living in India since August 2024, recently requested a new passport and national identity card through the Bangladesh High Commission in New Delhi. Passport and national identity card through the Bangladesh High Commission in New Delhi. A day after the deposed leader announced her move, nationwide protests by her supporters erupted in Bangladesh. Sheikh Hasina has repeatedly said that she intends to return to Bangladesh in December, fully aware that she faces being hanged if she returns. Our next report explores further. 79-year-old former Bangladesh Prime Minister Sheikh Hasina, whose 15-year-old was ended by a mass uprising in 2024, has vowed to return to Bangladesh in December. Presenting a political headache for Prime Minister Tarek Rahman. Bangladesh in December, presenting a political headache for Prime Minister Tariq Rahman's government. According to
+BEFORE: ... Hello and welcome to another episode of Inside South Asia. I'm Kripa. Let's get started.
+AFTER: Traffic was disrupted in some parts of the country as protesters tried to set up roadblocks using burning tires. Early on Tuesday, a 60-year-old driver of a passenger bus was killed by smoke inhalation after
+12B:  Bangladesh · Protests following the ouster of Sheikh Hasina · Sheikh Hasina, Tariq Rahman, Avami League, Bangladesh Chhatra League   [negative/politics]
+DHIR: political unrest · Sheikh Hasina, Prime Minister Tarek Rahman   [neutral/politics]   parts {'event': 'political unrest', 'names': 'Sheikh Hasina, Prime Minister Tarek Rahman'}
+
+######## 356656982_049 Aaj Tak 08:34 35w twins 0
+STORY: Goa CM Pramod Sawant interacted directly with Aaj Tak at the Viksit Goa Conclave. The CM said that Goa's vision is to be developed by 2037. Goa is at the forefront in all development parameters.
+BEFORE: ... Parth Pawar held a meeting with some party MLAs at the Jejai Bungalow in Pune. MLA Shankar Mandrekar was also present at the meeting.
+AFTER: PM Modi addressed the gathering in Bengaluru. PM Modi said that employment and industry opportunities are increasing due to better connectivity. Fifty crore people have come out of poverty. ...
+12B:  Goa · Viksit Goa Conclave · Pramod Sawant, Goa Government   [positive/government & policy]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: government & policy | Context: Goa, development by 2037 | Event: Viksit Goa Conclave' 
+
+######## 356656982_099 Aaj Tak 08:43 26w twins 0
+STORY: In the southeastern Ukrainian city of Zaporozia, Russia launched an airstrike that killed a seventeen-year-old teenager and injured four people, including a ten-year-old child, said Cameron.
+BEFORE: ... An explosion in a car in Moscow, the capital of Russia, injured former Ukrainian Prime Minister Mykola Azarov's former spokesperson, Sergei Zavorotny.
+AFTER: He added that Russia may be ready to participate in European peace talks, provided it believes that European countries are willing to contribute to the peace process. ...
+12B:  Zaporozia, Ukraine · Russia-Ukraine war · Russia, Ukraine, Cameron   [negative/international]
+DHIR: Russia's potential participation   [neutral/international]   parts {'event': "Russia's potential participation"}
+
+######## 356759419_011 India Tv 09:16 30w twins 0
+STORY: How will this "Add Votes" campaign be conducted? Which voters are to be targeted, which forms are to be filled out and when? Where are these forms to be submitted?
+BEFORE: he left for Delhi last night. However, the four-page guidelines written by him were given to all the district presidents and other office bearers in the meeting. These guidelines state that for the next month...
+AFTER: During the meeting, CM Yogi once again expressed concern about the 12.7 million Hindu voters left out in the SSR (State Register of Electors). CM Yogi said during the meeting that the SSR of the
+12B:  Uttar Pradesh, India · Voter list revision (SSR) before assembly elections · CM Yogi Adityanath, Hindu voters   [neutral/politics]
+DHIR: assembly elections · CM Yogi, State Register of Electors, Dharampal Singh   [neutral/politics]   parts {'event': 'assembly elections', 'names': 'CM Yogi, State Register of Electors, Dharampal Singh'}
+
+######## 356759619_015 News Nation 09:28 34w twins 2
+STORY: The CCTV footage of the Kaziranga accident has surfaced, showing the lives of twenty-six people being destroyed in just two seconds. Forty-five passengers were on board the passenger vehicle with a capacity of twenty-seven.
+BEFORE: ... Congress leader Rahul Gandhi will meet a delivery boy and cab driver in Hyderabad and will also attend the Bharat Summit conference along with Mallikarjun Kharge.
+AFTER: Today in Oman, the final match of the Under-19 Asia Cup between India and Pakistan will begin at 10:30 AM. It will be a high-voltage match. ...
+TWIN: A video of the Kaziranga road accident has surfaced. A two-second video of the accident has been released. In Kaziranga, a truck and a tempo collided. In the horrific accident,
+TWIN: Let's talk about Assam, where a major accident occurred in Kaziranga due to a collision between a truck and a tempo traveler. Yes, the CCTV footage of the accident has
+12B:  Kaziranga, Assam · Road accident involving a truck and a tempo traveler · 26 deceased passengers   [negative/weather & disaster]
+DHIR: road accident   [neutral/crime & law]   parts {'event': 'road accident'}
+
+######## 357823496_031 Zee News 18:08 95w twins 0
+STORY: Train tickets have been unavailable for months, and for those who do have tickets, getting on the train is like a battle. Flight prices have reached such high levels that you could travel abroad for that much money. The airfare from Delhi to Patna is around eighteen thousand rupees, and the fare from Delhi to Darbhanga is around twenty thousand. You can travel from Delhi to Bangkok for seventeen thousand, and the fare from Delhi to Dubai is also seventeen thousand. The prices for flights from Delhi to Patna or Delhi to Darbhanga are skyrocketing.
+BEFORE: a ban on washing puja items in water during Chhath. Politics is definitely happening over Chhath, but no one seems to care about the problems of those who go home on the occasion of Chhath.
+AFTER: Currently, I am at Delhi's IGI Airport Terminal One. A family is with me here. How much did it cost you all? Almost eighty thousand for all of us. We could have done a foreign
+12B:  India (Delhi, Patna, Darbhanga) · High airfare and train ticket scarcity during Chhath festival · Indian Railways, airlines   [negative/society]
+DHIR: -   [neutral/business & economy]   parts {}
+
+######## 357966302_033 Total Tv 19:35 326w twins 0
+STORY: For more news-related information, Total News Associate Editor Dr. Mahesh Kumar spoke exclusively with Dr. Babulal, Deputy Director of Agriculture in Hisar. Amidst the festive noise of Diwali firecrackers, cases of fire burning in fields have also come to light, and the entire administration appears to be quite aware of this. Eight cases of fire burning in Hisar have been reported to the Agriculture Department, and the entire administration is closely monitoring them. For further discussion, Dr. Babu Lal, Deputy Director of the Agriculture Department, Hisar, is currently with us. Sir, please tell me, some cases of fire burning have come to light. Although zero cases were being registered earlier, taking advantage of the Diwali occasion, some people tried to burn stubble in the fields. Is there any situation like that prevailing in the district right now? See, the area
+BEFORE: agriculture department has shown complete bribery. Eight burning points were reported in the Hisar district, out of which four proved to be false, and the agriculture department has registered a case against the remaining four.
+AFTER: Eight cases of fire burning have come to light in the Hisar district. Four are not found, and action is now being taken on the four. An FIR is also being registered against these farmers.
+12B:  Hisar, Haryana, India · Stubble burning prevention during Diwali · Dr. Babulal, Agriculture Department, Parali Protection Force   [positive/government & policy]
+DHIR: Diwali stubble burning incidents · Dr. Mahesh Kumar, Dr. Babulal, Parali Protection Force, Agriculture Department   [positive/government & policy]   parts {'event': 'Diwali stubble burning incidents', 'names': 'Dr. Mahesh Kumar, Dr. Babulal, Parali Protection Force, Agriculture Department'}
+
+######## 356657128_034 ET Now Swadesh 08:58 76w twins 0
+STORY: The momentum of downloads or the market is quite remarkable. Today, we witnessed a wonderful move in the market. Every update from global markets is available first and in the most accurate and unbiased manner. All market news, every action in the IPO market, every trend in the industry is monitored first, so that you can stay informed about the progress of companies. Join me, partner, every day, and learn all the investment opportunities with trade.
+BEFORE: in villages and cities, and it's growing all over the world. If it's a GFD, then it will grow. You should also get an FD in stable money, get the highest interest, and keep growing.
+AFTER: The headline is only the start. The real story unfolds in the details. Hello, I am Kavita Thapliyal with you. And you are watching our very special offering, the ABC of Investing, where every week
+12B:  India · Stock market updates and IPO trends · ET Now Swadesh, Kavita Thapliyal   [positive/business & economy]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: business & economy | Context: India | Event: market momentum | Names: Kavita Thapliyal, ABC of Investing' 
+
+######## 356759594_043 News 24 09:40 99w twins 0
+STORY: My husband, my husband, drinks alcohol. I am doing the remedy you suggested. I am asking you to recite the fifth mantra of Chitrakundika. I am doing this, Pandit Ji, Pandit Ji. I want to ask, when I am doing this mantra, in the morning and evening, garlic and onion are cooked in my house. Can I eat that? And my husband consumes meat and alcohol, and he brings it to me to make meat and wheat dishes. He asks me to make it, and if I don't, he beats me. What can I do, Lord? Please guide me.
+BEFORE: today in the morning, I had a dream that I was talking to you. Today, God heard my dream quickly. Thank you very much for this, Pandit ji. Fifteen days ago, I spoke to you.
+AFTER: You can eat garlic and onions, you can eat garlic and onions. If you are making meat and fish for me forcefully, then please make it. Don't be afraid, but the fifth mantra of the
+12B:  India · Religious consultation on domestic abuse and dietary restrictions · Pandit Ji, Siddha Kunjika Stotra   [negative/religion & culture]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: religion & culture | Context: Kalchakra, temple ritual | Event: personal devotion and family dispute\n\nYou can eat garlic and onions; Lord, please guide me. Place the ...' 
+
+######## 357203588_017 News Nation 13:02 20w twins 0
+STORY: In Etawah, Uttar Pradesh, an elderly man died after being hit by a Scorpio car while sitting on a sidewalk.
+BEFORE: woman, died after being hit by a train due to a violent clash between two groups, with videos of the fight going viral on social media. The deceased included three girls aged five to seven.
+AFTER: A drunkard was severely beaten by his neighbors in Gulab Nagar, Agra, after a dispute. ...
+12B:  Etawah, Uttar Pradesh · Road accident · Elderly man, Scorpio car driver   [negative/society]
+DHIR: accident & violence   [neutral/crime & law]   parts {'event': 'accident & violence'}
+
+######## 356759345_012 India News HD 09:10 1103w twins 0
+STORY: A new special visa plan for Sikhs has been introduced by the ISI. There's preparation for entry into Pakistan without a passport stamp. Yes, only select Indian Sikhs will get it. A special travel system. There's a plan to invite them to Pakistan via third countries. They will get entry through smart gates and green channels. India's security agencies are on the lookout for this, and there are allegations that Pakistan's intelligence agency, ISI, is plotting a new conspiracy against India. This time, India's Sikhs claim that the ISI has prepared special visas and travel plans to invite select Indian Sikhs to Pakistan. The most shocking thing about this plan is that the passports of Indian Sikhs going to Pakistan... There will be no traditional entry and exit stamps, meaning people can travel to Pakistan and return, but there will
+BEFORE: ... Please stay tuned, there's another big piece of news coming up. I'm coming back to you.
+AFTER: Excellent sir, for joining and sharing all the information. We are growing and moving forward. ...
+12B:  India, Pakistan · Alleged ISI conspiracy to recruit Indian Sikhs · ISI, Indian Sikhs, Punjab   [negative/international]
+DHIR: visa policy for Sikhs · ISI, Indian Sikhs   [neutral/politics]   parts {'event': 'visa policy for Sikhs', 'names': 'ISI, Indian Sikhs'}
+
+######## 356759917_003 Zee NCR 09:05 562w twins 4
+STORY: If we talk about Sharad Sagarpur, what is the AQI recorded there at this time? I have been there, and what kind of situation prevails? Are there any problems that people are constantly facing due to increasing pollution? Look, I am in the Sagarpur area, where there is a UI around 370. If we talk about the capital, Delhi, there are many areas where it is over 400, that is, ITO, where it is 414, IIT, where it is 416, and... RK Puram is 377, so there are many such areas that are polluted, and the people of Delhi are connected with us because we discuss pollution. If we discuss it in the context of elections, who will win, who will lose, whose government will be formed, but now the atmosphere is of pollution. If we say, the way pollution
+BEFORE: ... Although, currently, all the pollution substances are being recorded. Sharad Bhardwaj from Delhi has also joined us. Sharad will review.
+AFTER: They added a lot, and they added so badly for Diwali. What do you want to say, sir? What's the idea going on with Pradeep Singh's people? They come here, all the representatives, whether they
+TWIN: Delhi has once again become the second most polluted city in the country, with an average of 1043 during the morning. Ballabhgarh is at the top with 401, and a
+TWIN: Is anyone paying attention to me? Some local people are present here. I am trying to get feedback from them because it is a very serious matter, and these days,
+TWIN: Jogi, look at how your heart is jumping! The pollution levels are beyond four or five hundred in your eyes right now, and people are facing significant problems. They are
+TWIN: In the severe category, through the pictures, I will explain to you, I will show you Akshardham. First, you will understand how much visibility is being affected by the smoke.
+12B:  Delhi, India · Severe air pollution and smog during autumn · Sharad Sagarpur, Roshan Lal Nagarwal   [negative/weather & disaster]
+DHIR: pollution · Sharad Sagarpur, Roshan Lal Nagarwal, Sharad Bhardwaj, Pradeep Singh   [negative/health]   parts {'event': 'pollution', 'names': 'Sharad Sagarpur, Roshan Lal Nagarwal, Sharad Bhardwaj, Pradeep Singh'}
+
+######## 357965691_025 Cnbc Awaaz 19:34 362w twins 0
+STORY: You might be surprised to know that we have been making profits for the last eight years. So, is the profitable company doing well? It seems you might be aware that the prices of protein raw materials have increased almost fourfold in the last two years. That's why we haven't made much profit in the last two years. Having set that up, the vegan protein products we have, and the other products we have, are also doing well. So, if I talk about last year, March 26, 2026, we had a turnover of approximately 350 crore GMV. Next year's expectation is around 450 crore, but we hope that by 2030... We have a vision to reach a GMV of approximately twelve to thirteen hundred crore. We will try to see what expectations we are carrying on the annual revenue run
+BEFORE: sales last year, and what target are you aiming for for the next financial year? It's been a while since 2018, so ABIT is positive. You guys, how are the figures on the profitability front?
+AFTER: Now you are also operating three brands. What are these three brands targeting different audiences? What is the thinking behind it? I will tell you. See, as I said, it's actually a promise of clean
+12B:  India · Financial performance and growth targets of a protein supplement company · As It Is Nutrition   [positive/business & economy]
+DHIR: business growth and market expansion   [positive/business & economy]   parts {'event': 'business growth and market expansion'}
+
+######## 357965929_007 KNOWN India Today 19:02 29w twins 0
+STORY: He looks, he sees the ball go to the boundary, and it's popping. And look at that, look at the manner in which celebrated. He has almost brought down.
+BEFORE: if we may call. Champions, the team India, the boys in blue, if we may call them so, yet again, they will be lifting the trophy. And this is another feather added to the cap.
+AFTER: We have Nikhil Naz joining us on the broadcast with more details about the very match and how it. Joining us on the broadcast with more details about the very match and how it played
+12B:  India · Under-19 Cricket World Cup · Team India, Pakistan   [positive/sports]
+DHIR: -   [positive/sports]   parts {}
+
+######## 357203336_033 KNOWN India News HD 13:35 153w twins 0
+STORY: Don't think that Pakistan has started very brilliantly. There's no doubt about that. And right now, it seems that the bigger the score they are making, if you can put up a score above 350, So, the pressure on batting is definitely high. It's true that the pitch today seems easy and batting-friendly, but the question is, compared to Indian bowlers, the bowlers in Pakistan are much better. Their fast bowlers are better than our bowlers. And the biggest thing is, when it's absolutely yes for the correct point for this tournament, then it becomes very difficult, and it will be very important that you... In the first ten overs, observe how they score runs in the powerplay and how many wickets they don't lose. You need to score more runs while keeping wickets in the powerplay. If you don't
+BEFORE: will be my first turn with you today, to see how we can approach this challenge because today's challenge is indeed big. The challenges before weren't as big. What will you say about today's match?
+AFTER: But one thing is certain: the confidence with which Pakistan plays shows that the victory they achieved in the previous match... What was it, his confidence? That's why he's batting here with such motivation, and
+12B:  India/Pakistan · ICC Cricket World Cup 2026 · India vs Pakistan cricket match   [neutral/sports]
+DHIR: -   [positive/None]   parts None
+DHIR RAW: 'Tone: positive | Category: sports | Context: Pakistan cricket match | Event: cricket tournament match | Names: Sunil Doshi, Pakistan team, India team' 
+
+######## 357966031_003 KNOWN NDTV World 19:02 128w twins 0
+STORY: As far as the bowlers are concerned, Mohit Ulba today, you know, I was just listening before this chat started, I was listening to his interview for a live from Oman, and he was saying that, look, I fancy myself as a bit of an all-rounder. And on the evidence of what we have seen on the pitch today from Mohit Alwa, he is somebody that a number of IPL teams are really going to be looking at now because not only He is somebody that a number of IPL teams are really going to be looking at now because not only can he bowl, but he can hit the ball as well, hit it a long way, as we saw today. So, these three, I would say.
+BEFORE: a little bit of pressure a little later down the innings. The run rate that we required, and that sort of put a little bit of pressure a little later down the innings for us.
+AFTER: Then, there was also, of course, Ishan Shu, who missed the final today. He's been India's best bowler. He's picked up the highest number of wickets for India in this particular tournament. And he was
+12B:  Oman · T20 International cricket series · Mohit Sharma, IPL teams   [positive/sports]
+DHIR: -   [positive/sports]   parts {}
+
+######## 356656716_039 KNOWN DD News 08:45 256w twins 0
+STORY: When is the competition starting? And if we look at India's strategy... So, if we want to win the match, and we expect to win this Under-19 World Cup match, what could be the best strategy in the final? Let's see India's strategy for this match. According to Indian time, it will start at 10:30 AM, and as far as strategy is concerned, the strategy should be that if the toss goes in your favor, you should choose to bat somewhere because we know... In the last time's match, Team India had also chosen to bat. Although the team suffered significant early setbacks, Arjun Rajput's century, which took the team's score to 208, was commendable. In response, when Pakistan's team came in, they also lost five wickets for sixty-five runs. However, the team picked up from there, and Hamza Zahoor
+BEFORE: of them will have a lot of responsibility, and one thing is, setting a tempo or setting a momentum, they have to see a start to see how they can come out and present themselves.
+AFTER: Thank you very much for all the information. ...
+12B:  India · Under-19 Cricket World Cup · India, Pakistan, Arjun Rajput, Hamza Zahoor   [neutral/sports]
+DHIR: Under-19 World Cup match   [positive/sports]   parts {'event': 'Under-19 World Cup match'}
+
+######## 357824021_049 KNOWN NDTV India 18:48 150w twins 0
+STORY: If you talk about this IPL, there's a small, a very small question: how do you see the impact of this victory in the IPL? And regarding these players, there will be a hundred percent impact in the bidding. It has to be a hundred percent impact because you know that all the ten teams have a system. They all keep an eye on the players. These players can get money in whatever mini-auction there might be. In the coming days, these players, who mean, pull victory out of the jaws of defeat, that's what the IPL demands. When there's a certain level of pressure, players like them will go there, and obviously, all the ten teams that you have, even in the best positions right now, Vimal ji, you will definitely need our sports editor Vimal Mohan, many congratulations
+BEFORE: But the lower order bowlers, whoever is playing IPL cricket or T20 cricket today, if the score reaches a certain level, like the T20 score, they can chase it. The power play is in effect.
+AFTER: India won the Under-19 Asia Cup title by defeating Pakistan in that match in which everyone had given up hope, and something similar happened in the NatWest Trophy, you might remember, something similar happened today
+12B:  India · IPL cricket tournament · Vimal Mohan, Indian cricket team players   [positive/sports]
+DHIR: -   [positive/sports]   parts {}

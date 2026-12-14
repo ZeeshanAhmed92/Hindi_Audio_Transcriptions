@@ -1,0 +1,31 @@
+== A TextTiling: k 8, depth >= 0.16 (dev mean-lang 0.4307)
+Hindi     F1 0.440  stories   64 (gold  104)
+English   F1 0.325  stories   65 (gold   15)
+Gujarati  F1 0.485  stories   24 (gold    9)
+Telugu    F1 0.484  stories   39 (gold   52)
+Marathi   F1 0.503  stories   47 (gold  100)
+Punjabi   F1 0.349  stories   42 (gold   21)
+Kannada   F1 0.447  stories   50 (gold   35)
+Tamil     F1 0.667  stories   14 (gold   10)
+Bengali   F1 0.556  stories   18 (gold   18)
+Odia      F1 0.571  stories   16 (gold   12)
+pooled 9   0.474   (PASS = 31B level: >= .887 and mix >= .87; trained xlmr .750, Qwen .742)
+English    0.325
+28 Nov mix 0.455   (31B .88, trained xlmr .738)
+seen langs pooled 0.445 | unseen (mr pa bn or) pooled 0.482
+== B logistic regression: threshold 0.2 (dev mean-lang 0.5715, type agreement 0.928)
+Hindi     F1 0.805  stories  117 (gold  104)
+English   F1 0.636  stories   29 (gold   15)
+Gujarati  F1 0.583  stories   15 (gold    9)
+Telugu    F1 0.610  stories   53 (gold   52)
+Marathi   F1 0.467  stories   37 (gold  100)
+Punjabi   F1 0.545  stories   12 (gold   21)
+Kannada   F1 0.615  stories   43 (gold   35)
+Tamil     F1 0.583  stories   14 (gold   10)
+Bengali   F1 0.417  stories    6 (gold   18)
+Odia      F1 0.370  stories   15 (gold   12)
+pooled 9   0.624   (PASS = 31B level: >= .887 and mix >= .87; trained xlmr .750, Qwen .742)
+English    0.636
+28 Nov mix 0.685   (31B .88, trained xlmr .738)
+seen langs pooled 0.698 | unseen (mr pa bn or) pooled 0.462
+CPU encode 87.8 units/s (6 threads) -> all 192 28 Nov slot-hours (123120 units) ~23 min on CPU

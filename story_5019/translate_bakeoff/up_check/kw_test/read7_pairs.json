@@ -1,0 +1,1692 @@
+{
+"pairs": {
+"traffic jam|357824253_025": {
+"n": 1
+},
+"traffic jam|357965452_021": {
+"n": 2
+},
+"traffic jam|357966606_026": {
+"n": 3
+},
+"traffic jam|357965452_012": {
+"n": 4
+},
+"traffic jam|357965452_140": {
+"n": 5
+},
+"traffic jam|357965452_041": {
+"n": 6
+},
+"traffic jam|357202970_001": {
+"n": 7
+},
+"traffic jam|357823725_058": {
+"n": 8
+},
+"traffic jam|357824253_035": {
+"n": 9
+},
+"traffic jam|357824253_023": {
+"n": 10
+},
+"cancer treatment|357203616_027": {
+"n": 11
+},
+"cancer treatment|357965519_048": {
+"n": 12
+},
+"online scam|356657295_014": {
+"n": 13
+},
+"online scam|356656692_009": {
+"n": 14
+},
+"gang war|356759917_042": {
+"n": 15
+},
+"gang war|356759519_016": {
+"n": 16
+},
+"gang war|356656957_121": {
+"n": 17
+},
+"gang war|356656692_045": {
+"n": 18
+},
+"gang war|357823496_037": {
+"n": 19
+},
+"gang war|357965452_070": {
+"n": 20
+},
+"gang war|356657343_178": {
+"n": 21
+},
+"gang war|356657343_036": {
+"n": 22
+},
+"gang war|356760017_001": {
+"n": 23
+},
+"gang war|356759519_103": {
+"n": 24
+},
+"car sales|356657055_004": {
+"n": 25
+},
+"car sales|357203281_055": {
+"n": 26
+},
+"tourism industry|356760372_103": {
+"n": 27
+},
+"tourism industry|357202970_049": {
+"n": 28
+},
+"tourism industry|356657223_057": {
+"n": 29
+},
+"tourism industry|357965452_098": {
+"n": 30
+},
+"tourism industry|357823824_052": {
+"n": 31
+},
+"tourism industry|357823562_037": {
+"n": 32
+},
+"tourism industry|356656957_072": {
+"n": 33
+},
+"tourism industry|356657223_087": {
+"n": 34
+},
+"tourism industry|356760372_120": {
+"n": 35
+},
+"tourism industry|356657223_123": {
+"n": 36
+},
+"GST collection|357203196_043": {
+"n": 37
+},
+"peace talks|356759619_026": {
+"n": 38
+},
+"peace talks|356656645_002": {
+"n": 39
+},
+"peace talks|357823562_014": {
+"n": 40
+},
+"peace talks|357203700_046": {
+"n": 41
+},
+"peace talks|356657391_057": {
+"n": 42
+},
+"visa rules|357966336_005": {
+"n": 43
+},
+"climate change|357823824_071": {
+"n": 44
+},
+"climate change|356759818_019": {
+"n": 45
+},
+"climate change|356759519_061": {
+"n": 46
+},
+"climate change|357823791_004": {
+"n": 47
+},
+"climate change|357965519_023": {
+"n": 48
+},
+"climate change|357965621_011": {
+"n": 49
+},
+"climate change|357965929_012": {
+"n": 50
+},
+"climate change|357966200_002": {
+"n": 51
+},
+"climate change|356657319_042": {
+"n": 52
+},
+"Olympic medal|356759118_021": {
+"n": 53
+},
+"music concert|357824320_059": {
+"n": 54
+},
+"music concert|357202970_108": {
+"n": 55
+},
+"music concert|357823856_014": {
+"n": 56
+},
+"hate speech|356656764_038": {
+"n": 57
+},
+"students protest|356759969_017": {
+"n": 58
+},
+"sugarcane farmers|357823955_033": {
+"n": 59
+},
+"nuclear power|357967835_113": {
+"n": 60
+},
+"nuclear power|357967835_107": {
+"n": 61
+},
+"nuclear power|357966676_016": {
+"n": 62
+},
+"nuclear power|356657415_023": {
+"n": 63
+},
+"nuclear power|357965656_039": {
+"n": 64
+},
+"nuclear power|357823562_009": {
+"n": 65
+},
+"nuclear power|356656645_052": {
+"n": 66
+},
+"nuclear power|356656740_009": {
+"n": 67
+},
+"nuclear power|357203812_046": {
+"n": 68
+},
+"nuclear power|357824354_003": {
+"n": 69
+},
+"startup funding|357203364_020": {
+"n": 70
+},
+"startup funding|357203448_019": {
+"n": 71
+},
+"startup funding|357967903_020": {
+"n": 72
+},
+"startup funding|357967903_026": {
+"n": 73
+},
+"startup funding|356657032_014": {
+"n": 74
+},
+"startup funding|357967903_050": {
+"n": 75
+},
+"startup funding|357823628_029": {
+"n": 76
+},
+"insurance claims|356657007_031": {
+"n": 77
+},
+"property prices|357965724_001": {
+"n": 78
+},
+"mental health|356657343_060": {
+"n": 79
+},
+"mental health|357966099_039": {
+"n": 80
+},
+"mental health|356759519_042": {
+"n": 81
+},
+"mental health|357966606_019": {
+"n": 82
+},
+"mental health|357203756_024": {
+"n": 83
+},
+"mental health|357823496_075": {
+"n": 84
+},
+"mental health|356759118_039": {
+"n": 85
+},
+"mental health|356656692_099": {
+"n": 86
+},
+"missing children|356759917_097": {
+"n": 87
+},
+"IAS officers|357203054_013": {
+"n": 88
+},
+"contempt of court|357965794_006": {
+"n": 89
+},
+"contempt of court|356759271_034": {
+"n": 90
+},
+"contempt of court|357204348_028": {
+"n": 91
+},
+"contempt of court|357203867_008": {
+"n": 92
+},
+"hockey team|357203980_061": {
+"n": 93
+},
+"hockey team|357206030_089": {
+"n": 94
+},
+"hockey team|357203336_039": {
+"n": 95
+},
+"hockey team|357203532_048": {
+"n": 96
+},
+"wildlife sanctuary|356656957_013": {
+"n": 97
+},
+"wildlife sanctuary|356656551_022": {
+"n": 98
+},
+"cricketer Shreyas Iyer|357965929_009": {
+"n": 99
+},
+"Akali Dal chief Sukhbir Singh Badal|357823397_030": {
+"n": 100
+},
+"West Bengal chief minister Mamata Banerjee|357824021_004": {
+"n": 101
+},
+"West Bengal chief minister Mamata Banerjee|357966234_005": {
+"n": 102
+},
+"West Bengal chief minister Mamata Banerjee|356759569_088": {
+"n": 103
+},
+"West Bengal chief minister Mamata Banerjee|356657343_141": {
+"n": 104
+},
+"West Bengal chief minister Mamata Banerjee|356759519_137": {
+"n": 105
+},
+"West Bengal chief minister Mamata Banerjee|356759943_063": {
+"n": 106
+},
+"West Bengal chief minister Mamata Banerjee|357203392_114": {
+"n": 107
+},
+"West Bengal chief minister Mamata Banerjee|357202970_040": {
+"n": 108
+},
+"West Bengal chief minister Mamata Banerjee|356657343_167": {
+"n": 109
+},
+"West Bengal chief minister Mamata Banerjee|357202915_021": {
+"n": 110
+},
+"former prime minister Chaudhary Charan Singh|357203082_009": {
+"n": 111
+},
+"former prime minister Chaudhary Charan Singh|357203082_008": {
+"n": 112
+},
+"former Maharashtra chief minister Vilasrao Deshmukh|356656621_010": {
+"n": 113
+},
+"former Maharashtra chief minister Vilasrao Deshmukh|356658020_017": {
+"n": 114
+},
+"former Maharashtra chief minister Vilasrao Deshmukh|357965656_022": {
+"n": 115
+},
+"former Maharashtra chief minister Vilasrao Deshmukh|357824556_003": {
+"n": 116
+},
+"investor Warren Buffett|356759793_003": {
+"n": 117
+},
+"AAP chief Arvind Kejriwal|356656909_082": {
+"n": 118
+},
+"AAP chief Arvind Kejriwal|357966133_008": {
+"n": 119
+},
+"AAP chief Arvind Kejriwal|357965452_141": {
+"n": 120
+},
+"AAP chief Arvind Kejriwal|357965452_154": {
+"n": 121
+},
+"AAP chief Arvind Kejriwal|357965452_013": {
+"n": 122
+},
+"AAP chief Arvind Kejriwal|357202970_002": {
+"n": 123
+},
+"AAP chief Arvind Kejriwal|357965452_022": {
+"n": 124
+},
+"AAP chief Arvind Kejriwal|356759917_030": {
+"n": 125
+},
+"AAP chief Arvind Kejriwal|357965452_163": {
+"n": 126
+},
+"AAP chief Arvind Kejriwal|356759694_001": {
+"n": 127
+},
+"NCP chief Sharad Pawar|356759469_059": {
+"n": 128
+},
+"RSS chief Mohan Bhagwat|357966133_008": {
+"n": 129
+}
+},
+"sides": {
+"farm loan waiver|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"farm loan waiver|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"child marriage|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"child marriage|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"traffic jam|enter": {
+"ids": [
+"356759843_008",
+"357202970_001",
+"357203281_024",
+"357206030_073",
+"357823725_020",
+"357823725_058",
+"357824253_023",
+"357824253_025",
+"357824253_035",
+"357965452_012",
+"357965452_021",
+"357965452_041",
+"357965452_140",
+"357965452_153",
+"357965452_162",
+"357966606_026"
+],
+"listed": [
+"357824253_025",
+"357965452_021",
+"357966606_026",
+"357965452_012",
+"357965452_140",
+"357965452_041",
+"357202970_001",
+"357823725_058",
+"357824253_035",
+"357824253_023"
+],
+"unread_total": 11
+},
+"traffic jam|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"stray dogs|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"stray dogs|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"tiger attack|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"tiger attack|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"cancer treatment|enter": {
+"ids": [
+"357203616_027",
+"357965519_048"
+],
+"listed": [
+"357203616_027",
+"357965519_048"
+],
+"unread_total": 2
+},
+"cancer treatment|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"medical college admissions|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"medical college admissions|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"online scam|enter": {
+"ids": [
+"356656692_009",
+"356657295_014",
+"357203812_022"
+],
+"listed": [
+"356657295_014",
+"356656692_009"
+],
+"unread_total": 2
+},
+"online scam|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"fake currency|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"fake currency|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"gang war|enter": {
+"ids": [
+"356656597_078",
+"356656645_006",
+"356656645_105",
+"356656692_045",
+"356656764_109",
+"356656957_121",
+"356657343_036",
+"356657343_145",
+"356657343_171",
+"356657343_178",
+"356759519_016",
+"356759519_103",
+"356759917_042",
+"356760017_001",
+"356760069_033",
+"357823496_037",
+"357823725_029",
+"357965452_070"
+],
+"listed": [
+"356759917_042",
+"356759519_016",
+"356656957_121",
+"356656692_045",
+"357823496_037",
+"357965452_070",
+"356657343_178",
+"356657343_036",
+"356760017_001",
+"356759519_103"
+],
+"unread_total": 17
+},
+"gang war|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"custodial death|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"custodial death|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"liquor ban|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"liquor ban|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"highway construction|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"highway construction|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"airport expansion|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"airport expansion|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"railway fares|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"railway fares|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"car sales|enter": {
+"ids": [
+"356657055_004",
+"357203281_055"
+],
+"listed": [
+"356657055_004",
+"357203281_055"
+],
+"unread_total": 2
+},
+"car sales|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"tourism industry|enter": {
+"ids": [
+"356656551_027",
+"356656957_072",
+"356657223_057",
+"356657223_087",
+"356657223_123",
+"356759569_156",
+"356760372_022",
+"356760372_060",
+"356760372_103",
+"356760372_120",
+"357202970_049",
+"357823562_030",
+"357823562_036",
+"357823562_037",
+"357823824_021",
+"357823824_052",
+"357824185_031",
+"357824185_038",
+"357824420_087",
+"357965452_098",
+"357967835_037"
+],
+"listed": [
+"356760372_103",
+"357202970_049",
+"356657223_057",
+"357965452_098",
+"357823824_052",
+"357823562_037",
+"356656957_072",
+"356657223_087",
+"356760372_120",
+"356657223_123"
+],
+"unread_total": 21
+},
+"tourism industry|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"GST collection|enter": {
+"ids": [
+"357203196_043"
+],
+"listed": [
+"357203196_043"
+],
+"unread_total": 1
+},
+"GST collection|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"defence deal|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"defence deal|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"naval exercise|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"naval exercise|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"peace talks|enter": {
+"ids": [
+"356656645_002",
+"356657391_057",
+"356759619_026",
+"357203700_046",
+"357823562_014"
+],
+"listed": [
+"356759619_026",
+"356656645_002",
+"357823562_014",
+"357203700_046",
+"356657391_057"
+],
+"unread_total": 5
+},
+"peace talks|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"refugee crisis|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"refugee crisis|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"visa rules|enter": {
+"ids": [
+"357966336_005"
+],
+"listed": [
+"357966336_005"
+],
+"unread_total": 1
+},
+"visa rules|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"climate change|enter": {
+"ids": [
+"356657319_042",
+"356759519_061",
+"356759818_019",
+"357823791_004",
+"357823824_071",
+"357965519_023",
+"357965621_011",
+"357965929_012",
+"357966200_002"
+],
+"listed": [
+"357823824_071",
+"356759818_019",
+"356759519_061",
+"357823791_004",
+"357965519_023",
+"357965621_011",
+"357965929_012",
+"357966200_002",
+"356657319_042"
+],
+"unread_total": 9
+},
+"climate change|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"forest fire|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"forest fire|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"landslide deaths|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"landslide deaths|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Olympic medal|enter": {
+"ids": [
+"356759118_021"
+],
+"listed": [
+"356759118_021"
+],
+"unread_total": 1
+},
+"Olympic medal|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"music concert|enter": {
+"ids": [
+"357202970_108",
+"357823856_014",
+"357824320_059"
+],
+"listed": [
+"357824320_059",
+"357202970_108",
+"357823856_014"
+],
+"unread_total": 3
+},
+"music concert|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"hate speech|enter": {
+"ids": [
+"356656764_038"
+],
+"listed": [
+"356656764_038"
+],
+"unread_total": 1
+},
+"hate speech|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"students protest|enter": {
+"ids": [
+"356759969_017"
+],
+"listed": [
+"356759969_017"
+],
+"unread_total": 1
+},
+"students protest|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"sugarcane farmers|enter": {
+"ids": [
+"357823955_033"
+],
+"listed": [
+"357823955_033"
+],
+"unread_total": 1
+},
+"sugarcane farmers|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"milk prices|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"milk prices|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"coal shortage|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"coal shortage|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"nuclear power|enter": {
+"ids": [
+"356656645_052",
+"356656740_009",
+"356657415_023",
+"357203812_046",
+"357823562_009",
+"357824354_003",
+"357965656_039",
+"357966676_016",
+"357967835_107",
+"357967835_113"
+],
+"listed": [
+"357967835_113",
+"357967835_107",
+"357966676_016",
+"356657415_023",
+"357965656_039",
+"357823562_009",
+"356656645_052",
+"356656740_009",
+"357203812_046",
+"357824354_003"
+],
+"unread_total": 10
+},
+"nuclear power|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"electric vehicles|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"electric vehicles|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"startup funding|enter": {
+"ids": [
+"356657032_014",
+"357203364_020",
+"357203448_019",
+"357823628_029",
+"357967903_020",
+"357967903_026",
+"357967903_050"
+],
+"listed": [
+"357203364_020",
+"357203448_019",
+"357967903_020",
+"357967903_026",
+"356657032_014",
+"357967903_050",
+"357823628_029"
+],
+"unread_total": 7
+},
+"startup funding|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"bank merger|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"bank merger|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"insurance claims|enter": {
+"ids": [
+"356657007_031"
+],
+"listed": [
+"356657007_031"
+],
+"unread_total": 1
+},
+"insurance claims|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"property prices|enter": {
+"ids": [
+"357965724_001"
+],
+"listed": [
+"357965724_001"
+],
+"unread_total": 1
+},
+"property prices|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"smart city|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"smart city|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"garbage dumping|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"garbage dumping|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"sewage overflow|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"sewage overflow|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"heart surgery|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"heart surgery|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"vaccine drive|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"vaccine drive|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"mental health|enter": {
+"ids": [
+"356656692_099",
+"356657343_060",
+"356759118_039",
+"356759519_042",
+"357203756_024",
+"357823496_075",
+"357966099_039",
+"357966606_019"
+],
+"listed": [
+"356657343_060",
+"357966099_039",
+"356759519_042",
+"357966606_019",
+"357203756_024",
+"357823496_075",
+"356759118_039",
+"356656692_099"
+],
+"unread_total": 8
+},
+"mental health|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"missing children|enter": {
+"ids": [
+"356759917_097"
+],
+"listed": [
+"356759917_097"
+],
+"unread_total": 1
+},
+"missing children|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"honour killing|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"honour killing|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"acid attack|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"acid attack|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"chain snatching|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"chain snatching|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"jail inmates|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"jail inmates|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"police transfers|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"police transfers|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"IAS officers|enter": {
+"ids": [
+"357203054_013"
+],
+"listed": [
+"357203054_013"
+],
+"unread_total": 1
+},
+"IAS officers|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"contempt of court|enter": {
+"ids": [
+"356759271_034",
+"357203867_008",
+"357204348_028",
+"357965794_006"
+],
+"listed": [
+"357965794_006",
+"356759271_034",
+"357204348_028",
+"357203867_008"
+],
+"unread_total": 4
+},
+"contempt of court|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Rajya Sabha|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Rajya Sabha|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"governor role|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"governor role|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"statue unveiling|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"statue unveiling|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"film awards|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"film awards|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"wrestling championship|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"wrestling championship|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"hockey team|enter": {
+"ids": [
+"357203336_039",
+"357203532_048",
+"357203980_061",
+"357206030_089"
+],
+"listed": [
+"357203980_061",
+"357206030_089",
+"357203336_039",
+"357203532_048"
+],
+"unread_total": 4
+},
+"hockey team|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"wildlife sanctuary|enter": {
+"ids": [
+"356656551_022",
+"356656957_013"
+],
+"listed": [
+"356656957_013",
+"356656551_022"
+],
+"unread_total": 2
+},
+"wildlife sanctuary|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"KPCC president Sunny Joseph|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"KPCC president Sunny Joseph|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"cricketer Shreyas Iyer|enter": {
+"ids": [
+"357965929_009"
+],
+"listed": [
+"357965929_009"
+],
+"unread_total": 1
+},
+"cricketer Shreyas Iyer|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"RJD leader Tejashwi Yadav|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"RJD leader Tejashwi Yadav|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Congress leader Deepti Mary Varghese|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Congress leader Deepti Mary Varghese|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Rajasthan chief minister Bhajan Lal Sharma|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Rajasthan chief minister Bhajan Lal Sharma|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Akali Dal chief Sukhbir Singh Badal|enter": {
+"ids": [
+"357823397_030"
+],
+"listed": [
+"357823397_030"
+],
+"unread_total": 1
+},
+"Akali Dal chief Sukhbir Singh Badal|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"West Bengal chief minister Mamata Banerjee|enter": {
+"ids": [
+"356657343_023",
+"356657343_141",
+"356657343_167",
+"356759519_003",
+"356759519_137",
+"356759569_088",
+"356759943_063",
+"357202915_002",
+"357202915_021",
+"357202970_040",
+"357203392_024",
+"357203392_114",
+"357823364_013",
+"357823922_065",
+"357824021_004",
+"357966234_005"
+],
+"listed": [
+"357824021_004",
+"357966234_005",
+"356759569_088",
+"356657343_141",
+"356759519_137",
+"356759943_063",
+"357203392_114",
+"357202970_040",
+"356657343_167",
+"357202915_021"
+],
+"unread_total": 16
+},
+"West Bengal chief minister Mamata Banerjee|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"India under 19 captain Lakshya Raichandani|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"India under 19 captain Lakshya Raichandani|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"former prime minister Chaudhary Charan Singh|enter": {
+"ids": [
+"357203082_008",
+"357203082_009"
+],
+"listed": [
+"357203082_009",
+"357203082_008"
+],
+"unread_total": 2
+},
+"former prime minister Chaudhary Charan Singh|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"BJP general secretary Vinod Tawde|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"BJP general secretary Vinod Tawde|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"AI scientist Geoffrey Hinton|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"AI scientist Geoffrey Hinton|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Meerut MLA Shamit Agarwal|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Meerut MLA Shamit Agarwal|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Congress MP Adoor Prakash|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Congress MP Adoor Prakash|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Assam chief minister Himanta Biswa Sarma|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Assam chief minister Himanta Biswa Sarma|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"New Zealand batsman Tim Seifert|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"New Zealand batsman Tim Seifert|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"former Maharashtra chief minister Vilasrao Deshmukh|enter": {
+"ids": [
+"356656621_010",
+"356658020_017",
+"357824556_003",
+"357965656_022"
+],
+"listed": [
+"356656621_010",
+"356658020_017",
+"357965656_022",
+"357824556_003"
+],
+"unread_total": 4
+},
+"former Maharashtra chief minister Vilasrao Deshmukh|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"investor Warren Buffett|enter": {
+"ids": [
+"356759793_003"
+],
+"listed": [
+"356759793_003"
+],
+"unread_total": 1
+},
+"investor Warren Buffett|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"East Delhi MP Harsh Malhotra|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"East Delhi MP Harsh Malhotra|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"AAP chief Arvind Kejriwal|enter": {
+"ids": [
+"356656909_082",
+"356759694_001",
+"356759917_030",
+"356759943_063",
+"357202970_002",
+"357202970_040",
+"357823725_021",
+"357823725_063",
+"357823955_053",
+"357965452_013",
+"357965452_022",
+"357965452_030",
+"357965452_042",
+"357965452_052",
+"357965452_141",
+"357965452_154",
+"357965452_163",
+"357966133_008",
+"357966234_005"
+],
+"listed": [
+"356656909_082",
+"357966133_008",
+"357965452_141",
+"357965452_154",
+"357965452_013",
+"357202970_002",
+"357965452_022",
+"356759917_030",
+"357965452_163",
+"356759694_001"
+],
+"unread_total": 19
+},
+"AAP chief Arvind Kejriwal|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"actress Karisma Kapoor|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"actress Karisma Kapoor|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Muslim League leader Kunhalikutty|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Muslim League leader Kunhalikutty|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"fashion designer Abu Jani|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"fashion designer Abu Jani|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Sonipat DC Neha Singh|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Sonipat DC Neha Singh|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"PTI lawyer Latif Khosa|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"PTI lawyer Latif Khosa|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"NCP chief Sharad Pawar|enter": {
+"ids": [
+"356759469_059"
+],
+"listed": [
+"356759469_059"
+],
+"unread_total": 1
+},
+"NCP chief Sharad Pawar|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"UP BJP president Pankaj Chaudhary|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"UP BJP president Pankaj Chaudhary|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"NCP leader Sunetra Pawar|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"NCP leader Sunetra Pawar|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"RSS chief Mohan Bhagwat|enter": {
+"ids": [
+"357966133_008"
+],
+"listed": [
+"357966133_008"
+],
+"unread_total": 1
+},
+"RSS chief Mohan Bhagwat|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"RJD chief Lalu Prasad Yadav|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"RJD chief Lalu Prasad Yadav|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"UP deputy chief minister Brijesh Pathak|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"UP deputy chief minister Brijesh Pathak|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Stories on hindu vote|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Stories on hindu vote|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"Stories on under 19 Asia cup|enter": {
+"ids": [
+"357203336_034"
+],
+"listed": [],
+"unread_total": 0
+},
+"Stories on under 19 Asia cup|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"anything on rahul dravid son anvay dravid|enter": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+},
+"anything on rahul dravid son anvay dravid|leave": {
+"ids": [],
+"listed": [],
+"unread_total": 0
+}
+}
+}

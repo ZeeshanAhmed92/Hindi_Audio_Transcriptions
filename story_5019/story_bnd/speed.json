@@ -1,0 +1,11 @@
+{
+ "slot_hours": 192,
+ "units": 123120,
+ "stories": 6227,
+ "tokenise_s": 14.5,
+ "model_s": 303.2,
+ "total_s": 317.7,
+ "per_5min_tick_s": 8.8,
+ "enc": "xlmr",
+ "gpu": 0
+}

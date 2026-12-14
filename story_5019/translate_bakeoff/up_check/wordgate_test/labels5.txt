@@ -1,0 +1,107 @@
+# PLAN4 labels, my reading of read5.txt (n = block number; g good / b borderline / j junk), 2026-11-23
+1 j DJ noise kills infant at idol immersion, no wedding, no clash
+2 j same
+3 j Surat garment warehouse fire, not Bangladesh protest
+4 b Iran war, Bahrain only in a list of places hit
+5 b IRGC missile range covers Bahrain, no attack on it
+6 b same as 4
+7 g Iran attacked Bahrain after two months
+8 g they attacked Bahrain (confirmed)
+9 j actor visits Shirdi temple, no gold watch donation
+10 b Royal Enfield Himalayan 750 first ride review, not a launch
+11 b Himalayan 450 review
+12 b same as 10
+13 b same as 10
+14 g CDMO, China's 60-80% share, India's chance
+15 b CDMO as an investment theme, no China
+16 b CDMO in a list of themes
+17 b CDMO space emerging, no China
+18 b same as 15
+19 g CDMO China+1 strategy
+20 b drought relief, but Rajasthan, not Maharashtra
+21 b same
+22 b same
+23 j pay commission, drought in passing
+24 j cash seizure on a train, not drugs
+25 j property sealing
+26 j meat seizure
+27 b census preparations, no caste
+28 b same
+29 b same
+30 j 'recruitment for the 2027 war' (politics), not teachers
+31 j illegal storage of gas cylinders, not price
+32 b cyclone weather in France, no warning as such
+33 j 'cyclone' = metaphor for US-Iran war
+34 j same
+35 j Kerala police software, garbled 'cyclone'
+36 g cyclone in France, people asked to be vigilant
+37 b Sundarbans mangroves, cyclone risk in general
+38 g Cyclone Charles, people urged to stay vigilant
+39 b mangrove restoration after an old cyclone
+40 g dowry death / cruelty case
+41 g same case
+42 g same case
+43 g same case
+44 g same case
+45 g same case
+46 b counterfeit-currency racket, not smuggling
+47 b counterfeit / hawala racket
+48 g illegal weapons supply racket busted
+49 b online betting racket
+50 g cannabis trafficked from Odisha to Delhi
+51 j US Jones Act shipping waiver, not farm loans
+52 b Punjab: open sale of drugs and liquor alleged, no ban
+53 b Kerala excise / liquor policy row, no ban
+54 j brawl over a liquor bill
+55 b Kerala liquor policy, no ban
+56 b raid on illegal liquor factories
+57 j political jab, 'liquor distribution committee'
+58 b liquor policy delays
+59 j brawl outside a liquor shop
+60 b market talk: Defence Acquisition Council cleared 2 lakh crore proposals
+61 j defence modernisation praise, no deal
+62 b Defence Industrial Corridor investment agreements
+63 j same as 61
+64 b Nepal landslide, no casualties
+65 b same landslide, no deaths said
+66 b same
+67 b Italy floods and landslides, no deaths
+68 b Nepal landslide
+69 b Nepal landslide
+70 b sports awards, 'Olympics' garbled, no medal
+71 g Diljit Dosanjh concert in Ahmedabad, song restrictions
+72 j 'this is not a concert', developers' conference
+73 j China free coal heating, not a shortage
+74 j COP31, coal share of power
+75 j fertilizer feedstock, coal history
+76 j Delhi 'garbage capital' rhetoric
+77 b pollution blame game; plot to dump dead fish in the Yamuna
+78 b same
+79 g Kovalam: garbage disposal problem, waste thrown everywhere
+80 b cervical cancer vaccine advice, not a drive
+81 j jewellery-shop gold robbery, not chain snatching
+82 j same robbery
+83 j 'bhajans being sung', not Bhajan Lal Sharma
+84 g CM Bhajan Lal Sharma meets children on morning walk
+85 g CM Bhajan Lal Sharma meets Sunil Bansal
+86 j 'Bhajan Sandhya' for devotees
+87 b Shamit Agarwal only in a list of guests
+88 b same list
+89 b garbled KPCC talk naming Adoor Prakash
+90 b Adoor Prakash in a list of leaders
+91 j Adoor constituency, not Adoor Prakash
+92 g why Adoor Prakash held a news conference
+93 j Adoor Gopalakrishnan (film maker), different person
+94 g Adoor Prakash press conferences and statements
+95 b Harsh Malhotra credited in a speech (state president)
+96 g Harsh Malhotra arranges Chhath ghat
+97 j Balveer Singh Malhotra, different person
+98 g Harsh Malhotra to arrive at Kharna Puja
+99 b 'huge fan of Karisma Kapoor' in passing
+100 g Kunhalikutty in Kerala power-struggle talk
+101 j Neha Singh = Rinku Singh's sister, different person
+102 j 'Neha' in a guest list, different person
+103 b Mohan Bhagwat named in passing (debate challenge)
+104 g Anvay Dravid got out (not scored, seen)
+105 g Anvay Dravid as wicketkeeper (not scored, seen)
+106 g Anvay Dravid, Dravid's son (not scored, seen)

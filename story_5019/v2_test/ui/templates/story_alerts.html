@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+{% block title %}Alerts · Monitoring{% endblock %}
+{% block body_class %}on-alerts on-story-alerts{% endblock %}
+{% block content %}
+<!-- Story alerts (demo for the client, 2026-11-15): translated news stories found for each keyword exactly as the Search
+     page finds them, checked again every few seconds for new stories, each with the tone the 12B gave the story when the
+     stories were split. No exact / close / distant tabs. Data from the story engine (:{{ engine_port }}). -->
+<style>
+  .sa-live { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 11px 16px; margin-bottom: 14px; font-size: 13px; color: var(--muted); }
+  .sa-live b { color: var(--head); font-weight: 600; }
+  .sa-dot { width: 9px; height: 9px; border-radius: 50%; background: #3ecf6e; box-shadow: 0 0 0 0 rgba(62,207,110,.6); animation: sa-pulse 1.8s infinite; flex: 0 0 auto; }
+  .sa-dot.busy { background: #f5b942; }
+  @keyframes sa-pulse { 0% { box-shadow: 0 0 0 0 rgba(62,207,110,.55); } 70% { box-shadow: 0 0 0 9px rgba(62,207,110,0); } 100% { box-shadow: 0 0 0 0 rgba(62,207,110,0); } }
+  .sa-live .sa-sep { opacity: .4; }
+  .sa-live .sa-demo { margin-left: auto; }
+  .sa-tone { display: inline-block; margin: 4px 4px 0 0; padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 600; }
+  .sa-tone.positive { background: #d9f2d9; color: #1e6b1e; } .sa-tone.negative { background: #f8d7d7; color: #9b1c1c; }
+  .sa-tone.neutral { background: #e8e8e8; color: #444; }
+  .sa-bar { display: flex; height: 6px; width: 140px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.06); margin-top: 6px; }
+  .sa-bar span { display: block; height: 100%; }
+  .sa-bar .positive { background: #4caf50; } .sa-bar .negative { background: #e05252; } .sa-bar .neutral { background: #9e9e9e; }
+  .sa-kwtext { font-weight: 700; color: var(--head); }
+  .sa-new { display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 700; background: var(--accent-soft, rgba(140,110,255,.18)); color: var(--accent, #8c6eff); }
+  .sa-meta { margin-top: 6px; font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .sa-kwtag { padding: 1px 8px; border-radius: 6px; border: 1px solid var(--border-strong, #444); color: var(--head); font-weight: 600; }
+  .sa-score { padding: 1px 8px; border-radius: 6px; background: rgba(62,207,110,.12); color: #3ecf6e; font-weight: 600; }
+  tr.sa-open .alert-text { -webkit-line-clamp: unset; display: block; }
+  tr.sa-fresh td { animation: sa-flash 2.4s ease-out; }
+  @keyframes sa-flash { from { background: rgba(140,110,255,.22); } to { background: transparent; } }
+  .sa-add { display: flex; gap: 8px; align-items: center; }
+  .sa-add input { background: var(--panel, #1b1d2a); color: var(--text); border: 1px solid var(--border-strong, #444); border-radius: 8px; padding: 6px 10px; width: 220px; font-size: 13px; }
+  .sa-del { background: none; border: 0; color: var(--faint, #777); cursor: pointer; font-size: 16px; padding: 0 6px; }
+  .sa-del:hover { color: #e05252; }
+  .sa-tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--border, #2a2c3a); }
+  .sa-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--faint, #888); padding: 10px 12px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .sa-tabs button.active { color: var(--accent, #8c6eff); border-bottom-color: var(--accent, #8c6eff); }
+  .sa-tabs .n { margin-left: 6px; font-size: 11px; opacity: .8; }
+</style>
+
+<div class="page-head">
+  <div class="page-title">
+    <h1>Alerts</h1>
+    <span class="count" id="sa-count"></span>
+  </div>
+  <div class="page-actions">
+    <button class="btn" id="sa-mark-all" title="Mark every new story alert as read">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      Mark All as Read</button>
+  </div>
+</div>
+
+<div class="card sa-live" id="sa-live">
+  <span class="sa-dot" id="sa-dot"></span>
+  <span><b>Live</b> · new translated stories are matched against your keywords every <b id="sa-cycle">–</b> s</span>
+  <span class="sa-sep">|</span>
+  <span id="sa-next">–</span>
+  <span class="sa-sep">|</span>
+  <span id="sa-upto">–</span>
+  <span class="sa-demo" id="sa-demo"></span>
+</div>
+
+<div class="card">
+  <div class="card-strip">
+    <span class="strip-title" id="sa-crumb">Keywords</span>
+    <div class="strip-tools" id="sa-tools-kw">
+      <form class="sa-add" id="sa-add">
+        <input id="sa-add-text" placeholder="Add a keyword or a question…" autocomplete="off">
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+    </div>
+    <div class="strip-tools hidden" id="sa-tools-al">
+      <span>Sort by:</span>
+      <select id="sa-sort">
+        <option value="newest">Newest broadcast first</option>
+        <option value="found">Newest found first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </div>
+  </div>
+
+  <table class="tbl kw-summary" id="sa-kw-view">
+    <thead>
+      <tr>
+        <th style="width:30%">Keyword</th>
+        <th style="width:12%">Stories</th>
+        <th style="width:30%">Tone</th>
+        <th style="width:10%">Channels</th>
+        <th>Latest story</th>
+        <th style="width:44px"></th>
+      </tr>
+    </thead>
+    <tbody id="sa-kw-body"><tr><td colspan="6" class="tbl-empty">Loading…</td></tr></tbody>
+  </table>
+
+  <div class="sa-tabs hidden" id="sa-tabs"></div>
+  <table class="tbl srch-table hidden" id="sa-al-view">
+    <colgroup><col class="col-time"><col class="col-text"><col class="col-chan"></colgroup>
+    <tbody id="sa-al-body"></tbody>
+  </table>
+  <div class="pager" id="sa-pager"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.STORY_ENGINE_PORT = {{ engine_port }};</script>
+<script src="{{ url_for('static', filename='js/story_alerts.js') }}"></script>
+{% endblock %}

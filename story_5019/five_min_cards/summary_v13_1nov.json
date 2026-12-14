@@ -1,0 +1,62 @@
+{
+ "tag": "v13_1nov",
+ "windows": 3277,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 3277,
+   "ok": 3204,
+   "secs": 9256,
+   "cards_per_s": 0.354,
+   "still_bad": {
+    "ads only": 61,
+    "failed": 11,
+    "no items": 1
+   },
+   "out_tokens_mean": 1212
+  },
+  {
+   "pass": 2,
+   "windows": 73,
+   "ok": 19,
+   "secs": 341,
+   "cards_per_s": 0.214,
+   "still_bad": {
+    "ads only": 52,
+    "failed": 1,
+    "no items": 1
+   },
+   "out_tokens_mean": 1259
+  },
+  {
+   "pass": 3,
+   "windows": 54,
+   "ok": 41,
+   "secs": 193,
+   "cards_per_s": 0.28,
+   "still_bad": {
+    "ads only": 13
+   },
+   "out_tokens_mean": 1232
+  }
+ ],
+ "seconds": 9789,
+ "left_without_good_card": {
+  "288720688_04": "ads only",
+  "288719006_06": "ads only",
+  "288720617_06": "ads only",
+  "288721184_06": "ads only",
+  "288719006_07": "ads only",
+  "288721115_08": "ads only",
+  "288721184_08": "ads only",
+  "288719006_09": "ads only",
+  "288720689_09": "ads only",
+  "288720547_10": "ads only",
+  "288719606_11": "ads only",
+  "288720690_11": "ads only",
+  "288721007_11": "ads only"
+ },
+ "items": 49477,
+ "news_items": 45297,
+ "items_per_window": 15.1
+}

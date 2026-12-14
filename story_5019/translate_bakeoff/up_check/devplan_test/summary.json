@@ -1,0 +1,98 @@
+{
+ "counts": {
+  "stories": 999,
+  "scraps": 27,
+  "cur_line": 998,
+  "cur_line_scrap": 27,
+  "v2_R0_line": 955,
+  "v2_R0_line_scrap": 22,
+  "v2_R1_line": 936,
+  "v2_R1_line_scrap": 19,
+  "v2_R2_line": 919,
+  "v2_R2_line_scrap": 14,
+  "v2_R2s_line": 919,
+  "v2_R2s_line_scrap": 14,
+  "v2_loc": 681,
+  "v2_ev": 183,
+  "tone_same": 894,
+  "cat_same": 849,
+  "desc_words": 23564,
+  "old_rerun": 500,
+  "old_rerun_same_line": 369
+ },
+ "quotes": {
+  "loc_quote_None": 42,
+  "ev_quote_story": 155,
+  "loc_quote2_None": 30,
+  "ev_quote2_story": 155,
+  "names_own": 2155,
+  "names_neighbour": 56,
+  "loc_quote_story": 611,
+  "ev_quote_None": 7,
+  "loc_quote2_story": 623,
+  "ev_quote2_None": 7,
+  "names_none": 130,
+  "loc_quote_neighbour": 17,
+  "loc_quote2_neighbour": 17,
+  "loc_quote_twin": 11,
+  "loc_quote2_twin": 11,
+  "ev_quote_neighbour": 16,
+  "ev_quote2_neighbour": 16,
+  "ev_quote_twin": 5,
+  "ev_quote2_twin": 5
+ },
+ "where_words": {
+  "cur_place_none": 389,
+  "cur_event_own": 846,
+  "v2_event_own": 172,
+  "cur_place_own": 565,
+  "v2_place_own": 567,
+  "cur_event_none": 100,
+  "cur_place_neighbour": 34,
+  "v2_place_neighbour": 16,
+  "v2_place_none": 98,
+  "cur_event_neighbour": 51,
+  "v2_event_neighbour": 8,
+  "v2_event_none": 3
+ },
+ "timing": {
+  "old": {
+   "variant": "old",
+   "stories": 500,
+   "errors": 0,
+   "wall_s": 400.1,
+   "stories_per_s": 1.25,
+   "workers": 32,
+   "ports": [
+    11462,
+    11463
+   ],
+   "schema": "none",
+   "prompt_tok": 737.0,
+   "answer_tok": 39.1,
+   "prompt_processed": 736.3,
+   "prompt_cached": 0.6,
+   "secs_per_request": 25.2,
+   "finish_length": 0
+  },
+  "v2": {
+   "variant": "v2",
+   "stories": 1004,
+   "errors": 0,
+   "wall_s": 1372.2,
+   "stories_per_s": 0.732,
+   "workers": 32,
+   "ports": [
+    11462,
+    11463
+   ],
+   "schema": "A",
+   "prompt_tok": 900.3,
+   "answer_tok": 182.7,
+   "prompt_processed": 477.1,
+   "prompt_cached": 423.2,
+   "secs_per_request": 43.4,
+   "finish_length": 0
+  }
+ }
+}

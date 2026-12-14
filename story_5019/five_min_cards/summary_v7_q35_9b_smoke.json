@@ -1,0 +1,31 @@
+{
+ "tag": "v7_q35_9b_smoke",
+ "windows": 8,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 8,
+   "ok": 7,
+   "secs": 152,
+   "cards_per_s": 0.053,
+   "still_bad": {
+    "failed": 1
+   },
+   "out_tokens_mean": 2175
+  },
+  {
+   "pass": 2,
+   "windows": 1,
+   "ok": 1,
+   "secs": 80,
+   "cards_per_s": 0.012,
+   "still_bad": {},
+   "out_tokens_mean": 4126
+  }
+ ],
+ "seconds": 232,
+ "left_without_good_card": {},
+ "items": 46,
+ "news_items": 46,
+ "items_per_window": 5.75
+}

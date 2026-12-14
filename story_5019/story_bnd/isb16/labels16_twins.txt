@@ -1,0 +1,53 @@
+# PLAN16 test 1 labels, my reading BEFORE key16_twins.json is opened. S same event/news item, T same topic other event, U unrelated
+1a S  1b U  1c S  1d S
+2a S  2b S
+3a T  3b T  3c T
+4a U  4b U  4c U
+5a S  5b S
+6a U  6b S  6c S  6d U
+7a T  7b U  7c T
+8a S  8b T  8c S  8d T
+9a U  9b U  9c U  9d U
+10a T  10b T  10c T  10d T
+11a U  11b T  11c T  11d U
+12a S  12b S  12c S
+13a T  13b U  13c U  13d U
+14a U  14b T  14c U  14d U
+15a T  15b T  15c T  15d S
+16a S  16b S  16c S
+17a S  17b S  17c S
+18a S  18b S  18c S  18d S
+19a T  19b U  19c T  19d T
+20a S  20b S  20c S
+21a U  21b T  21c U  21d U
+22a T  22b T  22c U  22d T
+23a S  23b S  23c S  23d S
+24a U  24b T  24c U  24d T
+25a S  25b S  25c S
+26a T  26b T  26c U  26d T
+27a T  27b T  27c S  27d S
+28a S  28b S
+29a U  29b U  29c U  29d U
+30a S  30b S  30c S
+31a U  31b U  31c U  31d U
+32a U  32b S  32c T  32d U
+33a T  33b T  33c T
+34a T  34b U  34c S  34d T
+35a T  35b T  35c T  35d U
+36a S  36b S  36c S  36d S
+37a S  37b S  37c S
+38a U  38b U  38c U  38d U
+39a U  39b U  39c U  39d U
+40a U  40b U  40c S
+41a T  41b T  41c U  41d T
+42a U  42b S  42c U
+43a U  43b U  43c S  43d S
+44a S  44b S  44c S  44d S
+45a T  45b S  45c T
+46a T  46b T  46c S
+47a S  47b T  47c T
+48a U  48b U  48c U  48d U
+49a S  49b S  49c S  49d S
+50a T  50b T  50c T
+# notes: 44 = Sunil Mittal interviews on several channels the same day (counted S); 34c/42b = same programme on a sister channel
+# 4, 9, 31 samples are fillers/fragments (no news event) -> every candidate U

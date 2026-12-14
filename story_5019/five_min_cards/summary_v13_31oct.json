@@ -1,0 +1,71 @@
+{
+ "tag": "v13_31oct",
+ "windows": 4098,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 4098,
+   "ok": 4023,
+   "secs": 11491,
+   "cards_per_s": 0.357,
+   "still_bad": {
+    "ads only": 63,
+    "failed": 9,
+    "no items": 3
+   },
+   "out_tokens_mean": 1223
+  },
+  {
+   "pass": 2,
+   "windows": 75,
+   "ok": 19,
+   "secs": 432,
+   "cards_per_s": 0.174,
+   "still_bad": {
+    "ads only": 52,
+    "failed": 3,
+    "no items": 1
+   },
+   "out_tokens_mean": 1534
+  },
+  {
+   "pass": 3,
+   "windows": 56,
+   "ok": 35,
+   "secs": 236,
+   "cards_per_s": 0.237,
+   "still_bad": {
+    "ads only": 20,
+    "no items": 1
+   },
+   "out_tokens_mean": 1455
+  }
+ ],
+ "seconds": 12159,
+ "left_without_good_card": {
+  "285225781_02": "ads only",
+  "284868741_03": "ads only",
+  "284870792_03": "ads only",
+  "285679816_04": "ads only",
+  "285226142_05": "no items",
+  "284870827_06": "ads only",
+  "284868812_08": "ads only",
+  "285225162_08": "ads only",
+  "285586202_08": "ads only",
+  "284868812_09": "ads only",
+  "284871318_09": "ads only",
+  "285223091_09": "ads only",
+  "285223164_09": "ads only",
+  "285223201_09": "ads only",
+  "285228238_09": "ads only",
+  "284870014_10": "ads only",
+  "285223643_10": "ads only",
+  "285228238_10": "ads only",
+  "284868597_11": "ads only",
+  "285223164_11": "ads only",
+  "285228238_11": "ads only"
+ },
+ "items": 61033,
+ "news_items": 56286,
+ "items_per_window": 14.89
+}

@@ -1,0 +1,23 @@
+{
+ "tag": "smoke_e4b",
+ "ports": [
+  11441,
+  11442
+ ],
+ "workers": 8,
+ "sources": 92,
+ "cards": 9,
+ "seconds": 31,
+ "cards_per_s_after_1min": 0,
+ "hour_windows": 1104,
+ "projected_min_per_broadcast_hour": null,
+ "projected_min_per_hour_80_sources": null,
+ "tick_done_s": {},
+ "bad_json": 0,
+ "errors": 0,
+ "truncated": 0,
+ "items_mean": 8.44,
+ "in_tokens_mean": 1522,
+ "out_tokens_mean": 626,
+ "card_secs_median": 15.76
+}

@@ -1,0 +1,464 @@
+## 1 [S5] Q: child marriage
+   357824522_016 Cnbc Awaaz 18:16 | enter Direct | judge direct: Discussion about social media addiction and guidelines for children. | quote: It becomes everyone's responsibility, the parents' responsibility, the school's responsibility, or the child's responsibility, whoever they are with, whoever they are under supervision, to ensure they are watching what they are seeing, reading, and understanding on the internet.
+   summary: The NCPCR is expected to release new guidelines by December to address the growing issue of social media addiction among children. Legal experts suggest that while these guidelines are a positive step, they may lack sufficient impact without strict legal enforcement and shared responsibility between parents and schools.
+   text: ...fundamental right, and it cannot be taken away. Yes, it is very important to control it. Now, as my friend also mentioned, the responsibilities of parents also become the responsibilities of the school, which I believe. It becomes everyone's responsibility, the parents' responsibility, the school's responsibility, or the child's responsibility, whoever they are with, whoever they are under supervision, to ensure they are watching what they are seeing, reading, and understanding on the internet. Besides this, the re...
+
+## 2 [S5] Q: child marriage
+   357824522_010 Cnbc Awaaz 18:12 | enter Direct | judge direct: Discussion about cyber fraud and online dangers to children. | quote: All of this can only happen if the school, where the child spends eight to ten hours, and the rest of the time they spend at home, if the parents and the child, this child and the school, become stakeholders and acknowledge that they can also be at risk.
+   summary: A speaker warns that children from impoverished families are highly vulnerable to cyber fraud, trafficking, and online dangers due to constant unsupervised smartphone access. The speaker advocates for schools to integrate psychologists and cyber experts to provide mandatory training for students and parents on safe internet usage.
+   text: ...me who are through the child. We gather complete information about their homes. Cyber fraud is happening frequently, and many people are falling victim to various types of trafficking. Many people are even disappearing. All of this can only happen if the school, where the child spends eight to ten hours, and the rest of the time they spend at home, if the parents and the child, this child and the school, become stakeholders and acknowledge that they can also be at risk. By paying special attention to this, either t...
+
+## 3 [S5] Q: child marriage
+   357966234_040 News X 19:51 | leave Direct (LC had it)
+   context: -
+   text: ...ave a child by 35, 40, whatever. But you should have a plan. It should be clear in your head that, okay, doc, I'm not married just now. I don't have anyone in the horizon. Maybe three, four years later, I'm looking at a marriage, and maybe another two, three years later. So at 37, 38, I would want a baby. Another two, three years later. So at 37, 38, I would want a baby. Maybe, Doc, I'm seeing someone two years later, I would want to have a baby. Maybe I want a baby five years later, maybe I don't want a child. Hav...
+
+## 4 [S5] Q: child marriage
+   356657343_157 News 18 India 08:55 | leave Direct (LC had it)
+   context: Ajmer, Rajasthan and Prayagraj, Uttar Pradesh · Stray bull attack and domestic murder
+   text: ...ajasthan, a woman and an innocent child were trampled by a stray bull that went berserk. * In Prayagraj, Uttar Pradesh, a wife killed her alcoholic husband by smashing him with stones, just three months after their love marriage.
+
+## 5 [S5] Q: traffic jam
+   357965452_153 News 18 Delhi NCR 19:54 | enter Direct | judge context: Discusses traffic congestion among other local concerns. | quote: traffic, and parking.
+   summary: The Lieutenant Governor of Delhi visited the Basant Lok Market to engage with local shopkeepers and customers. During the visit, they discussed pressing local concerns regarding traffic congestion, parking issues, and illegal encroachments.
+   text: The Lieutenant Governor of Delhi visited the Basant Lok Market, where they interacted directly with shopkeepers and customers about issues like encroachment, traffic, and parking.
+
+## 6 [S5] Q: traffic jam
+   356656764_107 Times Now Navbharat TV 08:47 | enter Direct | judge direct: Discusses air pollution leading to traffic congestion. | quote: traffic congestion is inevitable, which further increases pollution.
+   summary: Severe smog in Delhi has reduced visibility to less than 500 meters, significantly impacting traffic and daily commutes. Despite government restrictions and action plans, air quality index (AQI) levels remain dangerously high in areas like Burari and ITO.
+   text: ... figures have been increasing since yesterday, and this will be a matter of concern because we have often seen that visibility is often lost due to smog, people's driving speed slows down, people reach offices late, and traffic congestion is inevitable, which further increases pollution. In such cases, the current figures are increasing. Please pay attention to the figures we are telling you about. For example, in Burari, the figure is 410, in DTU, the figure is 403, IIT Delhi, ITO at 419, and 415. And see, this is...
+
+## 7 [S5] Q: traffic jam
+   356760069_029 Bharat 24 09:32 | enter Direct | judge passing: Brief mention of traffic being blocked by snow. | quote: When I fall, the roads get blocked.
+   summary: A fresh spell of heavy snowfall has begun across the high-altitude regions of North India and the Northeast due to an active western disturbance. The snow has covered peaks in Jammu and Kashmir, Ladakh, Himachal Pradesh, Uttarakhand, and Sikkim, drawing large numbers of tourists to popular destinations.
+   text: ...oy it. The cold in Srinagar is also gradually increasing now, but the wait for this snowfall lasts throughout the year. Let me tell you that the snowfall, along with the plains or hilly areas, also occurs in the plains. When I fall, the roads get blocked. To clear those roads, the mechanical department did a mock drill yesterday evening as well. And along with that, as soon as it snowed this morning, the snow was removed from these roads, and traffic was restored for people's movement. Let me tell you that whether ...
+
+## 8 [S5] Q: traffic jam
+   357823725_020 News 18 Delhi NCR 18:25 | enter Direct | judge direct: The snippet mentions traffic issues which are related to traffic jams. | quote: assuring them of solutions to the problems of encroachment and traffic parking.
+   summary: The Lieutenant Governor of Delhi visited the Basant Lok Market to interact directly with local shopkeepers and customers. He provided assurances that the administration would address ongoing issues regarding traffic, parking, and illegal encroachments.
+   text: The Lieutenant Governor of Delhi visited the Basant Lok Market and interacted directly with the shopkeepers and customers, assuring them of solutions to the problems of encroachment and traffic parking.
+
+## 9 [S5] Q: traffic jam
+   357206030_073 Times Now Navbharat TV 13:31 | enter Direct | judge direct: Describes a major traffic jam caused by a protest. | quote: The whole area was jammed like Lucknow.
+   summary: Lawyers from the Lucknow Bar Association marched from Parivartan Chowk to the Legislative Assembly to protest for a fifteen-point demand including pensions and the Advocates Protection Act. The demonstration caused a major traffic jam in the Hazratganj area and effectively held the capital's main administrative zone hostage for nearly two hours.
+   text: ...there. However, the situation in the city is still very tense, in this sense, it's tense because the traffic, which once came onto the roads... And if you divert traffic by closing the main road, you can see the impact. The whole area was jammed like Lucknow. There hasn't been any statement from the government yet on what action will be taken or considered on the lawyers' fifteen-point demand. But the lawyers, with their strength, especially the Association, the Bar Association of Lucknow, have shown their strength...
+
+## 10 [S5] Q: traffic jam
+   357823661_013 Zee NCR 18:17 | enter Direct | judge direct: The snippet mentions cleaning the river and providing facilities, which can indirectly relate to managing traffic around the river. | quote: clean the Yamuna River. Also, the top-class facilities that have been prepared at the Chhath Ghat here should be provided for the Chhath devotees.
+   summary: The government is working to clean the Yamuna River and provide top-class facilities for devotees at the Chhath Ghats. These efforts aim to ensure a clean environment and pure water for religious rituals like Achaman and offering Arghya to the sun.
+   text: But now, regarding the opposition, from our side, the government is making every effort to clean the Yamuna River. Also, the top-class facilities that have been prepared at the Chhath Ghat here should be provided for the Chhath devotees, whether it's about clean water or because the Achaman will also be performed here. When offering Arghya to the rising sun, there should be a good environment around here. But many houses...
+
+## 11 [S5] Q: traffic jam
+   357824253_035.4 (part of a split story) Cnn News 18 18:53 | enter Direct | judge direct: Directly mentions traffic congestion. | quote: decrease traffic congestion and bottlenecks.
+   summary: A new 8.449-kilometer elevated metro stretch is opening to improve public transport options and reduce private car usage. The project aims to decrease pollution levels and alleviate traffic congestion and bottlenecks in major parts of Noida and Greater Noida.
+   text: Again, when we talk about productivity, when we talk about sustainable urban development, and mainly one of the key About productivity when we talk about sustainable urban development, and mainly one of the key reasons that is the pollution because it still remains one of the key concerns. And that is why, with the help of this extension, people will prefer to go with these public transport then than taking their private cars. And that is why one of the key reasons why it has been opened is also because to bring do...
+
+## 12 [S5] Q: traffic jam
+   357823889_024 India Today 18:32 | enter Direct | judge direct: Directly mentions traffic scandal involving NVIDIA CEO. | quote: Bureau report, Business Today Television. So, who are the main characters of this entire sensational drama?
+   summary: NVIDIA CEO Jensen Huang is facing a major scandal that has threatened his professional empire and personal reputation. The controversy involves allegations of espionage and personal misconduct that have caused his family life and business standing to come under intense scrutiny.
+   text: Bureau report, Business Today Television. So, who are the main characters of this entire sensational drama? The central character here is Jensen Wang. He is the poster boy of the AI boom, and this is a man who made history in Asian migration, making it big in the Silicon Valley. Now, his story comes of a Making it big in the Silicon Valley. Now, his story comes of an entire empire that he led, and with his own hard work and the technology that he, in fact, brought to the board, this was the man who created an estab...
+
+## 13 [S5] Q: traffic jam
+   357203281_024 ET Now Swadesh 13:17 | enter Direct | judge direct: Discusses air pollution leading to traffic congestion. | quote: traffic congestion and health emergencies
+   summary: Air pollution in Delhi has reached severe levels with the Air Quality Index (AQI) crossing 400 in several areas. The toxic smog is causing significant visibility issues for traffic and health problems like breathing difficulties and eye irritation for residents.
+   text: ...how much visibility is being affected by the smoke. And you will see the Nashik Akshardham temple clearly. It might not be visible, but the area behind it is completely obscured. Now, if we talk about visibility through traffic, you'll see that the movement of vehicles will be slightly affected because the visibility after about five hundred meters is significantly reduced due to the smoke. Let me tell you that the UI figures have been continuously increasing since yesterday, and in such a situation... This will be...
+
+## 14 [S5] Q: traffic jam
+   356759843_008 Times Now Navbharat TV 09:13 | enter Direct | judge direct: Discusses air pollution leading to traffic congestion. | quote: traffic congestion and health concerns for residents
+   summary: Air pollution in the Delhi NCR region has reached severe levels, with the Air Quality Index (AQI) exceeding 400 in numerous areas. The thick smog has significantly reduced road visibility and is causing traffic congestion and health concerns for residents.
+   text: ... much visibility is being affected by the smoke. And you will see that not only the Akshardham temple is not visible clearly, but the area behind it has become completely smoggy. Now, if we talk about visibility through traffic, you will see that the movement of vehicles will be slightly affected because the visibility after about five hundred meters is significantly reduced due to smog. Let me tell you that the continuous UI figures have been increasing since yesterday, and this will be a matter of concern because...
+
+## 15 [S5] Q: traffic jam
+   357824253_022 Cnn News 18 18:27 | leave Direct (LC had it)
+   context: -
+   text: ...ndia's urban story is already being built. First up, Bangaluru, India's Silicon Valley, a city known around the world for technology, startups, and innovation. But there is another thing Bangaluru has become famous for: traffic. For years, Benaluru's growth story has come with a serious side effect: longer commutes, hours lost on the road. With a serious side effect, longer commutes, hours lost on the road, vehicles crawling through congestion, and for a city that runs on innovation, productivity was often getting ...
+
+## 16 [S5] Q: traffic jam
+   356656909_020 Total Tv 08:13 | leave Direct (LC had it)
+   context: Panipat, Haryana · Protest against pollution control rules and CPEC · Textile industrialists, entrepreneurs, and workers
+   text: ...k to the Secretariat in protest against pollution control rules and the action of the CPEC. In Panipat, hundreds of entrepreneurs and workers protested by marching and highlighting technical issues. The protest led to a traffic jam on the GT Road, and industrialists opposed the regulations.
+
+## 17 [S5] Q: traffic jam
+   357203532_041 News 18 India 13:30 | leave Direct (LC had it)
+   context: Jammu and Kashmir, India · First snowfall of the season and resulting road disruptions · BRO (Border Roads Organization)
+   text: ... number of tourists who come to enjoy this spectacle. Similarly, in Sonamarg, the snowfall has increased the attraction of tourism. Although this beautiful change in the weather has also increased people's difficulties, traffic on the road connecting Rajouri and Poonch has been affected due to heavy snowfall. Eight pictures of snowfall in Jammu and Kashmir are showing you where the entire mountain is covered with white sheets of snow. In the eight pictures, see your pictures of Sonamarg, Ladakh, Kupwara, Kathua, Po...
+
+## 18 [S5] Q: traffic jam
+   357203392_033 India Tv Speed 13:12 | leave Direct (LC had it)
+   context: Delhi, India · Chhath Mahaparv festival · Delhi Traffic Police, Government of India
+   text: In Delhi, the government and administration have made extensive preparations for the Chhath Mahaparv festival, including traffic arrangements. The traffic police have issued an advisory regarding Chhath, and several routes have also been diverted to ensure that people coming to celebrate Chhath do not face any difficulties, and traffic flows as usual.
+
+## 19 [S5] Q: traffic jam
+   356759917_087 Zee NCR 09:41 | leave Direct (LC had it)
+   context: Traffic congestion during a funeral procession
+   text: People involved in the funeral procession, stuck in a traffic jam, remained stranded for more than half an hour. People involved in the funeral procession questioned the traffic system.
+
+## 20 [S5] Q: traffic jam
+   357202970_153 News 18 Delhi NCR 13:57 | leave Direct (LC had it)
+   context: Delhi, India · New Standard Operating Procedures (SOP) for public protests and rallies · Delhi Police, Ramlila Maidan, MCD
+   text: ...cate from the MCD is also extremely important. Furthermore, you cannot block roads, footpaths, or emergency routes. Approval is required before drone flights around the protest site. Also, The organizers will coordinate traffic and parking arrangements with the police, and only then will you be allowed to demonstrate. Considering the way the demonstrations have been going in the past few days, which has led to significant difficulties for the general public, the Delhi Police has now proposed new rules for demonstra...
+
+## 21 [S5] Q: traffic jam
+   356656692_063 Zee News 08:31 | leave Direct (LC had it)
+   context: Kota, Rajasthan, India · Road accident on Delhi-Mumbai Expressway · Mahindra car, Kathun police station
+   text: ... injuries. Fortunately, despite the horrific accident, all three of them survived. According to the Kathun police station CI, the family was traveling from Jaora, Madhya Pradesh, to Delhi. Following the accident, a long traffic jam ensued at the scene.
+
+## 22 [S5] Q: traffic jam
+   357202970_015 News 18 Delhi NCR 13:02 | leave Direct (LC had it)
+   context: Delhi, India · Chhath Puja festival traffic management · Delhi Traffic Police
+   text: In light of Chhath Puja, the Delhi Traffic Police issued a traffic advisory for November 15th and 16th, imposing traffic restrictions and route diversions in several areas.
+
+## 23 [S5] Q: traffic jam
+   356760372_021 India Tv Speed 09:07 | leave Direct (LC had it)
+   context: Delhi, India · Chhath Mahaparv festival · Government, Traffic Police
+   text: ...ning. Special preparations have been made across the country on the banks of rivers and ponds for offering the Arghya. The government and administration in Delhi have made extensive preparations for Chhath Mahaparv. The traffic police have issued an advisory regarding Chhath, and several routes have been diverted to ensure that people coming to celebrate Chhath do not face any difficulties. Traffic will remain normal as usual.
+
+## 24 [S5] Q: traffic jam
+   356656835_042 Zee NCR 08:38 | leave Direct (LC had it)
+   context: New Delhi, Delhi · 45th India International Trade Fair · Piyush Goyal, Delhi Traffic Police, Bharat Mandapam
+   text: ...at the India Pavilion. He also inaugurated it and said on this occasion that for the progress of any country, it is necessary to preserve its heritage and cultural identity along with development. Besides, now the Delhi Traffic Police has also issued a traffic advisory. Sakshi, absolutely, and what is this traffic advisory, you should know because I think there will be many people like us who will be very excited to know that the trade fair is starting, so when is it starting, what is going to be the timing, which ...
+
+## 25 [S5] Q: stray dogs
+   356657343_046 News 18 India 08:06 | enter Direct | judge passing: Incident involving a stray bull trampling a woman and a child. | quote: A stray bull trampled a woman and an innocent child
+   summary: A stray bull in Ajmer, Rajasthan, trampled a woman and an innocent child. The incident has caused significant alarm regarding public safety and livestock management in the area.
+   text: In Ajmer, Rajasthan, a stray bull terrorized the area, trampling a woman and an innocent child.
+
+## 26 [S5] Q: stray dogs
+   357823595_036 Republic World 18:38 | enter Direct | judge direct: The snippet mentions 'rape cases' and 'explicit content', which are related to the issue of stray dogs and their impact on society. | quote: In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, 220 rape cases took place in one year.
+   summary: A speaker highlights a survey from Krishna district, Andhra Pradesh, revealing that 220 rape cases occurred in a year with 80% of perpetrators being minors driven by explicit content. The speaker calls for urgent government intervention to regulate both the production and consumption of such content to address this societal crisis.
+   text: In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, Putnam is the capital. In a given year, very recently, 220 rape cases took place in one year. This is an official survey. 80% of the rape cases were happening because of content. And in that, 80% were minors below 18 years, the accused. Correct? So, this situation is horrendous. We have to spread awareness also. is horrendous. We have to spread awareness also, but then I think very urgently curbs ar...
+
+## 27 [S5] Q: stray dogs
+   357823889_024 India Today 18:32 | enter Direct | judge passing: Mention of NVIDIA CEO facing a scandal involving allegations of espionage and personal misconduct. | quote: NVIDIA CEO Jensen Huang is facing a major scandal
+   summary: NVIDIA CEO Jensen Huang is facing a major scandal that has threatened his professional empire and personal reputation. The controversy involves allegations of espionage and personal misconduct that have caused his family life and business standing to come under intense scrutiny.
+   text: Bureau report, Business Today Television. So, who are the main characters of this entire sensational drama? The central character here is Jensen Wang. He is the poster boy of the AI boom, and this is a man who made history in Asian migration, making it big in the Silicon Valley. Now, his story comes of a Making it big in the Silicon Valley. Now, his story comes of an entire empire that he led, and with his own hard work and the technology that he, in fact, brought to the board, this was the man who created an estab...
+
+## 28 [S5] Q: stray dogs
+   357966404_057 Zee News 19:44 | leave Direct (LC had it)
+   context: Vadodara, Gujarat, India · Monkey attack on a woman in a residential society
+   text: Amidst the increasing attacks by stray dogs, Gujarat has now witnessed monkeys attacking people, with cases of this also coming to light. The latest case is from Vadodara, where a woman was attacked by a monkey while walking in a society, and she was severely mauled. The video of the monkey's attack on the woman was captured on CCTV, causing a stir in the city. A woman is walking on the premises of a society unaware of any unknown danger when a langur starts running towards her. The woman is not at all alarmed by s...
+
+## 29 [S5] Q: tiger attack
+   356759144_080 Aaj Tak 09:40 | enter Direct | judge direct: Describes a tigress with cubs on a road, causing a stir. | quote: In Chandrapur, Maharashtra, a tigress was spotted roaming on the road with five tigers and four cubs.
+   summary: A tigress was spotted roaming on a road in Chandrapur, Maharashtra, accompanied by four cubs. The incident caused a stir as videos of the tigress stopping vehicles and creating a scene went viral on social media.
+   text: In Chandrapur, Maharashtra, a tigress was spotted roaming on the road with five tigers and four cubs.
+
+## 30 [S5] Q: tiger attack
+   357823496_055 Zee News 18:28 | leave Direct (LC had it)
+   context: India, Portugal · Gangster networks and illegal arms trafficking · Sidhu Moose Wala, Atiq Ashraf, Baba Siddique, Salman Khan, Tiger Shroff, Zigana Nine pistol
+   text: ... Punjab was a result of the network of gangsters abroad and crime in India. Whether it was the murder of Atiq Ashraf in Prayagraj, the killing of Baba Siddique in Mumbai, the firing outside Salman's house, or the deadly attack on Tiger Shroff, Portugal has a connection behind all these murders and attacks. Breaking the code remains a major task for the investigating agency, and that code is a pistol named Jigana Nine MM Semi-Automatic Pistol, with a firing capacity of fifteen to seventeen rounds. The guarantee of a...
+
+## 31 [S5] Q: tiger attack
+   356759569_065 ABP News 09:14 | leave Direct (LC had it)
+   context: Chandrapur, Maharashtra · Wild tigers and cubs roaming on a public road · Tigress, four cubs
+   text: In Chandrapur, Maharashtra, a family of tigers was spotted on the road with four cubs. A video of the tigress stopping vehicles and making a scene went viral on social media.
+
+## 32 [S5] Q: cancer treatment
+   357823693_009 DD Kisan 18:07 | enter Direct | judge direct: Discusses diabetes among younger people. | quote: even among younger people, the problem of diabetes is increasingly visible
+   summary: Experts are highlighting a rising trend of diabetes among younger people aged 25 to 35 due to sedentary lifestyles and calorie-dense diets. Dr. Rekha explains that diabetic meal plans must be personalized based on an individual's BMI and specific nutritional requirements.
+   text: It was previously observed that diabetes was more common among middle-aged or elderly populations of all ages. However, now, even among younger people, the problem of diabetes is increasingly visible in those aged twenty-five to thirty. The main reason for this is the changes in our lifestyle. If our eating habits, as Rekha Ji also mentioned, if we consume calorie-dense foods, then due to this, even in less set-up, you consume more calories in your food, which is increasing your problem of obesity. Number one, numb...
+
+## 33 [S5] Q: cancer treatment
+   357823693_019 DD Kisan 18:28 | enter Direct | judge direct: Addresses diabetes and sleep myths. | quote: Let's move on now, and a viewer has sent an email to include in the program.
+   summary: A viewer asked if sleeping more than two hours would worsen their diabetes and heart condition. Doctor Piyush clarified that this is a myth and advised the viewer to get seven to nine hours of regular sleep to avoid hormonal imbalances and high blood pressure.
+   text: Let's move on now, and a viewer has sent an email to include in the program. Gurudev Ji has sent a question, in which he is writing that he is taking diabetic and heart medicine, and he is saying that the Sitwik Met Met One Thousand medicine, which is on the doctor's advice. They said they take sugar once a day, it's ninety-five one sixty. They feel so much urine that they always feel thirsty, and they can only sleep for one to two hours. They feel that if they sleep more than that, their diabetes might increase. S...
+
+## 34 [S5] Q: cancer treatment
+   357823889_024 India Today 18:32 | enter Direct | judge passing: brief mention of Jensen Huang's scandal involving allegations of espionage and personal misconduct | quote: Bureau report, Business Today Television. So, who are the main characters of this entire sensational drama?
+   summary: NVIDIA CEO Jensen Huang is facing a major scandal that has threatened his professional empire and personal reputation. The controversy involves allegations of espionage and personal misconduct that have caused his family life and business standing to come under intense scrutiny.
+   text: Bureau report, Business Today Television. So, who are the main characters of this entire sensational drama? The central character here is Jensen Wang. He is the poster boy of the AI boom, and this is a man who made history in Asian migration, making it big in the Silicon Valley. Now, his story comes of a Making it big in the Silicon Valley. Now, his story comes of an entire empire that he led, and with his own hard work and the technology that he, in fact, brought to the board, this was the man who created an estab...
+
+## 35 [S5] Q: cancer treatment
+   357823562_031.4 (part of a split story) Wion Tv 18:34 | enter Direct | judge context: Discusses Rameshwaram's significance in the Ramayana. | quote: Our journey now takes us to the southern coast of Tamil Nadu, to Rameshwaram
+   summary: The report highlights Rameshwaram in Tamil Nadu as a significant pilgrimage site associated with the Ramayana epic. It describes the construction of the Ram Setu bridge and the spiritual importance of the Ramanatha Swami Temple.
+   text: Our journey now takes us to the southern coast of Tamil Nadu, to Rameshwaram, a destination that holds a special place in the Ramayan. According to the epic, it is here Lord Ram and his army are believed to have built a bridge to Lanka to rescue Goddess Sita. Known as Ram Setu or Adam's Bridge, this chain of limestone shoals stretches between India's pump. or Adams Bridge, this chain of limestone shoals stretches between India's Amban Island and Sri Lanka's Manor Island. Rameshwaram is also home to the Ramanatha Sw...
+
+## 36 [S5] Q: cancer treatment
+   357823693_008 DD Kisan 18:05 | enter Direct | judge direct: Explains misconceptions about diabetes. | quote: it's a very common misconception about diabetes
+   summary: Dr. Rekha explains that the common belief that consuming sweets is the sole cause of diabetes is a misconception. She emphasizes that factors like excessive weight, poor portion control, lack of physical activity, and high junk food consumption are significant contributors to the disease.
+   text: And here, Doctor Rekha, we would like you to understand that it's a very common misconception about diabetes. That is, if you eat too much sweets and use too much sugar, then you will get diabetes. How true is this? See, generally, what do people think? That if they eat too much sweets or if they have diabetes. In common, colloquial language, we talk about diabetes or 'ka general'. People understand that sugar disease, meaning if we just give up sweets, diabetes will be cured, or if we don't eat sweets, we won't ge...
+
+## 37 [S5] Q: cancer treatment
+   357823988_004.4 (part of a split story) NDTV World 18:13 | enter Direct | judge direct: specifically about cancer patients and treatment | quote: when Mr. Tata, when Rathan started the Tata Medical Center in Calcutta, there were two things that were built at the same time: a dormitory for patients' families, and then the Tata Medical Center.
+   summary: The Tata Medical Center in Kolkata was established with a unique residential format to provide housing for the families of underprivileged cancer patients. This initiative was created to address the high costs and logistical challenges families face when seeking treatment in a crisis.
+   text: But you know, for those of you who don't know, when Mr. Tata, when Rathan started the Tata Medical Center in Calcutta, there were two things that were built at the same time: a dormitory for patients' families, and then the Tata Medical Center. Because in our country, And then the Tata Medical Center. Because in our country, when someone goes through a crisis like cancer, the family support system also wishes to be there. And what we were seeing was that there were issues: where would the family stay? And the expen...
+
+## 38 [S5] Q: cancer treatment
+   356759118_040 Sansad Tv 1 09:45 | leave Direct (LC had it)
+   context: India · Awareness and prevention of substance abuse and addiction among youth · Dr. Kanauadia, Gauri ji, Sansad Tv
+   text: ...ndency increases. And if the dependency increases at a particular level, then morning, evening, night, a person is always thinking that I have to take the drug, and from where I will get the next dose that is a time the treatment must be initiated early prevention is nothing better than this and I will also try to emphasize that late is too different terms one is called awareness second is called prevention. Most of the time, we feel that we only talk about prevention. People are aware that it is harmful, that it c...
+
+## 39 [S5] Q: medical college admissions
+   357823889_007.1 (part of a split story) India Today 18:01 | enter Direct | judge passing: brief mention of YouTubers involved in a jewelry heist | quote: YouTubers Nishant and his girlfriend Minakshi are the accused.
+   summary: Madurai police have arrested a YouTuber's father and his girlfriend in connection with a major jewelry heist at a newly inaugurated Tanishq store. Authorities have recovered approximately 5 kilograms of gold worth crores of rupees, while the primary accused, Nishanth, remains at large.
+   text: It's a big update on the Tanish store heist case from Madurai in Tamil Nadu. Two arrests have been made by the Madurai police where YouTubers Nishant and his girlfriend Minakshi are the accused. Nishant's father Suresh and lover Minakshi have been arrested in the case. The accused Nishant is still absconding. Police have recovered around 5 kgs of jewelry so far. Remember it was a heist that involved. Have recovered around 5 kgs of jewelry so far. Remember, it was a heist that involved crores, gold worth crores of r...
+
+## 40 [S5] Q: medical college admissions
+   357823693_026 DD Kisan 18:38 | enter Direct | judge direct: Medical expert discussing diabetes management, relevant to medical field. | quote: Lead to number two, insulin.
+   summary: A medical expert explains that starting insulin does not necessarily indicate that diabetes has worsened but is often essential for managing specific conditions. The expert highlights that insulin is necessary for Type 1 diabetes, gestational diabetes during pregnancy, and advanced Type 2 diabetes when oral medications are insufficient.
+   text: Lead to number two, insulin. Insulin doesn't necessarily mean that the disease has progressed. So, insulin is taken, as I mentioned, for type one, the type of disease where insulin suddenly stops secreting from the pancreas. In that case, insulin may need to be taken from the very beginning if sugar levels increase during pregnancy. For those with borderline pre-diabetic, which we also call gestational diabetes mellitus, in such cases, instead of oral medication, insulin needs to be administered because it helps co...
+
+## 41 [S5] Q: medical college admissions
+   357823693_027 DD Kisan 18:40 | enter Direct | judge direct: Medical expert discussing gestational diabetes, relevant to medical field. | quote: Doctor Rekha, I would like to talk to you about pregnant women.
+   summary: A medical expert advises pregnant women with gestational diabetes to avoid restrictive diets and instead focus on a balanced, personalized meal plan. She emphasizes choosing low-fat milk and increasing fiber intake to manage blood sugar levels effectively during pregnancy.
+   text: Doctor Rekha, I would like to talk to you about pregnant women. I have often seen that diabetes increases during pregnancy, which is called gestational diabetes. During this time, women have to take care of many things in their diet. So, tell me, what are the things that should not be eaten during pregnancy so that such a situation does not arise? If a little diabetes increases at that time, then what should be eaten? And does this condition get better again after pregnancy? No, look, if a woman finds out during pr...
+
+## 42 [S5] Q: online scam
+   357966438_045 DD News 19:54 | enter Direct | judge direct: A victim reports being scammed and advises caution. | quote: failed refund after falling prey to a financial scam
+   summary: A victim is reporting a failed refund after falling prey to a financial scam involving fake bank websites and fraudulent phone calls. The speaker advises others to verify official bank websites and contact numbers to avoid similar cyber fraud.
+   text: I am not getting any refund, I will call you again Didi. Without checking the number, I often get calls from fraud banks. Websites and fake numbers are involved in such financial fraud, so the correct number is the bank's official website or the card you've saved, didi, it's not like the RBI says to act correctly and protect you.
+
+## 43 [S5] Q: online scam
+   357824522_010 Cnbc Awaaz 18:12 | enter Direct | judge direct: Discusses vulnerability to cyber fraud and online dangers. | quote: The biggest danger right now is to poor families.
+   summary: A speaker warns that children from impoverished families are highly vulnerable to cyber fraud, trafficking, and online dangers due to constant unsupervised smartphone access. The speaker advocates for schools to integrate psychologists and cyber experts to provide mandatory training for students and parents on safe internet usage.
+   text: The biggest danger right now is to poor families. Where people don't have rations at home, where they don't have gas or electricity, they still have a phone, and they use it all day. To make a living, these poor people give their children phones all day. These phones are like a path that opens up from your house to a basement or a colony that is full of danger. Here, we need to be smart, so that AI, social media, and the internet can be used well. We, the smart people, know that, but those who don't know are the ch...
+
+## 44 [S5] Q: online scam
+   357203812_022 Wion Tv 13:13 | enter Direct | judge passing: brief mention of scams in the context of dating apps | quote: dating apps have turned into a breeding ground for deception, scams, and digital fraud
+   summary: The European Union has fined Match Group 11 million Euros for failing to comply with privacy regulations regarding Tinder's data download tool. The investigation revealed that users were not granted full access to their personal information, leading to a mandatory three-month compliance period.
+   text: Well, in the age of AI, where love is just a swipe away. Well, in the age of AI, where love is just a swipe away, dating apps have turned into a breeding ground for deception, scams, and digital fraud. What begins as a search for love can quickly turn into a nightmare. Behind picture-perfect profiles lurks scammers waiting to exploit trust, steal personal data, and empty bank accounts. Tinder, one of the world's most popular dating apps, is now in the eye of a privacy stomp. The European Union has flagged Dating ad...
+
+## 45 [S5] Q: online scam
+   357823889_007.1 (part of a split story) India Today 18:01 | enter Direct | judge direct: The snippet directly mentions a jewelry heist and arrests, which could be related to online scams. | quote: It's a big update on the Tanish store heist case from Madurai in Tamil Nadu. Two arrests have been made by the Madurai police where YouTubers Nishant and his girlfriend Minakshi are the accused.
+   summary: Madurai police have arrested a YouTuber's father and his girlfriend in connection with a major jewelry heist at a newly inaugurated Tanishq store. Authorities have recovered approximately 5 kilograms of gold worth crores of rupees, while the primary accused, Nishanth, remains at large.
+   text: It's a big update on the Tanish store heist case from Madurai in Tamil Nadu. Two arrests have been made by the Madurai police where YouTubers Nishant and his girlfriend Minakshi are the accused. Nishant's father Suresh and lover Minakshi have been arrested in the case. The accused Nishant is still absconding. Police have recovered around 5 kgs of jewelry so far. Remember it was a heist that involved. Have recovered around 5 kgs of jewelry so far. Remember, it was a heist that involved crores, gold worth crores of r...
+
+## 46 [S5] Q: online scam
+   357203784_005 DD News 13:01 | enter Direct | judge direct: The CBI is investigating a specific online scam. | quote: Mahadev Online scam
+   summary: The CBI conducted raids at 33 locations across six states in connection with the Mahadev Online scam. A special CBI court in Raipur has sent the primary accused, Saurabh Chandrakar, to judicial remand until November 19th.
+   text: In the Mahadev Online Satyap case, the CBI took action and raided thirty-three locations in six states. The special CBI court in Raipur sent the main accused, Saurabh Chandrakar, to judicial remand until November 19th.
+
+## 47 [S5] Q: online scam
+   357202970_068 News 18 Delhi NCR 13:10 | enter Direct | judge direct: describes a specific online fraud scheme using a Ludo game | quote: In Aligarh, the grand preparations for the Tilak ceremony of Basic Education Minister Sandeep Singh
+   summary: Police in Varanasi have uncovered an online fraud involving eight crore rupees committed through the Ludo game. Three members of the gang were arrested after the scam was orchestrated via Telegram.
+   text: In Aligarh, the grand preparations for the Tilak ceremony of Basic Education Minister Sandeep Singh were underway in the city of locks, with a huge tent set up in Varanasi.
+
+## 48 [S5] Q: online scam
+   357966065_034 NDTV India 19:29 | leave Direct (LC had it)
+   context: India, Oman, Dubai · Mahadev online betting app scam investigation and raids · Saurabh Chandrakar, CBI, Enforcement Directorate (ED)
+   text: In the betting-related Mahadev online betting app case, the CBI took major action today, conducting raids at thirty-three locations of mastermind Saurabh Chandrakar. CBI teams have been active in six states since morning for this. The CBI has launched a major operation across the country to dismantle the entire network of the Mahadev betting app. The raids, which took place at thirty-three locations in six states, revealed shocking information. Despite the capture of the mastermind, Saurabh Chandrakar, betting game...
+
+## 49 [S5] Q: online scam
+   357203784_024 DD News 13:20 | leave Direct (LC had it)
+   context: Raipur, Chhattisgarh, India · Mahadev online betting app fraud case · Saurabh Chandrakar, CBI, Enforcement Directorate (ED)
+   text: Tell you, the troubles of Saurabh Chandrakar, the main accused in the much-talked-about Mahadev online power app case in Chhattisgarh, have now increased even more. After being extradited from Oman, Saurabh Chandakar was produced in the special CBI court in Raipur on November 12, 2026, after the CBI's eight-day police remand ended. During this time, the court sent Saurabh Chandakar to jail on judicial remand until November 19. However, on Friday, the ED arrested him and took him into seven-day custody. Now, the inv...
+
+## 50 [S5] Q: online scam
+   356657007_032 CNBC Prime HD 08:38 | leave Direct (LC had it)
+   context: USA · Fraudulent drug rehabilitation and addiction treatment scams · Chapman
+   text: And to attract new clients, Chapman mirrors the legitimate treatment industry with evocative advertising, as seen here on his website. You'd see these. seen here on his website. You'd see these beautiful websites. You'd see these wonderful pictures of sunsets, people riding horses, beaches. You'd see well-written phrases about recovery and addictions of disease. And it turns out that these websites are just con jobs.
+
+## 51 [S5] Q: online scam
+   356657367_014 News 24 08:16 | leave Direct (LC had it)
+   context: Ahmedabad, Gujarat, India · Diwali cyber scam alert · Narendra Modi, Ahmedabad Cyber Crime Police
+   text: ...nd avoid clicking on unknown links. A message claiming to offer eight thousand rupees on Diwali in the name of Prime Minister Narendra Modi has surfaced. Please be careful. This "offer of happiness" might not be a cyber scam. The claim of offering eight thousand rupees in the name of PM Modi, which is rapidly going viral on social media and WhatsApp, is completely fake. Cyber fraudsters are trying to trap people in their web through this. In reality, this viral message in several languages claims that Prime Ministe...
+
+## 52 [S5] Q: fake currency
+   357823595_036 Republic World 18:38 | enter Direct | judge direct: The speaker discusses rape cases and the role of explicit content, linking to fake currency production. | quote: In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, 220 rape cases took place in one year.
+   summary: A speaker highlights a survey from Krishna district, Andhra Pradesh, revealing that 220 rape cases occurred in a year with 80% of perpetrators being minors driven by explicit content. The speaker calls for urgent government intervention to regulate both the production and consumption of such content to address this societal crisis.
+   text: In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, Putnam is the capital. In a given year, very recently, 220 rape cases took place in one year. This is an official survey. 80% of the rape cases were happening because of content. And in that, 80% were minors below 18 years, the accused. Correct? So, this situation is horrendous. We have to spread awareness also. is horrendous. We have to spread awareness also, but then I think very urgently curbs ar...
+
+## 53 [S5] Q: fake currency
+   356656885_084 Republic Bharat 08:40 | leave Direct (LC had it)
+   context: Shahjahanpur, Uttar Pradesh · Busting of a counterfeit currency printing gang · Shahjahanpur police, five accused (including a woman)
+   text: In Shahjahanpur, a gang involved in printing counterfeit currency notes was busted. Five accused, including the woman who caused the injury, have been arrested, and counterfeit currency worth one lakh fifteen thousand has also been recovered.
+
+## 54 [S5] Q: fake currency
+   356656645_110 Tv9 Bharatvarsh 08:51 | leave Direct (LC had it)
+   context: Nashik, Maharashtra · Seizure of illegal cash and arrest of a suspect · RPF, Amrit Bharat Express
+   text: A major operation by the Nashik Road Railway Station RPF has resulted in the seizure of approximately one and a half crore rupees in cash from a suspect. According to reports, the seizure occurred during an investigation of the Amrit Bharat Express, where bundles of 500, 200, and 100 rupee notes were found. Here are the bundles of 500, 200, and 100 rupee notes. The suspect did not appear to have any legitimate travel documents.
+
+## 55 [S5] Q: fake currency
+   356656957_098 ABP News 08:41 | leave Direct (LC had it)
+   context: Guwahati, Assam · Arrest of a gang for possessing counterfeit currency · Police, five arrested individuals
+   text: Police in Guwahati are investigating a gang of five arrested for possessing counterfeit currency worth over a lakh, seizing a printer, and mobile phones.
+
+## 56 [S5] Q: fake currency
+   356656957_097 ABP News 08:40 | leave Direct (LC had it)
+   context: Shahjahanpur, Uttar Pradesh · Busting of a counterfeit currency printing gang · SOG Surveillance Cell, Sadar Bazaar police, Aakil
+   text: In Shahjahanpur, a gang involved in printing counterfeit currency notes was exposed.
+
+## 57 [S5] Q: fake currency
+   356759943_032 Reporter Tv 09:25 | leave Direct (LC had it)
+   context: Kollam, Kerala, India · Investigation into counterfeit currency manufacturing and large-scale hawala transactions · Sibion, Crime Branch, CBI, RBI
+   text: The situation arose where the investigation team seized counterfeit currency, including machines used to print or manufacture these notes, from the house of this accused, Sibion. However, the investigation team was unable to find any complete counterfeit notes beyond that. Later, they approached the RBI, but the crime branch was informed that the RBI would only come for inspection if it was proven that counterfeit currency had been manufactured. Following this, the crime branch team contacted Sibion in connection w...
+
+## 58 [S5] Q: fake currency
+   356759943_030 Reporter Tv 09:24 | leave Direct (LC had it)
+   context: Kollam, Kerala · Counterfeit currency and hawala racket investigation · AB Jayashankar, Tincy, Crime Branch, CBI, High Court
+   text: So, dear ones, if you come for nine or twenty-five years, the case in Kollam regarding counterfeit currency was a huge hawala transaction, according to the Crime Branch. Indian currency to deceive the accused, the CBI, hawala operators. Tincy, the wife of AB Jayashankar, approached the High Court seeking anticipatory bail for the arrest of more people who created the semi-official version and made the transactions. AB Jayashankar has approached the High Court with more information, but it was not just a case of cou...
+
+## 59 [S5] Q: gang war
+   357823889_045 India Today 18:57 | enter Direct | judge direct: The summary and snippet directly mention 'Saw Wars Bulletin,' indicating coverage of gang wars. | quote: Very good evening, viewers. You're watching India today with me, Sri Akundu, and we are tracking all of the top stories in the Saw Wars Bulletin.
+   summary: -
+   text: You are watching India Today. Very good evening, viewers. You're watching India today with me, Sri Akundu, and we are tracking all of the top stories in the Saw Wars Bulletin. Let's begin with the headlines at the top.
+
+## 60 [S5] Q: gang war
+   356656645_105 Tv9 Bharatvarsh 08:46 | enter Direct | judge direct: Directly mentions a gang and murder. | quote: "News from Haryana reports the murder of a property dealer in Sonipat. The shooter, who fired at the property dealer while he was leaving the office, fired fourteen to fifteen rounds."
+   summary: A property dealer named Vijendra Pahal was shot dead with 14 to 15 rounds while leaving his office in Sonipat, Haryana. Virendra Charan of the Rohit Godara gang claimed responsibility for the murder on social media, citing an old rivalry.
+   text: Here's the translation of the given Hindi text into English, following the provided guidelines: "News from Haryana reports the murder of a property dealer in Sonipat. The shooter, who fired at the property dealer while he was leaving the office, fired fourteen to fifteen rounds. Virendra Charan of the Rohit Godara gang claimed responsibility for the crime. The responsibility for the murder was taken in a social media post, which cited old animosity as the reason. The search for the shooters, who fled after the inci...
+
+## 61 [S5] Q: gang war
+   356657343_039 News 18 India 08:05 | enter Direct | judge direct: Directly mentions a gang and arrest. | quote: "A wanted gangster of the gangster Kala Jathedi gang from Delhi was arrested. A semi-automatic pistol and three cartridges were recovered from the accused."
+   summary: Police in Mumbai's Govandi area have arrested a wanted gangster from Delhi's Kala Jathedi gang following a dispute over money. The accused was apprehended with a semi-automatic pistol and three cartridges and has ten prior criminal cases registered against him.
+   text: A wanted gangster of the gangster Kala Jathedi gang from Delhi was arrested. A semi-automatic pistol and three cartridges were recovered from the accused. The accused has ten criminal cases registered against him.
+
+## 62 [S5] Q: gang war
+   357966302_042 Total Tv 19:48 | enter Direct | judge direct: Directly mentions a gang-related murder. | quote: The murder is linked to a broader investigation into the activities of the Rohit Godara gang.
+   summary: Police in Sonipat have intensified their investigation into the daylight shooting of property dealer Vijendra Pahal outside his office. A case has been registered against a man named Rampal following a statement from the victim's father regarding a past dispute.
+   text: In the case of the public shooting and murder of property dealer Bijendra Pahalwan in Kohana, the police have intensified their investigation. ACP Rajiv Kumar has shared important information regarding the murder case. Based on the deceased's father's statement, a case has been registered against a person named Rampal. Eight to ten police teams have been deployed to arrest the accused. The Sonipat Police Commissioner also visited the scene and instructed officials to take swift action. A forensic team is investigat...
+
+## 63 [S5] Q: gang war
+   356657343_038 News 18 India 08:05 | enter Direct | judge direct: The story directly mentions a crime scene recreation in a gang-related murder case. | quote: In the case of the death of businessman Shiva Sharma in Lucknow, the crime scene was recreated at the flat and balcony area of the accused Shraddha Dubey.
+   summary: Police recreated the crime scene at the flat and balcony of accused Shraddha Dubey regarding the death of businessman Shiva Sharma in Lucknow. The investigation follows a violent incident where the victim was reportedly assaulted during a monetary dispute.
+   text: In the case of the death of businessman Shiva Sharma in Lucknow, the crime scene was recreated at the flat and balcony area of the accused Shraddha Dubey.
+
+## 64 [S5] Q: gang war
+   357823725_019 News 18 Delhi NCR 18:24 | enter Direct | judge direct: The story is about a gang rape incident, which is directly related to the query 'gang war'. | quote: Police have filed a 450-page charge sheet in the Saket Court regarding the gang rape of a 17-year-old girl.
+   summary: Police have filed a 450-page charge sheet in the Saket Court regarding the gang rape of a 17-year-old girl in Hastakunj. The incident occurred on September 22nd following an assault on the victim.
+   text: In its Kalka Ji gang rape case, the police have filed a charge sheet of 450 pages in Saket Court. On September 22nd, a seventeen-year-old girl was assaulted in Hastakunj. The gang rape that happened was due to the toxic air in Delhi NCR. The Air Quality Index in many areas of the capital is four hundred.
+
+## 65 [S5] Q: gang war
+   356657223_043 India Tv Speed 08:22 | enter Direct | judge direct: The story directly mentions a murder by motorcycle-borne attackers and the arrest of a gang member. | quote: A motorcycle-borne assailant engaged in a scuffle with a miscreant. When the police intervened, the assailant started running and opened fire.
+   summary: A real estate businessman named Charan was murdered by two motorcycle-borne attackers in New Town, Bengaluru, during a dispute over land deals. Additionally, Delhi Police arrested Rohit alias Haddi, a wanted member of the Kala Jathedi gang, and recovered a semi-automatic pistol from his hideout.
+   text: In Meerut, Uttar Pradesh, police motorcycle was involved in a routine check last evening." A motorcycle-borne assailant engaged in a scuffle with a miscreant. When the police intervened, the assailant started running and opened fire. In retaliation, the assailant was injured and arrested by the police, who then sent him to the hospital. According to information received from the police, the apprehended assailant is a wanted criminal with a reward of twenty-five thousand rupees on his head and is linked to an old in...
+
+## 66 [S5] Q: gang war
+   356759519_141 News 18 India 09:58 | leave Direct (LC had it)
+   context: Gohana, Sonipat, Haryana · Murder of a property dealer by a gangster · Virendra Charan, Rohit Godara gang
+   text: In Haryana's Gohana, a property dealer was shot dead by criminals who opened fire in front of his office. Virendra Charan, a gangster from the Godara gang, has claimed responsibility for the murder.
+
+## 67 [S5] Q: gang war
+   357966302_041 Total Tv 19:46 | leave Direct (LC had it)
+   context: Mohali, Punjab and Delhi, India · Ransom and threat case against Arvind Kejriwal · Komal Jangra (alias Cobra), Tilakraj, Arvind Kejriwal
+   text: ...ening to harm former Delhi Chief Minister Arvind Kejriwal and his family, has come forward in support of him. The accused's elder brother, Tilakraj, has declared Komal innocent, saying that he has no connection with any gang. He alleged that Komal is being used as a political tool. Tilak Raj has also questioned the circumstances of the arrest and the registration of the FIR. I feel that some case has been fabricated to give it a political spin, and he has been falsely implicated. As I have read the FIR, the threat ...
+
+## 68 [S5] Q: gang war
+   356759569_104 ABP News 09:23 | leave Direct (LC had it)
+   context: El Salvador · Crackdown on organized crime and gangs · President Nayib Bukele, mafia gang
+   text: In Khyati, President Nabe Bukele has announced the intensification of military operations against the mafia gang and the deployment of two thousand five hundred soldiers. The mafia gang has been warned to leave the area.
+
+## 69 [S5] Q: custodial death
+   357823758_004 Times Now Navbharat TV 18:04 | enter Direct | judge direct: The snippet mentions historical issues of police violence against sugarcane farmers in Meerut, which could be related to custodial deaths. | quote: Illegal slaughterhouses and mafia rule had become common in the country, and our soldiers were being killed.
+   summary: The news highlights the historical issues of mafia rule and police violence against sugarcane farmers in Meerut. It contrasts these local struggles with the current political maneuvering of Akhilesh Yadav and Asaduddin Owaisi in Western Uttar Pradesh.
+   text: When Meerut's identity was... Illegal slaughterhouses and mafia rule had become common in the country, and our soldiers were being killed. Along with the defense, the farmer who provides the food here is also a sugarcane farmer. When they used to gather outside the mills to demand their rights, the police at that time would rain down batons on them.
+
+## 70 [S5] Q: custodial death
+   357967016_029 News 24 19:17 | enter Direct | judge direct: The speech criticizes the minority community for failing to recognize issues like custodial deaths. | quote: custodial deaths in police stations
+   summary: A political speaker criticizes the minority Muslim community in Uttar Pradesh for allegedly failing to recognize the actions of certain political figures. He highlights issues such as custodial deaths in police stations and the use of bulldozers against residents as evidence of systemic injustice.
+   text: Our, our minority community in Uttar Pradesh, who are Muslims, they don't understand very well. What don't they understand? We have welcomed all kinds of fronts very much. Why doesn't he understand, brother? In Uttar Pradesh, if a Muslim boy dies in custody at the police station, or if anyone even slightly speaks up, a bulldozer is driven to their house. Someone is given Z-category security. Someone gets a phone call right during a press conference.
+
+## 71 [S5] Q: custodial death
+   357823331_001 News Nation 18:00 | leave Direct (LC had it)
+   context: Balochistan, Pakistan · Insurgency and militant attacks by the Baloch Liberation Army (BLA) · Baloch Liberation Army (BLA), Pakistan Army, Munir
+   text: ...heir families. No information is available about loved ones, and in many cases, reports of missing people's bodies being found emerge. Human rights organizations have documented serious cases of enforced disappearances, custodial deaths, and alleged fake encounters in Balochistan. United Nations experts have also expressed concern about these incidents. For thousands of families in Balochistan, life has become synonymous with searching for their loved ones. A mother's son is missing, a sister's brother is missing, ...
+
+## 72 [S5] Q: custodial death
+   356759144_111 Aaj Tak 09:52 | leave Direct (LC had it)
+   context: India · Political conflict over the Constitution and democratic values · PM Modi, Priyanka Gandhi, Rahul Gandhi, BJP, Opposition
+   text: ...ak the statue of Baba Saheb, Bhimrao Ambedkar, and give respect and protection to those who break it, are not arresting them. They are the ones who truly don't want to follow the path of the Constitution. You are facing custodial death. The regions with the highest number of custodial deaths are disregarding the constitution, and the High Court and Supreme Court are issuing warnings from time to time, asking who is defying the constitution by disbanding the police.
+
+## 73 [S5] Q: custodial death
+   357206030_003 Times Now Navbharat TV 13:00 | leave Direct (LC had it)
+   context: Madurai, Tamil Nadu · Suicide of a lorry driver in police custody · Lorry driver, Tamil Nadu Police
+   text: In Tamil Nadu's Madurai, a lorry driver committed suicide at the police station. In connection with a fire incident, the police had taken him into custody for questioning.
+
+## 74 [S5] Q: custodial death
+   357967835_091 Times Now Navbharat TV 19:55 | leave Direct (LC had it)
+   context: Karnal, Haryana · Alleged custodial death and police suicide · Jitendra, police officer
+   text: In Karnal, a young man died, and the family claims he died in police custody. The police officer who took Jitendra committed suicide.
+
+## 75 [S5] Q: liquor ban
+   356759868_015.1 (part of a split story) Republic World 09:17 | enter Direct | judge direct: The story directly mentions the confrontation over the sale of liquor in Sanghroor. | quote: Gurpreet Singh confronted Punjab Chief Minister Bhagwant Mann and Minister Aman Arora over allegations of drug and liquor sales
+   summary: A Nihang youth named Gurpreet Singh confronted Punjab Chief Minister Bhagwant Mann and Minister Aman Arora over allegations of drug and liquor sales in Sanghroor. The incident has sparked criticism from Shiromani Akal Dal Chief Sukhdev Singh Badal and Haryana Chief Minister Nayab Singh regarding the state's inability to control the drug menace.
+   text: ...youth Gurpreet Singh, a resident of Tolewal, who confronted over the allegations of the sale of chitta, which is a drug. In fact, Who confronted over the allegations of the sale of chitta, which is a drug, in fact, also liquor, which is something that was rising into the thefts into the area of Gurpreet Singh. In fact, this is also questioning coming to the Sarpanch Gurpreet Singh over the alleged chitta sales and thefts. And this incident has captured on the video, which is now triggering a sharp reaction from Shi...
+
+## 76 [S5] Q: liquor ban
+   356656692_017 Zee News 08:08 | enter Direct | judge direct: The incident involves a container of meat being suspected of being banned. | quote: “A major commotion erupted in Bisrakh, Greater Noida, regarding a container filled with twenty-five tons of meat, where Hindu Gauraksha Dal workers expressed suspicion of the meat being banned.”
+   summary: Hindu Gaurakshak Dal workers intercepted a container carrying twenty-five tons of meat in Bisrakh, Greater Noida, alleging it contained prohibited meat. Police and animal husbandry officials have seized the meat and sent samples for testing to determine the next course of action.
+   text: A major commotion erupted in Bisrakh, Greater Noida, regarding a container filled with twenty-five tons of meat, where Hindu Gauraksha Dal workers expressed suspicion of the meat being banned. Upon receiving the information, the police and the animal husbandry department team arrived and sent samples for testing. Further action will be taken after the report is received.
+
+## 77 [S5] Q: liquor ban
+   356759868_035 Republic World 09:50 | enter Direct | judge direct: The story directly mentions the confrontation over the sale of drugs and liquor in Sangrur. | quote: Residents of Sangrur in Punjab confronted a local Sarpanch and government officials over the alleged open sale of drugs, liquor, and rising thefts
+   summary: Residents of Sangrur in Punjab confronted a local Sarpanch and government officials over the alleged open sale of drugs, liquor, and rising theft in the area. The confrontation, involving Nihang youth and local residents, sparked sharp political reactions from leaders in both Punjab and Haryana.
+   text: ...of course, for the Punjab minister and the AAP state. In fact, this is Amma Narora, part of the Nihang youth, and also Gurpreet Singh, which is a resident of Tolewal, that confronted over the alleged open sale of drugs, liquor, and rising theft in the area. In fact, this is Gurpreet Singh also questioning the local Sarpanj about the alleged sale of chitta and theft. There are incidents which have been captured on the video and they've triggered sharp. And theft. There are incidents which have been captured on the v...
+
+## 78 [S5] Q: liquor ban
+   357823889_007.1 (part of a split story) India Today 18:01 | enter Direct | judge passing: Brief mention of YouTubers involved in a jewelry heist. | quote: YouTubers Nishant and his girlfriend Minakshi are the accused.
+   summary: Madurai police have arrested a YouTuber's father and his girlfriend in connection with a major jewelry heist at a newly inaugurated Tanishq store. Authorities have recovered approximately 5 kilograms of gold worth crores of rupees, while the primary accused, Nishanth, remains at large.
+   text: It's a big update on the Tanish store heist case from Madurai in Tamil Nadu. Two arrests have been made by the Madurai police where YouTubers Nishant and his girlfriend Minakshi are the accused. Nishant's father Suresh and lover Minakshi have been arrested in the case. The accused Nishant is still absconding. Police have recovered around 5 kgs of jewelry so far. Remember it was a heist that involved. Have recovered around 5 kgs of jewelry so far. Remember, it was a heist that involved crores, gold worth crores of r...
+
+## 79 [S5] Q: liquor ban
+   357965997_064 India Tv 19:57 | enter Direct | judge direct: The story mentions the illegal sale of banned beauty products, which is related to the concept of banning certain items. | quote: The Madhya Pradesh police are investigating how these products are reaching the market in Madhya Pradesh despite the ban
+   summary: Madhya Pradesh police are investigating the illegal sale of banned beauty products in local markets. Authorities suspect that Pakistan-made Gauri Beauty Cream and Chandni Whitening Cream are being smuggled into India via the UAE and Bangladesh.
+   text: The Madhya Pradesh police are investigating how these products are reaching the market in Madhya Pradesh despite the ban, as a new "Jihad" has emerged. However, there are concerns that Pakistan-made Gauri Beauty Cream and Chandni Whitening Cream are being smuggled into India. It is also suspected that both beauty products are reaching India through Gulf countries like the UAE and Bangladesh.
+
+## 80 [S5] Q: liquor ban
+   357823595_036 Republic World 18:38 | enter Direct | judge direct: The summary and snippet discuss rape cases linked to explicit content, which could relate to liquor bans in a broader context. | quote: In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, 220 rape cases took place in one year.
+   summary: A speaker highlights a survey from Krishna district, Andhra Pradesh, revealing that 220 rape cases occurred in a year with 80% of perpetrators being minors driven by explicit content. The speaker calls for urgent government intervention to regulate both the production and consumption of such content to address this societal crisis.
+   text: In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, Putnam is the capital. In a given year, very recently, 220 rape cases took place in one year. This is an official survey. 80% of the rape cases were happening because of content. And in that, 80% were minors below 18 years, the accused. Correct? So, this situation is horrendous. We have to spread awareness also. is horrendous. We have to spread awareness also, but then I think very urgently curbs ar...
+
+## 81 [S5] Q: liquor ban
+   356759868_036 Republic World 09:52 | enter Direct | judge direct: The story directly mentions the confrontation over the sale of chitta and liquor. | quote: Nihang youth and local residents confronted a village Sarpanch in Punjab over the open sale of chitta, liquor, and rising thefts
+   summary: Nihang youth and local residents confronted a village Sarpanch in Punjab over the open sale of chitta, liquor, and rising thefts. The incident has sparked sharp political reactions from Shiromaniya Akali Dal Chief Sukhbir Singh Badal and Haryana Chief Minister Nayab Singh Saini.
+   text: ...e local Sarpanch that have been put into focus. They've been questioned by local residents and also the Nihang youth who confronted the local Sarpanch, asking them about the open sale of chitta, which is drugs, and also liquor, and the rising thefts in the area. Which is drugs and also liquor, and the rising thefts in the area. In fact, these are questions that have now triggered sharp political reactions from Shirmaniya Kali Dal Chief Subbir Singh Badal and Haryana Chief Minister Nayab Singh Seni. Viewers, it's th...
+
+## 82 [S5] Q: liquor ban
+   357202970_082 News 18 Delhi NCR 13:12 | leave Direct (LC had it)
+   context: Gorakhpur, Uttar Pradesh · Crackdown on illegal liquor production · Local police
+   text: In Gorakhpur, a major crackdown has been launched against illegal country liquor. Forty-eight liters of illegal liquor have been recovered, and around 750 kg of liquor manufacturing भट्टियों ( भट्टियों are Hindi word for liquor factories) have been destroyed.
+
+## 83 [S5] Q: highway construction
+   357966065_051 NDTV India 19:48 | enter Direct | judge direct: The summary and snippet mention construction and pollution. | quote: construction, the dust for construction
+   summary: A new FICCI report reveals that air pollution caused over two million deaths in India in 2023 and reduced the average lifespan by 3.5 years. The report highlights that 49 of the world's 100 most polluted cities are in India, despite significant government spending and green cess collection.
+   text: ...y environmental fees because the governments have said that this money is used to clean the air. So, the question is, when dust is still flying, stubble and garbage are still burning, and rules are still being broken at construction sites, then where do our thousands of crores of rupees go? You often see it on the screens of various news channels. We can see India Gate in Delhi, but is it just Delhi that is trapped in the grip of pollution? Absolutely not. The reality is that Agra, Gurugram, Ghaziabad, Noida, Patna...
+
+## 84 [S5] Q: highway construction
+   356656692_064 Zee News 08:32 | enter Direct | judge context: Incident targeting road construction workers. | quote: During the shooting, the criminals left a note under the hotel with Rahul Dubey's name on it.
+   summary: Two criminals fired five rounds at Hotel A K Palace in the Barhi area of Hazaribagh to intimidate road construction workers. The attackers fled the scene after leaving a note with the name Rahul Dubey, leaving visible bullet marks on the hotel's glass.
+   text: ...ter fleeing, the marks of five bullets were clearly visible on the glass wall of the hotel. It is still believed that the firing was carried out by contractors from a company named Raj Kesari, targeting Akhilesh Pandey. During the shooting, the criminals left a note under the hotel with Rahul Dubey's name on it. People near the hotel, who were not named, said that people from a road construction company were staying there and that the shots were fired in an attempt to intimidate them.
+
+## 85 [S5] Q: highway construction
+   357966302_029 Total Tv 19:31 | enter Direct | judge direct: The snippet mentions highways, which is related to highway construction. | quote: National Highways
+   summary: A political speaker criticized Randeep Surjewala for lack of internal unity and accused the opposition of failing to fulfill past promises. The speaker highlighted Narendra Modi's infrastructure achievements and praised the Haryana Chief Minister for his accessibility to the public.
+   text: ...is own home, he peeks into other people's homes. And let me tell you one thing, today the public has faith in Narendra Modi ji all over the country, and not in anyone else, because Narendra Modi ji has laid a network of National Highways all over the country, removing Section 370 in any way possible, and so many schemes for the poor. Today, the central government is bringing these dreams that they used to show at their time, but didn't fulfill. However, in Narendra Modi Ji's government, they fulfilled the promises ...
+
+## 86 [S5] Q: highway construction
+   357824590_034 Bharat 24 18:35 | enter Direct | judge direct: The summary and snippet mention a road widening project. | quote: two thousand crore rupee project for the construction and widening of roads
+   summary: A Samajwadi Party representative criticized the BJP for lacking significant achievements in Uttar Pradesh while claiming credit for major infrastructure projects. The speaker specifically highlighted a two thousand crore rupee road widening project in the Mathura region and the inauguration of a metro project.
+   text: ...inuous increase against the Dalits. Purnima Ji, one thing is completely certain: the BJP in Uttar Pradesh doesn't have any work to show. They said that they connected this expressway, so tell us, whatever they said, the two thousand crore rupee project for the construction and widening of roads from the Mathura region, whose government did it come under? It came under our government. It's not like they know that it's not like that. Your government, your project, it came and went. Ours is the only Samajwadi Party go...
+
+## 87 [S5] Q: highway construction
+   357203644_029 Republic Bharat 13:30 | enter Direct | judge direct: The summary and snippet mention a road construction contractor. | quote: road construction contractor
+   summary: Two unidentified bike-borne criminals fired five rounds of ammunition at Hotel AK Palace in Barhi, Hazaribagh, Jharkhand. Police suspect the attack was intended to intimidate Akhilesh Pandey, a road construction contractor, or his associates.
+   text: ...tage containing the cartridge casings from the scene, along with a pamphlet. The pamphlet reportedly contained the name of the Rahul Dubey gang. According to initial information, Akhilesh Pandey, a contractor for a road construction company, was staying at the hotel. It is suspected that the firing was carried out to threaten him or people associated with the company. Currently, the police are based on the CCTV footage and recovered evidence. The search for the accused raises the question of who is behind the firin...
+
+## 88 [S5] Q: highway construction
+   356656860_073 Reporter Tv 08:53 | enter Direct | judge direct: Directly mentions bridge project construction. | quote: However, the main work of this project started in 2018
+   summary: A public representative explained that a bridge project started in 2018 after initial funding delays and is now nearing completion in 2026. The official highlighted their role in resolving land acquisition disputes and completing final approach roads and drainage systems before the upcoming Sabarimala season.
+   text: However, the main work of this project started in 2018 because although the funds were allocated in the initial phase, it couldn't be started then. In 2018, after the LDF government came to power, all the survey procedures and other things were completed. The fund required more money than initially estimated, and the bridge construction started in 2018 with that fund. Now, it has been completed in 2026. I believe you must have heard about it when I mentioned it yesterday and held a press conference. The work starte...
+
+## 89 [S5] Q: highway construction
+   356657343_156 News 18 India 08:55 | enter Direct | judge context: Protest demanding construction of new roads and bridges. | quote: In Vidisha, Madhya Pradesh, people created a ruckus demanding roads and bridges, blocking the collector's path to protest.
+   summary: Residents in Vidisha, Madhya Pradesh, staged a protest to demand the construction of new roads and bridges. The demonstrators blocked the path of the local district collector to voice their grievances.
+   text: In Vidisha, Madhya Pradesh, people created a ruckus demanding roads and bridges, blocking the collector's path to protest.
+
+## 90 [S5] Q: highway construction
+   356759694_021 Total Tv 09:18 | enter Direct | judge direct: Directly mentions traffic congestion and pollution. | quote: Diwali has passed, but the difficulties in the industrial city of Panipat are not abating. Along with pollution, the city has been struggling with daily traffic jams for the past two months.
+   summary: Industrial workers and entrepreneurs in Panipat are protesting against severe traffic congestion and high pollution levels that have persisted for two months. They accuse the local administration and political leaders of prioritizing large-scale projects over basic infrastructure and public amenities.
+   text: Diwali has passed, but the difficulties in the industrial city of Panipat are not abating. Along with pollution, the city has been struggling with daily traffic jams for the past two months. The situation is such that people's patience is now beginning to fail. As entrepreneurs were returning from a protest at the secretariat, they questioned the city's deteriorating state. Industry insiders allege that while there's talk of large projects in Panipat, issues like traffic jams and basic amenities are not being addre...
+
+## 91 [S5] Q: highway construction
+   356759993_054 DD Kisan 09:53 | enter Direct | judge passing: Brief mention of a construction worker stepping into the road. | quote: I was furious when the construction worker walked out into the middle of the road to talk to me while I was crossing.
+   summary: A woman expresses her anger and distress over a construction worker who stepped into the middle of the road to talk to her while she was crossing. She warns that the child could have been hit by a vehicle and emphasizes that such incidents can have life-altering consequences.
+   text: I was furious when the construction worker walked out into the middle of the road to talk to me while I was crossing. Today, your sons were going to come under the car, and in the middle of all this, what is Akku? Akku, son, Akku, son, you see, grandma had a little trouble, and we were all so worried. That small incident turned our whole life upside down, Akku.
+
+## 92 [S5] Q: highway construction
+   356656860_071 Reporter Tv 08:50 | enter Direct | judge direct: Inauguration of a bridge related to highway construction. | quote: The new parallel bridge across the Pamba River in Kozhencherry is set to be inaugurated tomorrow to ease traffic on the Thiruvalla-Kumbaza state highway.
+   summary: The new parallel bridge across the Pamba River in Kozhencherry is set to be inaugurated tomorrow to ease traffic on the Thiruvalla-Kumbaza state highway. The project has sparked a political dispute between former MLA Veena George and MLA Abin Varkey over which government originally conceived and funded the initiative.
+   text: ...so mentioned in her Facebook post that those who claim that the project was announced before that and that money was sanctioned through KIIFB are making a mockery of themselves. Now, here, we can see the bridge; all its construction works have been completed, and people are waiting like this. The reason this path could be traveled to that place is that the old bridge, that is, the Kozhencherry bridge built in 1950, can be seen across the Pamba River. It is a very narrow bridge, built according to the times of that ...
+
+## 93 [S5] Q: highway construction
+   357823496_023 Zee News 18:05 | leave Direct (LC had it)
+   context: Meerut, Uttar Pradesh, India · Infrastructure development and connectivity · Delhi Meerut Expressway, Ganga Expressway
+   text: The Delhi Meerut Expressway. And the Ganga Expressway from Meerut to Prayagraj.

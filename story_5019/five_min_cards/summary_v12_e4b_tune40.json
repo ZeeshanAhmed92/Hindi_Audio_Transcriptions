@@ -1,0 +1,20 @@
+{
+ "tag": "v12_e4b_tune40",
+ "windows": 40,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 40,
+   "ok": 40,
+   "secs": 176,
+   "cards_per_s": 0.227,
+   "still_bad": {},
+   "out_tokens_mean": 1466
+  }
+ ],
+ "seconds": 176,
+ "left_without_good_card": {},
+ "items": 527,
+ "news_items": 494,
+ "items_per_window": 13.18
+}

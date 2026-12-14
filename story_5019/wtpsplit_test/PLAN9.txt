@@ -1,0 +1,23 @@
+PLAN9 -- all L3Cube <lang>-topic-all-doc models (user 2026-11-26: "other models of l3cube-pune for other languages, check
+those as well and compare; if l3cube are classification models then are they classifying chunks?"). Written before any
+model output of this plan. CPU only, production keeps running. Data = PLAN7 hours.json / trans.jsonl / PLAN8 units.
+
+MODELS: hindi, english, gujarati, telugu, marathi, punjabi, kannada, tamil, bengali, odia -topic-all-doc (one per gold
+hour, from ~/.cache/l3topic/hf). Each takes a text (<= 512 tokens) and gives ONE label from its own list (10-12 labels).
+INPUTS: regional = the hour's own-language model on the DB transcript; translation = english-topic-all-doc on Sarvam English.
+
+(a) CUTTER (label each piece, cut where the top label changes), 3 piece sizes:
+    chunk = each 15-25 s DB chunk; chunk3 = chunk label from probs averaged over chunks i-1..i+1;
+    sentence = PLAN8 units (regional: SaT + chunk starts; translation: Sarvam sentences).
+    Metric = PLAN7 primary (eval_seg chunk rule), pooled over the 9 non-English hours (English hour reported apart).
+    USABLE as a story cutter if pooled F1 >= 0.67 (= Gemma 12B regional 0.721 - 0.05) for any piece size and input.
+    Compared with: every-chunk baseline, wtpsplit alone (PLAN7), Gemma 12B english / regional (PLAN8).
+(b) LABELS
+    chunk labels (regional): share of chunks whose label is in the gold label list of the gold story that holds most of
+      the chunk's words (ad/promo and no-fit stories left out).
+    whole stories (300-word pieces, probs averaged): regional model vs Oct gold label (correct if in the slash list);
+      English model vs MY English-model labels on a sample: per non-English hour the 10 stories (all if fewer) with the
+      lowest md5("<lang>|<sid>") among stories with a scorable gold label; Punjabi reuses labels_en_punjabi.txt (21, written
+      blind 11-25). Labels written by reading the English BEFORE the English model is run on stories; "(no fit)" allowed
+      and reported (not scored). Regional model scored on the same sample for a like-for-like comparison.
+REPORTED, NO RULE: CPU seconds; label skew (most common label share per hour).

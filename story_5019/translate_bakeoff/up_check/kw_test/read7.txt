@@ -1,0 +1,644 @@
+## 1 [S5] Q: traffic jam
+   357824253_025 Cnn News 18 18:36 | enter Direct | Lower p 0.434 sim 0.212 | via keywords
+   context: Noida and Greater Noida, Uttar Pradesh, India · Expansion of the Aqua Line Metro Corridor · Union Cabinet, Narendra Modi
+   text: ...n grow faster. Can public transport expand before roads collapse under the pressure of more vehicles? Can a city add offices without adding hours to the daily commute? And can India urbanize without creating a permanent traffic crisis? This is the real race, and the metro is at the center of it. Bangaluru, a new pink line stretch, metro network beyond 100 kilometers. Pune, a major 23-kilometer corridor connecting Hinjawadi and Shivaji Nagar. New expansion projects worth thousands of crores. Chennai, the first opera...
+
+## 2 [S5] Q: traffic jam
+   357965452_021 News 18 Delhi NCR 19:17 | enter Direct | Lower p 0.441 sim 0.204 | via keywords
+   context: Delhi, India · Urban infrastructure and market management · Lieutenant Governor of Delhi, Basant Lok Market shopkeepers
+   text: The Lieutenant Governor of Delhi visited the Basant Lok Market and interacted directly with the shopkeepers and customers. He assured them of solutions to the problems of encroachment, traffic, and parking.
+
+## 3 [S5] Q: traffic jam
+   357966606_026 Zee NCR 19:28 | enter Direct | Lower p 0.392 sim 0.296 | via keywords
+   context: Noida, Uttar Pradesh, India · Chhath Puja festival preparations and traffic diversions · Cape Town Society, Noida Traffic Police
+   text: ...pe Town Society. Preparations for Chhath Puja are complete. Special ghats and puja kunds have been constructed for devotees, where fasting women will offer Arghya to the sun as it sets and rises. In Noida, there will be traffic diversions on several major roads from November 15th to 16th due to Chhath Puja, and the traffic police have appealed to people to take alternative routes. Emergency services will be exempted.
+
+## 4 [S5] Q: traffic jam
+   357965452_012 News 18 Delhi NCR 19:13 | enter Direct | Lower p 0.441 sim 0.204 | via keywords
+   context: Delhi, India · Urban infrastructure and market management · Lieutenant Governor of Delhi, Basant Lok Market shopkeepers
+   text: The Lieutenant Governor of Delhi visited the Basant Lok Market and interacted directly with the shopkeepers and customers. He assured them of solutions to the problems of encroachment, traffic, and parking.
+
+## 5 [S5] Q: traffic jam
+   357965452_140 News 18 Delhi NCR 19:48 | enter Direct | Lower p 0.441 sim 0.204 | via keywords
+   context: Delhi, India · Urban infrastructure and market management · Lieutenant Governor of Delhi, Basant Lok Market shopkeepers
+   text: The Lieutenant Governor of Delhi visited the Basant Lok Market and interacted directly with the shopkeepers and customers. He assured them of solutions to the problems of encroachment, traffic, and parking.
+
+## 6 [S5] Q: traffic jam
+   357965452_041 News 18 Delhi NCR 19:25 | enter Direct | Lower p 0.420 sim 0.201 | via keywords
+   context: Delhi, India · Market infrastructure and urban management · Lieutenant Governor of Delhi, Basant Lok Market shopkeepers
+   text: The Lieutenant Governor of Delhi visited Basant Lok Market and interacted directly with shopkeepers and customers. He assured them of solutions to the problems of encroachment, traffic, and parking.
+
+## 7 [S5] Q: traffic jam
+   357202970_001 News 18 Delhi NCR 13:00 | enter Direct | Lower p 0.412 sim 0.191 | via keywords
+   context: Delhi, India · Urban infrastructure and market management · Lieutenant Governor of Delhi, Vasant Lok Market shopkeepers
+   text: The Lieutenant Governor of Delhi visited Vasant Lok Market, where he interacted directly with shopkeepers and customers. He emphasized resolving the issues of encroachment, traffic, and parking.
+
+## 8 [S5] Q: traffic jam
+   357823725_058 News 18 Delhi NCR 18:55 | enter Direct | Lower p 0.373 sim 0.218 | via keywords
+   context: Delhi NCR, India · Severe air pollution and AQI crisis · Lieutenant Governor of Delhi, Basant Lok Market
+   text: ...sing 400 in many areas of the capital. The Lieutenant Governor of Delhi visited the Basant Lok Market and interacted directly with shopkeepers and customers. He assured them of solutions to the problems of encroachment, traffic, and parking.
+
+## 9 [S5] Q: traffic jam
+   357824253_035 Cnn News 18 18:48 | enter Direct | Lower p 0.380 sim 0.127 | via keywords
+   context: Noida and Greater Noida, Uttar Pradesh, India · Aqua Line metro extension approval · Union Cabinet, Narendra Modi, Smriti Mishra
+   text: ... But Smriti, with Noida expanding at the breakneck speed that it is, is the metro finally catching up with the city's growth, or is the infrastructure still racing to keep pace with an ever-growing population as well as traffic? With an ever-growing population as well as traffic. Well, I believe Abhin that the metro will certainly catch up with the industrial growth that is happening all around Noida because we have seen how, in the past five years, a lot of businesses have been shifted over here. And when we talk ...
+
+## 10 [S5] Q: traffic jam
+   357824253_023 Cnn News 18 18:33 | enter Direct | Lower p 0.434 sim 0.241 | via keywords
+   context: Pune, Maharashtra, India · Inauguration of Pune Metro Line 3 and expansion projects · Narendra Modi, Pune Metro, Hinjawadi IT Hub
+   text: ... is Hinjawadi. Thousands of professionals travel there every day. It is one of India's most important technology hubs. But ask any regular commuter one of the biggest problems is, and the answer has often been the same: traffic. Now the metro has arrived at the center of that story. On November 3rd, Prime Minister Narendra Modi inaugurated Pune's Metro's new major. On November 3rd, Prime Minister Narendra Modi inaugurated Pune's Metro's major new Line 3 corridor between Hinjawadi and Shivaji Nagar. The line is arou...
+
+## 11 [S5] Q: cancer treatment
+   357203616_027 News X 13:30 | enter Direct | Lower p 0.348 sim 0.225 | via keywords
+   context: Gujarat, India · Free medical assistance scheme for severe illnesses · Development Support Agency of Gujarat
+   text: ...e medical assistance scheme has provided Rs. 100.27 crore. It successfully treated 65,889 beneficiaries suffering from severe illnesses like tuberculosis. Beneficiaries suffering from severe illnesses like tuberculosis, cancer, sickle cell, and thalassemia.
+
+## 12 [S5] Q: cancer treatment
+   357965519_048 DD Kisan 19:52 | enter Direct | Lower p 0.422 sim 0.183 | via keywords
+   context: India · Agricultural information on black seed (kalonji) cultivation and medicinal uses · DD Kisan
+   text: ...ous medicines. It is also used for fragrance in many products. Black seed is used as a medicine, its seeds are used as an anthelmintic stimulant and protozoan antihelminthic, it has been found to be effective as an anti-cancer drug, its use is It is also used for scorpion bites, its seeds extract a fragrant oil containing nigenol methyl isobutyl and quinone. Its seeds contain palmitic myristic stearic oleic and The seeds contain linolenic acid, and also beta-sitosterol, making it a highly valued medicinal plant. Fa...
+
+## 13 [S5] Q: online scam
+   356657295_014 NDTV India 08:25 | enter Direct | Lower p 0.372 sim 0.233 | via keywords
+   context: India, Oman, Dubai · Enforcement Directorate investigation into Mahadev Online Book Betting Syndicate · Saurabh Chandrakar, Enforcement Directorate (ED)
+   text: In the ongoing investigation by the Enforcement Directorate (ED) into the Mahadev online book betting case, significant revelations are being made. Following the arrests, the ED is now investigating the entire network, including the hawala business and investments made abroad. During the interrogation of Saurabh Chandrakar, several major revelations are being made, and the investigation is also focusing on how the investments were made abroad. Following the arrest of Saurav Chandrakar, the key promoter of the Mahad...
+
+## 14 [S5] Q: online scam
+   356656692_009 Zee News 08:05 | enter Direct | Lower p 0.341 sim 0.254 | via keywords
+   context: Raipur, Chhattisgarh, India · Mahadev online betting app money laundering and Hawala investigation · Enforcement Directorate (ED), Saurabh Chandrakar, CBI
+   text: Investigation agencies have once again intensified their actions against the Mahadev online betting syndicate, and the ED has arrested Saurabh Chandrakar, who is among the main accused in this case. Following his arrest, the ED tightened its grip and presented Saurabh Chandrakar in a special court in Raipur. The court remanded him to seven days of ED custody. The ED will now interrogate him regarding his involvement in betting, money laundering, and the Hawala network. It is worth noting that Saurabh Chandrakar was...
+
+## 15 [S5] Q: gang war
+   356759917_042 Zee NCR 09:32 | enter Direct | Lower p 0.340 sim 0.283 | via keywords
+   context: Sonipat, Haryana · Murder of a property dealer · Vijendra Pahal, Rohit Godara gang
+   text: In Sonipat, a property dealer was shot dead by assailants who committed the crime right in front of his office. The Rohit Godara gang claimed responsibility for the incident on social media.
+
+## 16 [S5] Q: gang war
+   356759519_016 News 18 India 09:02 | enter Direct | Lower p 0.342 sim 0.284 | via keywords
+   context: Gohana, Sonipat, Haryana · Murder of a property dealer · Vijender Pahal, Virendra Charan, Rohit Godara gang
+   text: In Haryana's Gohana, a property dealer was shot dead by miscreants in front of his office. The accused, identified as Virendra Charan, a gangster of the Rohit Godara gang, claimed responsibility for the murder.
+
+## 17 [S5] Q: gang war
+   356656957_121 ABP News 08:46 | enter Direct | Lower p 0.384 sim 0.268 | via keywords
+   context: Sonipat, Haryana · Murder of a property dealer · Virendra Charan, Rohit Godara gang
+   text: In Sonipat, Haryana, miscreants murdered a property dealer. Virendra Charan, a sharp shooter of the Rohit Godara gang, has claimed responsibility for the murder. Police are investigating.
+
+## 18 [S5] Q: gang war
+   356656692_045 Zee News 08:21 | enter Direct | Lower p 0.392 sim 0.282 | via keywords
+   context: Gohana, Sonipat, Haryana · Murder of a property dealer and gang revenge · Vijendra Pahal, Rohit Godara gang, Virendra Charan
+   text: ... dealer was murdered. Vijender Pahal was shot dead in front of his office by miscreants who opened fire. After the incident, the miscreants fled the scene. The Sonipat police are investigating the case. The Rohit Godara gang has claimed responsibility for this attack. In Gohana, Haryana, property dealer Vijender alias Nanha Pahal was shot dead in broad daylight. The most sensational aspect of this incident is the involvement of the Rohit Godara gang, who claimed responsibility for the murder of net property dealer ...
+
+## 19 [S5] Q: gang war
+   357823496_037 Zee News 18:15 | enter Direct | Lower p 0.331 sim 0.298 | via keywords
+   context: Gohana, Haryana, India · Murder of a property dealer and gang threats · Rohit Godara, Vijendra alias Nanna Pehalwan, Rampal Baroda
+   text: Now, news has emerged about the gangster who is hiding abroad, and whose order has spread terror in Haryana, where, on one hand, posts claiming responsibility for the gangster's actions are going viral on social media after the murder of a property dealer. Meanwhile, in the post, the gangster is claiming responsibility for the murder and challenging to carry out more incidents. We will show you this complete news after a short break. But before that, let us tell you why the Godara gang was threatening in this way, ...
+
+## 20 [S5] Q: gang war
+   357965452_070 News 18 Delhi NCR 19:32 | enter Direct | Lower p 0.392 sim 0.263 | via keywords
+   context: Sonipat, Haryana · Murder of a property dealer · Vijendra Pahal, Rohit Godara gang
+   text: Vijendra Pahal, a property dealer from Sonipat, was shot dead by miscreants outside his office. The Rohit Godara gang has claimed responsibility for the murder.
+
+## 21 [S5] Q: gang war
+   356657343_178 News 18 India 08:59 | enter Direct | Lower p 0.372 sim 0.260 | via keywords
+   context: Sonipat, Haryana · Murder of a property dealer · Vijendra Pahal, Rohit Godara gang
+   text: In Sonipat, property dealer Vijendra Pahal was shot dead by miscreants outside his office. The Rohit Godara gang claimed responsibility for the murder.
+
+## 22 [S5] Q: gang war
+   356657343_036 News 18 India 08:05 | enter Direct | Lower p 0.320 sim 0.281 | via keywords
+   context: Gohana, Haryana · Murder of a property dealer · Vijendra Pahal, Godara gang
+   text: In Haryana's Gohana, a property dealer was shot dead by miscreants in front of his office. Virendra Charan, a gangster from the Godara gang, has claimed responsibility for the murder.
+
+## 23 [S5] Q: gang war
+   356760017_001 News 18 Delhi NCR 09:00 | enter Direct | Match p 0.626 sim 0.275 | via keywords
+   context: Sonipat, Haryana · Murder of a property dealer · Vijendra Pahal, Rohit Godara gang
+   text: ...cordingly. He was shot dead by a property dealer in Sonipat, and since then, this post that you are seeing is also in discussion. The property dealer was shot four times, and it was said that before this, one of his own gang members had been attacked, which is why Vijendra was shot and burnt to death. Now, the police are investigating the entire matter.
+
+## 24 [S5] Q: gang war
+   356759519_103 News 18 India 09:25 | enter Direct | Lower p 0.552 sim 0.282 | via keywords
+   context: Sonipat, Haryana · Murder of a property dealer · Vijendra Pahal, Rohit Godara gang, Virendra Charan
+   text: ... leaving his office in a car on Friday evening when a miscreant, who was walking, opened fire on him. Vijendra died on the spot. Following the incident, a post surfaced on social media under the name of the Rohit Godara gang, describing the murder as an act of revenge. According to the report by Anand Tiwari, a property dealer named Vijendra Pahal was shot dead in Gohana, Haryana, yesterday. This is the firing. He was shot multiple times outside his office and died in the hospital shortly after the incident. Shortl...
+
+## 25 [S5] Q: car sales
+   356657055_004 Cnbc Bajar 08:05 | enter Direct | Lower p 0.588 sim 0.282 | via keywords
+   context: India · Stock market analysis and investment outlook · Auto sector, large cap stocks
+   text: If you find a going forward trend, definitely keep an eye on it. In large caps, the momentum is quite strong in other sectors as well. The sales numbers for the auto sector that have come in over the last four and a half months, and the growth we are seeing, will also do well. There may be some margin pressure, which might affect the bottom line, but overall, the top line growth is good in the auto sector as well, so you can invest in auto as well.
+
+## 26 [S5] Q: car sales
+   357203281_055 ET Now Swadesh 13:45 | enter Direct | Lower p 0.419 sim 0.282 | via keywords
+   context: India · Automotive industry review and car buying behavior · Skoda, Skoda Kushaq
+   text: ... is simply a clever feature, as Skoda sees it, right? Well, one of the things, right? Human beings, as they are, even as auto creators, what is it that you would probably tell and the consumer out there looking to buy a car, so it probably won't be seen on the brochure or on the face, on an ad, but it should be very, very, of what happens these days, is that we like. We find like we buy fast food items like we want all the information at our disposal. We are scanning the internet and we have to make a selection bas...
+
+## 27 [S5] Q: tourism industry
+   356760372_103 India Tv Speed 09:45 | enter Direct | Match p 0.792 sim 0.246 | via keywords
+   context: Srinagar, Jammu and Kashmir · Winter tourism and snowfall · Tourists, Dal Lake
+   text: As soon as the snowfall begins in the high-altitude regions of Jammu and Kashmir, the number of tourists also starts to increase. Tourists from every corner of the world are continuously arriving in Srinagar and enjoying the Shikara ride in Dal Lake. Many people who are visiting Kashmir for the first time are praising the beautiful valleys.
+
+## 28 [S5] Q: tourism industry
+   357202970_049 News 18 Delhi NCR 13:08 | enter Direct | Match p 0.650 sim 0.277 | via keywords
+   context: Kashmir, India · Winter tourism season preparations · Tourism department, local residents
+   text: Preparations for the winter tourism season in Kashmir are in full swing.
+
+## 29 [S5] Q: tourism industry
+   356657223_057 India Tv Speed 08:27 | enter Direct | Match p 0.692 sim 0.241 | via keywords
+   context: Srinagar, Jammu and Kashmir · Winter snowfall and tourism season · Tourists, Dal Lake
+   text: Snowfall has started in the high-altitude areas of Jammu and Kashmir, and the number of tourists has also increased. Tourists from all over the country are continuously arriving in Srinagar and are also enjoying shikara rides in Dal Lake. Many people who have arrived in Kashmir for the first time are enjoying the experience. He is praising the beautiful valleys a lot.
+
+## 30 [S5] Q: tourism industry
+   357965452_098 News 18 Delhi NCR 19:39 | enter Direct | Match p 0.719 sim 0.234 | via keywords
+   context: Bhaderwah, Jammu and Kashmir · Winter tourism season and Autumn Festival · Gulshanda Phati, Chattergala
+   text: Preparations for the winter tourism season in Kashmir will begin on November 16th. The Autumn Festival will boost skiing and snowboarding. The first snowfall of the season in Bhaderwah, Jammu and Kashmir, has brightened the faces of tourists, and the white blanket of snow has increased the enthusiasm of tourists and tourism entrepreneurs in higher regions, including Gulshanda Phati and Chattergala.
+
+## 31 [S5] Q: tourism industry
+   357823824_052 Good News Today 18:40 | enter Direct | Match p 0.687 sim 0.255 | via keywords
+   context: Jammu and Kashmir, India · First major snowfall of the season and tourism boost · BRO, Gulmarg, Sonamarg, Gurez, Zojila
+   text: Meanwhile, tourists in Jammu and Kashmir are enjoying the pleasant weather after the snowfall. The increasing number of tourists is boosting local businesses, and traders are benefiting. The faces of the mountains are blooming in Jammu and Kashmir's Shopian, where the Mughal Road, covered in a white blanket of snow, is being cleared of snow. The movement of vehicles has been halted. The first major snowfall of the season has brought joy to tourists, who are flocking to the high-altitude areas of Kashmir and Ladakh ...
+
+## 32 [S5] Q: tourism industry
+   357823562_037 Wion Tv 18:40 | enter Direct | Lower p 0.495 sim 0.202 | via keywords
+   context: Mayurbhanj, Odisha, India · Reopening of Simlipal Tiger Reserve for the 2026-27 tourist season · Simlipal Tiger Reserve, EcoTour Urisa
+   text: And finally, moving east to Risa, wildlife tourism is back in focus with the reopening of the Simlipal Tiger Reserve for the 2026-27 tourist season. Located in the Mayur Bhanj district, the reserve reopened on November 1st. Located in the Mayur Bhanj district, the reserve reopened on November 1st after its annual four-month monsoon closure, welcoming visitors back to its dense forests, cascading waterfalls and diverse wildlife. It is particularly known for being home to the world's only known wild population of rar...
+
+## 33 [S5] Q: tourism industry
+   356656957_072 ABP News 08:35 | enter Direct | Lower p 0.585 sim 0.224 | via keywords
+   context: Srinagar, Jammu and Kashmir · Winter tourism and snowfall · Tourists, Dal Lake
+   text: Amidst the recent snowfall in the higher reaches of Jammu and Kashmir, the cold weather has changed in Srinagar, and tourists are gathering at the banks of Dal Lake. Despite the cold, tourists are enjoying the shikara rides.
+
+## 34 [S5] Q: tourism industry
+   356657223_087 India Tv Speed 08:41 | enter Direct | Match p 0.714 sim 0.251 | via keywords
+   context: Srinagar, Jammu and Kashmir, India · Winter snowfall and tourism season · Tourists, Dal Lake
+   text: To ensure people face no difficulties and traffic rules are followed, tourists are expected to increase in the high-altitude areas of Jammu and Kashmir as soon as snowfall begins. Tourists from every corner of the country are continuously arriving in Srinagar, and many are also enjoying shikara rides in Dal Lake. Many who have arrived in Kashmir for the first time are praising the beautiful valleys.
+
+## 35 [S5] Q: tourism industry
+   356760372_120 India Tv Speed 09:52 | enter Direct | Match p 0.737 sim 0.234 | via keywords
+   context: Srinagar, Jammu and Kashmir · Winter snowfall and tourism · Dal Lake, Shikara rides
+   text: Snowfall has started in the high-altitude areas of Jammu and Kashmir, and the number of tourists has also increased. Tourists from every corner of the country are continuously arriving in Srinagar and also enjoying Shikara rides in Dal Lake. Many people who have arrived in Kashmir for the first time are praising the beautiful valleys.
+
+## 36 [S5] Q: tourism industry
+   356657223_123 India Tv Speed 08:55 | enter Direct | Match p 0.687 sim 0.223 | via keywords
+   context: Srinagar, Jammu and Kashmir · Winter snowfall and tourism season · Dal Lake, Srinagar
+   text: Snowfall has started in the high-altitude areas of Jammu and Kashmir, and the number of tourists has also increased. Tourists from every corner of the country are continuously arriving in Srinagar and also enjoying shikara rides in Dal Lake. Many people who have arrived in Kashmir for the first time are praising the beautiful valleys.
+
+## 37 [S5] Q: GST collection
+   357203196_043 Cnbc Bajar 13:31 | enter Direct | Lower p 0.442 sim 0.279 | via keywords
+   context: India · Auto sales growth and macroeconomic indicators · RBI, GST, PV Vehicles
+   text: ... two on auto sales, you'll see them declared tomorrow. Auto sales numbers are at 5.25, article 2.5.3, which is PV Vehicles' all-time high in India, with a year-on-year rise of 12-13 percent last year. First, look at the GST number, which was 2.03 crore net GST. Again, there is a growth of 25 percent year-on-year. Look at bank credit; there was a 20 percent bank credit growth last month. If you look at it, inflation has been managed very well in my opinion because we are still within the RBI's comfort zone of four t...
+
+## 38 [S5] Q: peace talks
+   356759619_026 News Nation 09:47 | enter Direct | Match p 0.671 sim 0.230 | via keywords
+   context: -
+   text: ...ting this proposal. European countries fear that declaring the Houthis as a terrorist organization will also close limited avenues for dialogue with the group, which could weaken Europe's role as a mediator in the Yemen peace process in the future.
+
+## 39 [S5] Q: peace talks
+   356656645_002 Tv9 Bharatvarsh 08:00 | enter Direct | Lower p 0.396 sim 0.282 | via keywords
+   context: Europe, Ukraine · Russia-Ukraine war · Ursula von der Leyen, European Commission, Ukraine
+   text: The statement by Ursula von der Leyen, the President of the European Commission on the Russia-Ukraine war, said that the path to peace will not be easy, but Europe's solidarity in support of Ukraine will remain.
+
+## 40 [S5] Q: peace talks
+   357823562_014 Wion Tv 18:12 | enter Direct | Lower p 0.365 sim 0.247 | via keywords
+   context: Istanbul, Turkey and Doha, Qatar · Signing of a bilateral mutual defense agreement · Turkey, Qatar, President Recep Tayyip Erdoğan, Emir Sheikh Tamim bin Hamad Al Thani
+   text: ..., the pact was announced, stating, and I quote it here: President Erdogan stated that we would continue working together to prevent the resurgence of war in the Gulf region and establish a basis for dialogue and achieve peace. Region and established a basis for dialogue and achieve peace. The accord signed by President Rajib Taib Erdogan and Emir Sheikh Thamim bin Hamad Al Thani forms the latest link in a rapidly expanding web of Sunni majority security and defense-industrial pacts led by Ankara across the region. ...
+
+## 41 [S5] Q: peace talks
+   357203700_046 Tv9 Bharatvarsh 13:48 | enter Direct | Match p 0.804 sim 0.290 | via keywords
+   context: Ukraine, UAE, USA · Ukraine war peace negotiations and NATO security framework · Russia, Ukraine, United States, Washington, Abu Dhabi
+   text: After high-level talks from Abu Dhabi to Dublin, it is becoming clear that Washington is now emphasizing a new formula to end the war and has made it clear that in the future... The map of Ukraine may change, clearly indicating that Europe will now have to bear the full responsibility for protecting NATO from Ukraine. Not only can Ukraine's geographical position change in the coming days, but the entire framework of European security will also enter a new era. Is Europe ready to face this major change? Let's see. W...
+
+## 42 [S5] Q: peace talks
+   356657391_057 News Nation 08:45 | enter Direct | Lower p 0.410 sim 0.218 | via keywords
+   context: Iran · Succession of Ali Khamenei and ongoing Iran-Israel/regional conflict · Ali Khamenei, Mostafa Khamenei, Iran, Pakistan
+   text: ...s of the Islamic Republic of Iran were not uprooted. A ceasefire was reached in April, and in June, a path to a settlement was found with Pakistan's mediation. However, this diplomatic exercise could not lead to lasting peace, nor was a formal declaration of the end of the war made, nor was any... A permanent peace agreement has been reached, meaning the smell of gunpowder is still in the air.
+
+## 43 [S5] Q: visa rules
+   357966336_005 Tv9 Bharatvarsh 19:03 | enter Direct | Lower p 0.347 sim 0.274 | via keywords
+   context: India · India Summit visa controversy · Shashi Tharoor, Ministry of External Affairs, Helle Laine
+   text: And I would be lying if I said that the controversy surrounding the visa issue at the India Summit was something new. It began when Congress MP Shashi Tharoor posted on social media, making some serious allegations against the government. Shashi Tharoor wrote that a disappointing aspect related to the India Summit has come to light. It has come to light that the Ministry of External Affairs had approved a total of three hundred and fifteen speakers for the India Summit, but one hundred and fifteen people were eithe...
+
+## 44 [S5] Q: climate change
+   357823824_071 Good News Today 18:46 | enter Direct | Match p 0.641 sim 0.236 | via keywords
+   context: Antalya, Turkey · COP32 Climate Conference · Indonesia Pavilion, Ethiopia Pavilion
+   text: The walls of the Indonesia Pavilion, which reflected the cultural heritage of many countries, were seen at the climate conference held in Antalya, Turkey. The pavilion from Ethiopia, showcasing traditional wooden masks and locally sourced coffee beans, will remain open until November 20th.
+
+## 45 [S5] Q: climate change
+   356759818_019 Wion Tv 09:21 | enter Direct | Match p 0.844 sim 0.240 | via keywords
+   context: Turkey · COP31 climate summit · Greenpeace, plastic pollution, petrochemical industry
+   text: A giant Trojan horse has taken over the streets of Turkey, but this one carries a warning, not soldiers. Unveiled by Green Peace ahead of COP31, the six-meter artwork is stuffed with plastic waste, highlighting the growing. Top 31, the six-meter artwork is stuffed with plastic waste, highlighting the growing threat of plastic pollution. Here's a report, take a look. With this artwork, what we're trying to draw attention to is how plastic, the Trojan horse of the petrochemical industry, has entered our lives as a ki...
+
+## 46 [S5] Q: climate change
+   356759519_061 News 18 India 09:07 | enter Direct | Lower p 0.516 sim 0.175 | via keywords
+   context: Lahaul Spiti, Himachal Pradesh · Seasonal weather changes and precipitation
+   text: In Himachal Pradesh's Lahaul Spiti, the weather has taken a turn, with snowfall in the higher regions and rainfall in the lower regions continuing.
+
+## 47 [S5] Q: climate change
+   357823791_004 News 9 English 18:00 | enter Direct | Match p 0.876 sim 0.229 | via keywords
+   context: India · El Niño weather phenomenon and its impact on winter temperatures · Ministry of Earth Sciences, World Meteorological Organization
+   text: ...y is happening? How does a weather pattern in the Pacific Ocean affect India's winter? And what could this mean for agriculture and the months ahead? Let's break it down. First, let's understand El Nano. It is a natural climate phenomenon linked to the warming of ocean waters in the central and eastern parts of the Pacific Ocean. Warming of ocean waters in the central and eastern parts of the Pacific Ocean. Normally, winds and ocean currents help distribute heat across the tropical Pacific. But during El Nano, thes...
+
+## 48 [S5] Q: climate change
+   357965519_023 DD Kisan 19:30 | enter Direct | Lower p 0.419 sim 0.184 | via keywords
+   context: India (Jammu and Kashmir, Uttarakhand, Andhra Pradesh, Rajasthan, Gujarat, Tamil Nadu) · Weather forecast and agricultural update · Doordarshan Kisan
+   text: In the changing India, there is a possibility of strong winds in some parts of Jammu and Kashmir, strong winds in some parts of Uttarakhand, strong thunderstorms in some parts of Andhra Pradesh, and a possibility of storms and lightning in western Rajasthan. Rajkot in Gujarat experienced the hottest weather, along with the harvesting of ripe paddy crops in Tamil Nadu.
+
+## 49 [S5] Q: climate change
+   357965621_011 Aaj Tak 19:15 | enter Direct | Lower p 0.458 sim 0.213 | via keywords
+   context: Delhi, India · Severe air pollution and smog crisis · IMD, Chhath festival
+   text: ...in Delhi is shrouded in haze, the streets are covered in a blanket of smog, and the air is filled with the poison of dissolved pollution. These pictures are not just about haze; they are a story of Delhi's deteriorating climate. In Delhi, a U/I of 400 has now become commonplace, and it is the worst in Delhi. Now, the situation as of today, if you talk about the overall situation in a UI, it's 348. The worst situation right now is in Narela, where the figure is 433. After that, North Campus is at 420, ITO is at 418,...
+
+## 50 [S5] Q: climate change
+   357965929_012 India Today 19:08 | enter Direct | Lower p 0.362 sim 0.195 | via keywords
+   context: New Delhi, India · SCO Civilizational Dialogue · Pakistan, India, Musadiq Masood Malik, Shanghai Cooperation Organisation (SCO)
+   text: Now, shifting focus, Pakistan is to attend the SCO Civilizational Dialogue in New Delhi later this month, is what we are learning now. Pakistan will be sending its climate minister to a regional meeting in India later. Now, Pakistan will be sending its climate minister to a regional meeting in India later this month. A Pakistani Foreign Ministry spokesperson has confirmed today itself and what will be their first visit to the country by a Pakistan minister, Pakistani minister that is in more than three years. It's ...
+
+## 51 [S5] Q: climate change
+   357966200_002 News Nation 19:00 | enter Direct | Match p 0.809 sim 0.194 | via keywords
+   context: Andhra Pradesh and Odisha, India · Consecutive cyclones and El Niño weather predictions · Arnab cyclone, Murmu cyclone, NOAA
+   text: ...r. El Niño causes warmer ocean temperatures which in turn leads to more energy in the tropical storm. This can cause storms to be stronger than usual and last longer in some areas. Warmer ocean temperatures and changing climate patterns are contributing to higher latitudes and more intense storms in the Southern Hemisphere, including typhoons. Although the impact in the Atlantic is reversed, there are very frightening predictions in the country regarding El Niño. According to experts, the National Oceanic and Atmos...
+
+## 52 [S5] Q: climate change
+   356657319_042 NDTV Profit 08:50 | enter Direct | Match p 0.779 sim 0.157 | via keywords
+   context: India · El Niño climate impact and food security measures · Indian Government
+   text: Now, why do I say that? You know, because I feel this time we are much better prepared to face the El Niño. Know, because I feel this time we are much better prepared to face the El Niño. The reason is we were expecting the El Niño to come in the summer months. It didn't. It came in the winter months. But that gave us a good three, four months to get prepared. We bought a lot of foodstock that we need, so we've got good strong storage. And then the government has started doing a lot of public capex, which doubles u...
+
+## 53 [S5] Q: Olympic medal
+   356759118_021 Sansad Tv 1 09:20 | enter Direct | Lower p 0.352 sim 0.176 | via keywords
+   context: -
+   text: ...र (shandaar - excellent/ शानदार) performance, is celebrating his birthday today. Born on November 13, 1994, Toor has brought glory to India at the international level. He became a two-time Asian champion by winning gold medals in the 2018 and 2022 Asian Games. After that, he also won a gold medal in the 2019 and 2023 Asian Athletics Championships. He has also been a two-time champion in the Asian Indoor Championships. In 2017, he was awarded the prestigious Arjuna Award. Warm birthday wishes to Tajinder Pal Singh T...
+
+## 54 [S5] Q: music concert
+   357824320_059 Reporter Tv 18:41 | enter Direct | Lower p 0.484 sim 0.242 | via keywords
+   context: Thiruvananthapuram, Kerala · Ban on singer Pushpavathi's music program at Manaveeyam Street · Pushpavathi, Adoor Gopalakrishnan, Zakariya, Mayor V.V. Rajesh
+   text: ...roducer Adoor Gopalakrishnan and writer Zakariya have written to the Chief Minister and the Minister for Culture, demanding strong protests against the corporation's action of denying permission for singer Pushpavathi's music program at Manaveeyam Street. They stated that it is unfortunate that the artists were banned and urged the corporation to reconsider its decision. They added that if permission is not granted at Manaveeyam Street, facilities will be arranged for the program at Kanakakunnu and Nishagandhi, and...
+
+## 55 [S5] Q: music concert
+   357202970_108 News 18 Delhi NCR 13:26 | enter Direct | Lower p 0.336 sim 0.267 | via keywords
+   context: -
+   text: Hello, viewers of News 18, I am Mangalam Bharadwaj, welcoming all of you, along with my entire team from Music Mantra, as the atmosphere of Chhath is in full swing right now, and everyone is immersed in the spirit of Chhath. Since this is an identity of Bihar, we call it Chhath Mahaparva. To make this festival a little more devotional, we have gathered today with the entire team to present some traditional songs. And we hope you all enjoy these devotional songs. You all should listen to these songs, hum them at you...
+
+## 56 [S5] Q: music concert
+   357823856_014 India News HD 18:17 | enter Direct | Lower p 0.526 sim 0.226 | via keywords
+   context: Lucknow, Uttar Pradesh · Foundation day of Uttar Pradesh Sangeet Natak Akademi · Yogi Adityanath, Uttar Pradesh Sangeet Natak Akademi
+   text: ...missing in the original text, so it's not possible to translate it] During this participation, Adityanath highlighted the state government's policies and vision for the preservation of the state's folk arts, traditional musical instruments, and artists. He will show you the Sangeet Natak Akademi's heritage program. Chief Minister Yogi Adityanath participated in the program. The presentation of rare musical instruments won everyone's heart. The government's initiative to preserve regional arts, with a focus on prese...
+
+## 57 [S5] Q: hate speech
+   356656764_038 Times Now Navbharat TV 08:19 | enter Direct | Lower p 0.513 sim 0.297 | via keywords
+   context: India · Zakir Naik's deportation and allegations of inciting communal hatred · Zakir Naik, Islamic Research Foundation
+   text: ... country and Today unfortunately this Fanatic Hindu Organization is really troubling the Muslims of India. "All the Muslim Countries are Silent, It's a Shame" - Zakir Naik had to flee India because of these very hateful speeches.
+
+## 58 [S5] Q: students protest
+   356759969_017 DD India 09:16 | enter Direct | Lower p 0.475 sim 0.274 | via keywords
+   context: Dhaka, Bangladesh · Political unrest and violence following the ousting of Sheikh Hasina · Sheikh Hasina, Awami League, Chhatra League, Bangladesh Nationalist Party
+   text: ...o two years back. In August 2024, a student-led uprising forced then Prime Minister Sheikh Hasina from power after 15 years in office. The United Nations estimated that up to 1,400 people were killed in the crackdown on protesters. Hasina left the country. In November 2025, a Bangladeshi tribunal sentenced her to death in abstentia for crimes against humanity. She denies the charge. Against humanity. She denies the charges. After that, her party, the Awami League, and its student wing, the Chhatra League, were bann...
+
+## 59 [S6] Q: sugarcane farmers
+   357823955_033 India Tv 18:16 | enter Direct | Lower p 0.360 sim 0.257 | via keywords
+   context: Maharashtra, India · Flood and heavy rain relief for farmers · Maharashtra government
+   text: The Maharashtra government has also approved financial assistance of approximately ₹2,92 crore for farmers affected by heavy rains and floods. This assistance was provided to farmers affected by the floods and rains during June and August. This assistance will provide relief to approximately 340,000 farmers. Two hundred sixty-three crore rupees will be provided to compensate for crop damage, while assistance of twenty-nine crore rupees will be provided for damage to agricultural land.
+
+## 60 [S6] Q: nuclear power
+   357967835_113 Times Now Navbharat TV 19:58 | enter Direct | Lower p 0.421 sim 0.157 | via keywords
+   context: China · Trilateral summit meeting · Donald Trump, Xi Jinping, Vladimir Putin, White House
+   text: The White House confirmed that a major meeting of Donald Trump, Jinping, and Putin will be held next week, potentially discussing issues such as global nuclear arms control, the Iran war, and economic cooperation.
+
+## 61 [S6] Q: nuclear power
+   357967835_107 Times Now Navbharat TV 19:57 | enter Direct | Lower p 0.351 sim 0.215 | via keywords
+   context: Shenzhen, China · Trilateral summit to discuss global nuclear disarmament · Donald Trump, Xi Jinping, Vladimir Putin
+   text: Next week, Donald Trump will hold a meeting with Xi Jinping and Putin in China. There will be discussions on reducing nuclear weapons worldwide.
+
+## 62 [S6] Q: nuclear power
+   357966676_016 DD India 19:13 | enter Direct | Lower p 0.404 sim 0.157 | via keywords
+   context: Iran, USA, Strait of Hormuz · US-Iran diplomatic standoff and military tensions · Donald Trump, JD Vance, Mohammad Baghar Khalibaf, Iran, USA
+   text: ...etween Washington and Tehran is hitting a boiling point. Trump says the US has already won the war and doesn't need a deal. But Iran is refusing to back down. Tehran is keeping a vital oil route choked, holding onto its nuclear fuel and threatening US bases as far away as Europe. With oil prices climbing and US basis as far away as Europe. With oil prices climbing and talks frozen, is there any way out? Aman Kumar Himanshu reports. Washington is declaring victory. Trump boasts that the US already holds Iran's froze...
+
+## 63 [S6] Q: nuclear power
+   356657415_023 News X 08:31 | enter Direct | Match p 0.770 sim 0.205 | via keywords
+   context: -
+   text: ...he leaders of the world's three major powers for the first time ever. First time ever at the joint summit in the format, the White House has confirmed plans for a historic engagement. The meeting is expected to focus on nuclear arms control, the possibility of developing a new agreement between US, China, Russia. Discussions could also cover the ongoing Iran conflict, broader global security challenges. Washington is also keen to bring China into future nuclear arms control negotiations, particularly given its expa...
+
+## 64 [S6] Q: nuclear power
+   357965656_039 CNBC Prime HD 19:50 | enter Direct | Lower p 0.524 sim 0.183 | via keywords
+   context: Abu Dhabi, UAE · ammonia production and green energy transition · Fertoglobe
+   text: ...and natural gas-based power. But if you put that supply chain in place so that you have electric vehicles and charging stations everywhere, and you decarbonize it and go renewable over time, and you use wind, solar, and nuclear, and batteries, then over time that grid gets decarbonized and you have the supply chain in place to do so.
+
+## 65 [S6] Q: nuclear power
+   357823562_009 Wion Tv 18:05 | enter Direct | Lower p 0.534 sim 0.242 | via keywords
+   context: Global · APIC summit and AI risks in nuclear command systems · Washington, Moscow, Beijing, AI
+   text: According to reports, Washington, Moscow, and Beijing are racing to set red lines, especially for AI in nuclear weapons, before their leaders meet at the APIC summit. The premise is based on the threats originating from AI errors, cyber attacks, and machines interfering with nuclear command systems that could trigger catastrophic escalation. With nuclear command systems that could trigger catastrophic escalation before humans can even react.
+
+## 66 [S6] Q: nuclear power
+   356656645_052 Tv9 Bharatvarsh 08:10 | enter Direct | Lower p 0.415 sim 0.253 | via keywords
+   context: Shenzhen, China · Trilateral summit on nuclear weapons control · Donald Trump, Xi Jinping, Vladimir Putin
+   text: According to the New York Post, a trilateral meeting of Trump, Jinping, and Vladimir Putin will be held in Shenzhen, China, on November 19th, where they will discuss the control of nuclear weapons.
+
+## 67 [S6] Q: nuclear power
+   356656740_009 Wion Tv 08:04 | enter Direct | Lower p 0.511 sim 0.244 | via keywords
+   context: Iran, USA, China, Russia · Nuclear proliferation and trilateral diplomatic talks · IAEA, Donald Trump, Xi Jinping, Vladimir Putin
+   text: Separately, UN's nuclear watchdog has said in a confidential report that Iran may have diverted nuclear material away from. In a confidential report, that Iran may have diverted nuclear material away from peaceful purposes. In its report, the International Atomic Energy Agency or IAEA said that it is increasingly concerned about a uranium enrichment plant at Isfahan that Iran declared to its last year but has still not let the watchdog inspect. Meanwhile, President President Donald Trump is set to hold trilateral t...
+
+## 68 [S6] Q: nuclear power
+   357203812_046 Wion Tv 13:47 | enter Direct | Lower p 0.435 sim 0.193 | via keywords
+   context: Global · History and evolution of industrial espionage and semiconductor technology · USA, China, NVIDIA, Bell Laboratories, Klaus Fuchs
+   text: ...more strategic. The United States was developing the atomic bomb under the top-secret Manhattan Project. But the program had been infiltrated by Soviet spies. One of them was physicist Klaus Fuchs, who passed classified nuclear information to the Soviet Union, helping it advance its own atomic weapons program. During the Cold War, the espionage race expanded to computers, missile systems, radar, and space technology. As semiconductors and microprocessors emerged. systems, radar and space technology. As semiconducto...
+
+## 69 [S6] Q: nuclear power
+   357824354_003 DD India 18:00 | enter Direct | Lower p 0.347 sim 0.166 | via keywords
+   context: Shenzhen, China · APEC Summit · Donald Trump, Vladimir Putin, Xi Jinping, White House
+   text: Donald Trump, Vladimir Putin and Xi Jinping to hold first three-way meeting in China on the sidelines of the APEC summit next week. Trump to raise nuclear arms cuts issue, says the White House.
+
+## 70 [S6] Q: startup funding
+   357203364_020 India Today 13:35 | enter Direct | Lower p 0.330 sim 0.243 | via keywords
+   context: Global · Potential AI investment bubble and market correction · Nasdaq, NVIDIA, Jensen Huang
+   text: And today's some familiar The Nasdaq lost nearly 80% of its value. And today, some familiar patterns are emerging. Every company wants an AI strategy. Businesses are racing to build their own large language models, data centers, and AI-powered products. Even companies that have little to do with AI are adding AI to their offerings. But there is an important difference. Unlike many dot-com companies, today's biggest AI players are backed by highly profitable technology businesses. So this isn't necessary. Are backed...
+
+## 71 [S6] Q: startup funding
+   357203448_019 NDTV World 13:23 | enter Direct | Lower p 0.319 sim 0.252 | via keywords
+   context: India · Potential AI investment bubble and its impact on Indian markets · NDTV World, Indian AI startups
+   text: ...ng the Indian public markets because we don't have pure play AI companies that are publicly traded. And if 2026 is the year that India entered the AI race, if we have a large, you know, thousand, you know, many thousand startups today that are building in these different parts. Enter the AI race, if you have a large, you know, thousand, you know, many thousand startups today that are building in these different parts of AI, it's going to take them five, six, seven years before they're public. Okay, so there's not g...
+
+## 72 [S6] Q: startup funding
+   357967903_020 ET Now 19:14 | enter Direct | Lower p 0.509 sim 0.282 | via keywords
+   context: India · Funding round and retail expansion · Jiva (jewelry brand), Multiples Alternate Asset Management
+   text: In fact, in the midst of this festive rush, jewelry brand Jiva has been making headlines. The company raised over $100 million. This funding round was led by multiples alternate asset management. And the company is calling it the largest investment in an Indian New Way jewelry brand. Now, as far as Jeeba is concerned, it was founded in 2019. New A jewelry brand. Now, as far as Jiva is concerned, it was founded in 2019 and the brand has indeed come a long way from being a digital first silver jewelry brand. But the ...
+
+## 73 [S6] Q: startup funding
+   357967903_026 ET Now 19:26 | enter Direct | Match p 0.694 sim 0.299 | via keywords
+   context: India · Entrepreneurship and business mentorship
+   text: So, what is the one piece of advice you would give to your 18-year-old self in Ludhiana? Never lose curiosity. Just keep digging deeper into whatever your dream is. Ask hard questions. Digging deeper into whatever your dream is, ask hard questions, keep trying, don't give up. Things happen. You know, sometimes in the first few years, formative years, one can get very frustrated. I can remember my first five, six years, they were very, very difficult. I used to have big dreams, but nothing was falling in place. And ...
+
+## 74 [S6] Q: startup funding
+   356657032_014 Cnbc Awaaz 08:27 | enter Direct | Lower p 0.451 sim 0.272 | via keywords
+   context: India · Startup growth and market expansion in the health supplement industry · As It Is Nutrition, Hemant Jain, Arvind Jain
+   text: Nutrition is no longer limited to athletes or bodybuilders; after COVID, ordinary people are also incorporating nutrition into their daily diets. However, amidst this growing demand, the biggest question is whether to trust the quality and ingredients of all the nutrition products available in the market. Understanding this challenge, in 2018, a pair of brothers, Arvind Jain and Himmat Jain, started As It Is Nutrition. The company's focus has been on clean ingredients, transparency, and science-backed nutrition. Th...
+
+## 75 [S6] Q: startup funding
+   357967903_050 ET Now 19:55 | enter Direct | Match p 0.743 sim 0.277 | via keywords
+   context: India · Entrepreneurship and career advice for youth
+   text: So, what is the one piece of advice you would give to your eighteen-year-old self in Ludhiana? Never lose curiosity. Just keep digging deeper into whatever your dream is. Ask hard questions, keep trying, don't give up. Things happen. You know, sometimes in the first few years, formative years, one can get very frustrated. I can remember my first five, six years, they were very, very difficult. I used to have big dreams, but nothing was falling in place. And at times I used to doubt whether I was on the right track....
+
+## 76 [S6] Q: startup funding
+   357823628_029 ET Now 18:50 | enter Direct | Lower p 0.544 sim 0.267 | via keywords
+   context: -
+   text: So, what is the one piece of advice you would give to your 18-year-old self in Ludhi? So what is the one piece of advice you would give to your eighteen-year-old self in Ludhiana? Never, never lose curiosity. Just keep digging deeper into whatever your dream is. Ask hard questions, keep trying, don't give up. Things happen. You know, sometimes in the first few years, formative years, one can get very frustrated. Sometimes in the first few years, formative years, one can get very frustrated. I can remember my first ...
+
+## 77 [S6] Q: insurance claims
+   356657007_031 CNBC Prime HD 08:38 | enter Direct | Lower p 0.543 sim 0.272 | via keywords
+   context: USA · Fraudulent billing and insurance scams in drug rehabilitation centers · Chapman, Reflections treatment center, Joey
+   text: But if their insurance starts to run out, Chapman's treatment center, Reflections, offers a sinister kind of fix. He actually would encourage relapses. That would allow Reflections to call the insurance company and say, Joey relapsed on heroin. We need to continue to treat him. And that might allow them to get two more weeks or a month more of approved treatment. That might allow them to get two more weeks or a month more of approved treatment. A relapse can be worth tens of thousands in additional billing.
+
+## 78 [S6] Q: property prices
+   357965724_001 Cnbc Bajar 19:00 | enter Direct | Lower p 0.344 sim 0.193 | via keywords
+   context: -
+   text: ...wali, and a sale of sixty-two thousand crore rupees took place all over India. A big boom, last year compared to this year, there was a thirty percent increase. One reason for that is man, only one reason, which was the prices. The number of people who reached one lakh eighty thousand, which was seen, has now decreased to one lakh forty-five, forty-four thousand. So, people took full advantage of it, and in the coming times, there is a big boom. There was a very big boom in two thousand twenty-seven. It was in ever...
+
+## 79 [S6] Q: mental health
+   356657343_060 News 18 India 08:08 | enter Direct | Lower p 0.448 sim 0.269 | via keywords
+   context: Barabanki, Uttar Pradesh · Suicide of a woman and her three daughters
+   text: In Barabanki, Uttar Pradesh, a woman who jumped in front of a train with her three daughters died on the spot. The cause of death was revealed to be suicide due to mental illness.
+
+## 80 [S6] Q: mental health
+   357966099_039 NDTV Profit 19:51 | enter Direct | Lower p 0.515 sim 0.196 | via keywords
+   context: India · Preventive health tips for blood pressure and brain health
+   text: ...in preventive: have walnuts, almonds, leafy greens, beans, fish, berries, olive oil. No food prevents aneurysms. Beans, fish, berries, olive oil, no food prevents aneurysms. But foods that support heart and blood vessel health also support brain health.
+
+## 81 [S6] Q: mental health
+   356759519_042 News 18 India 09:05 | enter Direct | Lower p 0.439 sim 0.260 | via keywords
+   context: Barabanki, Uttar Pradesh · Suicide by train jump · A woman and her three daughters
+   text: In Barabanki, Uttar Pradesh, a woman who jumped in front of a train with her three daughters died on the spot. The cause of death was revealed to be suicide due to mental illness.
+
+## 82 [S6] Q: mental health
+   357966606_019 Zee NCR 19:23 | enter Direct | Match p 0.618 sim 0.248 | via keywords
+   context: India · Rising rates of loneliness and depression · World Health Organization (WHO)
+   text: ...neliness and depression. No power in the world can stop us. Very good, very good. One-third of the people are taking antidepressant medicine. The Westernization here might also be a reason for this loneliness. The World Health Organization has recently, about two or four years ago, identified a fifth risk factor: health-related loneliness.
+
+## 83 [S6] Q: mental health
+   357203756_024 Zee News 13:20 | enter Direct | Match p 0.682 sim 0.255 | via keywords
+   context: India · Rising rates of loneliness and depression · World Health Organization (WHO)
+   text: One-third of the people are taking antidepressants. The Westernization here might also be a reason for this loneliness. The World Health Organization made loneliness a fifth risk factor for health just four years ago.
+
+## 84 [S6] Q: mental health
+   357823496_075 Zee News 18:51 | enter Direct | Match p 0.605 sim 0.263 | via keywords
+   context: India · Rising rates of loneliness and depression · World Health Organization (WHO)
+   text: ...neliness and depression. No power in the world can stop us. Very good, very good. One-third of the people are taking antidepressant medicine. The Westernization here could also be a reason for this loneliness. The World Health Organization has recently, about two or four years ago, identified a fifth risk factor: health-related loneliness. Hmm
+
+## 85 [S6] Q: mental health
+   356759118_039 Sansad Tv 1 09:44 | enter Direct | Match p 0.823 sim 0.253 | via keywords
+   context: India · Substance abuse prevention and mental health awareness · Dr. Kumar, parents, and teachers
+   text: So that they like and then life skills, so parents should, parents and teachers should inculcate life skills. Among the students, they should learn healthy habits, they should develop study habits, they should learn healthy coping skills, so like if they are under stress, they should use substance, use substance, can they take time to cope, like. Doing jogging, exercising, and other things that they can do can be very helpful, right sir?
+
+## 86 [S6] Q: mental health
+   356656692_099 Zee News 08:50 | enter Direct | Match p 0.724 sim 0.275 | via keywords
+   context: India · Rising loneliness and depression trends · World Health Organization (WHO)
+   text: ..., then no power in the world can stop us. Very good, very good. One-third of the people are taking it. The fact that we have Westernization and antidepressant medicine may also be a reason for this loneliness. The World Health Organization has recently identified health-related loneliness as a fifth risk factor, just a few years ago.
+
+## 87 [S6] Q: missing children
+   356759917_097 Zee NCR 09:44 | enter Direct | Match p 0.661 sim 0.292 | via keywords
+   context: Vaishali, Bihar · Missing person case · Vivek, Prince Paswan, Gaurav Kumar
+   text: In the Vivek missing case in Vaishali, Bihar, the police achieved success sixty hours later, arresting the accused, identified as Prince Paswan and Gaurav Kumar. The car used in the incident has also been recovered.
+
+## 88 [S6] Q: IAS officers
+   357203054_013 ABP News 13:15 | enter Direct | Lower p 0.338 sim 0.275 | via keywords
+   context: -
+   text: The news series continues on ABP News. Stay with us in the future as well. Watch the exclusive interview of former IPS officer Rakesh Asthana with Megha Prasad after the break.
+
+## 89 [S6] Q: contempt of court
+   357965794_006 Cnn News 18 19:05 | enter Direct | Lower p 0.409 sim 0.216 | via keywords
+   context: Tamil Nadu and Karnataka, India · Dispute over the Mekedatu dam project and Cauvery water sharing · Manikam Tagore, D.K. Shivakumar, Tamil Nadu Congress, Karnataka Government
+   text: ...n stop the construction of that dam. Manikam Tagore accused Shiva Kumar. That no one can stop the construction of the dam. Manikam Tagore accused Shiv Kumar of taking a stubborn stand that he claims violates the Supreme Court ruling and the Cauvery Water Disputes Tribunal's final award. He said Karnataka cannot unilaterally take up a project that affects Tamil Nadu's share of Cauvery water. Tagore also urged the center not to grant any approvals without the consent of lower riparian states, warning the Tamil Nadu C...
+
+## 90 [S6] Q: contempt of court
+   356759271_034 Cnn News 18 09:25 | enter Direct | Lower p 0.349 sim 0.244 | via keywords
+   context: Tamil Nadu and Karnataka, India · Cauvery Water Dispute and Meki Datu Dam construction · Manikam Tagore, DK Shiv Kumar, Tamil Nadu Congress, Supreme Court
+   text: ...at no one. Karnataka Chief Minister DK Shiv Kumar over his remarks that no one can stop the construction of the dam. Now, Manikam Tagore accused Shiva Kumar of taking a stubborn stand that he claims violates the Supreme Court ruling and the Cauvery Water Disputes Tribunal's final reward. Now, he said Karnataka cannot unilaterally take up a project that affects Tamil Nadu's share of Cauvery water. Now, Tagore has also urged the center not to grant approval without the consent. Natagore has also urged the center not ...
+
+## 91 [S6] Q: contempt of court
+   357204348_028 Cnn News 18 13:28 | enter Direct | Lower p 0.438 sim 0.214 | via keywords
+   context: Tamil Nadu and Karnataka, India · Mekadatu Dam project dispute · Manikam Tagore, DK Shiv Kumar, Congress Party
+   text: ...Chief Minister DK Shiv Kumar of his own party over the ChiM's remarks that no one can stop the construction of the dam. Manikam Tagore accused DK Shivukumar of taking a stubborn stand that he claims violates the Supreme Court rules.
+
+## 92 [S6] Q: contempt of court
+   357203867_008 Republic World 13:06 | enter Direct | Lower p 0.486 sim 0.226 | via keywords
+   context: Karnataka and Tamil Nadu, India · Mekedatu Dam project dispute and Cauvery water sharing · Manikam Taygore, D.K. Shiv Kumar, Narendra Modi, Congress Party
+   text: ...am at Mekadatu. And also, the way he said, and that the center must give its final approval for it. And Tagore said that the Karnataka Chief Minister continues to adopt a stubborn stance, blatantly violating the Supreme Court ruling and the Cauvery Water Disputes Tribunal's final award. He called the statement against the principle of federalism and says it seeks to destroy the livelihoods of Tamil Nadu's farmers. And says it seeks to destroy the livelihoods of Tamil Nadu's farmers. Tagore stressed that since Tamil...
+
+## 93 [S6] Q: hockey team
+   357203980_061 Bharat 24 13:46 | enter Direct | Lower p 0.493 sim 0.264 | via keywords
+   context: Meerut, Uttar Pradesh, India · Inauguration of the first sports university in the state · Major Dhyan Chand, Uttar Pradesh Government
+   text: And it was Major Dhyan Chand, a soldier in the Indian Army, who waved India's tricolor flag all over the world with his hockey stick, and by winning the Olympic gold medal, he enhanced India's pride. Today, those same soldiers and the magician of hockey... In the name of Major Dhyan Chand, Meerut has taken shape as the first sports university in Uttar Pradesh, Major Dhyan Chand Sports University, and it is unfortunate for Uttar Pradesh that brave soldiers were given this status during that period.
+
+## 94 [S6] Q: hockey team
+   357206030_089 Times Now Navbharat TV 13:49 | enter Direct | Lower p 0.529 sim 0.256 | via keywords
+   context: Meerut, Uttar Pradesh, India · Inauguration of the first sports university in the state · Major Dhyan Chand, Major Dhyan Chand Sports University
+   text: And it was Major Dhyan Chand, a soldier in the Indian Army, who waved India's tricolor flag all over the world with his hockey stick, and by winning the Olympic gold medal, he enhanced India's pride. Today, those same soldiers and the magician of hockey... Major Dhyan Chand Sports University, named after Major Dhyan Chand, is the first sports university in Uttar Pradesh and is located in Meerut.
+
+## 95 [S6] Q: hockey team
+   357203336_039 India News HD 13:50 | enter Direct | Lower p 0.418 sim 0.277 | via keywords
+   context: Meerut, Uttar Pradesh, India · Inauguration of the first sports university in the state · Major Dhyan Chand, Uttar Pradesh Government
+   text: Major Dhyan Chand's hockey stick waved India's tricolor flag across the world, and he worked to enhance India's pride with the Olympic gold medal. Today, in the name of those soldiers and the magician of hockey, Major Dhyan Chand. In Meerut, the first sports university of Uttar Pradesh has taken shape as Major Dhyan Chand Sports University, and it is unfortunate for Uttar Pradesh that brave soldiers had to struggle for their honor and safety in the state during that period.
+
+## 96 [S6] Q: hockey team
+   357203532_048 News 18 India 13:50 | enter Direct | Lower p 0.365 sim 0.254 | via keywords
+   context: Meerut, Uttar Pradesh, India · Opening of the first sports university in the state · Major Dhyan Chand, Major Dhyan Chand Sports University
+   text: He has achieved great connectivity through Meerut, and with the hockey stick of Major Dhyan Chand, a soldier of the Indian Army, he waved India's tricolor flag all over the world, and with the Olympic gold medal, India... The work of glorifying the honor has been done by those soldiers and in the name of hockey's magician, Major Dhyan Chand, the first sports university of Uttar Pradesh, Major Dhyan Chand Sports University, has taken shape in Meerut. And it is unfortunate for Uttar Pradesh that, in that era, brave s...
+
+## 97 [S6] Q: wildlife sanctuary
+   356656957_013 ABP News 08:12 | enter Direct | Lower p 0.319 sim 0.168 | via keywords
+   context: Golaghat district, Assam, India · Fatal head-on collision between a speeding tempo traveler and a container truck · Kaziranga National Park, Rongajan area
+   text: ... was taken in the Kaziranga area for driving at high speed. In one case, a bus was caught speeding at sixty-two kilometers per hour. In Kaziranga, speed limits are in place due to the protection of the national park and wildlife. However, the bus driver was constantly breaking the rules.
+
+## 98 [S6] Q: wildlife sanctuary
+   356656551_022 DD India 08:30 | enter Direct | Lower p 0.329 sim 0.258 | via keywords
+   context: Sundarbans, West Bengal, India · Coastal erosion and cyclone vulnerability due to mangrove deforestation · Dr. Pradeep Yaz, West Bengal Forest Department
+   text: ...s is impossible. Creeks and riverbanks is impossible. For centuries, mangroves stood between people and the tides as natural barriers, holding the shorelines together, protecting embankments, and nurturing life. Eminent wildlife expert and former Indian Forest Service officer Dr. Pradeep Yaz worked in the Sundarban for 11 years with the West. Service officer Dr. Pradeep Yaz worked in the Sundarban for 11 years with the West Bengal Forest Department. Indian Institute of Forest Management have done an assessment of e...
+
+## 99 [S7] Q: cricketer Shreyas Iyer
+   357965929_009 India Today 19:02 | enter Direct | Lower p 0.478 sim 0.299 | via keywords
+   context: India · Under-19 Asia Cup cricket tournament · India under-19 team, Pakistan under-19 team
+   text: Nikhil, a very good evening to you. Another reason to celebrate. It seems like Diwali is clearly not over for us. And this time it is the India under 19 team lifting the trophy once again, defeating Pakistan. That's right, Shreya. You said good evening. I said couldn't have been a better evening after what we've just witnessed. I have to tell you, and I must admit, that once Pakistan had not After what we've just witnessed, I have to tell you, and I must admit, that once Pakistan had notched up 337 in a 50-over gam...
+
+## 100 [S7] Q: Akali Dal chief Sukhbir Singh Badal
+   357823397_030 Total Tv 18:26 | enter Direct | Lower p 0.385 sim 0.273 | via keywords
+   context: Punjab and Haryana, India · Drug eradication campaign and upcoming state elections · Naib Singh Saini, Amit Shah, BJP, Narendra Modi
+   text: Haryana Chief Minister Naib Singh Saini, while reiterating the pledge to make Punjab drug-free, Saini has made a big statement, clearly stating that Punjab or Haryana will not be allowed to flourish at any cost, be it drug dealers. Bowing to the land of Jalandhar, Haryana Chief Minister Naib Singh Saini has emphasized that Haryana will also be... CM says drug dealers will not be allowed to thrive in either state. Chief Minister Naib Singh Saini, expressing confidence in the BJP forming the government in Punjab, gav...
+
+## 101 [S7] Q: West Bengal chief minister Mamata Banerjee
+   357824021_004 NDTV India 18:01 | enter Direct | Lower p 0.431 sim 0.264 | via keywords
+   context: Ayodhya, Uttar Pradesh, India · 2027 Uttar Pradesh Assembly Elections · Akhilesh Yadav, Samajwadi Party, BJP, Ram Temple visit
+   text: ...ke this very clear to you. You will notice that Rahul Gandhi became a Brahmin wearing the sacred thread before the Gujarat elections in 2017. Similarly, in our country, Akhilesh is Arvind Kejriwal. When he was the Chief Minister, he started the recitation of Hanuman Chalisa here in Akshardham. Every major leader who wants to retain their political ground by starting a Ramayana initiative sooner or later wants to tell the public this. Look, brother, I'm not anti-Hindu, I'm anti-Muslim, I'm a supporter of the Muslim ...
+
+## 102 [S7] Q: West Bengal chief minister Mamata Banerjee
+   357966234_005 News X 19:04 | enter Direct | Match p 0.943 sim 0.290 | via keywords
+   context: -
+   text: Hello, and welcome. You are watching NewsX with me, Hina Sharma. Let's start this bulletin with some breaking news coming in from Assam. We are learning that Assam Chief Minister Himanta Bespa Sarma has visited the Kaziranga accident site and announces 9 lakh rupees of compensation for each. Bereaved family stating that he will personally visit the families within the next two to three days. The accident occurred near Kaziranga when a minibus collided head-on with a container truck on National Highway 715. The cras...
+
+## 103 [S7] Q: West Bengal chief minister Mamata Banerjee
+   356759569_088 ABP News 09:18 | enter Direct | Lower p 0.321 sim 0.273 | via keywords
+   context: Birbhum, West Bengal · Police encounter and shooting · Vishwajit Das (constable), Ratan Sheikh (accused)
+   text: In West Bengal's Birbhum, a constable named Vishwajit Das was shot in the leg while trying to arrest a miscreant. The accused, Ratan Sheikh, fled the scene. The injured constable has been admitted to the hospital.
+
+## 104 [S7] Q: West Bengal chief minister Mamata Banerjee
+   356657343_141 News 18 India 08:53 | enter Direct | Lower p 0.350 sim 0.234 | via keywords
+   context: Birbhum, West Bengal · Police encounter during arrest · Police constable, accused person
+   text: In West Bengal's Birbhum, a constable was injured by gunfire after a police team went to arrest an accused.
+
+## 105 [S7] Q: West Bengal chief minister Mamata Banerjee
+   356759519_137 News 18 India 09:58 | enter Direct | Lower p 0.364 sim 0.270 | via keywords
+   context: Birbhum, West Bengal · Police encounter and shooting · Vishwajit Das (constable), Ratan Sheikh (accused)
+   text: In West Bengal's Birbhum, a police team went to arrest the accused but was fired upon, injuring a constable.
+
+## 106 [S7] Q: West Bengal chief minister Mamata Banerjee
+   356759943_063 Reporter Tv 09:56 | enter Direct | Match p 0.724 sim 0.188 | via keywords
+   context: India · Controversy over government expenditure on new vehicles for ministers · Chief Minister, Government of India
+   text: The government had decided that it is expected to cost nine crore sixty lakh rupees for this. Considering that the vehicles currently used by the ministers are damaged due to age and require a large amount of money for repairs, the decision to buy new vehicles was taken. Let's hear the Chief Minister's stance on buying the vehicle. Earlier, we will hear the Chief Minister's stance on buying a new vehicle. The car used by the Chief Minister, then I said... If the Chief Minister buys a new car, the treasury won't col...
+
+## 107 [S7] Q: West Bengal chief minister Mamata Banerjee
+   357203392_114 India Tv Speed 13:52 | enter Direct | Lower p 0.418 sim 0.286 | via keywords
+   context: Birbhum, West Bengal · Police shooting during arrest · Constable Biswajit Das, Ratna Sheikh
+   text: In Birbhum, West Bengal, a police constable was shot while trying to apprehend an accused. It is reported that the police had arrived to arrest the accused, Ratna Sheikh, when he opened fire. Constable Biswajit Das was injured by the gunshot. Following the incident, the accused fled the scene, while the injured constable is receiving treatment in the hospital.
+
+## 108 [S7] Q: West Bengal chief minister Mamata Banerjee
+   357202970_040 News 18 Delhi NCR 13:06 | enter Direct | Lower p 0.545 sim 0.278 | via keywords
+   context: India · Children's Day · Chief Minister (unspecified state)
+   text: The Chief Minister, who is hospitalized, extended his best wishes to all children on Children's Day. Wishing the children a bright future, he said that every child should have equal opportunities to learn to dream and move forward with confidence.
+
+## 109 [S7] Q: West Bengal chief minister Mamata Banerjee
+   356657343_167 News 18 India 08:57 | enter Direct | Lower p 0.349 sim 0.231 | via keywords
+   context: Birbhum, West Bengal · Police encounter during an arrest operation · Police constable, accused person
+   text: In West Bengal's Birbhum, a constable was injured by gunfire after a police team went to arrest an accused.
+
+## 110 [S7] Q: West Bengal chief minister Mamata Banerjee
+   357202915_021 Reporter Tv 13:09 | enter Direct | Lower p 0.413 sim 0.198 | via keywords
+   context: Kerala, India · Corruption allegations in electricity procurement contracts · KSEB, V.H. Global, GNA Energy, Chief Secretary Viswanath Sinha, Chief Minister
+   text: Reportedly, there are allegations of mystery surrounding the purchase of electricity from V.H. Global. The opposition is demanding an investigation into the role of the Chief Minister and the Chief Secretary in the purchase of V.H. Global electricity. M.G. Suresh Kumar, Convener of the Electricity Employees Federation of India Research Wing, alleged that 200 MW of electricity was purchased from V.H. Global at the rate of eleven rupees, and that the Regulatory Commission did not have prior approval for this, and tha...
+
+## 111 [S7] Q: former prime minister Chaudhary Charan Singh
+   357203082_009 Sansad Tv 1 13:16 | enter Direct | Lower p 0.574 sim 0.221 | via keywords
+   context: India · Agricultural development and irrigation schemes · Prime Minister, Multi-State Cooperative Society of Cooperation
+   text: Look at all the schemes; irrigation is the biggest need. Our irrigation here is rain-based, and to save rainwater, the Prime Minister has implemented schemes on a war footing. Today, the result of that is that the irrigated area in the country has increased, and the result is that production has increased today.
+
+## 112 [S7] Q: former prime minister Chaudhary Charan Singh
+   357203082_008 Sansad Tv 1 13:15 | enter Direct | Lower p 0.367 sim 0.198 | via keywords
+   context: India · Agricultural development and export promotion · Prime Minister, Multi-State Cooperative Society of Cooperation
+   text: ...n has been formed to provide good seeds. A multi-state cooperative society has been created at the national level for seeds, and a third society has been formed to promote exports. The objective is very clear: the Prime Minister has input to improve the capacity of the land and to improve the availability of water.
+
+## 113 [S7] Q: former Maharashtra chief minister Vilasrao Deshmukh
+   356656621_010 News 9 English 08:12 | enter Direct | Match p 0.676 sim 0.286 | via keywords
+   context: Maharashtra, India · Assembly election results and allegations of voter list manipulation · Congress, BJP, Mahavika Sagadi
+   text: Shifting gears over here, so like you've mentioned about the Gen Z protest, I want to ask you about where does the Mahavika Sagadi exactly stand today? Congress in Maharashtra. Where does the Mahavika Sagadi exactly stand today? Congress in Maharashtra was once reigning supreme. You were a chief minister yourself. Congress has seen, Maharashtra has seen successive Congress governments as well. But right now, it looks like the Congress is reading under a shadow of its own past. Is there a problem as far as a state l...
+
+## 114 [S7] Q: former Maharashtra chief minister Vilasrao Deshmukh
+   356658020_017 Cnbc Tv 18 08:24 | enter Direct | Lower p 0.349 sim 0.264 | via keywords
+   context: Aurangabad, Maharashtra, India · Manufacturing expansion and PLI scheme incentives · Dixon Technologies, Industry Minister, Chief Minister
+   text: ... I can speak for Aurangabad. We have uh you know, I don't know, five, seven, five thousand people in Aurangabad, uh Chhatrapati Simba Sambhaji and uh Literally, there was a situation where we went in, I met the industry minister at 9 a.m. He called me at 8:30, 9 a.m. for a meeting. At 12, because it was a very straightforward case, we were setting up a factory, 4,000 women we were going to be hiring in that factory. At 9 a.m., I met him. By 12 p.m., I was back in the factory, and the approval had come through. So I...
+
+## 115 [S7] Q: former Maharashtra chief minister Vilasrao Deshmukh
+   357965656_022 CNBC Prime HD 19:25 | enter Direct | Lower p 0.360 sim 0.286 | via keywords
+   context: Aurangabad, Maharashtra, India · Manufacturing expansion and job creation · Industry Minister, Chief Minister, DIS officers
+   text: ...es coming up. I can speak for Aurangabad. We have, you know, I don't know, five, seven, five thousand people in Aurangabad, Chhatrapati Sambhaji. And literally, there was a situation where we went in, I met the industry minister. There was a situation where we went in, I met the industry minister at 9 a.m. He called me at 8:30, 9 a.m. for a meeting. At 12, because it was a very straightforward case, we were setting up a factory, 4,000 women were going to be hiring in that factory. At 9 a.m., I met him, by 12 p.m. I...
+
+## 116 [S7] Q: former Maharashtra chief minister Vilasrao Deshmukh
+   357824556_003 24 News 18:00 | enter Direct | Lower p 0.365 sim 0.214 | via keywords
+   context: India · Corruption investigation and legal charges against a former minister · Former minister, SIT (Special Investigation Team)
+   text: The former minister is likely to be charged with offenses that could result in up to ten years imprisonment. The SIT investigation will be filed immediately, alleging abuse of office and taking advantage of privileges.
+
+## 117 [S7] Q: investor Warren Buffett
+   356759793_003 DD News 09:05 | enter Direct | Lower p 0.462 sim 0.297 | via keywords
+   context: -
+   text: ...al ji, greetings to Vishwajeet ji, and my greetings to all our DD News viewers. You are absolutely right, and whatever you were explaining through the graphics, you are absolutely right. What used to happen was that the investors, or rather, the people who saved money, they knew how to save, but most of the investment was in physical assets. But now, the trend is that instead of physical assets, investment is now in financial assets. Like before, you would buy gold, buy a house, and just save the money or put it in...
+
+## 118 [S7] Q: AAP chief Arvind Kejriwal
+   356656909_082 Total Tv 08:57 | enter Direct | Lower p 0.508 sim 0.264 | via keywords
+   context: Pathankot, Punjab · Inauguration of a health center · Naib Singh Saini, Bharat Vikas Parishad
+   text: ...rning. He will inaugurate the Bharat Vikas Parishad's health center. CM Saini will attend the inauguration ceremony. We are sharing some important information with you at this time. A major and important news related to Chief Minister Saini is coming up today. He has a very important program today, and information related to this program is coming out. He will attend this program at around ten in the morning. He is CM Saini on a tour of Punjab, and in the meantime, he has a very important program in Pathankot today...
+
+## 119 [S7] Q: AAP chief Arvind Kejriwal
+   357966133_008 News 18 India 19:07 | enter Direct | Match p 0.600 sim 0.279 | via keywords
+   context: -
+   text: I would like to inform the audience that the former Chief Minister of Rajasthan, Ashok Gehlot Sahib, has joined us. Ashok Ji, a very warm welcome to you.
+
+## 120 [S7] Q: AAP chief Arvind Kejriwal
+   357965452_141 News 18 Delhi NCR 19:48 | enter Direct | Match p 0.602 sim 0.295 | via keywords
+   context: Delhi, India · Chhath Mahaparva festival · Chief Minister of Delhi, Chhathi Maiya
+   text: The Chief Minister of Delhi extended his greetings on Kharna, the second ritual of Chhath Mahaparva. Bowing to the faith and dedication of the devotees, he wished all families happiness, peace, and prosperity from Chhathi Maiya.
+
+## 121 [S7] Q: AAP chief Arvind Kejriwal
+   357965452_154 News 18 Delhi NCR 19:55 | enter Direct | Match p 0.624 sim 0.287 | via keywords
+   context: Delhi, India · Chhath Mahaparv festival · Delhi Chief Minister, Chhathi Maiya
+   text: The Delhi Chief Minister extended his greetings on Kharna, the second ritual of Chhath Mahaparv, saluting the faith and dedication of the devotees. He wished all families happiness, peace, and prosperity from Chhathi Maiya.
+
+## 122 [S7] Q: AAP chief Arvind Kejriwal
+   357965452_013 News 18 Delhi NCR 19:13 | enter Direct | Lower p 0.589 sim 0.293 | via keywords
+   context: Delhi, India · Chhath Mahaparva festival · Chief Minister of Delhi, Chhathi Maiya
+   text: The Chief Minister of Delhi extended his greetings for Kharna, the second ritual of Chhath Mahaparva. Bowing to the faith and dedication of the devotees, he wished all families happiness, peace, and prosperity from Chhathi Maiya.
+
+## 123 [S7] Q: AAP chief Arvind Kejriwal
+   357202970_002 News 18 Delhi NCR 13:00 | enter Direct | Lower p 0.589 sim 0.280 | via keywords
+   context: Delhi, India · Chhath Mahaparva festival · Chief Minister of Delhi
+   text: The Chief Minister of Delhi extended his greetings for Kharna, the second ritual of Chhath Mahaparva. He paid tribute to the devotion and dedication of the devotees and wished them a happy Chhath.
+
+## 124 [S7] Q: AAP chief Arvind Kejriwal
+   357965452_022 News 18 Delhi NCR 19:17 | enter Direct | Lower p 0.589 sim 0.293 | via keywords
+   context: Delhi, India · Chhath Mahaparva festival · Chief Minister of Delhi, Chhathi Maiya
+   text: The Chief Minister of Delhi extended his greetings for Kharna, the second ritual of Chhath Mahaparva. Bowing to the faith and dedication of the devotees, he wished all families happiness, peace, and prosperity from Chhathi Maiya.
+
+## 125 [S7] Q: AAP chief Arvind Kejriwal
+   356759917_030 Zee NCR 09:29 | enter Direct | Lower p 0.429 sim 0.290 | via keywords
+   context: Delhi, India · Political dispute over mass fish deaths in the Yamuna River · Aam Aadmi Party (AAP), Delhi Government, Delhi Jal Board
+   text: A post by the Aam Aadmi Party on the dead fish in the Yamuna river, the Delhi government is concerned not only about the environment but also about the fish.
+
+## 126 [S7] Q: AAP chief Arvind Kejriwal
+   357965452_163 News 18 Delhi NCR 19:56 | enter Direct | Lower p 0.589 sim 0.293 | via keywords
+   context: Delhi, India · Chhath Mahaparva festival · Chief Minister of Delhi, Chhathi Maiya
+   text: The Chief Minister of Delhi extended his greetings for Kharna, the second ritual of Chhath Mahaparva. Bowing to the faith and dedication of the devotees, he wished all families happiness, peace, and prosperity from Chhathi Maiya.
+
+## 127 [S7] Q: AAP chief Arvind Kejriwal
+   356759694_001 Total Tv 09:00 | enter Direct | Lower p 0.541 sim 0.267 | via keywords
+   context: Pathankot, Punjab · Punjab Assembly elections · Chief Minister, BJP, Shiromani Akali Dal, Aam Aadmi Party, Bhagwant Mann
+   text: Yesterday was the Chief Minister's program in Punjab, and he had gone there two days before. Now, he is visiting Pathankot again today.
+
+## 128 [S7] Q: NCP chief Sharad Pawar
+   356759469_059 NDTV India 09:50 | enter Direct | Lower p 0.522 sim 0.294 | via keywords
+   context: India · Electoral reforms and NCP merger discussions · Supriya Sule, NCP, India Alliance
+   text: ...ting, our demand was that reforms should also be implemented, there should be a designation for it, the demand will continue, but the change should come from reforms. So, my demand has always been, and the demand of the NCP has always been, that electoral reforms should be brought in. Thank you, Supriya ji.
+
+## 129 [S7] Q: RSS chief Mohan Bhagwat
+   357966133_008 News 18 India 19:07 | enter Direct | Lower p 0.326 sim 0.271 | via keywords
+   context: -
+   text: I would like to inform the audience that the former Chief Minister of Rajasthan, Ashok Gehlot Sahib, has joined us. Ashok Ji, a very warm welcome to you.

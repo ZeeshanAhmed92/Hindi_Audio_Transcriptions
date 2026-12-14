@@ -1,0 +1,29 @@
+SIXTH TEST, written 2026-11-24 ~17:45 BEFORE the keyword index is built or any keyword search is run (user: "go ahead,
+test the keyword index without stopping production"). Follows PLAN5: the Qwen pipeline lost; its only signal was the
+keyword (FTS) route.
+
+KW = LC (live :5014 settings, engine copy story_engine_kw.py on :5064, GPU 1 beside production) + ONE keyword step:
+  - the question as the live engine cleans it -> content words: [A-Za-z0-9]+, lower case, not in story_query STOP, >= 2 chars
+  - SQLite FTS5 (porter stemmer) over the 14 Nov index_ctx stories (the index live searches), body = the story's own
+    text + its live context line (nothing new from an LLM), query = the words joined by OR, BM25 order, top 300 stories
+  - their passages not already read by the similarity step are scored by the SAME reranker (mxbai-large, passage with
+    its context line as live) and get the SAME bands (Match >= .5986, Lower >= .3174, context check); the word step runs
+    after it as live. No other change. Switch STORY_KW / kw=1, default OFF. No question words -> no keyword step.
+BASELINE LC = results4.json (LC rows, 23 Nov, same copy settings). Sanity first: the copy with kw=0 must give the same
+Direct story sets as results4 LC on the first 5 questions, else stop and report.
+
+QUESTIONS: as PLAN5 -- S5 + S6 (60 topic), S7 (30 names), IN (Stories on hindu vote, Stories on under 19 Asia cup),
+AD ("anything on rahul dravid son anvay dravid").
+LABELS (my reading, never an LLM verdict): every story whose presence in Direct differs between LC and KW; reuse the
+20-21 Nov keys, labels5 and labels6 (blocks that read a whole story, not a split part) where the pair is there;
+> 10 changed rows on one side of one question -> read the 10 with the lowest md5(question|story), scale that side.
+S7 rules as PLAN4.
+
+PASS (all four):
+  1. Topic (S5 + S6 + IN): dGood - dJunk > 0 AND junk entering Direct <= good entering Direct.
+  2. Names (S7): dGood - dJunk >= 0 (no loss on names).
+  3. Hindu vote: >= 22 of the 27 on-topic key stories in Direct (no loss vs LC); AD: Anvay stories in Direct >= LC's.
+  4. No question errors out.
+Reported, not a rule: extra seconds per search (LC re-timed today on the sanity questions), stories / passages the
+keyword step adds, Hindu vote LC-missed 5, AD count.
+If KW passes, it is PROPOSED for :5014 / :5019; nothing live changes without the user's OK.

@@ -1,0 +1,1933 @@
+{
+ "rows": {
+  "FULL": [
+   {
+    "lo": null,
+    "hi": null,
+    "mean_lang": 1.0,
+    "lang": {
+     "hindi": 1.0,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0672,
+    "hours_28nov": 6.97
+   }
+  ],
+  "BND": [
+   {
+    "lo": null,
+    "hi": null,
+    "mean_lang": 0.7402,
+    "lang": {
+     "hindi": 0.7947,
+     "gujarati": 0.8718,
+     "malayalam": 0.4348,
+     "english": 0.6863,
+     "kannada": 0.75,
+     "tamil": 0.8383,
+     "telugu": 0.8058
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0,
+    "hours_28nov": 0.0
+   }
+  ],
+  "V0": [
+   {
+    "lo": null,
+    "hi": null,
+    "mean_lang": 0.9573,
+    "lang": {
+     "hindi": 0.9701,
+     "gujarati": 0.913,
+     "malayalam": 0.9032,
+     "english": 0.9783,
+     "kannada": 0.988,
+     "tamil": 0.9634,
+     "telugu": 0.9853
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0,
+    "hours_28nov": 5.08
+   }
+  ],
+  "V1": [
+   {
+    "lo": null,
+    "hi": 0.3,
+    "mean_lang": 0.9995,
+    "lang": {
+     "hindi": 0.9962,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0333,
+    "hours_28nov": 6.01
+   },
+   {
+    "lo": null,
+    "hi": 0.4,
+    "mean_lang": 0.9995,
+    "lang": {
+     "hindi": 0.9962,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0348,
+    "hours_28nov": 6.06
+   },
+   {
+    "lo": null,
+    "hi": 0.5,
+    "mean_lang": 0.9995,
+    "lang": {
+     "hindi": 0.9962,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.036,
+    "hours_28nov": 6.09
+   },
+   {
+    "lo": null,
+    "hi": 0.6,
+    "mean_lang": 0.9995,
+    "lang": {
+     "hindi": 0.9962,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0375,
+    "hours_28nov": 6.13
+   },
+   {
+    "lo": null,
+    "hi": 0.7,
+    "mean_lang": 0.9995,
+    "lang": {
+     "hindi": 0.9962,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0395,
+    "hours_28nov": 6.19
+   },
+   {
+    "lo": null,
+    "hi": 0.8,
+    "mean_lang": 0.9998,
+    "lang": {
+     "hindi": 0.9987,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0429,
+    "hours_28nov": 6.29
+   },
+   {
+    "lo": null,
+    "hi": 0.9,
+    "mean_lang": 1.0,
+    "lang": {
+     "hindi": 1.0,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0459,
+    "hours_28nov": 6.37
+   },
+   {
+    "lo": null,
+    "hi": 0.95,
+    "mean_lang": 1.0,
+    "lang": {
+     "hindi": 1.0,
+     "gujarati": 1.0,
+     "malayalam": 1.0,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 1.0,
+    "checks_per_unit": 0.0488,
+    "hours_28nov": 6.45
+   }
+  ],
+  "W": [
+   {
+    "lo": 0.005,
+    "hi": 0.3,
+    "mean_lang": 0.9936,
+    "lang": {
+     "hindi": 0.9923,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8926,
+    "checks_per_unit": 0.0662,
+    "hours_28nov": 6.4
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.4,
+    "mean_lang": 0.9936,
+    "lang": {
+     "hindi": 0.9923,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8926,
+    "checks_per_unit": 0.0662,
+    "hours_28nov": 6.4
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.5,
+    "mean_lang": 0.9936,
+    "lang": {
+     "hindi": 0.9923,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8926,
+    "checks_per_unit": 0.0662,
+    "hours_28nov": 6.4
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.6,
+    "mean_lang": 0.9936,
+    "lang": {
+     "hindi": 0.9923,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8926,
+    "checks_per_unit": 0.0662,
+    "hours_28nov": 6.4
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.7,
+    "mean_lang": 0.9936,
+    "lang": {
+     "hindi": 0.9923,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8926,
+    "checks_per_unit": 0.0662,
+    "hours_28nov": 6.4
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.8,
+    "mean_lang": 0.994,
+    "lang": {
+     "hindi": 0.9948,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8953,
+    "checks_per_unit": 0.0666,
+    "hours_28nov": 6.42
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.9,
+    "mean_lang": 0.994,
+    "lang": {
+     "hindi": 0.9948,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8953,
+    "checks_per_unit": 0.0666,
+    "hours_28nov": 6.42
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.95,
+    "mean_lang": 0.994,
+    "lang": {
+     "hindi": 0.9948,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8953,
+    "checks_per_unit": 0.0666,
+    "hours_28nov": 6.42
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.3,
+    "mean_lang": 0.9919,
+    "lang": {
+     "hindi": 0.991,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8414,
+    "checks_per_unit": 0.066,
+    "hours_28nov": 6.13
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.4,
+    "mean_lang": 0.9919,
+    "lang": {
+     "hindi": 0.991,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8414,
+    "checks_per_unit": 0.066,
+    "hours_28nov": 6.13
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.5,
+    "mean_lang": 0.9919,
+    "lang": {
+     "hindi": 0.991,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8414,
+    "checks_per_unit": 0.066,
+    "hours_28nov": 6.13
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.6,
+    "mean_lang": 0.9919,
+    "lang": {
+     "hindi": 0.991,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8414,
+    "checks_per_unit": 0.066,
+    "hours_28nov": 6.13
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.7,
+    "mean_lang": 0.9919,
+    "lang": {
+     "hindi": 0.991,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8414,
+    "checks_per_unit": 0.066,
+    "hours_28nov": 6.13
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.8,
+    "mean_lang": 0.9938,
+    "lang": {
+     "hindi": 0.9935,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8541,
+    "checks_per_unit": 0.0664,
+    "hours_28nov": 6.21
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.9,
+    "mean_lang": 0.9938,
+    "lang": {
+     "hindi": 0.9935,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8541,
+    "checks_per_unit": 0.0664,
+    "hours_28nov": 6.21
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.95,
+    "mean_lang": 0.994,
+    "lang": {
+     "hindi": 0.9948,
+     "gujarati": 1.0,
+     "malayalam": 0.963,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8645,
+    "checks_per_unit": 0.0665,
+    "hours_28nov": 6.26
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.3,
+    "mean_lang": 0.9849,
+    "lang": {
+     "hindi": 0.9819,
+     "gujarati": 1.0,
+     "malayalam": 0.9231,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.768,
+    "checks_per_unit": 0.0649,
+    "hours_28nov": 5.73
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.4,
+    "mean_lang": 0.9849,
+    "lang": {
+     "hindi": 0.9819,
+     "gujarati": 1.0,
+     "malayalam": 0.9231,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.768,
+    "checks_per_unit": 0.0649,
+    "hours_28nov": 5.73
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.5,
+    "mean_lang": 0.9849,
+    "lang": {
+     "hindi": 0.9819,
+     "gujarati": 1.0,
+     "malayalam": 0.9231,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7816,
+    "checks_per_unit": 0.0649,
+    "hours_28nov": 5.8
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.6,
+    "mean_lang": 0.9849,
+    "lang": {
+     "hindi": 0.9819,
+     "gujarati": 1.0,
+     "malayalam": 0.9231,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7816,
+    "checks_per_unit": 0.0649,
+    "hours_28nov": 5.8
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.7,
+    "mean_lang": 0.9854,
+    "lang": {
+     "hindi": 0.9858,
+     "gujarati": 1.0,
+     "malayalam": 0.9231,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7926,
+    "checks_per_unit": 0.0652,
+    "hours_28nov": 5.86
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.8,
+    "mean_lang": 0.9874,
+    "lang": {
+     "hindi": 0.9884,
+     "gujarati": 1.0,
+     "malayalam": 0.9231,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8052,
+    "checks_per_unit": 0.0656,
+    "hours_28nov": 5.94
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.9,
+    "mean_lang": 0.9877,
+    "lang": {
+     "hindi": 0.9909,
+     "gujarati": 1.0,
+     "malayalam": 0.9231,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8135,
+    "checks_per_unit": 0.0658,
+    "hours_28nov": 5.99
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.95,
+    "mean_lang": 0.9879,
+    "lang": {
+     "hindi": 0.9922,
+     "gujarati": 1.0,
+     "malayalam": 0.9231,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.8239,
+    "checks_per_unit": 0.066,
+    "hours_28nov": 6.04
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.3,
+    "mean_lang": 0.9709,
+    "lang": {
+     "hindi": 0.9741,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7139,
+    "checks_per_unit": 0.0638,
+    "hours_28nov": 5.42
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.4,
+    "mean_lang": 0.9709,
+    "lang": {
+     "hindi": 0.9741,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7139,
+    "checks_per_unit": 0.0638,
+    "hours_28nov": 5.42
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.5,
+    "mean_lang": 0.9709,
+    "lang": {
+     "hindi": 0.9741,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7276,
+    "checks_per_unit": 0.0639,
+    "hours_28nov": 5.49
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.6,
+    "mean_lang": 0.9709,
+    "lang": {
+     "hindi": 0.9741,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7276,
+    "checks_per_unit": 0.0639,
+    "hours_28nov": 5.49
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.7,
+    "mean_lang": 0.9715,
+    "lang": {
+     "hindi": 0.9781,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7385,
+    "checks_per_unit": 0.0642,
+    "hours_28nov": 5.56
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.8,
+    "mean_lang": 0.9734,
+    "lang": {
+     "hindi": 0.9806,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7511,
+    "checks_per_unit": 0.0645,
+    "hours_28nov": 5.63
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.9,
+    "mean_lang": 0.9745,
+    "lang": {
+     "hindi": 0.9883,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7675,
+    "checks_per_unit": 0.0654,
+    "hours_28nov": 5.74
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.95,
+    "mean_lang": 0.9747,
+    "lang": {
+     "hindi": 0.9896,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7779,
+    "checks_per_unit": 0.0655,
+    "hours_28nov": 5.8
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.3,
+    "mean_lang": 0.967,
+    "lang": {
+     "hindi": 0.9677,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9677,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.6959,
+    "checks_per_unit": 0.0623,
+    "hours_28nov": 5.29
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.4,
+    "mean_lang": 0.9679,
+    "lang": {
+     "hindi": 0.9741,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9677,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.707,
+    "checks_per_unit": 0.0636,
+    "hours_28nov": 5.38
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.5,
+    "mean_lang": 0.9679,
+    "lang": {
+     "hindi": 0.9741,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9677,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7206,
+    "checks_per_unit": 0.0637,
+    "hours_28nov": 5.45
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.6,
+    "mean_lang": 0.9679,
+    "lang": {
+     "hindi": 0.9741,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9677,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7206,
+    "checks_per_unit": 0.0637,
+    "hours_28nov": 5.45
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.7,
+    "mean_lang": 0.9715,
+    "lang": {
+     "hindi": 0.9781,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7385,
+    "checks_per_unit": 0.0642,
+    "hours_28nov": 5.56
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.8,
+    "mean_lang": 0.9734,
+    "lang": {
+     "hindi": 0.9806,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7511,
+    "checks_per_unit": 0.0645,
+    "hours_28nov": 5.63
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.9,
+    "mean_lang": 0.9745,
+    "lang": {
+     "hindi": 0.9883,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7675,
+    "checks_per_unit": 0.0654,
+    "hours_28nov": 5.74
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.95,
+    "mean_lang": 0.9747,
+    "lang": {
+     "hindi": 0.9896,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 1.0,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7779,
+    "checks_per_unit": 0.0655,
+    "hours_28nov": 5.8
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.3,
+    "mean_lang": 0.9625,
+    "lang": {
+     "hindi": 0.9467,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9574,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.611,
+    "checks_per_unit": 0.058,
+    "hours_28nov": 4.74
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.4,
+    "mean_lang": 0.9634,
+    "lang": {
+     "hindi": 0.953,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9574,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.6221,
+    "checks_per_unit": 0.0594,
+    "hours_28nov": 4.83
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.5,
+    "mean_lang": 0.9641,
+    "lang": {
+     "hindi": 0.9583,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9574,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.6475,
+    "checks_per_unit": 0.0609,
+    "hours_28nov": 5.01
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.6,
+    "mean_lang": 0.9647,
+    "lang": {
+     "hindi": 0.9622,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9574,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.6541,
+    "checks_per_unit": 0.0621,
+    "hours_28nov": 5.07
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.7,
+    "mean_lang": 0.9683,
+    "lang": {
+     "hindi": 0.9662,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.9783,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.6731,
+    "checks_per_unit": 0.0626,
+    "hours_28nov": 5.18
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.8,
+    "mean_lang": 0.9705,
+    "lang": {
+     "hindi": 0.9713,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7051,
+    "checks_per_unit": 0.0635,
+    "hours_28nov": 5.37
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.9,
+    "mean_lang": 0.9716,
+    "lang": {
+     "hindi": 0.9791,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7214,
+    "checks_per_unit": 0.0643,
+    "hours_28nov": 5.48
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.95,
+    "mean_lang": 0.9718,
+    "lang": {
+     "hindi": 0.9804,
+     "gujarati": 1.0,
+     "malayalam": 0.8333,
+     "english": 0.989,
+     "kannada": 1.0,
+     "tamil": 1.0,
+     "telugu": 1.0
+    },
+    "read_share": 0.7319,
+    "checks_per_unit": 0.0645,
+    "hours_28nov": 5.53
+   }
+  ],
+  "C": [
+   {
+    "lo": 0.005,
+    "hi": 0.3,
+    "mean_lang": 0.8471,
+    "lang": {
+     "hindi": 0.8664,
+     "gujarati": 0.9524,
+     "malayalam": 0.7407,
+     "english": 0.8037,
+     "kannada": 0.8444,
+     "tamil": 0.875,
+     "telugu": 0.8472
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1112,
+    "hours_28nov": 3.14
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.4,
+    "mean_lang": 0.8564,
+    "lang": {
+     "hindi": 0.8719,
+     "gujarati": 0.9524,
+     "malayalam": 0.7692,
+     "english": 0.8113,
+     "kannada": 0.8539,
+     "tamil": 0.8851,
+     "telugu": 0.8511
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1141,
+    "hours_28nov": 3.22
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.5,
+    "mean_lang": 0.8643,
+    "lang": {
+     "hindi": 0.8748,
+     "gujarati": 0.9524,
+     "malayalam": 0.7692,
+     "english": 0.819,
+     "kannada": 0.8605,
+     "tamil": 0.8851,
+     "telugu": 0.8889
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1165,
+    "hours_28nov": 3.29
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.6,
+    "mean_lang": 0.8623,
+    "lang": {
+     "hindi": 0.8776,
+     "gujarati": 0.9524,
+     "malayalam": 0.72,
+     "english": 0.835,
+     "kannada": 0.8706,
+     "tamil": 0.8851,
+     "telugu": 0.8955
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1188,
+    "hours_28nov": 3.35
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.7,
+    "mean_lang": 0.8719,
+    "lang": {
+     "hindi": 0.8798,
+     "gujarati": 0.9756,
+     "malayalam": 0.75,
+     "english": 0.8431,
+     "kannada": 0.8889,
+     "tamil": 0.8786,
+     "telugu": 0.8872
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1216,
+    "hours_28nov": 3.43
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.8,
+    "mean_lang": 0.8862,
+    "lang": {
+     "hindi": 0.8988,
+     "gujarati": 0.9756,
+     "malayalam": 0.7826,
+     "english": 0.8866,
+     "kannada": 0.8889,
+     "tamil": 0.8786,
+     "telugu": 0.8923
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1269,
+    "hours_28nov": 3.58
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.9,
+    "mean_lang": 0.8985,
+    "lang": {
+     "hindi": 0.9105,
+     "gujarati": 0.9756,
+     "malayalam": 0.7826,
+     "english": 0.9053,
+     "kannada": 0.9114,
+     "tamil": 0.8837,
+     "telugu": 0.9206
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1314,
+    "hours_28nov": 3.71
+   },
+   {
+    "lo": 0.005,
+    "hi": 0.95,
+    "mean_lang": 0.9001,
+    "lang": {
+     "hindi": 0.9154,
+     "gujarati": 0.9756,
+     "malayalam": 0.7826,
+     "english": 0.9149,
+     "kannada": 0.8974,
+     "tamil": 0.8941,
+     "telugu": 0.9206
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1348,
+    "hours_28nov": 3.8
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.3,
+    "mean_lang": 0.8387,
+    "lang": {
+     "hindi": 0.864,
+     "gujarati": 0.9524,
+     "malayalam": 0.6923,
+     "english": 0.8077,
+     "kannada": 0.8409,
+     "tamil": 0.8686,
+     "telugu": 0.8451
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0782,
+    "hours_28nov": 2.21
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.4,
+    "mean_lang": 0.8479,
+    "lang": {
+     "hindi": 0.8695,
+     "gujarati": 0.9524,
+     "malayalam": 0.72,
+     "english": 0.8155,
+     "kannada": 0.8506,
+     "tamil": 0.8786,
+     "telugu": 0.8489
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0811,
+    "hours_28nov": 2.29
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.5,
+    "mean_lang": 0.8559,
+    "lang": {
+     "hindi": 0.8724,
+     "gujarati": 0.9524,
+     "malayalam": 0.72,
+     "english": 0.8235,
+     "kannada": 0.8571,
+     "tamil": 0.8786,
+     "telugu": 0.8872
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0835,
+    "hours_28nov": 2.36
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.6,
+    "mean_lang": 0.8513,
+    "lang": {
+     "hindi": 0.8752,
+     "gujarati": 0.9524,
+     "malayalam": 0.6667,
+     "english": 0.84,
+     "kannada": 0.8675,
+     "tamil": 0.8786,
+     "telugu": 0.8788
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0858,
+    "hours_28nov": 2.42
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.7,
+    "mean_lang": 0.8608,
+    "lang": {
+     "hindi": 0.8774,
+     "gujarati": 0.9756,
+     "malayalam": 0.6957,
+     "english": 0.8485,
+     "kannada": 0.8861,
+     "tamil": 0.8721,
+     "telugu": 0.8702
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0886,
+    "hours_28nov": 2.5
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.8,
+    "mean_lang": 0.8748,
+    "lang": {
+     "hindi": 0.8939,
+     "gujarati": 0.9756,
+     "malayalam": 0.7273,
+     "english": 0.8936,
+     "kannada": 0.8861,
+     "tamil": 0.8721,
+     "telugu": 0.875
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0939,
+    "hours_28nov": 2.65
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.9,
+    "mean_lang": 0.8873,
+    "lang": {
+     "hindi": 0.9057,
+     "gujarati": 0.9756,
+     "malayalam": 0.7273,
+     "english": 0.913,
+     "kannada": 0.9091,
+     "tamil": 0.8772,
+     "telugu": 0.9032
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0984,
+    "hours_28nov": 2.78
+   },
+   {
+    "lo": 0.01,
+    "hi": 0.95,
+    "mean_lang": 0.8857,
+    "lang": {
+     "hindi": 0.9106,
+     "gujarati": 0.9756,
+     "malayalam": 0.7273,
+     "english": 0.9011,
+     "kannada": 0.8947,
+     "tamil": 0.8876,
+     "telugu": 0.9032
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.1018,
+    "hours_28nov": 2.87
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.3,
+    "mean_lang": 0.7996,
+    "lang": {
+     "hindi": 0.8561,
+     "gujarati": 0.9,
+     "malayalam": 0.5217,
+     "english": 0.8039,
+     "kannada": 0.8,
+     "tamil": 0.8786,
+     "telugu": 0.8369
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0525,
+    "hours_28nov": 1.48
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.4,
+    "mean_lang": 0.8083,
+    "lang": {
+     "hindi": 0.8615,
+     "gujarati": 0.9,
+     "malayalam": 0.5455,
+     "english": 0.8119,
+     "kannada": 0.8095,
+     "tamil": 0.8889,
+     "telugu": 0.8406
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0554,
+    "hours_28nov": 1.56
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.5,
+    "mean_lang": 0.8161,
+    "lang": {
+     "hindi": 0.8645,
+     "gujarati": 0.9,
+     "malayalam": 0.5455,
+     "english": 0.82,
+     "kannada": 0.8148,
+     "tamil": 0.8889,
+     "telugu": 0.8788
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0578,
+    "hours_28nov": 1.63
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.6,
+    "mean_lang": 0.8092,
+    "lang": {
+     "hindi": 0.8672,
+     "gujarati": 0.9,
+     "malayalam": 0.4762,
+     "english": 0.8367,
+     "kannada": 0.825,
+     "tamil": 0.8889,
+     "telugu": 0.8702
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0602,
+    "hours_28nov": 1.7
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.7,
+    "mean_lang": 0.8177,
+    "lang": {
+     "hindi": 0.8695,
+     "gujarati": 0.9231,
+     "malayalam": 0.5,
+     "english": 0.8454,
+     "kannada": 0.8421,
+     "tamil": 0.8824,
+     "telugu": 0.8615
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0629,
+    "hours_28nov": 1.78
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.8,
+    "mean_lang": 0.831,
+    "lang": {
+     "hindi": 0.8859,
+     "gujarati": 0.9231,
+     "malayalam": 0.5263,
+     "english": 0.8913,
+     "kannada": 0.8421,
+     "tamil": 0.8824,
+     "telugu": 0.8661
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0682,
+    "hours_28nov": 1.93
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.9,
+    "mean_lang": 0.84,
+    "lang": {
+     "hindi": 0.895,
+     "gujarati": 0.9231,
+     "malayalam": 0.5263,
+     "english": 0.8889,
+     "kannada": 0.8649,
+     "tamil": 0.8876,
+     "telugu": 0.8943
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0727,
+    "hours_28nov": 2.05
+   },
+   {
+    "lo": 0.02,
+    "hi": 0.95,
+    "mean_lang": 0.8365,
+    "lang": {
+     "hindi": 0.8999,
+     "gujarati": 0.9231,
+     "malayalam": 0.5263,
+     "english": 0.8764,
+     "kannada": 0.8493,
+     "tamil": 0.8862,
+     "telugu": 0.8943
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0762,
+    "hours_28nov": 2.15
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.3,
+    "mean_lang": 0.7797,
+    "lang": {
+     "hindi": 0.8465,
+     "gujarati": 0.8718,
+     "malayalam": 0.4545,
+     "english": 0.7921,
+     "kannada": 0.7857,
+     "tamil": 0.8786,
+     "telugu": 0.8286
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0395,
+    "hours_28nov": 1.11
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.4,
+    "mean_lang": 0.7873,
+    "lang": {
+     "hindi": 0.8468,
+     "gujarati": 0.8718,
+     "malayalam": 0.4762,
+     "english": 0.8,
+     "kannada": 0.7952,
+     "tamil": 0.8889,
+     "telugu": 0.8321
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0424,
+    "hours_28nov": 1.2
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.5,
+    "mean_lang": 0.795,
+    "lang": {
+     "hindi": 0.8497,
+     "gujarati": 0.8718,
+     "malayalam": 0.4762,
+     "english": 0.8081,
+     "kannada": 0.8,
+     "tamil": 0.8889,
+     "telugu": 0.8702
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0448,
+    "hours_28nov": 1.26
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.6,
+    "mean_lang": 0.7874,
+    "lang": {
+     "hindi": 0.8549,
+     "gujarati": 0.8718,
+     "malayalam": 0.4,
+     "english": 0.8247,
+     "kannada": 0.8101,
+     "tamil": 0.8889,
+     "telugu": 0.8615
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0472,
+    "hours_28nov": 1.33
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.7,
+    "mean_lang": 0.7954,
+    "lang": {
+     "hindi": 0.8571,
+     "gujarati": 0.8947,
+     "malayalam": 0.4211,
+     "english": 0.8333,
+     "kannada": 0.8267,
+     "tamil": 0.8824,
+     "telugu": 0.8527
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0499,
+    "hours_28nov": 1.41
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.8,
+    "mean_lang": 0.8079,
+    "lang": {
+     "hindi": 0.8707,
+     "gujarati": 0.8947,
+     "malayalam": 0.4444,
+     "english": 0.8791,
+     "kannada": 0.8267,
+     "tamil": 0.8824,
+     "telugu": 0.8571
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0552,
+    "hours_28nov": 1.56
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.9,
+    "mean_lang": 0.8168,
+    "lang": {
+     "hindi": 0.8797,
+     "gujarati": 0.8947,
+     "malayalam": 0.4444,
+     "english": 0.8764,
+     "kannada": 0.8493,
+     "tamil": 0.8876,
+     "telugu": 0.8852
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0597,
+    "hours_28nov": 1.69
+   },
+   {
+    "lo": 0.03,
+    "hi": 0.95,
+    "mean_lang": 0.8131,
+    "lang": {
+     "hindi": 0.8846,
+     "gujarati": 0.8947,
+     "malayalam": 0.4444,
+     "english": 0.8636,
+     "kannada": 0.8333,
+     "tamil": 0.8862,
+     "telugu": 0.8852
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0632,
+    "hours_28nov": 1.78
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.3,
+    "mean_lang": 0.7694,
+    "lang": {
+     "hindi": 0.8305,
+     "gujarati": 0.8649,
+     "malayalam": 0.4545,
+     "english": 0.7921,
+     "kannada": 0.75,
+     "tamil": 0.8655,
+     "telugu": 0.8286
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0258,
+    "hours_28nov": 0.73
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.4,
+    "mean_lang": 0.777,
+    "lang": {
+     "hindi": 0.8307,
+     "gujarati": 0.8649,
+     "malayalam": 0.4762,
+     "english": 0.8,
+     "kannada": 0.7595,
+     "tamil": 0.8757,
+     "telugu": 0.8321
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0287,
+    "hours_28nov": 0.81
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.5,
+    "mean_lang": 0.7808,
+    "lang": {
+     "hindi": 0.8336,
+     "gujarati": 0.8649,
+     "malayalam": 0.4762,
+     "english": 0.8081,
+     "kannada": 0.7368,
+     "tamil": 0.8757,
+     "telugu": 0.8702
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0311,
+    "hours_28nov": 0.88
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.6,
+    "mean_lang": 0.7728,
+    "lang": {
+     "hindi": 0.836,
+     "gujarati": 0.8649,
+     "malayalam": 0.4,
+     "english": 0.8247,
+     "kannada": 0.7467,
+     "tamil": 0.8757,
+     "telugu": 0.8615
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0335,
+    "hours_28nov": 0.94
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.7,
+    "mean_lang": 0.7722,
+    "lang": {
+     "hindi": 0.8356,
+     "gujarati": 0.8333,
+     "malayalam": 0.4211,
+     "english": 0.8333,
+     "kannada": 0.7606,
+     "tamil": 0.869,
+     "telugu": 0.8527
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0362,
+    "hours_28nov": 1.02
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.8,
+    "mean_lang": 0.7846,
+    "lang": {
+     "hindi": 0.8488,
+     "gujarati": 0.8333,
+     "malayalam": 0.4444,
+     "english": 0.8791,
+     "kannada": 0.7606,
+     "tamil": 0.869,
+     "telugu": 0.8571
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0415,
+    "hours_28nov": 1.17
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.9,
+    "mean_lang": 0.7934,
+    "lang": {
+     "hindi": 0.8575,
+     "gujarati": 0.8333,
+     "malayalam": 0.4444,
+     "english": 0.8764,
+     "kannada": 0.7826,
+     "tamil": 0.8743,
+     "telugu": 0.8852
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.046,
+    "hours_28nov": 1.3
+   },
+   {
+    "lo": 0.05,
+    "hi": 0.95,
+    "mean_lang": 0.7895,
+    "lang": {
+     "hindi": 0.8624,
+     "gujarati": 0.8333,
+     "malayalam": 0.4444,
+     "english": 0.8636,
+     "kannada": 0.7647,
+     "tamil": 0.8727,
+     "telugu": 0.8852
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0495,
+    "hours_28nov": 1.4
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.3,
+    "mean_lang": 0.7638,
+    "lang": {
+     "hindi": 0.8234,
+     "gujarati": 0.8649,
+     "malayalam": 0.4545,
+     "english": 0.7755,
+     "kannada": 0.75,
+     "tamil": 0.8521,
+     "telugu": 0.8261
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0158,
+    "hours_28nov": 0.45
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.4,
+    "mean_lang": 0.7714,
+    "lang": {
+     "hindi": 0.8235,
+     "gujarati": 0.8649,
+     "malayalam": 0.4762,
+     "english": 0.7835,
+     "kannada": 0.7595,
+     "tamil": 0.8623,
+     "telugu": 0.8296
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0188,
+    "hours_28nov": 0.53
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.5,
+    "mean_lang": 0.773,
+    "lang": {
+     "hindi": 0.8264,
+     "gujarati": 0.8649,
+     "malayalam": 0.4762,
+     "english": 0.7917,
+     "kannada": 0.7368,
+     "tamil": 0.8623,
+     "telugu": 0.8527
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0211,
+    "hours_28nov": 0.6
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.6,
+    "mean_lang": 0.7646,
+    "lang": {
+     "hindi": 0.8261,
+     "gujarati": 0.8649,
+     "malayalam": 0.4,
+     "english": 0.8085,
+     "kannada": 0.7467,
+     "tamil": 0.8623,
+     "telugu": 0.8438
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0235,
+    "hours_28nov": 0.66
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.7,
+    "mean_lang": 0.764,
+    "lang": {
+     "hindi": 0.8256,
+     "gujarati": 0.8333,
+     "malayalam": 0.4211,
+     "english": 0.8172,
+     "kannada": 0.7606,
+     "tamil": 0.8554,
+     "telugu": 0.8346
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0263,
+    "hours_28nov": 0.74
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.8,
+    "mean_lang": 0.7731,
+    "lang": {
+     "hindi": 0.8387,
+     "gujarati": 0.8333,
+     "malayalam": 0.4444,
+     "english": 0.8409,
+     "kannada": 0.7606,
+     "tamil": 0.8554,
+     "telugu": 0.8387
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0315,
+    "hours_28nov": 0.89
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.9,
+    "mean_lang": 0.7813,
+    "lang": {
+     "hindi": 0.8445,
+     "gujarati": 0.8333,
+     "malayalam": 0.4444,
+     "english": 0.8372,
+     "kannada": 0.7826,
+     "tamil": 0.8606,
+     "telugu": 0.8667
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0361,
+    "hours_28nov": 1.02
+   },
+   {
+    "lo": 0.08,
+    "hi": 0.95,
+    "mean_lang": 0.7773,
+    "lang": {
+     "hindi": 0.8494,
+     "gujarati": 0.8333,
+     "malayalam": 0.4444,
+     "english": 0.8235,
+     "kannada": 0.7647,
+     "tamil": 0.8589,
+     "telugu": 0.8667
+    },
+    "read_share": 0.0,
+    "checks_per_unit": 0.0395,
+    "hours_28nov": 1.11
+   }
+  ]
+ },
+ "pick": {
+  "FULL": {
+   "lo": null,
+   "hi": null,
+   "mean_lang": 1.0,
+   "lang": {
+    "hindi": 1.0,
+    "gujarati": 1.0,
+    "malayalam": 1.0,
+    "english": 1.0,
+    "kannada": 1.0,
+    "tamil": 1.0,
+    "telugu": 1.0
+   },
+   "read_share": 1.0,
+   "checks_per_unit": 0.0672,
+   "hours_28nov": 6.97
+  },
+  "BND": {
+   "lo": null,
+   "hi": null,
+   "mean_lang": 0.7402,
+   "lang": {
+    "hindi": 0.7947,
+    "gujarati": 0.8718,
+    "malayalam": 0.4348,
+    "english": 0.6863,
+    "kannada": 0.75,
+    "tamil": 0.8383,
+    "telugu": 0.8058
+   },
+   "read_share": 0.0,
+   "checks_per_unit": 0.0,
+   "hours_28nov": 0.0
+  },
+  "V0": {
+   "lo": null,
+   "hi": null,
+   "mean_lang": 0.9573,
+   "lang": {
+    "hindi": 0.9701,
+    "gujarati": 0.913,
+    "malayalam": 0.9032,
+    "english": 0.9783,
+    "kannada": 0.988,
+    "tamil": 0.9634,
+    "telugu": 0.9853
+   },
+   "read_share": 1.0,
+   "checks_per_unit": 0.0,
+   "hours_28nov": 5.08
+  },
+  "V1": {
+   "lo": null,
+   "hi": 0.3,
+   "mean_lang": 0.9995,
+   "lang": {
+    "hindi": 0.9962,
+    "gujarati": 1.0,
+    "malayalam": 1.0,
+    "english": 1.0,
+    "kannada": 1.0,
+    "tamil": 1.0,
+    "telugu": 1.0
+   },
+   "read_share": 1.0,
+   "checks_per_unit": 0.0333,
+   "hours_28nov": 6.01
+  },
+  "W": {
+   "lo": 0.08,
+   "hi": 0.3,
+   "mean_lang": 0.9625,
+   "lang": {
+    "hindi": 0.9467,
+    "gujarati": 1.0,
+    "malayalam": 0.8333,
+    "english": 0.9574,
+    "kannada": 1.0,
+    "tamil": 1.0,
+    "telugu": 1.0
+   },
+   "read_share": 0.611,
+   "checks_per_unit": 0.058,
+   "hours_28nov": 4.74
+  },
+  "C": null
+ },
+ "dev_units": 13060,
+ "dev_slots": {
+  "hindi": 11,
+  "gujarati": 1,
+  "malayalam": 1,
+  "english": 2,
+  "kannada": 1,
+  "tamil": 1,
+  "telugu": 2
+ }
+}

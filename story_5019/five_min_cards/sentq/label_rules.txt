@@ -1,0 +1,7 @@
+Labelling rules (written 2026-11-01 before reading any pooled piece). Read the piece against the query only.
+G  exact: the piece reports the event / story the query asks about (any language, any angle of that same event; a
+   headline-roundup line that clearly states it counts).
+P  related in context: same topic or event family but not the asked story (another story on the same subject, the
+   same people on a different matter, background to it), or the asked story only alluded to without being reported.
+N  not relevant: other news, ads, promos, chatter, music.
+Garbled ASR: judge what the speech is about; a mangled name that clearly is the query's person counts.

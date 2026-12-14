@@ -1,0 +1,2354 @@
+{
+"T01": {
+"emb_units": 250,
+"live_units": 27,
+"both": 21,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 116,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 6,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 68,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 27,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 8,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 6,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 10,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 6,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 19,
+"labelled": 2
+}
+]
+},
+"T02": {
+"emb_units": 375,
+"live_units": 18,
+"both": 17,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 296,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 47,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 15,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 15,
+"labelled": 2
+}
+]
+},
+"T03": {
+"emb_units": 109,
+"live_units": 7,
+"both": 5,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 91,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 12,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 4,
+"labelled": 4
+}
+]
+},
+"T04": {
+"emb_units": 900,
+"live_units": 79,
+"both": 70,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 487,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 158,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 11,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 137,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 21,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 45,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 18,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 13,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 8,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 66,
+"labelled": 2
+}
+]
+},
+"T05": {
+"emb_units": 87,
+"live_units": 0,
+"both": 0,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 65,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 11,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 6,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+}
+]
+},
+"T06": {
+"emb_units": 43,
+"live_units": 27,
+"both": 15,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 23,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 9,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 12,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 10,
+"labelled": 2
+}
+]
+},
+"T07": {
+"emb_units": 148,
+"live_units": 62,
+"both": 61,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 55,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 15,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 11,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 12,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 15,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 14,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 14,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 32,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 29,
+"labelled": 2
+}
+]
+},
+"T08": {
+"emb_units": 1349,
+"live_units": 9,
+"both": 9,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 603,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 427,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 153,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 71,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 86,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 9,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 4,
+"labelled": 4
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 5,
+"labelled": 5
+}
+]
+},
+"T09": {
+"emb_units": 295,
+"live_units": 2,
+"both": 2,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 221,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 52,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 8,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 11,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 2,
+"labelled": 2
+}
+]
+},
+"T10": {
+"emb_units": 40,
+"live_units": 20,
+"both": 17,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 17,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 6,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 16,
+"labelled": 2
+}
+]
+},
+"T11": {
+"emb_units": 396,
+"live_units": 46,
+"both": 42,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 262,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 68,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 8,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 18,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 15,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 13,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 9,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 33,
+"labelled": 2
+}
+]
+},
+"T12": {
+"emb_units": 201,
+"live_units": 169,
+"both": 155,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 28,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 8,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 6,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 13,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 16,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 32,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 86,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 121,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 9,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 34,
+"labelled": 2
+}
+]
+},
+"T13": {
+"emb_units": 148,
+"live_units": 103,
+"both": 94,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 27,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 15,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 11,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 12,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 21,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 43,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 61,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 33,
+"labelled": 2
+}
+]
+},
+"T14": {
+"emb_units": 40,
+"live_units": 39,
+"both": 17,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 20,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 9,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 20,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 8,
+"labelled": 2
+}
+]
+},
+"T15": {
+"emb_units": 19,
+"live_units": 1,
+"both": 1,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 11,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 1,
+"labelled": 1
+}
+]
+},
+"T16": {
+"emb_units": 142,
+"live_units": 3,
+"both": 3,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 60,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 34,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 35,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 3,
+"labelled": 3
+}
+]
+},
+"T17": {
+"emb_units": 655,
+"live_units": 18,
+"both": 16,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 446,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 172,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 9,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 20,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 11,
+"labelled": 2
+}
+]
+},
+"T18": {
+"emb_units": 806,
+"live_units": 10,
+"both": 10,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 498,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 159,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 79,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 35,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 25,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 10,
+"labelled": 10
+}
+]
+},
+"T19": {
+"emb_units": 335,
+"live_units": 36,
+"both": 36,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 119,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 62,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 40,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 16,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 62,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 33,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 31,
+"labelled": 2
+}
+]
+},
+"T20": {
+"emb_units": 55,
+"live_units": 40,
+"both": 36,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 16,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 24,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 30,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 6,
+"labelled": 2
+}
+]
+},
+"T21": {
+"emb_units": 122,
+"live_units": 17,
+"both": 16,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 77,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 18,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 13,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 11,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 5,
+"labelled": 2
+}
+]
+},
+"T22": {
+"emb_units": 20,
+"live_units": 1,
+"both": 1,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 14,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 1,
+"labelled": 1
+}
+]
+},
+"T23": {
+"emb_units": 770,
+"live_units": 2,
+"both": 2,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 491,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 152,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 66,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 49,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 10,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 2,
+"labelled": 2
+}
+]
+},
+"T24": {
+"emb_units": 917,
+"live_units": 3,
+"both": 3,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 436,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 283,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 125,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 40,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 30,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 3,
+"labelled": 3
+}
+]
+},
+"T25": {
+"emb_units": 403,
+"live_units": 63,
+"both": 61,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 257,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 8,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 70,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 13,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 13,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 8,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 10,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 22,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 21,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 40,
+"labelled": 2
+}
+]
+},
+"T26": {
+"emb_units": 930,
+"live_units": 143,
+"both": 135,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 339,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 3,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 218,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 8,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 126,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 20,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 58,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 27,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 54,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 77,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 45,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 6,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 90,
+"labelled": 2
+}
+]
+},
+"T27": {
+"emb_units": 48,
+"live_units": 18,
+"both": 18,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 22,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 13,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 11,
+"labelled": 2
+}
+]
+},
+"T28": {
+"emb_units": 8,
+"live_units": 17,
+"both": 7,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 3,
+"labelled": 3
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 4,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 9,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 3,
+"labelled": 2
+}
+]
+},
+"T29": {
+"emb_units": 32,
+"live_units": 19,
+"both": 12,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 16,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.40-.45",
+"also_other": true,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.45-.50",
+"also_other": true,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 2,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 7,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 9,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 6,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": true,
+"n": 3,
+"labelled": 2
+}
+]
+},
+"T30": {
+"emb_units": 207,
+"live_units": 6,
+"both": 5,
+"strata": [
+{
+"sys": "emb",
+"band": "s.30-.35",
+"also_other": false,
+"n": 187,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s.35-.40",
+"also_other": false,
+"n": 14,
+"labelled": 2
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": false,
+"n": 1,
+"labelled": 1
+},
+{
+"sys": "emb",
+"band": "s>=.50",
+"also_other": true,
+"n": 5,
+"labelled": 2
+},
+{
+"sys": "live",
+"band": "band4",
+"also_other": true,
+"n": 5,
+"labelled": 5
+},
+{
+"sys": "live",
+"band": "band5",
+"also_other": false,
+"n": 1,
+"labelled": 1
+}
+]
+}
+}

@@ -1,0 +1,131 @@
+# PLAN6 labels, my reading of read7.txt (n = block number; g good / b borderline / j junk), 2026-11-24
+# topic: g = about the topic or reports it happening; b = touches it; j = not about it. S7 as PLAN4.
+1 b metro vs a future traffic crisis (general)
+2 b LG market visit: traffic among local issues, no jam
+3 b Chhath traffic diversions
+4 b same as 2
+5 b same as 2
+6 b same as 2
+7 b same as 2
+8 b same as 2
+9 b metro and growing traffic (general)
+10 b Pune metro; traffic as commuters' problem
+11 b cancer in a list of illnesses a free scheme treated
+12 b kalonji farming; "anti-cancer" use in passing
+13 g Mahadev online betting case, ED probe
+14 g Mahadev online betting syndicate, ED arrest
+15 b gang killing of a property dealer, no war between gangs
+16 b same as 15
+17 b same as 15
+18 b same as 15
+19 b gangster's threats after the killing
+20 b same as 15
+21 b same as 15
+22 b same as 15
+23 b same killing; revenge for an attack on a gang member
+24 b same as 15; "act of revenge"
+25 b auto-sector sales growth in a stock tip
+26 b Skoda review, car buying habits
+27 g tourist arrivals in Kashmir rise with snowfall
+28 g Kashmir winter tourism season preparations
+29 g same as 27
+30 g winter tourism season, Autumn Festival
+31 g tourists boosting local business in J&K
+32 g Simlipal reserve reopens for the tourist season
+33 b tourists enjoying shikara rides
+34 g same as 27
+35 g same as 27
+36 g same as 27
+37 b GST figure inside a macro market talk
+38 b Yemen peace process in passing
+39 b EU: "path to peace not easy", no talks
+40 b Turkey-Qatar defence pact; "dialogue and peace" in passing
+41 g Ukraine war peace negotiations, US formula
+42 b Iran ceasefire and mediation history
+43 b India Summit visa denials row, not visa rules
+44 b COP32 pavilions
+45 b Greenpeace plastic artwork before COP31
+46 j local weather, snow and rain
+47 b El Nino explained (natural climate pattern)
+48 j weather forecast
+49 b Delhi smog; "deteriorating climate" loosely
+50 b Pakistan climate minister to attend SCO meet
+51 b El Nino storms; changing climate patterns in passing
+52 b El Nino preparedness
+53 b Asian Games athlete's birthday, no Olympic medal
+54 g singer's music programme refused permission, protest
+55 b TV team's Chhath devotional songs
+56 b Sangeet Natak Akademi programme
+57 g Zakir Naik's hateful speeches
+58 b Bangladesh 2024 student uprising as background
+59 b flood relief for farmers, no sugarcane
+60 b Trump-Xi-Putin meeting: nuclear arms control
+61 b same as 60
+62 b US-Iran standoff, nuclear fuel
+63 b same as 60
+64 b nuclear in a list of clean power sources
+65 b AI in nuclear command systems
+66 b same as 60
+67 b IAEA: Iran nuclear material
+68 b Manhattan Project spy history
+69 b same as 60
+70 b AI investment bubble, not startup funding
+71 b Indian AI startups years from listing
+72 g Jiva raises $100M funding round
+73 b founder's advice interview, no funding
+74 b nutrition startup story, no funding round
+75 b same as 73
+76 b same as 73
+77 g rehab centre's fraudulent insurance claims
+78 j Diwali sales and prices (not property)
+79 b suicide; mental illness named as the cause
+80 j foods for brain health
+81 b same as 79
+82 g loneliness, depression, antidepressants
+83 g same as 82
+84 g same as 82
+85 g coping skills / stress / substance abuse awareness
+86 g same as 82
+87 b missing-person case solved (not said to be a child)
+88 j IPS officer interview promo
+89 b SC ruling violated in Cauvery row, no contempt case
+90 b same as 89
+91 b same as 89
+92 b same as 89
+93 b Dhyan Chand sports university, no hockey team
+94 b same as 93
+95 b same as 93
+96 b same as 93
+97 b Kaziranga speed limits for wildlife, accident story
+98 b Sundarbans mangroves, wildlife expert
+99 j anchor "Shreya" on U19 cricket, not Shreyas Iyer
+100 j Naib Saini on drugs, not Sukhbir Badal
+101 j Akhilesh / Kejriwal politics, not Mamata
+102 j Assam CM at Kaziranga accident
+103 j Birbhum constable shot, no Mamata
+104 j same as 103
+105 j same as 103
+106 j Kerala ministers' cars, not Mamata
+107 j same as 103
+108 j unnamed CM's Children's Day wishes
+109 j same as 103
+110 j Kerala power deal, not Mamata
+111 j PM's irrigation schemes, not Charan Singh
+112 j same as 111
+113 j Maharashtra Congress interview, Deshmukh not named
+114 j factory approval in Aurangabad
+115 j same as 114
+116 j unnamed former minister charged
+117 j investors in general, not Buffett
+118 j CM Saini in Pathankot, not Kejriwal
+119 j Ashok Gehlot joins the show
+120 j Delhi CM's Chhath wishes, Kejriwal not named
+121 j same as 120
+122 j same as 120
+123 j same as 120
+124 j same as 120
+125 j AAP post on Yamuna fish, Kejriwal not named
+126 j same as 120
+127 j Punjab CM visit, Kejriwal not named
+128 j NCP / Supriya Sule, Pawar not named
+129 j Ashok Gehlot joins the show, not Bhagwat

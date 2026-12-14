@@ -1,0 +1,25 @@
+PLAN8 -- Gemma 4 12B story splitting on REGIONAL text (wtpsplit sentences) vs on SARVAM ENGLISH. Written 2026-11-25
+before any 12B output. User: "stop the production and test". Production is stopped only for this run (EXIT-trap restore).
+
+DATA: the 10 gold hours of PLAN7 (hours.json; ~8.3 broadcast hours). Gold starts = PLAN7 (word-aligned, 100%).
+INPUTS (units never cross a chunk edge, as in the live splitter):
+- english : each chunk's Sarvam English (trans.jsonl, PLAN7) cut with split.py's sentence rule (the live/14 Nov setup).
+- regional: each chunk's DB transcript cut at wtpsplit sat-12l-sm boundaries (prob > 0.25, PLAN7 probs) and at chunk starts.
+- English hour: both inputs are the English source text (english = sentence rule, regional = SaT); it is left out of Q1.
+SPLITTER = the 14 Nov 12B "p1v" setup unchanged: windows of 24 chunks + 2 context chunks each side, prompt p1 (ranges +
+  news/ad/other), parser/repairs as split.py, then the verify pass (every cut -> NEW/SAME with up to 3 sentences before and
+  4 from the cut on, SAME removed, back-to-back ads merged), greedy. Only change for regional input: the words "English
+  translation" in both prompts become "<Language> speech-recognition transcript" (sentence cuts said to be automatic).
+  Model gemma-4-12b-it-qat-q4_0.gguf, llama-server on both free GPUs (np 16, 98304 ctx, q8_0 KV, -ub 256, kv-unified).
+METRIC = PLAN7 primary (eval_seg chunk rule: same chunk, leftovers +-1 chunk); exact chunk and, for regional, +-8 words reported.
+
+RULES
+S0 sanity: english input, Hindi hour, F1 within 0.835 +- 0.05 (the 14 Nov number re-scored with this scorer). Outside =
+   "setup differs", reported; Q1 still compares like with like.
+Q1 (9 hours, English hour out), pooled F1:
+   "regional is enough for splitting" if F1(regional) >= F1(english) - 0.03 AND regional is more than 0.10 below english on
+   at most 2 of the 9 hours;
+   "translation needed" if F1(english) - F1(regional) >= 0.05;
+   otherwise "small loss on regional (0.03-0.05)".
+REPORTED, NO RULE: per hour F1/P/R both inputs; seconds of split + verify per broadcast hour per input (both GPUs), prompt
+   tokens; repairs, empty/error replies; ad / other counts; window length; services restored, slots requeued.

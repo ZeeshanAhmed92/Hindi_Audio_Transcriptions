@@ -1,0 +1,22 @@
+{
+ "stopped": "2026-11-02 07:47 by hand (user: resume services)",
+ "windows": 7651,
+ "good": 7636,
+ "left_without_good_card": {
+  "285223422_00": "failed",
+  "285223053_10": "failed",
+  "285586202_07": "ads only",
+  "285587407_04": "failed",
+  "285679423_03": "failed",
+  "285679930_09": "failed",
+  "288719006_06": "ads only",
+  "288719006_07": "ads only",
+  "288719006_08": "ads only",
+  "288718502_04": "failed",
+  "288718502_07": "failed",
+  "288721077_02": "failed",
+  "288718938_10": "failed",
+  "288720833_02": "failed",
+  "288721186_07": "ads only"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "tag": "g12_3h_retry",
+ "ports": [
+  11441,
+  11442
+ ],
+ "workers": 16,
+ "sources": 26,
+ "cards": 29,
+ "seconds": 322,
+ "cards_per_s_after_1min": 0.107,
+ "hour_windows": 29,
+ "projected_min_per_broadcast_hour": 4.5,
+ "projected_min_per_hour_80_sources": 13.9,
+ "tick_done_s": {
+  "0": 170.7,
+  "1": 253.4,
+  "2": 168.4,
+  "3": 105.0,
+  "4": 192.3,
+  "5": 131.4,
+  "6": 239.6,
+  "7": 158.0,
+  "8": 188.9,
+  "9": 200.4,
+  "10": 320.4,
+  "11": 322.3
+ },
+ "bad_json": 5,
+ "errors": 0,
+ "truncated": 5,
+ "items_mean": 5.33,
+ "in_tokens_mean": 1697,
+ "out_tokens_mean": 629,
+ "card_secs_median": 105.73
+}

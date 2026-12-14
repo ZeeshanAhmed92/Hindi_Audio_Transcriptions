@@ -1,0 +1,47 @@
+{
+ "tag": "v9_g12_tune40",
+ "windows": 40,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 40,
+   "ok": 35,
+   "secs": 590,
+   "cards_per_s": 0.068,
+   "still_bad": {
+    "ads only": 2,
+    "failed": 3
+   },
+   "out_tokens_mean": 1148
+  },
+  {
+   "pass": 2,
+   "windows": 5,
+   "ok": 4,
+   "secs": 76,
+   "cards_per_s": 0.065,
+   "still_bad": {
+    "ads only": 1
+   },
+   "out_tokens_mean": 939
+  },
+  {
+   "pass": 3,
+   "windows": 1,
+   "ok": 0,
+   "secs": 38,
+   "cards_per_s": 0.026,
+   "still_bad": {
+    "ads only": 1
+   },
+   "out_tokens_mean": 1288
+  }
+ ],
+ "seconds": 704,
+ "left_without_good_card": {
+  "285587519_04": "ads only"
+ },
+ "items": 180,
+ "news_items": 135,
+ "items_per_window": 4.5
+}

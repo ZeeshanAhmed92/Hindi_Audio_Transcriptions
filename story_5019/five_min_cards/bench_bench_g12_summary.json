@@ -1,0 +1,35 @@
+{
+ "tag": "bench_g12",
+ "round": 1,
+ "started": "14:31:51",
+ "sources": 92,
+ "index_device": "cuda",
+ "card_workers": 8,
+ "asr_all_done_s": 228.7,
+ "asr_done_s": {
+  "first": 5.5,
+  "median": 113.3,
+  "last": 228.7
+ },
+ "card_done_s": {
+  "first": 45.3,
+  "median": 358.0,
+  "last": 639.5
+ },
+ "indexed_s": {
+  "first": 45.4,
+  "median": 358.1,
+  "last": 639.6
+ },
+ "ALL_SEARCHABLE_s": 639.6,
+ "cards_after_last_transcript_s": 410.9,
+ "card_secs_each": {
+  "median": 47.8,
+  "max": 136.8
+ },
+ "card_errors": 0,
+ "asr_errors": 0,
+ "no_text": 0,
+ "items_indexed": 476,
+ "out_tokens_mean": 572
+}

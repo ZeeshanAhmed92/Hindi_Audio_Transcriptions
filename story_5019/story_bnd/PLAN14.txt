@@ -1,0 +1,33 @@
+PLAN14 (pre-registered 2026-11-29, before any result). User: "yes do test 1 and test 2 both, stop the production".
+Question: 31B for split + context = ~14.5 h for 28 Nov 8-11 PM (192 slot-hours); can context be done by a lighter model
+(test 1), and can a NON-LLM splitter replace the LLM split (test 2)?
+
+TEST 1 -- context lines: is 31B needed?
+- Stories: the 300 14 Nov news stories of ctxspeed13 (seed 13); the first 60 after random.Random(14).shuffle.
+- Answers: Gemma 4 31B (live, ctx31), Gemma 4 26B-A4B, Qwen3.5-9B, Gemma 4 12B-it -- same prompts (already saved in
+  wtpsplit_test/s13_ctx_<tag>.json; no GPU needed). gpt-oss-20b not read (82% tone, 10 empty context lines).
+- Blind: per story the 4 answers in a random order as A-D; key in read14_key.json, opened only after all 60 are labelled.
+- My own reading of the prompt (story + just before + just after + other channels) -- no LLM judge.
+  Context line label:  R = place, event and names each correct for the STORY (from the story, clearly-same neighbours/other
+  channels, or plain general knowledge) or "-", and the event is what the story is about; nothing wrong or invented.
+  P = the main event is right but one part is wrong/unsupported, or a thing the story clearly states is missing.
+  W = the event is not what the story is about, two or more parts wrong/invented, or no context line.
+  Tone label: ok / not (prompt's own definitions).
+- PASS (a model can replace 31B for context): R >= R(31B) - 3 and W <= W(31B) + 3 over the 60.
+
+TEST 2 -- non-LLM splitter: a small trained "does a new story start at this sentence?" model.
+- Teacher = Gemma 4 31B's own final story cuts (after cut check + ad merge) on SaT sentence units:
+  14 Nov wtpsplit_test/s14/seg (81 slot-hours: Hindi 72, Malayalam 6, Gujarati 3) + a NEW 31B run of teach28.py
+  (= nov28/split28.py unchanged, language filter only) on 28 Nov hour 20 Telugu 15 / Kannada 8 / Tamil 6 / English 10
+  = 39 slot-hours, projected ~88 min on both GPUs. Production stopped for this + training, restored after (EXIT trap).
+- Examples: every unit i; input = the ~120 tokens before unit i + the ~120 tokens from unit i on; outputs: start (yes/no,
+  not scored for unit 0) and unit type (news/ad/other). Story starts = unit 0 + units with p(start) > threshold;
+  back-to-back ad starts merged (as the LLM pipeline).
+- Encoders: FacebookAI/xlm-roberta-base and google/muril-base-cased (open, offline), 3 epochs, bf16, one per GPU.
+- Train / dev split by slot per language (dev = 15%, at least 1 slot, seed 14).
+- Encoder, epoch and threshold chosen on DEV ONLY = mean over the dev languages of the chunk-rule F1 (score13 rule)
+  against the 31B cuts. The 10 gold hours (Aug-Oct, never in training) are scored ONCE with the chosen setting.
+- R1 useful: pooled-9 gold F1 >= .742 (= Qwen3.5-9B). R2 replaces 26B-A4B: pooled-9 >= .797 AND 28 Nov channel-mix weighted
+  F1 >= .77. English reported separately; languages with no training examples (Marathi, Punjabi, Bengali, Odia -- not
+  recorded since 12 Nov) reported separately. Also: unit-type agreement with 31B on dev; ad stories found on gold.
+- Speed: wall time to label every unit of all 192 28 Nov slot-hours on one GPU.

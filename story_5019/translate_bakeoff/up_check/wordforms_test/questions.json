@@ -1,0 +1,12 @@
+{"written": "2026-11-20, before any code change or run; seeds = md5-ordered random 14 Nov news stories; topics of earlier tests (frame_test 20, broad 10, UP elections, U19 Asia Cup, Hindu vote) skipped",
+ "frozen_design": {"forms": "query word (>=4 letters, not ALL-CAPS) also matches corpus words = base + er/ed/ing (e-final: +r/+d/-e+ing); a query word ending -ing/-ed/-er also matches its base (>=4 letters, or base+e) if the base is in the corpus; no consonant doubling", "near": "every query word group within a 12-token span of one passage (only when >= 2 groups)"},
+ "questions": [
+ "Stories on World Punjabi Conference in Lahore", "wedding procession DJ clash", "bus truck collision near Kaziranga",
+ "AI impact on jobs", "Punjab police officer death", "Godhra train fire probe", "dead fish in Yamuna", "NCP merger talks",
+ "India US trade talks", "Anirudh Ravichander engagement", "Bangladesh garment workers protest",
+ "foreign portfolio investors selling", "Russian attack on Zaporizhzhia", "Goa assembly election campaign",
+ "IRGC attack on US radar in Bahrain", "high airfares during festival season", "gold watch donated to Shirdi temple",
+ "Sabarimala pilgrims bridge", "influencer arrested with drugs in Kasaragod", "JEE Advanced 2027 exam schedule",
+ "Royal Enfield motorcycle launch", "NVIDIA technology theft allegations", "pharma CDMO China plus one",
+ "Meerut police encounter", "snowfall in Jammu and Kashmir", "stabbing at diagnostic centre", "Maharashtra drought relief",
+ "KPCC president selection", "Yemen army offensive against Houthi rebels", "Aadhaar mandatory for government services"]}

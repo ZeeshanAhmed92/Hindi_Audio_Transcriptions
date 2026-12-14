@@ -1,0 +1,46 @@
+{
+ "v13": {
+  "chunks_with_card": 40,
+  "entries": 560,
+  "topics_findable": "171/173 = 98.8%",
+  "by_type": {
+   "roundup": "106/106 = 100%",
+   "report/interview": "42/42 = 100%",
+   "mixed": "23/25 = 92%"
+  },
+  "names_in_english": "499/662 = 75.4%",
+  "numbers_kept": "123/226 = 54%",
+  "context": {
+   "relevant_found": "34/37",
+   "recall": 0.919,
+   "other_chunks_returned": 4
+  },
+  "misspelt": {
+   "relevant_found": "34/37",
+   "recall": 0.919,
+   "other_chunks_returned": 3
+  }
+ },
+ "v14": {
+  "chunks_with_card": 40,
+  "entries": 457,
+  "topics_findable": "160/173 = 92.5%",
+  "by_type": {
+   "roundup": "103/106 = 97%",
+   "report/interview": "36/42 = 86%",
+   "mixed": "21/25 = 84%"
+  },
+  "names_in_english": "479/662 = 72.4%",
+  "numbers_kept": "125/226 = 55%",
+  "context": {
+   "relevant_found": "26/37",
+   "recall": 0.703,
+   "other_chunks_returned": 3
+  },
+  "misspelt": {
+   "relevant_found": "27/37",
+   "recall": 0.73,
+   "other_chunks_returned": 2
+  }
+ }
+}

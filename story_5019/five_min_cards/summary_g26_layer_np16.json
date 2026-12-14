@@ -1,0 +1,24 @@
+{
+ "tag": "g26_layer_np16",
+ "ports": [
+  11443
+ ],
+ "workers": 16,
+ "sources": 92,
+ "cards": 133,
+ "seconds": 523,
+ "cards_per_s_after_1min": 0.266,
+ "hour_windows": 1104,
+ "projected_min_per_broadcast_hour": 69.2,
+ "projected_min_per_hour_80_sources": 60.2,
+ "tick_done_s": {
+  "0": 378.5
+ },
+ "bad_json": 0,
+ "errors": 0,
+ "truncated": 0,
+ "items_mean": 7.26,
+ "in_tokens_mean": 1618,
+ "out_tokens_mean": 662,
+ "card_secs_median": 59.02
+}

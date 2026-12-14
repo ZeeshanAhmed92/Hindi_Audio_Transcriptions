@@ -1,0 +1,2187 @@
+{
+ "summary": {
+  "0.06": {
+   "rows": 528,
+   "relevant_added": 2,
+   "wrong_labelled": 4,
+   "from_cards": 457
+  },
+  "0.07": {
+   "rows": 365,
+   "relevant_added": 1,
+   "wrong_labelled": 3,
+   "from_cards": 320
+  },
+  "matches_total": 3590
+ },
+ "rows": [
+  {
+   "mode": "context",
+   "q": "Rahul Gandhi on the protest against the Election Commission",
+   "matches": 296,
+   "found_main": 1,
+   "0.06": {
+    "rows": 15,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   },
+   "0.07": {
+    "rows": 9,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   }
+  },
+  {
+   "mode": "context",
+   "q": "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "matches": 403,
+   "found_main": 2,
+   "0.06": {
+    "rows": 15,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 11,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Keshav Prasad Maurya attacks Akhilesh Yadav over goondaism",
+   "matches": 78,
+   "found_main": 1,
+   "0.06": {
+    "rows": 37,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 37
+   },
+   "0.07": {
+    "rows": 21,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 21
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Vande Bharat sleeper train",
+   "matches": 134,
+   "found_main": 3,
+   "0.06": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "context",
+   "q": "discount on diamond jewellery",
+   "matches": 85,
+   "found_main": 1,
+   "0.06": {
+    "rows": 9,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 9
+   },
+   "0.07": {
+    "rows": 7,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 7
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Air Marshal Ashutosh Dixit takes over as Air Force chief",
+   "matches": 53,
+   "found_main": 2,
+   "0.06": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   },
+   "0.07": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   }
+  },
+  {
+   "mode": "context",
+   "q": "human egg trafficking racket in Hyderabad",
+   "matches": 23,
+   "found_main": 1,
+   "0.06": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   },
+   "0.07": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Suvendu Adhikari reopens cases of Left Front violence",
+   "matches": 29,
+   "found_main": 0,
+   "0.06": {
+    "rows": 4,
+    "relevant_added": 1,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   },
+   "0.07": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Mugdha Deshmukh found dead near Pune",
+   "matches": 16,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "context",
+   "q": "YouTuber Rajan Joseph attacked at Adoor police station",
+   "matches": 34,
+   "found_main": 1,
+   "0.06": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   },
+   "0.07": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Lula wins Brazil presidential election",
+   "matches": 8,
+   "found_main": 1,
+   "0.06": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Flavio Bolsonaro flees Brazil",
+   "matches": 14,
+   "found_main": 1,
+   "0.06": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Amit Shah praises Yogi Adityanath model in Lucknow",
+   "matches": 54,
+   "found_main": 1,
+   "0.06": {
+    "rows": 10,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 10
+   },
+   "0.07": {
+    "rows": 7,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 7
+   }
+  },
+  {
+   "mode": "context",
+   "q": "anger over new UGC rules",
+   "matches": 12,
+   "found_main": 0,
+   "0.06": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "context",
+   "q": "cyclone warning for Tamil Nadu ports",
+   "matches": 79,
+   "found_main": 1,
+   "0.06": {
+    "rows": 11,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 11
+   },
+   "0.07": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 5
+   }
+  },
+  {
+   "mode": "context",
+   "q": "gold price falls in Chennai",
+   "matches": 37,
+   "found_main": 1,
+   "0.06": {
+    "rows": 10,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 10
+   },
+   "0.07": {
+    "rows": 10,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 10
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Hasan Mushrif accuses Satej Patil of casteist campaign in Gokul election",
+   "matches": 13,
+   "found_main": 1,
+   "0.06": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   },
+   "0.07": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Raju Shetti sugarcane price agitation",
+   "matches": 51,
+   "found_main": 1,
+   "0.06": {
+    "rows": 7,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 7
+   },
+   "0.07": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   }
+  },
+  {
+   "mode": "context",
+   "q": "ISRO launches NavIC navigation satellite",
+   "matches": 78,
+   "found_main": 1,
+   "0.06": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   },
+   "0.07": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Italy nationwide strike over wages and inflation",
+   "matches": 43,
+   "found_main": 1,
+   "0.06": {
+    "rows": 6,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 6
+   },
+   "0.07": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 5
+   }
+  },
+  {
+   "mode": "context",
+   "q": "US midterm elections impact on India",
+   "matches": 31,
+   "found_main": 1,
+   "0.06": {
+    "rows": 9,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 6
+   },
+   "0.07": {
+    "rows": 7,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 5
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Pentagon Fortress plan for military bases",
+   "matches": 2,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Devendra Fadnavis completes 12 years as chief minister",
+   "matches": 47,
+   "found_main": 1,
+   "0.06": {
+    "rows": 71,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 71
+   },
+   "0.07": {
+    "rows": 49,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 49
+   }
+  },
+  {
+   "mode": "context",
+   "q": "PHP vulnerability cyber attacks on banks",
+   "matches": 15,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Manoj Bajpayee on abusive dialogues",
+   "matches": 8,
+   "found_main": 1,
+   "0.06": {
+    "rows": 7,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 7
+   },
+   "0.07": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 5
+   }
+  },
+  {
+   "mode": "context",
+   "q": "girl attacked with electric saw in school",
+   "matches": 128,
+   "found_main": 1,
+   "0.06": {
+    "rows": 37,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 36
+   },
+   "0.07": {
+    "rows": 28,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 28
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Pacific golden plover sighted in Corbett",
+   "matches": 1,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "context",
+   "q": "MEMU train services launched in Varanasi",
+   "matches": 40,
+   "found_main": 1,
+   "0.06": {
+    "rows": 9,
+    "relevant_added": 0,
+    "wrong_labelled": 1,
+    "from_cards": 9
+   },
+   "0.07": {
+    "rows": 6,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 6
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Trent share price target",
+   "matches": 3,
+   "found_main": 1,
+   "0.06": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Ranbir Kapoor Ramayana release",
+   "matches": 27,
+   "found_main": 1,
+   "0.06": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Rahul Gandhi on the protest against the Elecshun Comission",
+   "matches": 331,
+   "found_main": 0,
+   "0.06": {
+    "rows": 40,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 28
+   },
+   "0.07": {
+    "rows": 30,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 23
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "matches": 382,
+   "found_main": 2,
+   "0.06": {
+    "rows": 14,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 10,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Keshav Prasad Mourya attacks Akilesh Yadav over goondaism",
+   "matches": 71,
+   "found_main": 1,
+   "0.06": {
+    "rows": 23,
+    "relevant_added": 0,
+    "wrong_labelled": 1,
+    "from_cards": 22
+   },
+   "0.07": {
+    "rows": 16,
+    "relevant_added": 0,
+    "wrong_labelled": 1,
+    "from_cards": 16
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Vande Bharath sleeper train",
+   "matches": 132,
+   "found_main": 3,
+   "0.06": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   },
+   "0.07": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "discount on dimond jewelery",
+   "matches": 73,
+   "found_main": 1,
+   "0.06": {
+    "rows": 7,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 7
+   },
+   "0.07": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 5
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Air Marshal Ashutosh Dixith takes over as Air Force chief",
+   "matches": 54,
+   "found_main": 2,
+   "0.06": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   },
+   "0.07": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "human egg trafficking racket in Hydrabad",
+   "matches": 7,
+   "found_main": 1,
+   "0.06": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   },
+   "0.07": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Shubhendu Adhikary reopens cases of Left Front violence",
+   "matches": 34,
+   "found_main": 0,
+   "0.06": {
+    "rows": 10,
+    "relevant_added": 1,
+    "wrong_labelled": 0,
+    "from_cards": 9
+   },
+   "0.07": {
+    "rows": 6,
+    "relevant_added": 1,
+    "wrong_labelled": 0,
+    "from_cards": 6
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Mugda Deshmuk found dead near Pune",
+   "matches": 16,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "YouTuber Rajan Josef attacked at Adur police station",
+   "matches": 30,
+   "found_main": 1,
+   "0.06": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Lulla wins Brazil presidential election",
+   "matches": 8,
+   "found_main": 1,
+   "0.06": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Flavio Bolsanaro flees Brazil",
+   "matches": 13,
+   "found_main": 1,
+   "0.06": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Amit Sha praises Yogi Adityanth model in Lucknow",
+   "matches": 50,
+   "found_main": 1,
+   "0.06": {
+    "rows": 10,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 10
+   },
+   "0.07": {
+    "rows": 9,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 9
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "anger over new U G C rules",
+   "matches": 13,
+   "found_main": 0,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "cyclone warning for Tamilnadu ports",
+   "matches": 65,
+   "found_main": 1,
+   "0.06": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   },
+   "0.07": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "gold prise falls in Chennai",
+   "matches": 12,
+   "found_main": 1,
+   "0.06": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   },
+   "0.07": {
+    "rows": 2,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Hasan Mushriff accuses Satej Patel of casteist campaign in Gokul election",
+   "matches": 13,
+   "found_main": 1,
+   "0.06": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Raju Shetty sugar cane price agitation",
+   "matches": 47,
+   "found_main": 1,
+   "0.06": {
+    "rows": 6,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 6
+   },
+   "0.07": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "ISRO launches Navik navigation satellite",
+   "matches": 84,
+   "found_main": 1,
+   "0.06": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 1,
+    "from_cards": 3
+   },
+   "0.07": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 1,
+    "from_cards": 3
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Itly nationwide strike over wages and inflation",
+   "matches": 38,
+   "found_main": 1,
+   "0.06": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   },
+   "0.07": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 2
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "US mid term elections impact on India",
+   "matches": 32,
+   "found_main": 1,
+   "0.06": {
+    "rows": 9,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 8
+   },
+   "0.07": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Pentagon Fortres plan for military bases",
+   "matches": 2,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Devendra Phadnavis completes 12 years as chief minister",
+   "matches": 41,
+   "found_main": 1,
+   "0.06": {
+    "rows": 58,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 58
+   },
+   "0.07": {
+    "rows": 35,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 35
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "PHP vulnerabilty cyber attacks on banks",
+   "matches": 14,
+   "found_main": 1,
+   "0.06": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   },
+   "0.07": {
+    "rows": 1,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 1
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Manoj Bajpai on abusive dialogues",
+   "matches": 4,
+   "found_main": 1,
+   "0.06": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   },
+   "0.07": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 3
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "girl attacked with electric saw in scool",
+   "matches": 72,
+   "found_main": 1,
+   "0.06": {
+    "rows": 14,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 13
+   },
+   "0.07": {
+    "rows": 13,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 12
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Pacific golden plower sighted in Corbet",
+   "matches": 1,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "MEMU train services launched in Varanasi Banaras",
+   "matches": 20,
+   "found_main": 1,
+   "0.06": {
+    "rows": 6,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 5
+   },
+   "0.07": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 5
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Trent share prise target",
+   "matches": 1,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Ranbeer Kapoor Ramayan release",
+   "matches": 25,
+   "found_main": 1,
+   "0.06": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   },
+   "0.07": {
+    "rows": 0,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 0
+   }
+  },
+  {
+   "mode": "user",
+   "q": "is there anything on godawari river",
+   "matches": 54,
+   "found_main": 0,
+   "0.06": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 5
+   },
+   "0.07": {
+    "rows": 4,
+    "relevant_added": 0,
+    "wrong_labelled": 0,
+    "from_cards": 4
+   }
+  },
+  {
+   "mode": "user",
+   "q": "is there anything on devotee at godavari river",
+   "matches": 9,
+   "found_main": 0,
+   "0.06": {
+    "rows": 5,
+    "relevant_added": 0,
+    "wrong_labelled": 1,
+    "from_cards": 5
+   },
+   "0.07": {
+    "rows": 3,
+    "relevant_added": 0,
+    "wrong_labelled": 1,
+    "from_cards": 3
+   }
+  }
+ ],
+ "sample": [
+  [
+   "Rahul Gandhi on the protest against the Elect",
+   0.096,
+   "Cnn News 18",
+   "The speaker suggests that the sentiment against the Supreme Court and Election Commission is system-oriented."
+  ],
+  [
+   "Rahul Gandhi on the protest against the Elect",
+   0.093,
+   "Abp Majha Marathi",
+   "Congress will hold a rally tomorrow at Ramleela Ground in Delhi. Chief Election Commissioner Gyandeep Kumar is"
+  ],
+  [
+   "Rahul Gandhi on the protest against the Elect",
+   0.088,
+   "Republic World",
+   "The Bharatiya Janata Party launched an attack against the Congress-led Indy bloc's decision to hold a public i"
+  ],
+  [
+   "Rahul Gandhi on the protest against the Elect",
+   0.086,
+   "India Today",
+   "Not on the card: found in the transcript by protest (said as protest)"
+  ],
+  [
+   "impeachment motion against chief election com",
+   0.094,
+   "Manorma News",
+   "The speaker compared the protests against SI R and the protests against Gyanesh Kumar in Delhi to peaceful dem"
+  ],
+  [
+   "impeachment motion against chief election com",
+   0.092,
+   "Manorma News",
+   "Not on the card: found in the transcript by gyanesh (said as ഗ്യാനേഷ്)"
+  ],
+  [
+   "impeachment motion against chief election com",
+   0.083,
+   "News X",
+   "Delhi is witnessing two different political messages: one side protests against alleged vote chori, and the ot"
+  ],
+  [
+   "impeachment motion against chief election com",
+   0.082,
+   "Aaj Tak",
+   "The speaker shifts focus to whether the Election Commission is working, mentioning Gyanesh Kumar."
+  ],
+  [
+   "Keshav Prasad Maurya attacks Akhilesh Yadav o",
+   0.098,
+   "India Tv",
+   "The speaker notes that Akhilesh Yadav is currently the biggest challenger to Rahul Gandhi because he has a sig"
+  ],
+  [
+   "Keshav Prasad Maurya attacks Akhilesh Yadav o",
+   0.097,
+   "News State UP",
+   "The speaker alleges that the SP leaders (Akhilesh Yadav, Shivpal Yadav, Ramgopal Yadav, Dharmendra Yadav) are "
+  ],
+  [
+   "Keshav Prasad Maurya attacks Akhilesh Yadav o",
+   0.094,
+   "News 18 India",
+   "At the opposition's rally in Ramlila Maidan, Akhilesh Yadav called it the 'Valley of Democracy.' Khargade and "
+  ],
+  [
+   "Keshav Prasad Maurya attacks Akhilesh Yadav o",
+   0.09,
+   "India News UP",
+   "The speaker countered the claims of Akhilesh Yadav regarding the lack of development in Gorakhpur, stating tha"
+  ],
+  [
+   "Vande Bharat sleeper train",
+   0.094,
+   "Good News Today",
+   "CM Yogi Adityanath met passengers and inspected the train with Railway Minister Ashwini Vaishnaw in a sleeper "
+  ],
+  [
+   "Vande Bharat sleeper train",
+   0.067,
+   "Bharat Express UP",
+   "The opposition launched a public impeachment against CEC Gyanaresh Kumar. Rahul Gandhi attacked the government"
+  ],
+  [
+   "discount on diamond jewellery",
+   0.097,
+   "ABP Ananda Bangla",
+   "Dullachandra Sen Jewelers in Howrah Maidan offers 38% off on gold jewelry with a 3000 Taka making charge."
+  ],
+  [
+   "discount on diamond jewellery",
+   0.095,
+   "HMTV Telugu",
+   "The speaker promotes the Lalitha Advance Plan, offering savings of more than 20% on new jewelry instead of old"
+  ],
+  [
+   "discount on diamond jewellery",
+   0.09,
+   "Polimer News Tamil",
+   "Philips offers offers on daily gold and diamonds for double celebrations."
+  ],
+  [
+   "discount on diamond jewellery",
+   0.089,
+   "Tv9 Telugu",
+   "Vimal is promoting Kesari and Seema Jewellery is offering Diwali Dhamaka offers on all types of twenty-two car"
+  ],
+  [
+   "Air Marshal Ashutosh Dixit takes over as Air ",
+   0.082,
+   "India News Gujarat",
+   "Air Chief Marshal A.P. Singh retired after completing 35 years of distinguished and honorable service on Octob"
+  ],
+  [
+   "Air Marshal Ashutosh Dixit takes over as Air ",
+   0.074,
+   "Zee 24 Taas Marath",
+   "Air Chief Marshal A P Singh is retiring from the Indian Air Force today, concluding his glorious service of 28"
+  ],
+  [
+   "Air Marshal Ashutosh Dixit takes over as Air ",
+   0.061,
+   "India News Gujarat",
+   "Air Chief Marshal A.P. Singh retired after completing 37 years of distinguished and honorable service to the I"
+  ],
+  [
+   "human egg trafficking racket in Hyderabad",
+   0.1,
+   "Tv9 Telugu",
+   "The story discusses a society involved in child trafficking, where individuals make money by buying eggs for f"
+  ],
+  [
+   "human egg trafficking racket in Hyderabad",
+   0.092,
+   "Saam Tv Marathi",
+   "The Hyderabad Police exposed this racket."
+  ],
+  [
+   "Suvendu Adhikari reopens cases of Left Front ",
+   0.094,
+   "ABP Ananda Bangla",
+   "The Left Front warned that it will open files of crimes from the Nandigram period."
+  ],
+  [
+   "Suvendu Adhikari reopens cases of Left Front ",
+   0.078,
+   "ABP Ananda Bangla",
+   "The speaker claims that Javed Khan's son has ninety illegal properties, and Suvendu Adhikari is currently posi"
+  ],
+  [
+   "Suvendu Adhikari reopens cases of Left Front ",
+   0.069,
+   "News 18 Bangla",
+   "The speaker warns that files regarding allegations of Left terrorism from Chhota Angaria to Nandigram will be "
+  ],
+  [
+   "Suvendu Adhikari reopens cases of Left Front ",
+   0.061,
+   "Zee 24 Ghanta Bang",
+   "The former Deputy Mayor of the municipality, Munna, is discussed in relation to events in Nandigram. The speak"
+  ],
+  [
+   "YouTuber Rajan Joseph attacked at Adoor polic",
+   0.094,
+   "24 News",
+   "The police are preparing to charge Congress leader Sreenadevi Kunjuamma in the incident at Adoor Station, whic"
+  ],
+  [
+   "YouTuber Rajan Joseph attacked at Adoor polic",
+   0.078,
+   "Reporter Tv",
+   "After three and a half months, the police started taking action regarding the incident at the Adoor police sta"
+  ],
+  [
+   "YouTuber Rajan Joseph attacked at Adoor polic",
+   0.061,
+   "Manorma News",
+   "An investigation is underway regarding the incident at the Adur police station, specifically how Sreenadevi Ku"
+  ],
+  [
+   "Lula wins Brazil presidential election",
+   0.074,
+   "DD India",
+   "When looking at macro trends in Latin America over the last 18 months, seven presidential elections were won b"
+  ],
+  [
+   "Lula wins Brazil presidential election",
+   0.065,
+   "DD India",
+   "The speaker noted the striking nature of the Brazilian presidential election, where Argentina's Javier Milei c"
+  ],
+  [
+   "Lula wins Brazil presidential election",
+   0.064,
+   "Cnn News 18",
+   "Not on the card: found in the transcript by wins (said as wins,)"
+  ],
+  [
+   "Flavio Bolsonaro flees Brazil",
+   0.089,
+   "DD India",
+   "During the Brazilian presidential election, Argentinian President Javier Milei campaigned in Brazil in favor o"
+  ],
+  [
+   "Amit Shah praises Yogi Adityanath model in Lu",
+   0.1,
+   "News 24",
+   "The speaker mentions Akhilesh Yadav's comment about the BJP's internal conflicts being washed away in the Gomt"
+  ],
+  [
+   "Amit Shah praises Yogi Adityanath model in Lu",
+   0.096,
+   "News 18 UP",
+   "CM Yogi paid tribute to Sardar Vallabhbhai Patel in Lucknow and paid homage to him on National Unity Day, stat"
+  ],
+  [
+   "Amit Shah praises Yogi Adityanath model in Lu",
+   0.093,
+   "News 18 UP",
+   "CM Yogi launched the Skill Training and Employment Sector Development Scheme in Lucknow. He stated that the Co"
+  ],
+  [
+   "Amit Shah praises Yogi Adityanath model in Lu",
+   0.093,
+   "News 24",
+   "The speaker suggested that with so many dishonest people together, they could unite, and that a strategic thin"
+  ],
+  [
+   "anger over new UGC rules",
+   0.089,
+   "Bharat Express UP",
+   "The speaker notes that the upper castes are heavily influenced and have raised issues, and if the UGC is imple"
+  ],
+  [
+   "anger over new UGC rules",
+   0.065,
+   "ABP Asmita Gujarat",
+   "There is great anger among farmers in South Gujarat regarding the import duty waiver on cotton. The central go"
+  ],
+  [
+   "cyclone warning for Tamil Nadu ports",
+   0.095,
+   "Puthiya Thalaimura",
+   "A heavy rain warning has been issued for the northern districts as an echo of the Murasu cyclone."
+  ],
+  [
+   "cyclone warning for Tamil Nadu ports",
+   0.084,
+   "Zee 24 Taas Marath",
+   "Cyclone Murasu has formed in the Bay of Bengal. The cyclone has been moving at a speed of 23 km per hour for t"
+  ],
+  [
+   "cyclone warning for Tamil Nadu ports",
+   0.075,
+   "Tv5 News Telugu",
+   "Another cyclone threat looms over Andhra Pradesh as another low-pressure area formed in the southeast Bay of B"
+  ],
+  [
+   "cyclone warning for Tamil Nadu ports",
+   0.074,
+   "News 18 TamilNadu",
+   "The Meteorological Department stated that a low-pressure area in the southeast Bay of Bengal may turn into a c"
+  ],
+  [
+   "gold price falls in Chennai",
+   0.095,
+   "News 7 Tamil",
+   "The speaker visited Temple Jewellery at Adtm and found the gold jewellery designs and rates affordable, with r"
+  ],
+  [
+   "gold price falls in Chennai",
+   0.095,
+   "Zee 24 Taas Marath",
+   "Gold and silver prices fell during the festive season. Silver prices saw a historic drop of 8300 rupees, reach"
+  ],
+  [
+   "gold price falls in Chennai",
+   0.094,
+   "Zee 24 Taas Marath",
+   "Gold and silver prices saw a decline during the festive season, with silver hitting an all-time low in eleven "
+  ],
+  [
+   "gold price falls in Chennai",
+   0.092,
+   "ABP Asmita Gujarat",
+   "Compared to last year, gold prices are higher, but due to the recent drop in gold and silver prices over the l"
+  ],
+  [
+   "Hasan Mushrif accuses Satej Patil of casteist",
+   0.092,
+   "Pudhari News Marat",
+   "Shekhar Patil reports on a new twist in the Gokul selection in Kolhapur, noting that Virendra Mandalika's move"
+  ],
+  [
+   "Hasan Mushrif accuses Satej Patil of casteist",
+   0.076,
+   "Zee 24 Taas Marath",
+   "Sateesh Patil stated that the dispute over the presidency of the Gokul Sangha remains unresolved and he has no"
+  ],
+  [
+   "Hasan Mushrif accuses Satej Patil of casteist",
+   0.073,
+   "Bharat Express UP",
+   "He also alleged that the ideals of Congress and SP are Jinnah, not Patel, which is why the opposition practice"
+  ],
+  [
+   "Raju Shetti sugarcane price agitation",
+   0.087,
+   "Aaj Tak",
+   "The discussion touched upon payment schemes and increasing the price of sugarcane, along with emphasizing irri"
+  ],
+  [
+   "Raju Shetti sugarcane price agitation",
+   0.082,
+   "Tv9 Marathi",
+   "Raju Shethiya warned of a road blockade protest in Sangli on November 3rd."
+  ],
+  [
+   "Raju Shetti sugarcane price agitation",
+   0.068,
+   "Aaj Tak",
+   "Since Rajnath Ji came from a farmer's family, he started farmer panchayats, increased the purchase of paddy an"
+  ],
+  [
+   "Raju Shetti sugarcane price agitation",
+   0.063,
+   "Lokshahi News Mara",
+   "The farmers' union demanded Rs 4500 as the first installment for sugarcane."
+  ],
+  [
+   "ISRO launches NavIC navigation satellite",
+   0.086,
+   "Sudatshan News UP",
+   "The success of ISRO's GSLV F17 mission, after a gap of only sixty-six days, is a continuous achievement."
+  ],
+  [
+   "ISRO launches NavIC navigation satellite",
+   0.082,
+   "Zee Bihar Jharkhan",
+   "Several countries are working on the technology of water-powered missiles or satellites in space science and d"
+  ],
+  [
+   "ISRO launches NavIC navigation satellite",
+   0.076,
+   "Puthiya Thalaimura",
+   "ISRO Chairman Narayanan stated that the first rocket will be launched from Kalesagarapattinam in March or Apri"
+  ],
+  [
+   "ISRO launches NavIC navigation satellite",
+   0.074,
+   "News 18 Assam",
+   "India achieved another major success in space as ISRO successfully launched the GSLV-F11 rocket from the Satis"
+  ],
+  [
+   "Italy nationwide strike over wages and inflat",
+   0.093,
+   "ABP Asmita Gujarat",
+   "Public anger is rising in Italy, with thousands of people protesting against the government's spending priorit"
+  ],
+  [
+   "Italy nationwide strike over wages and inflat",
+   0.086,
+   "Inida News Haryana",
+   "Thousands of students, laborers, and trade union members took to the streets in several cities in Italy on Fri"
+  ],
+  [
+   "Italy nationwide strike over wages and inflat",
+   0.073,
+   "ABP Asmita Gujarat",
+   "Protests are taking place on the streets of Italy. The country, known for its beautiful scenery, pizza, and pa"
+  ],
+  [
+   "Italy nationwide strike over wages and inflat",
+   0.072,
+   "NDTV India",
+   "The increase in inflation and decline in living standards has further fueled public anger. The public is extre"
+  ],
+  [
+   "US midterm elections impact on India",
+   0.095,
+   "India News HD",
+   "The speaker suggests that the current statements by the US President are aimed at appealing to the domestic co"
+  ],
+  [
+   "US midterm elections impact on India",
+   0.083,
+   "India News HD",
+   "The speaker discussed the ongoing online market in India, noting that people are not coming to the streets for"
+  ],
+  [
+   "US midterm elections impact on India",
+   0.081,
+   "Wion Tv",
+   "The U.S. midterm elections are bringing several issues into focus, including economic concerns, foreign policy"
+  ],
+  [
+   "US midterm elections impact on India",
+   0.08,
+   "Cnbc Tv 18",
+   "Not on the card: found in the transcript by impact (said as impact, impact.)"
+  ],
+  [
+   "Devendra Fadnavis completes 12 years as chief",
+   0.099,
+   "Tv9 Marathi",
+   "Uddhav Thackeray's call to Chief Minister Fadnavis has not been received since 2019. He was waiting for a resp"
+  ],
+  [
+   "Devendra Fadnavis completes 12 years as chief",
+   0.099,
+   "NDTV Marathi",
+   "Devendra Fadnavis, the Chief Minister, Eknath Shinde, the Deputy Chief Minister, and Sutrata Pawar, the Deputy"
+  ],
+  [
+   "Devendra Fadnavis completes 12 years as chief",
+   0.099,
+   "Lokshahi News Mara",
+   "A protest was announced for November 5 in Nagpur, involving the Chief Minister of the state, Devendra Fadnavis"
+  ],
+  [
+   "Devendra Fadnavis completes 12 years as chief",
+   0.095,
+   "Tv9 Marathi",
+   "The Chief Minister of the state, Devendra Fadnavis, is scheduled to meet regarding water supply."
+  ],
+  [
+   "Manoj Bajpayee on abusive dialogues",
+   0.098,
+   "India Tv",
+   "The segment begins with an introduction to a case against film star Manoj Bajpayee."
+  ],
+  [
+   "Manoj Bajpayee on abusive dialogues",
+   0.098,
+   "Bharat Express UP",
+   "The talk show will begin shortly, featuring a discussion between Manoj Bajpayee and Sanjay Sharma on various i"
+  ],
+  [
+   "Manoj Bajpayee on abusive dialogues",
+   0.096,
+   "India Tv",
+   "In 'Aapki Adalat', Judge Sonal Kalra interviewed actor Manoj Bajpayee about his stubbornness, anger, and hobbi"
+  ],
+  [
+   "Manoj Bajpayee on abusive dialogues",
+   0.074,
+   "India Tv Speed",
+   "A segment features actor Manoj Bajpayee discussing his personal life, stating he doesn't like his reflection a"
+  ],
+  [
+   "girl attacked with electric saw in school",
+   0.1,
+   "News 9 English",
+   "The brutal incident at Sanskriti Model School in Panchkula, Haryana, left a six-year-old girl critically injur"
+  ],
+  [
+   "girl attacked with electric saw in school",
+   0.097,
+   "Sun News TV Tamil",
+   "Hemant, who was obsessed with a student, entered a school classroom and attempted to kill her. He disguised hi"
+  ],
+  [
+   "girl attacked with electric saw in school",
+   0.097,
+   "News India 24x7 UP",
+   "A third-grade student brutally beat a girl in a government school in Panchkula using stones and pots, and cont"
+  ],
+  [
+   "girl attacked with electric saw in school",
+   0.097,
+   "News 24",
+   "A report discusses the lack of surveillance and security in a classroom where a young girl was left alone, que"
+  ],
+  [
+   "MEMU train services launched in Varanasi",
+   0.1,
+   "Zee News",
+   "A Vande Bharat service was inaugurated between Varanasi and New Delhi by CM Yogi and Rail Minister Vaishnaw."
+  ],
+  [
+   "MEMU train services launched in Varanasi",
+   0.098,
+   "News 18 UP",
+   "CM Yogi interacted with children during his journey on the Vande Bharat Sleeper train. Ashwini Vaishnaw inaugu"
+  ],
+  [
+   "MEMU train services launched in Varanasi",
+   0.089,
+   "News 18 UP",
+   "CM Yogi and Railway Minister Ashwini Vaishnaw inaugurated the Vande Bharat sleeper train for Varanasi, highlig"
+  ],
+  [
+   "MEMU train services launched in Varanasi",
+   0.083,
+   "News Nation",
+   "The service of the sleeper Vande Bharat train between Varanasi and Delhi was inaugurated by CM Yogi, who flagg"
+  ],
+  [
+   "Trent share price target",
+   0.073,
+   "Sudatshan News UP",
+   "Tata Group's Trent shares rose by more than six percent after quarterly results."
+  ],
+  [
+   "Trent share price target",
+   0.062,
+   "Cnbc Bajar",
+   "There are positive signs in the trend, with good numbers, and a small positive news is also coming, so it can "
+  ],
+  [
+   "Ranbir Kapoor Ramayana release",
+   0.093,
+   "Good News Today",
+   "The guest is Ranveer Kapoor, who played the central role of Lord Ram in the biggest budget film, Ramayan."
+  ],
+  [
+   "Rahul Gandhi on the protest against the Elecs",
+   0.097,
+   "Wion Tv",
+   "Not on the card: found in the transcript by comission (said as Commission)"
+  ],
+  [
+   "Rahul Gandhi on the protest against the Elecs",
+   0.096,
+   "Pudhari News Marat",
+   "Rahul Gandhi warned that the India bloc will fight against the Modi government through rallies, stating that t"
+  ],
+  [
+   "Rahul Gandhi on the protest against the Elecs",
+   0.095,
+   "NDTV India",
+   "Rahul Gandhi held a large gathering in Delhi, accusing the Congress of stirring up the wounds of the riots."
+  ],
+  [
+   "Rahul Gandhi on the protest against the Elecs",
+   0.094,
+   "India Today",
+   "Not on the card: found in the transcript by comission (said as commissioners,)"
+  ],
+  [
+   "impeachment motion against chief election com",
+   0.1,
+   "Cnn News 18",
+   "This section contains a mix of phrases possibly related to civic body elections and ballot papers, concluding "
+  ],
+  [
+   "impeachment motion against chief election com",
+   0.088,
+   "News 18 India",
+   "The speaker explains that to remove Gyanesh Kumar, one must prove misbehavior and incapacity in Parliament, an"
+  ],
+  [
+   "impeachment motion against chief election com",
+   0.084,
+   "Manorma News",
+   "On the protest ground in Delhi today, there was an unprecedented crowd against Gyanesh Kumar. The opposition m"
+  ],
+  [
+   "impeachment motion against chief election com",
+   0.084,
+   "24 News",
+   "The speaker provided historical facts about the Chief Election Commissioners during Narendra Modi's terms (201"
+  ],
+  [
+   "Keshav Prasad Mourya attacks Akilesh Yadav ov",
+   0.099,
+   "Bharat 24",
+   "Political turmoil is brewing in Uttar Pradesh ahead of the assembly elections, with discussions around Swami P"
+  ],
+  [
+   "Keshav Prasad Mourya attacks Akilesh Yadav ov",
+   0.096,
+   "Khabrain Abhi Tak ",
+   "The Chief Minister criticized the previous Akhilesh Yadav government in Uttar Pradesh, alleging a climate of f"
+  ],
+  [
+   "Keshav Prasad Mourya attacks Akilesh Yadav ov",
+   0.095,
+   "NDTV World",
+   "Akhilesh's messaging is focused solely on full-fledged personal attacks on Yogi, with no personal attacks agai"
+  ],
+  [
+   "Keshav Prasad Mourya attacks Akilesh Yadav ov",
+   0.093,
+   "Pudhari News Marat",
+   "Akhilesh Yadav attacked the Election Commission, saying it is asleep."
+  ],
+  [
+   "Vande Bharath sleeper train",
+   0.078,
+   "Good News Today",
+   "CM Yogi Adityanath met passengers and inspected the train with Railway Minister Ashwini Vaishnaw in a sleeper "
+  ],
+  [
+   "Vande Bharath sleeper train",
+   0.076,
+   "News 18 Gujarati",
+   "Surat Civil Hospital achieved another success in organ donation. Alkesh Walvi, a young man from near the borde"
+  ],
+  [
+   "Vande Bharath sleeper train",
+   0.063,
+   "Bharat Express UP",
+   "The opposition launched a public impeachment against CEC Gyanaresh Kumar. Rahul Gandhi attacked the government"
+  ],
+  [
+   "Vande Bharath sleeper train",
+   0.061,
+   "Zee News",
+   "CM Yogi made a big announcement for farmers, stating that a new package will be brought by the Yogi government"
+  ],
+  [
+   "discount on dimond jewelery",
+   0.098,
+   "Reporter Tv",
+   "To celebrate the inauguration, Bobby Jamano International Jewellers is offering a discount of 1000 rupees for "
+  ],
+  [
+   "discount on dimond jewelery",
+   0.092,
+   "ABP Ananda Bangla",
+   "Dulalchandra Sen Jewelers in Howrah Maidan is offering a 38 percent discount on gold with a 3000 rupees making"
+  ],
+  [
+   "discount on dimond jewelery",
+   0.089,
+   "Tv9 Telugu",
+   "Vimal is promoting Kesari and Seema Jewellery is offering Diwali Dhamaka offers on all types of twenty-two car"
+  ],
+  [
+   "discount on dimond jewelery",
+   0.081,
+   "ABP Ananda Bangla",
+   "Dullachandra Sen Jewellers in Howrah offers a 38% discount on gold jewelry, including 10 grams of gold and mak"
+  ],
+  [
+   "Air Marshal Ashutosh Dixith takes over as Air",
+   0.096,
+   "India News Gujarat",
+   "Air Chief Marshal A.P. Singh retired after completing 35 years of distinguished and honorable service on Octob"
+  ],
+  [
+   "Air Marshal Ashutosh Dixith takes over as Air",
+   0.085,
+   "Zee 24 Taas Marath",
+   "Air Chief Marshal A P Singh is retiring from the Indian Air Force today, concluding his glorious service of 28"
+  ],
+  [
+   "Air Marshal Ashutosh Dixith takes over as Air",
+   0.072,
+   "India News Gujarat",
+   "Air Chief Marshal A.P. Singh retired after completing 37 years of distinguished and honorable service to the I"
+  ],
+  [
+   "human egg trafficking racket in Hydrabad",
+   0.087,
+   "News 18 TamilNadu",
+   "Police arrested four people and rescued forty-eight women in a case involving the illegal collection and sale "
+  ],
+  [
+   "human egg trafficking racket in Hydrabad",
+   0.085,
+   "Etv Telengana Telu",
+   "Police busted a gang illegally collecting eggs and rescued forty-eight women, arresting eight individuals."
+  ],
+  [
+   "human egg trafficking racket in Hydrabad",
+   0.07,
+   "Saam Tv Marathi",
+   "Not on the card: found in the transcript by racket (said as रॅकेट)"
+  ],
+  [
+   "Shubhendu Adhikary reopens cases of Left Fron",
+   0.086,
+   "Republic Bangla",
+   "In this context, Chief Minister Shubhendu Mukhopadhyay attacked both the TMC and the Left in unison."
+  ],
+  [
+   "Shubhendu Adhikary reopens cases of Left Fron",
+   0.083,
+   "News 18 Bangla",
+   "The speaker warns that files regarding allegations of Left terrorism from Chhota Angaria to Nandigram will be "
+  ],
+  [
+   "Shubhendu Adhikary reopens cases of Left Fron",
+   0.081,
+   "Republic Bangla",
+   "Shubhendu Roy announced that the file on the Nandigram incident will be opened, and the investigation into the"
+  ],
+  [
+   "Shubhendu Adhikary reopens cases of Left Fron",
+   0.081,
+   "Republic Bangla",
+   "The speaker addresses Subhendu Adhikari, asking if he would admit that he ordered the shooting. He then questi"
+  ],
+  [
+   "YouTuber Rajan Josef attacked at Adur police ",
+   0.074,
+   "Manorma News",
+   "An investigation is underway regarding the incident at the Adur police station, specifically how Sreenadevi Ku"
+  ],
+  [
+   "Lulla wins Brazil presidential election",
+   0.078,
+   "DD India",
+   "The speaker noted the striking nature of the Brazilian presidential election, where Argentina's Javier Milei c"
+  ],
+  [
+   "Flavio Bolsanaro flees Brazil",
+   0.069,
+   "DD India",
+   "The speaker noted the striking nature of the Brazilian presidential election, where Argentina's Javier Milei c"
+  ],
+  [
+   "Amit Sha praises Yogi Adityanth model in Luck",
+   0.098,
+   "ABP News",
+   "On Unity Day, the UP BJP tried to convey a message of unity, as pictures of unity from Lucknow surfaced while "
+  ],
+  [
+   "Amit Sha praises Yogi Adityanth model in Luck",
+   0.094,
+   "News State UP",
+   "The speaker praises Yogi Ji for taking charge of Uttar Pradesh in 2017 and bringing an end to the previous cor"
+  ],
+  [
+   "Amit Sha praises Yogi Adityanth model in Luck",
+   0.092,
+   "Sun News TV Tamil",
+   "Speaking at a BJP working committee meeting in Lucknow, Amit Shah stated that the government is ready to form "
+  ],
+  [
+   "Amit Sha praises Yogi Adityanth model in Luck",
+   0.09,
+   "News 24",
+   "The speaker suggested that with so many dishonest people together, they could unite, and that a strategic thin"
+  ],
+  [
+   "cyclone warning for Tamilnadu ports",
+   0.098,
+   "Tv9 Telugu",
+   "A low-pressure area formed in the Bay of Bengal has become a cyclonic storm, currently centered 1140 kilometer"
+  ],
+  [
+   "cyclone warning for Tamilnadu ports",
+   0.095,
+   "Puthiya Thalaimura",
+   "A heavy rain warning has been issued for the northern districts as an echo of the Murasu cyclone."
+  ],
+  [
+   "cyclone warning for Tamilnadu ports",
+   0.094,
+   "Polimer News Tamil",
+   "Due to the formation of Murasu cyclone in the Bay of Bengal, an urgent warning is issued to fishermen in Villu"
+  ],
+  [
+   "cyclone warning for Tamilnadu ports",
+   0.09,
+   "Tv9 Telugu",
+   "The Indian Navy warned that the Munsu cyclone is strengthening in the Bay of Bengal and might make landfall ne"
+  ],
+  [
+   "gold prise falls in Chennai",
+   0.09,
+   "Jai Maharastra Mar",
+   "Gold saw a fall of 1300 rupees per tola."
+  ],
+  [
+   "gold prise falls in Chennai",
+   0.081,
+   "News 7 Tamil",
+   "ADM Akshaya Thangam Maligai is mentioned in Chennai, near T Nagar, Panagal Park."
+  ],
+  [
+   "gold prise falls in Chennai",
+   0.062,
+   "Thanthi TV Tamil",
+   "Vasundhan Gowda's Global Home Products is holding a grand exhibition and sale for 26 household items from Octo"
+  ],
+  [
+   "gold prise falls in Chennai",
+   0.062,
+   "Abp Majha Marathi",
+   "There is a fall in the prices of gold and silver, with gold rates at one lakh forty-four thousand rupees and s"
+  ],
+  [
+   "Hasan Mushriff accuses Satej Patel of casteis",
+   0.062,
+   "Saam Tv Marathi",
+   "After the victory of the Gokul Milk Institute in Kolhapur, Congress MLA Sateesh Patla was celebrated by Harshv"
+  ],
+  [
+   "Hasan Mushriff accuses Satej Patel of casteis",
+   0.062,
+   "Saam Tv Marathi",
+   "Not on the card: found in the transcript by gokul, satej (said as गोकुळ, सतेज)"
+  ],
+  [
+   "Hasan Mushriff accuses Satej Patel of casteis",
+   0.061,
+   "Zee 24 Taas Marath",
+   "Sateesh Patil stated that the dispute over the presidency of the Gokul Sangha remains unresolved and he has no"
+  ],
+  [
+   "Raju Shetty sugar cane price agitation",
+   0.098,
+   "Inida News Haryana",
+   "Agriculture Minister Shyam Singh Rana stated that the increase of 15 rupees per quintal in sugarcane rates has"
+  ],
+  [
+   "Raju Shetty sugar cane price agitation",
+   0.094,
+   "Jai Maharastra Mar",
+   "A meeting was held in Kolhapur between farmers and sugar mill owners to resolve the issue of sugarcane prices,"
+  ],
+  [
+   "Raju Shetty sugar cane price agitation",
+   0.076,
+   "Khabrain Abhi Tak ",
+   "After two months of protest, farmers received some relief as District Magistrate Mayur Dixit met them in Roork"
+  ],
+  [
+   "Raju Shetty sugar cane price agitation",
+   0.072,
+   "Aaj Tak",
+   "The discussion touched upon payment schemes and increasing the price of sugarcane, along with emphasizing irri"
+  ],
+  [
+   "ISRO launches Navik navigation satellite",
+   0.099,
+   "ET Now",
+   "Satyan Gajwani shared insights on India's evolving startup ecosystem. He noted that on July 18th, Skyroot Aero"
+  ],
+  [
+   "ISRO launches Navik navigation satellite",
+   0.098,
+   "News India 24x7 UP",
+   "GS LVFT successfully launched NBS 3 from Sriharikota, strengthening India's navigation capability. A farewell "
+  ],
+  [
+   "ISRO launches Navik navigation satellite",
+   0.074,
+   "Polimer News Tamil",
+   "The launch sequence was planned for 11:50 PM on the 5th, with the final sequence code being 543210."
+  ],
+  [
+   "ISRO launches Navik navigation satellite",
+   0.071,
+   "News India 24x7 UP",
+   "News regarding ISRO achievements or the landing/take-off of Rafale on INS Vikrant are considered major news ev"
+  ],
+  [
+   "Itly nationwide strike over wages and inflati",
+   0.085,
+   "DD India",
+   "Italy saw thousands take to the streets over economic concerns."
+  ],
+  [
+   "Itly nationwide strike over wages and inflati",
+   0.083,
+   "ABP News",
+   "The speaker questioned whether the concerns, hopes, expectations, and aspirations of the public are being give"
+  ],
+  [
+   "Itly nationwide strike over wages and inflati",
+   0.071,
+   "Inida News Haryana",
+   "Thousands of students, laborers, and trade union members took to the streets in several cities in Italy on Fri"
+  ],
+  [
+   "Itly nationwide strike over wages and inflati",
+   0.066,
+   "ABP News",
+   "The speaker states that the concerns of the people are inflation, unemployment, and lack of salary increments "
+  ],
+  [
+   "US mid term elections impact on India",
+   0.091,
+   "NDTV Profit",
+   "The speaker questioned whether investors should wait for the event to pass, especially regarding the implicati"
+  ],
+  [
+   "US mid term elections impact on India",
+   0.082,
+   "Wion Tv",
+   "The U.S. midterm elections are bringing several issues into focus, including economic concerns, foreign policy"
+  ],
+  [
+   "US mid term elections impact on India",
+   0.081,
+   "Wion Tv",
+   "The U.S. midterm elections are bringing several issues into focus, including economic concerns, foreign policy"
+  ],
+  [
+   "US mid term elections impact on India",
+   0.07,
+   "India Today",
+   "The election has implications for US President Donald Trump, as he endorsed Netanyahu days before the US midte"
+  ],
+  [
+   "Devendra Phadnavis completes 12 years as chie",
+   0.099,
+   "Zee 24 Taas Marath",
+   "The government, through Chief Minister Devendra Fadnavis, stated that the demonstration in a certain town area"
+  ],
+  [
+   "Devendra Phadnavis completes 12 years as chie",
+   0.097,
+   "Tv9 Marathi",
+   "This information was given to Chief Minister Devendra Fadnavis."
+  ],
+  [
+   "Devendra Phadnavis completes 12 years as chie",
+   0.097,
+   "Abp Majha Marathi",
+   "Chief Minister Devendra Fadnavis was on a visit to Sambhajinagar today, where he inaugurated and dedicated var"
+  ],
+  [
+   "Devendra Phadnavis completes 12 years as chie",
+   0.094,
+   "Tv9 Marathi",
+   "Uddhav Thackeray's call to Chief Minister Fadnavis has not been received since 2019. He was waiting for a resp"
+  ],
+  [
+   "PHP vulnerabilty cyber attacks on banks",
+   0.088,
+   "DD News",
+   "These vulnerabilities were like a lock defect allowing thieves to open the lock without a key, read passwords,"
+  ],
+  [
+   "Manoj Bajpai on abusive dialogues",
+   0.085,
+   "India Tv",
+   "Anupam Kher mentioned that there are still allegations and questions against Manoj Bajpayee pending in his cou"
+  ],
+  [
+   "Manoj Bajpai on abusive dialogues",
+   0.073,
+   "India Tv Speed",
+   "A segment featuring Manoj Bajpayee on 'Aapki Adalat' is mentioned, scheduled for 10 PM tonight."
+  ],
+  [
+   "Manoj Bajpai on abusive dialogues",
+   0.071,
+   "India Tv Speed",
+   "A segment featuring film star Manoj Bajpayee is scheduled for 10 PM on 'Aapki Adalat' to discuss his views."
+  ],
+  [
+   "Manoj Bajpai on abusive dialogues",
+   0.063,
+   "India Tv",
+   "Manoj Bajpayee revealed many secrets of his life on 'Aapki Adalat'."
+  ],
+  [
+   "girl attacked with electric saw in scool",
+   0.099,
+   "News 7 Tamil",
+   "A young boy in Panchkula, Haryana, attacked a young girl in the classroom with murderous intent, leading to th"
+  ],
+  [
+   "girl attacked with electric saw in scool",
+   0.099,
+   "Wion Tv",
+   "Not on the card: found in the transcript by attacked, girl (said as girl)"
+  ],
+  [
+   "girl attacked with electric saw in scool",
+   0.095,
+   "News 18 Gujarati",
+   "A student attacked a young girl with stones and pots at the School of Culture Model in Panchkula, Haryana, cau"
+  ],
+  [
+   "girl attacked with electric saw in scool",
+   0.092,
+   "NDTV World",
+   "The girl who was injured in the incident is medically stable but still recovering. Questions remain regarding "
+  ],
+  [
+   "MEMU train services launched in Varanasi Bana",
+   0.099,
+   "ABP News",
+   "The first Vande Bharat sleeper train service between Varanasi and Delhi has started, with CM Yogi and Railway "
+  ],
+  [
+   "MEMU train services launched in Varanasi Bana",
+   0.098,
+   "News 18 Delhi NCR",
+   "Rail Minister Ashwini Vaishnaw and CM Yogi inaugurated the Vande Bharat Sleeper Train service between Varanasi"
+  ],
+  [
+   "MEMU train services launched in Varanasi Bana",
+   0.097,
+   "India Tv",
+   "Increased rail connectivity will lead to a significant rise in tourists in Varanasi. The project will reduce t"
+  ],
+  [
+   "MEMU train services launched in Varanasi Bana",
+   0.092,
+   "News 18 Delhi NCR",
+   "The train service between Varanasi and Delhi, the Vande Bharat Sleeper, was inaugurated by Railway Minister As"
+  ],
+  [
+   "is there anything on godawari river",
+   0.094,
+   "HMTV Telugu",
+   "The speaker mentions that even if God grants seven hundred and fifty thousand TMC of Godavari water through ra"
+  ],
+  [
+   "is there anything on godawari river",
+   0.082,
+   "Tv9 Marathi",
+   "The Gangapur River temple in Nashik was opened after 12 years, which is opened after the flag hoisting of the "
+  ],
+  [
+   "is there anything on godawari river",
+   0.076,
+   "Jai Maharastra Mar",
+   "She mentioned the Kumbh Mela is famous worldwide at the banks of Ganga in Haridwar, Triveni Sangam in Prayagra"
+  ],
+  [
+   "is there anything on godawari river",
+   0.071,
+   "T News Telugu",
+   "The project related to Godavari and Pranahita Chevella is limited to paper and is not progressing. To use Goda"
+  ],
+  [
+   "is there anything on devotee at godavari rive",
+   0.09,
+   "Abp Majha Marathi",
+   "At Rakshas Bhavan, which has half the area of Shani's 3:30 area, various religious ceremonies and Dashakriya r"
+  ],
+  [
+   "is there anything on devotee at godavari rive",
+   0.088,
+   "NDTV Marathi",
+   "The Godavari river flows continuously for the welfare of all, bringing blessings from heaven to earth. The spe"
+  ],
+  [
+   "is there anything on devotee at godavari rive",
+   0.077,
+   "Tv9 Telugu",
+   "Six thousand five hundred tribal people from six hundred and fifty villages in Nasik, Maharashtra, offered pra"
+  ],
+  [
+   "is there anything on devotee at godavari rive",
+   0.066,
+   "India Tv Speed",
+   "A world record was set for the Godavari Aarti at the banks of the Godavari River in Nasik, Maharashtra, with 6"
+  ]
+ ]
+}

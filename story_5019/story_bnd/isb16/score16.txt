@@ -1,0 +1,18 @@
+TEST 1 (50 sample news stories, 2 candidates each per method = 100 slots)
+  IndicSBERT, original text    top-2: S  35  T  27  U  38 | top-1: S 19 T 13 U 18
+  current engine models, English top-2: S  48  T  31  U  21 | top-1: S 27 T 14 U  9
+  same-event twins found ONLY by IndicSBERT 18 | only by engine models 31
+  PASS rule S(I) >= S(E)+5 and U(I) <= U(E): FAIL
+  S pairs by language: {('same lang', '-', 'E'): 21, ('same lang', 'I', '-'): 18, ('cross lang', '-', 'E'): 10, ('same lang', 'I', 'E'): 17}
+
+TEST 2 (30 fresh questions)
+  added rows (IndicSBERT net -> same reranker): 3 = good 0 border 3 junk 0
+    Q19b silver price             Match    rr 0.5996 isim 0.648 -> border
+    Q19c silver price             Lower    rr 0.437 isim 0.558 -> border
+    Q30d nehru birth anniversary  Context  rr 0.4578 isim 0.47 -> border
+  IndicSBERT raw top-3 (no reranker): 90 = good 1 border 10 junk 79
+  raw top-3 languages: {'english': 90}
+  PASS rule added good >= 10 and good >= 2 x junk: FAIL
+
+  pairs found by both {'S': 17, 'T': 5, 'U': 1} | only IndicSBERT {'U': 37, 'S': 18, 'T': 22} | only engine {'S': 31, 'T': 26, 'U': 20}
+  engine + IndicSBERT together: S 66 (engine alone 48), U 58 (engine alone 21)

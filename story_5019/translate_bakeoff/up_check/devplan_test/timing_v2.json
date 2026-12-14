@@ -1,0 +1,19 @@
+{
+ "variant": "v2",
+ "stories": 1004,
+ "errors": 0,
+ "wall_s": 1372.2,
+ "stories_per_s": 0.732,
+ "workers": 32,
+ "ports": [
+  11462,
+  11463
+ ],
+ "schema": "A",
+ "prompt_tok": 900.3,
+ "answer_tok": 182.7,
+ "prompt_processed": 477.1,
+ "prompt_cached": 423.2,
+ "secs_per_request": 43.4,
+ "finish_length": 0
+}

@@ -1,0 +1,2270 @@
+{
+ "A": {
+  "1|0.0": {
+   "mean_lang": 0.2877,
+   "pooled": 0.265,
+   "lang": {
+    "hindi": 0.253,
+    "gujarati": 0.2081,
+    "malayalam": 0.0918,
+    "english": 0.1814,
+    "kannada": 0.3786,
+    "tamil": 0.5744,
+    "telugu": 0.3266
+   }
+  },
+  "1|0.02": {
+   "mean_lang": 0.2883,
+   "pooled": 0.2654,
+   "lang": {
+    "hindi": 0.2532,
+    "gujarati": 0.2093,
+    "malayalam": 0.0918,
+    "english": 0.1822,
+    "kannada": 0.3805,
+    "tamil": 0.5744,
+    "telugu": 0.3266
+   }
+  },
+  "1|0.04": {
+   "mean_lang": 0.2897,
+   "pooled": 0.2664,
+   "lang": {
+    "hindi": 0.2539,
+    "gujarati": 0.2105,
+    "malayalam": 0.0921,
+    "english": 0.1838,
+    "kannada": 0.3824,
+    "tamil": 0.5784,
+    "telugu": 0.3266
+   }
+  },
+  "1|0.06": {
+   "mean_lang": 0.2912,
+   "pooled": 0.2676,
+   "lang": {
+    "hindi": 0.255,
+    "gujarati": 0.213,
+    "malayalam": 0.0927,
+    "english": 0.1846,
+    "kannada": 0.3842,
+    "tamil": 0.5804,
+    "telugu": 0.3283
+   }
+  },
+  "1|0.08": {
+   "mean_lang": 0.2926,
+   "pooled": 0.2689,
+   "lang": {
+    "hindi": 0.2561,
+    "gujarati": 0.2182,
+    "malayalam": 0.094,
+    "english": 0.1858,
+    "kannada": 0.3861,
+    "tamil": 0.5775,
+    "telugu": 0.3308
+   }
+  },
+  "1|0.1": {
+   "mean_lang": 0.2947,
+   "pooled": 0.2711,
+   "lang": {
+    "hindi": 0.2583,
+    "gujarati": 0.2222,
+    "malayalam": 0.0949,
+    "english": 0.1871,
+    "kannada": 0.3881,
+    "tamil": 0.5795,
+    "telugu": 0.3325
+   }
+  },
+  "1|0.12": {
+   "mean_lang": 0.2968,
+   "pooled": 0.2732,
+   "lang": {
+    "hindi": 0.2603,
+    "gujarati": 0.2222,
+    "malayalam": 0.0966,
+    "english": 0.1888,
+    "kannada": 0.39,
+    "tamil": 0.5857,
+    "telugu": 0.3342
+   }
+  },
+  "1|0.14": {
+   "mean_lang": 0.2981,
+   "pooled": 0.275,
+   "lang": {
+    "hindi": 0.262,
+    "gujarati": 0.2278,
+    "malayalam": 0.0982,
+    "english": 0.1913,
+    "kannada": 0.3838,
+    "tamil": 0.5848,
+    "telugu": 0.3385
+   }
+  },
+  "1|0.16": {
+   "mean_lang": 0.3019,
+   "pooled": 0.2775,
+   "lang": {
+    "hindi": 0.2637,
+    "gujarati": 0.2338,
+    "malayalam": 0.1,
+    "english": 0.1922,
+    "kannada": 0.3897,
+    "tamil": 0.5891,
+    "telugu": 0.3448
+   }
+  },
+  "1|0.18": {
+   "mean_lang": 0.3045,
+   "pooled": 0.2806,
+   "lang": {
+    "hindi": 0.2664,
+    "gujarati": 0.2282,
+    "malayalam": 0.1018,
+    "english": 0.1944,
+    "kannada": 0.3958,
+    "tamil": 0.5934,
+    "telugu": 0.3514
+   }
+  },
+  "1|0.2": {
+   "mean_lang": 0.308,
+   "pooled": 0.2836,
+   "lang": {
+    "hindi": 0.2693,
+    "gujarati": 0.2394,
+    "malayalam": 0.1065,
+    "english": 0.1963,
+    "kannada": 0.4043,
+    "tamil": 0.5843,
+    "telugu": 0.3562
+   }
+  },
+  "1|0.22": {
+   "mean_lang": 0.3125,
+   "pooled": 0.2865,
+   "lang": {
+    "hindi": 0.2707,
+    "gujarati": 0.2429,
+    "malayalam": 0.1089,
+    "english": 0.1995,
+    "kannada": 0.4108,
+    "tamil": 0.5909,
+    "telugu": 0.3641
+   }
+  },
+  "1|0.24": {
+   "mean_lang": 0.317,
+   "pooled": 0.292,
+   "lang": {
+    "hindi": 0.2776,
+    "gujarati": 0.2556,
+    "malayalam": 0.112,
+    "english": 0.2024,
+    "kannada": 0.4222,
+    "tamil": 0.5769,
+    "telugu": 0.3721
+   }
+  },
+  "1|0.26": {
+   "mean_lang": 0.3186,
+   "pooled": 0.2945,
+   "lang": {
+    "hindi": 0.2817,
+    "gujarati": 0.2636,
+    "malayalam": 0.1138,
+    "english": 0.2069,
+    "kannada": 0.4302,
+    "tamil": 0.5613,
+    "telugu": 0.3724
+   }
+  },
+  "1|0.28": {
+   "mean_lang": 0.3243,
+   "pooled": 0.2982,
+   "lang": {
+    "hindi": 0.2841,
+    "gujarati": 0.272,
+    "malayalam": 0.1191,
+    "english": 0.2105,
+    "kannada": 0.4337,
+    "tamil": 0.5772,
+    "telugu": 0.3738
+   }
+  },
+  "1|0.3": {
+   "mean_lang": 0.3317,
+   "pooled": 0.3034,
+   "lang": {
+    "hindi": 0.2878,
+    "gujarati": 0.2833,
+    "malayalam": 0.1244,
+    "english": 0.2143,
+    "kannada": 0.4472,
+    "tamil": 0.5702,
+    "telugu": 0.3947
+   }
+  },
+  "1|0.32": {
+   "mean_lang": 0.3403,
+   "pooled": 0.3089,
+   "lang": {
+    "hindi": 0.2921,
+    "gujarati": 0.3009,
+    "malayalam": 0.1308,
+    "english": 0.2188,
+    "kannada": 0.4545,
+    "tamil": 0.5837,
+    "telugu": 0.4014
+   }
+  },
+  "1|0.34": {
+   "mean_lang": 0.3396,
+   "pooled": 0.3108,
+   "lang": {
+    "hindi": 0.2957,
+    "gujarati": 0.3178,
+    "malayalam": 0.1359,
+    "english": 0.2211,
+    "kannada": 0.4247,
+    "tamil": 0.5752,
+    "telugu": 0.4069
+   }
+  },
+  "1|0.36": {
+   "mean_lang": 0.341,
+   "pooled": 0.3155,
+   "lang": {
+    "hindi": 0.3023,
+    "gujarati": 0.3269,
+    "malayalam": 0.1474,
+    "english": 0.2204,
+    "kannada": 0.4143,
+    "tamil": 0.574,
+    "telugu": 0.4014
+   }
+  },
+  "1|0.38": {
+   "mean_lang": 0.3475,
+   "pooled": 0.3181,
+   "lang": {
+    "hindi": 0.3028,
+    "gujarati": 0.3505,
+    "malayalam": 0.1547,
+    "english": 0.2259,
+    "kannada": 0.4179,
+    "tamil": 0.5674,
+    "telugu": 0.4133
+   }
+  },
+  "1|0.4": {
+   "mean_lang": 0.3587,
+   "pooled": 0.3237,
+   "lang": {
+    "hindi": 0.3059,
+    "gujarati": 0.3778,
+    "malayalam": 0.1609,
+    "english": 0.233,
+    "kannada": 0.4409,
+    "tamil": 0.5742,
+    "telugu": 0.4183
+   }
+  },
+  "1|0.42": {
+   "mean_lang": 0.3631,
+   "pooled": 0.3301,
+   "lang": {
+    "hindi": 0.3113,
+    "gujarati": 0.3571,
+    "malayalam": 0.1718,
+    "english": 0.2426,
+    "kannada": 0.4426,
+    "tamil": 0.5842,
+    "telugu": 0.432
+   }
+  },
+  "1|0.44": {
+   "mean_lang": 0.36,
+   "pooled": 0.3321,
+   "lang": {
+    "hindi": 0.3157,
+    "gujarati": 0.3415,
+    "malayalam": 0.1783,
+    "english": 0.25,
+    "kannada": 0.4426,
+    "tamil": 0.5612,
+    "telugu": 0.4304
+   }
+  },
+  "1|0.46": {
+   "mean_lang": 0.3702,
+   "pooled": 0.339,
+   "lang": {
+    "hindi": 0.3215,
+    "gujarati": 0.3544,
+    "malayalam": 0.1931,
+    "english": 0.2556,
+    "kannada": 0.4771,
+    "tamil": 0.5654,
+    "telugu": 0.4242
+   }
+  },
+  "1|0.48": {
+   "mean_lang": 0.3716,
+   "pooled": 0.3387,
+   "lang": {
+    "hindi": 0.3208,
+    "gujarati": 0.3733,
+    "malayalam": 0.1898,
+    "english": 0.2566,
+    "kannada": 0.4762,
+    "tamil": 0.5444,
+    "telugu": 0.4404
+   }
+  },
+  "1|0.5": {
+   "mean_lang": 0.3667,
+   "pooled": 0.336,
+   "lang": {
+    "hindi": 0.3208,
+    "gujarati": 0.4,
+    "malayalam": 0.2097,
+    "english": 0.2617,
+    "kannada": 0.4255,
+    "tamil": 0.5434,
+    "telugu": 0.4059
+   }
+  },
+  "1|0.52": {
+   "mean_lang": 0.3695,
+   "pooled": 0.3405,
+   "lang": {
+    "hindi": 0.3279,
+    "gujarati": 0.4118,
+    "malayalam": 0.2281,
+    "english": 0.2648,
+    "kannada": 0.4348,
+    "tamil": 0.5,
+    "telugu": 0.4188
+   }
+  },
+  "1|0.54": {
+   "mean_lang": 0.3701,
+   "pooled": 0.3389,
+   "lang": {
+    "hindi": 0.3249,
+    "gujarati": 0.4242,
+    "malayalam": 0.2308,
+    "english": 0.2754,
+    "kannada": 0.4494,
+    "tamil": 0.4774,
+    "telugu": 0.4086
+   }
+  },
+  "1|0.56": {
+   "mean_lang": 0.3691,
+   "pooled": 0.3342,
+   "lang": {
+    "hindi": 0.3187,
+    "gujarati": 0.4444,
+    "malayalam": 0.2526,
+    "english": 0.2751,
+    "kannada": 0.4286,
+    "tamil": 0.4595,
+    "telugu": 0.4045
+   }
+  },
+  "1|0.58": {
+   "mean_lang": 0.357,
+   "pooled": 0.3336,
+   "lang": {
+    "hindi": 0.3222,
+    "gujarati": 0.4138,
+    "malayalam": 0.2069,
+    "english": 0.2824,
+    "kannada": 0.425,
+    "tamil": 0.4414,
+    "telugu": 0.4072
+   }
+  },
+  "1|0.6": {
+   "mean_lang": 0.3526,
+   "pooled": 0.3333,
+   "lang": {
+    "hindi": 0.3245,
+    "gujarati": 0.4074,
+    "malayalam": 0.2051,
+    "english": 0.2824,
+    "kannada": 0.4211,
+    "tamil": 0.4225,
+    "telugu": 0.4052
+   }
+  },
+  "2|0.0": {
+   "mean_lang": 0.2819,
+   "pooled": 0.2607,
+   "lang": {
+    "hindi": 0.2483,
+    "gujarati": 0.2333,
+    "malayalam": 0.0918,
+    "english": 0.1898,
+    "kannada": 0.3486,
+    "tamil": 0.5405,
+    "telugu": 0.3208
+   }
+  },
+  "2|0.02": {
+   "mean_lang": 0.2822,
+   "pooled": 0.261,
+   "lang": {
+    "hindi": 0.2485,
+    "gujarati": 0.2333,
+    "malayalam": 0.0921,
+    "english": 0.1903,
+    "kannada": 0.3502,
+    "tamil": 0.5405,
+    "telugu": 0.3208
+   }
+  },
+  "2|0.04": {
+   "mean_lang": 0.2833,
+   "pooled": 0.262,
+   "lang": {
+    "hindi": 0.2496,
+    "gujarati": 0.2346,
+    "malayalam": 0.0921,
+    "english": 0.1907,
+    "kannada": 0.3519,
+    "tamil": 0.5424,
+    "telugu": 0.3216
+   }
+  },
+  "2|0.06": {
+   "mean_lang": 0.2858,
+   "pooled": 0.2634,
+   "lang": {
+    "hindi": 0.2506,
+    "gujarati": 0.2373,
+    "malayalam": 0.0924,
+    "english": 0.1911,
+    "kannada": 0.3602,
+    "tamil": 0.5461,
+    "telugu": 0.3232
+   }
+  },
+  "2|0.08": {
+   "mean_lang": 0.2908,
+   "pooled": 0.2661,
+   "lang": {
+    "hindi": 0.2526,
+    "gujarati": 0.2442,
+    "malayalam": 0.0933,
+    "english": 0.1928,
+    "kannada": 0.3744,
+    "tamil": 0.5536,
+    "telugu": 0.3249
+   }
+  },
+  "2|0.1": {
+   "mean_lang": 0.2961,
+   "pooled": 0.2696,
+   "lang": {
+    "hindi": 0.2549,
+    "gujarati": 0.2515,
+    "malayalam": 0.0962,
+    "english": 0.1933,
+    "kannada": 0.38,
+    "tamil": 0.5634,
+    "telugu": 0.3333
+   }
+  },
+  "2|0.12": {
+   "mean_lang": 0.3011,
+   "pooled": 0.2739,
+   "lang": {
+    "hindi": 0.2586,
+    "gujarati": 0.2561,
+    "malayalam": 0.0972,
+    "english": 0.195,
+    "kannada": 0.3878,
+    "tamil": 0.5674,
+    "telugu": 0.3459
+   }
+  },
+  "2|0.14": {
+   "mean_lang": 0.3087,
+   "pooled": 0.2797,
+   "lang": {
+    "hindi": 0.2639,
+    "gujarati": 0.271,
+    "malayalam": 0.1014,
+    "english": 0.1913,
+    "kannada": 0.3979,
+    "tamil": 0.5755,
+    "telugu": 0.3596
+   }
+  },
+  "2|0.16": {
+   "mean_lang": 0.3151,
+   "pooled": 0.286,
+   "lang": {
+    "hindi": 0.271,
+    "gujarati": 0.2819,
+    "malayalam": 0.1073,
+    "english": 0.1963,
+    "kannada": 0.413,
+    "tamil": 0.5768,
+    "telugu": 0.3594
+   }
+  },
+  "2|0.18": {
+   "mean_lang": 0.3196,
+   "pooled": 0.2923,
+   "lang": {
+    "hindi": 0.2782,
+    "gujarati": 0.2878,
+    "malayalam": 0.1134,
+    "english": 0.1986,
+    "kannada": 0.3977,
+    "tamil": 0.5859,
+    "telugu": 0.3758
+   }
+  },
+  "2|0.2": {
+   "mean_lang": 0.3298,
+   "pooled": 0.2983,
+   "lang": {
+    "hindi": 0.2832,
+    "gujarati": 0.3053,
+    "malayalam": 0.1181,
+    "english": 0.2,
+    "kannada": 0.4146,
+    "tamil": 0.6016,
+    "telugu": 0.3861
+   }
+  },
+  "2|0.22": {
+   "mean_lang": 0.3379,
+   "pooled": 0.3044,
+   "lang": {
+    "hindi": 0.289,
+    "gujarati": 0.315,
+    "malayalam": 0.125,
+    "english": 0.2019,
+    "kannada": 0.4359,
+    "tamil": 0.605,
+    "telugu": 0.3934
+   }
+  },
+  "2|0.24": {
+   "mean_lang": 0.3475,
+   "pooled": 0.3135,
+   "lang": {
+    "hindi": 0.2982,
+    "gujarati": 0.3226,
+    "malayalam": 0.1327,
+    "english": 0.2044,
+    "kannada": 0.4552,
+    "tamil": 0.6094,
+    "telugu": 0.4097
+   }
+  },
+  "2|0.26": {
+   "mean_lang": 0.3628,
+   "pooled": 0.3235,
+   "lang": {
+    "hindi": 0.3071,
+    "gujarati": 0.3571,
+    "malayalam": 0.1451,
+    "english": 0.2074,
+    "kannada": 0.4889,
+    "tamil": 0.6195,
+    "telugu": 0.4145
+   }
+  },
+  "2|0.28": {
+   "mean_lang": 0.3652,
+   "pooled": 0.331,
+   "lang": {
+    "hindi": 0.3191,
+    "gujarati": 0.38,
+    "malayalam": 0.1461,
+    "english": 0.2105,
+    "kannada": 0.4844,
+    "tamil": 0.6027,
+    "telugu": 0.4135
+   }
+  },
+  "2|0.3": {
+   "mean_lang": 0.3742,
+   "pooled": 0.3396,
+   "lang": {
+    "hindi": 0.3295,
+    "gujarati": 0.4419,
+    "malayalam": 0.1585,
+    "english": 0.2165,
+    "kannada": 0.4516,
+    "tamil": 0.5962,
+    "telugu": 0.4252
+   }
+  },
+  "2|0.32": {
+   "mean_lang": 0.3788,
+   "pooled": 0.3491,
+   "lang": {
+    "hindi": 0.3425,
+    "gujarati": 0.45,
+    "malayalam": 0.1757,
+    "english": 0.224,
+    "kannada": 0.4444,
+    "tamil": 0.58,
+    "telugu": 0.4348
+   }
+  },
+  "2|0.34": {
+   "mean_lang": 0.384,
+   "pooled": 0.3547,
+   "lang": {
+    "hindi": 0.3514,
+    "gujarati": 0.4722,
+    "malayalam": 0.1871,
+    "english": 0.2276,
+    "kannada": 0.4505,
+    "tamil": 0.5405,
+    "telugu": 0.4587
+   }
+  },
+  "2|0.36": {
+   "mean_lang": 0.3991,
+   "pooled": 0.3598,
+   "lang": {
+    "hindi": 0.3541,
+    "gujarati": 0.5152,
+    "malayalam": 0.1955,
+    "english": 0.2314,
+    "kannada": 0.4854,
+    "tamil": 0.5393,
+    "telugu": 0.4729
+   }
+  },
+  "2|0.38": {
+   "mean_lang": 0.4054,
+   "pooled": 0.3678,
+   "lang": {
+    "hindi": 0.3615,
+    "gujarati": 0.5397,
+    "malayalam": 0.2069,
+    "english": 0.2391,
+    "kannada": 0.4646,
+    "tamil": 0.5263,
+    "telugu": 0.5
+   }
+  },
+  "2|0.4": {
+   "mean_lang": 0.3987,
+   "pooled": 0.372,
+   "lang": {
+    "hindi": 0.3725,
+    "gujarati": 0.5172,
+    "malayalam": 0.2286,
+    "english": 0.2485,
+    "kannada": 0.4421,
+    "tamil": 0.5125,
+    "telugu": 0.4693
+   }
+  },
+  "2|0.42": {
+   "mean_lang": 0.3943,
+   "pooled": 0.3769,
+   "lang": {
+    "hindi": 0.3832,
+    "gujarati": 0.5185,
+    "malayalam": 0.2366,
+    "english": 0.2579,
+    "kannada": 0.4176,
+    "tamil": 0.4967,
+    "telugu": 0.4497
+   }
+  },
+  "2|0.44": {
+   "mean_lang": 0.3824,
+   "pooled": 0.3771,
+   "lang": {
+    "hindi": 0.3896,
+    "gujarati": 0.5283,
+    "malayalam": 0.2118,
+    "english": 0.2697,
+    "kannada": 0.3765,
+    "tamil": 0.4521,
+    "telugu": 0.4487
+   }
+  },
+  "2|0.46": {
+   "mean_lang": 0.3815,
+   "pooled": 0.3825,
+   "lang": {
+    "hindi": 0.3972,
+    "gujarati": 0.5385,
+    "malayalam": 0.169,
+    "english": 0.277,
+    "kannada": 0.3951,
+    "tamil": 0.4615,
+    "telugu": 0.4324
+   }
+  },
+  "2|0.48": {
+   "mean_lang": 0.3792,
+   "pooled": 0.3836,
+   "lang": {
+    "hindi": 0.3993,
+    "gujarati": 0.549,
+    "malayalam": 0.1818,
+    "english": 0.2878,
+    "kannada": 0.3636,
+    "tamil": 0.4203,
+    "telugu": 0.4526
+   }
+  },
+  "2|0.5": {
+   "mean_lang": 0.3846,
+   "pooled": 0.3851,
+   "lang": {
+    "hindi": 0.3982,
+    "gujarati": 0.5714,
+    "malayalam": 0.1935,
+    "english": 0.3,
+    "kannada": 0.3714,
+    "tamil": 0.4203,
+    "telugu": 0.4375
+   }
+  },
+  "2|0.52": {
+   "mean_lang": 0.3689,
+   "pooled": 0.3704,
+   "lang": {
+    "hindi": 0.3828,
+    "gujarati": 0.5778,
+    "malayalam": 0.2069,
+    "english": 0.3033,
+    "kannada": 0.303,
+    "tamil": 0.3788,
+    "telugu": 0.4298
+   }
+  },
+  "2|0.54": {
+   "mean_lang": 0.3527,
+   "pooled": 0.3617,
+   "lang": {
+    "hindi": 0.3728,
+    "gujarati": 0.5714,
+    "malayalam": 0.16,
+    "english": 0.3304,
+    "kannada": 0.2857,
+    "tamil": 0.304,
+    "telugu": 0.4444
+   }
+  },
+  "2|0.56": {
+   "mean_lang": 0.3503,
+   "pooled": 0.3559,
+   "lang": {
+    "hindi": 0.3642,
+    "gujarati": 0.5789,
+    "malayalam": 0.1818,
+    "english": 0.3426,
+    "kannada": 0.2667,
+    "tamil": 0.2735,
+    "telugu": 0.4444
+   }
+  },
+  "2|0.58": {
+   "mean_lang": 0.3365,
+   "pooled": 0.3453,
+   "lang": {
+    "hindi": 0.3569,
+    "gujarati": 0.5556,
+    "malayalam": 0.1905,
+    "english": 0.3495,
+    "kannada": 0.2712,
+    "tamil": 0.2478,
+    "telugu": 0.3838
+   }
+  },
+  "2|0.6": {
+   "mean_lang": 0.3401,
+   "pooled": 0.3397,
+   "lang": {
+    "hindi": 0.3414,
+    "gujarati": 0.5556,
+    "malayalam": 0.2105,
+    "english": 0.3731,
+    "kannada": 0.2807,
+    "tamil": 0.2364,
+    "telugu": 0.383
+   }
+  },
+  "3|0.0": {
+   "mean_lang": 0.3078,
+   "pooled": 0.2853,
+   "lang": {
+    "hindi": 0.2736,
+    "gujarati": 0.2692,
+    "malayalam": 0.1045,
+    "english": 0.2064,
+    "kannada": 0.4086,
+    "tamil": 0.5448,
+    "telugu": 0.3476
+   }
+  },
+  "3|0.02": {
+   "mean_lang": 0.3091,
+   "pooled": 0.2856,
+   "lang": {
+    "hindi": 0.2733,
+    "gujarati": 0.2692,
+    "malayalam": 0.1049,
+    "english": 0.2069,
+    "kannada": 0.413,
+    "tamil": 0.5448,
+    "telugu": 0.3516
+   }
+  },
+  "3|0.04": {
+   "mean_lang": 0.3114,
+   "pooled": 0.2868,
+   "lang": {
+    "hindi": 0.2739,
+    "gujarati": 0.2692,
+    "malayalam": 0.1065,
+    "english": 0.2079,
+    "kannada": 0.4199,
+    "tamil": 0.5489,
+    "telugu": 0.3536
+   }
+  },
+  "3|0.06": {
+   "mean_lang": 0.3131,
+   "pooled": 0.2901,
+   "lang": {
+    "hindi": 0.2773,
+    "gujarati": 0.2632,
+    "malayalam": 0.1089,
+    "english": 0.2095,
+    "kannada": 0.4199,
+    "tamil": 0.5509,
+    "telugu": 0.362
+   }
+  },
+  "3|0.08": {
+   "mean_lang": 0.3189,
+   "pooled": 0.2962,
+   "lang": {
+    "hindi": 0.2834,
+    "gujarati": 0.2667,
+    "malayalam": 0.1124,
+    "english": 0.2121,
+    "kannada": 0.4294,
+    "tamil": 0.5573,
+    "telugu": 0.3708
+   }
+  },
+  "3|0.1": {
+   "mean_lang": 0.3224,
+   "pooled": 0.2999,
+   "lang": {
+    "hindi": 0.2866,
+    "gujarati": 0.2676,
+    "malayalam": 0.1172,
+    "english": 0.2143,
+    "kannada": 0.4343,
+    "tamil": 0.5547,
+    "telugu": 0.3824
+   }
+  },
+  "3|0.12": {
+   "mean_lang": 0.3257,
+   "pooled": 0.3047,
+   "lang": {
+    "hindi": 0.2922,
+    "gujarati": 0.2462,
+    "malayalam": 0.1217,
+    "english": 0.2165,
+    "kannada": 0.454,
+    "tamil": 0.56,
+    "telugu": 0.3896
+   }
+  },
+  "3|0.14": {
+   "mean_lang": 0.3341,
+   "pooled": 0.3098,
+   "lang": {
+    "hindi": 0.2952,
+    "gujarati": 0.2667,
+    "malayalam": 0.1296,
+    "english": 0.2205,
+    "kannada": 0.4586,
+    "tamil": 0.5643,
+    "telugu": 0.404
+   }
+  },
+  "3|0.16": {
+   "mean_lang": 0.3451,
+   "pooled": 0.3166,
+   "lang": {
+    "hindi": 0.3007,
+    "gujarati": 0.2857,
+    "malayalam": 0.1353,
+    "english": 0.224,
+    "kannada": 0.4795,
+    "tamil": 0.5776,
+    "telugu": 0.4126
+   }
+  },
+  "3|0.18": {
+   "mean_lang": 0.3472,
+   "pooled": 0.3222,
+   "lang": {
+    "hindi": 0.3111,
+    "gujarati": 0.3168,
+    "malayalam": 0.1436,
+    "english": 0.224,
+    "kannada": 0.4651,
+    "tamil": 0.552,
+    "telugu": 0.4176
+   }
+  },
+  "3|0.2": {
+   "mean_lang": 0.354,
+   "pooled": 0.3269,
+   "lang": {
+    "hindi": 0.3138,
+    "gujarati": 0.3299,
+    "malayalam": 0.153,
+    "english": 0.2291,
+    "kannada": 0.45,
+    "tamil": 0.5619,
+    "telugu": 0.4402
+   }
+  },
+  "3|0.22": {
+   "mean_lang": 0.3616,
+   "pooled": 0.3358,
+   "lang": {
+    "hindi": 0.3237,
+    "gujarati": 0.3371,
+    "malayalam": 0.1657,
+    "english": 0.2316,
+    "kannada": 0.4522,
+    "tamil": 0.5572,
+    "telugu": 0.4634
+   }
+  },
+  "3|0.24": {
+   "mean_lang": 0.3609,
+   "pooled": 0.3444,
+   "lang": {
+    "hindi": 0.3357,
+    "gujarati": 0.321,
+    "malayalam": 0.175,
+    "english": 0.2412,
+    "kannada": 0.4112,
+    "tamil": 0.555,
+    "telugu": 0.487
+   }
+  },
+  "3|0.26": {
+   "mean_lang": 0.3679,
+   "pooled": 0.3536,
+   "lang": {
+    "hindi": 0.3474,
+    "gujarati": 0.3288,
+    "malayalam": 0.2,
+    "english": 0.25,
+    "kannada": 0.4356,
+    "tamil": 0.5114,
+    "telugu": 0.5023
+   }
+  },
+  "3|0.28": {
+   "mean_lang": 0.3808,
+   "pooled": 0.3636,
+   "lang": {
+    "hindi": 0.3561,
+    "gujarati": 0.3529,
+    "malayalam": 0.2171,
+    "english": 0.2595,
+    "kannada": 0.449,
+    "tamil": 0.5263,
+    "telugu": 0.505
+   }
+  },
+  "3|0.3": {
+   "mean_lang": 0.3841,
+   "pooled": 0.3701,
+   "lang": {
+    "hindi": 0.3628,
+    "gujarati": 0.3385,
+    "malayalam": 0.2435,
+    "english": 0.2658,
+    "kannada": 0.4583,
+    "tamil": 0.494,
+    "telugu": 0.5258
+   }
+  },
+  "3|0.32": {
+   "mean_lang": 0.3896,
+   "pooled": 0.3789,
+   "lang": {
+    "hindi": 0.3717,
+    "gujarati": 0.3333,
+    "malayalam": 0.2524,
+    "english": 0.2817,
+    "kannada": 0.4565,
+    "tamil": 0.4841,
+    "telugu": 0.5475
+   }
+  },
+  "3|0.34": {
+   "mean_lang": 0.3956,
+   "pooled": 0.3883,
+   "lang": {
+    "hindi": 0.3839,
+    "gujarati": 0.3636,
+    "malayalam": 0.2558,
+    "english": 0.2847,
+    "kannada": 0.4337,
+    "tamil": 0.4868,
+    "telugu": 0.561
+   }
+  },
+  "3|0.36": {
+   "mean_lang": 0.3972,
+   "pooled": 0.3982,
+   "lang": {
+    "hindi": 0.4013,
+    "gujarati": 0.4167,
+    "malayalam": 0.2308,
+    "english": 0.2966,
+    "kannada": 0.4103,
+    "tamil": 0.4552,
+    "telugu": 0.5695
+   }
+  },
+  "3|0.38": {
+   "mean_lang": 0.3888,
+   "pooled": 0.401,
+   "lang": {
+    "hindi": 0.4094,
+    "gujarati": 0.4091,
+    "malayalam": 0.1972,
+    "english": 0.312,
+    "kannada": 0.4054,
+    "tamil": 0.4173,
+    "telugu": 0.5714
+   }
+  },
+  "3|0.4": {
+   "mean_lang": 0.3765,
+   "pooled": 0.4007,
+   "lang": {
+    "hindi": 0.4164,
+    "gujarati": 0.45,
+    "malayalam": 0.1875,
+    "english": 0.3305,
+    "kannada": 0.338,
+    "tamil": 0.3566,
+    "telugu": 0.5564
+   }
+  },
+  "3|0.42": {
+   "mean_lang": 0.3734,
+   "pooled": 0.4026,
+   "lang": {
+    "hindi": 0.4194,
+    "gujarati": 0.4324,
+    "malayalam": 0.2,
+    "english": 0.347,
+    "kannada": 0.3284,
+    "tamil": 0.3438,
+    "telugu": 0.5426
+   }
+  },
+  "3|0.44": {
+   "mean_lang": 0.3611,
+   "pooled": 0.4081,
+   "lang": {
+    "hindi": 0.432,
+    "gujarati": 0.3889,
+    "malayalam": 0.2,
+    "english": 0.3725,
+    "kannada": 0.3077,
+    "tamil": 0.281,
+    "telugu": 0.5455
+   }
+  },
+  "3|0.46": {
+   "mean_lang": 0.3454,
+   "pooled": 0.4059,
+   "lang": {
+    "hindi": 0.4351,
+    "gujarati": 0.3529,
+    "malayalam": 0.2222,
+    "english": 0.3938,
+    "kannada": 0.2581,
+    "tamil": 0.2105,
+    "telugu": 0.5455
+   }
+  },
+  "3|0.48": {
+   "mean_lang": 0.3221,
+   "pooled": 0.3991,
+   "lang": {
+    "hindi": 0.4416,
+    "gujarati": 0.303,
+    "malayalam": 0.2273,
+    "english": 0.3575,
+    "kannada": 0.1754,
+    "tamil": 0.2143,
+    "telugu": 0.5357
+   }
+  },
+  "3|0.5": {
+   "mean_lang": 0.3037,
+   "pooled": 0.3897,
+   "lang": {
+    "hindi": 0.4354,
+    "gujarati": 0.25,
+    "malayalam": 0.2,
+    "english": 0.3669,
+    "kannada": 0.1852,
+    "tamil": 0.1835,
+    "telugu": 0.5047
+   }
+  },
+  "3|0.52": {
+   "mean_lang": 0.2919,
+   "pooled": 0.3798,
+   "lang": {
+    "hindi": 0.4256,
+    "gujarati": 0.2069,
+    "malayalam": 0.2286,
+    "english": 0.3671,
+    "kannada": 0.1569,
+    "tamil": 0.1682,
+    "telugu": 0.4902
+   }
+  },
+  "3|0.54": {
+   "mean_lang": 0.2889,
+   "pooled": 0.37,
+   "lang": {
+    "hindi": 0.41,
+    "gujarati": 0.2143,
+    "malayalam": 0.25,
+    "english": 0.3862,
+    "kannada": 0.1224,
+    "tamil": 0.1748,
+    "telugu": 0.4646
+   }
+  },
+  "3|0.56": {
+   "mean_lang": 0.2733,
+   "pooled": 0.3571,
+   "lang": {
+    "hindi": 0.3929,
+    "gujarati": 0.2308,
+    "malayalam": 0.1481,
+    "english": 0.4242,
+    "kannada": 0.1224,
+    "tamil": 0.1569,
+    "telugu": 0.4375
+   }
+  },
+  "3|0.58": {
+   "mean_lang": 0.2615,
+   "pooled": 0.3397,
+   "lang": {
+    "hindi": 0.3744,
+    "gujarati": 0.2308,
+    "malayalam": 0.1667,
+    "english": 0.4194,
+    "kannada": 0.0851,
+    "tamil": 0.1584,
+    "telugu": 0.3956
+   }
+  },
+  "3|0.6": {
+   "mean_lang": 0.2444,
+   "pooled": 0.3174,
+   "lang": {
+    "hindi": 0.3461,
+    "gujarati": 0.16,
+    "malayalam": 0.1667,
+    "english": 0.431,
+    "kannada": 0.0851,
+    "tamil": 0.14,
+    "telugu": 0.382
+   }
+  },
+  "5|0.0": {
+   "mean_lang": 0.3163,
+   "pooled": 0.2983,
+   "lang": {
+    "hindi": 0.2874,
+    "gujarati": 0.2667,
+    "malayalam": 0.1111,
+    "english": 0.2438,
+    "kannada": 0.4217,
+    "tamil": 0.5101,
+    "telugu": 0.3731
+   }
+  },
+  "5|0.02": {
+   "mean_lang": 0.3175,
+   "pooled": 0.3004,
+   "lang": {
+    "hindi": 0.2903,
+    "gujarati": 0.2667,
+    "malayalam": 0.1116,
+    "english": 0.2444,
+    "kannada": 0.4217,
+    "tamil": 0.5143,
+    "telugu": 0.3738
+   }
+  },
+  "5|0.04": {
+   "mean_lang": 0.3216,
+   "pooled": 0.3046,
+   "lang": {
+    "hindi": 0.2948,
+    "gujarati": 0.2667,
+    "malayalam": 0.1152,
+    "english": 0.2409,
+    "kannada": 0.4321,
+    "tamil": 0.5167,
+    "telugu": 0.3846
+   }
+  },
+  "5|0.06": {
+   "mean_lang": 0.332,
+   "pooled": 0.3117,
+   "lang": {
+    "hindi": 0.2998,
+    "gujarati": 0.2812,
+    "malayalam": 0.1228,
+    "english": 0.2443,
+    "kannada": 0.4516,
+    "tamil": 0.5281,
+    "telugu": 0.396
+   }
+  },
+  "5|0.08": {
+   "mean_lang": 0.3469,
+   "pooled": 0.3236,
+   "lang": {
+    "hindi": 0.3108,
+    "gujarati": 0.2906,
+    "malayalam": 0.129,
+    "english": 0.25,
+    "kannada": 0.4828,
+    "tamil": 0.5388,
+    "telugu": 0.426
+   }
+  },
+  "5|0.1": {
+   "mean_lang": 0.3577,
+   "pooled": 0.3357,
+   "lang": {
+    "hindi": 0.3244,
+    "gujarati": 0.2991,
+    "malayalam": 0.1451,
+    "english": 0.253,
+    "kannada": 0.5072,
+    "tamil": 0.5366,
+    "telugu": 0.4382
+   }
+  },
+  "5|0.12": {
+   "mean_lang": 0.3637,
+   "pooled": 0.3483,
+   "lang": {
+    "hindi": 0.3405,
+    "gujarati": 0.2857,
+    "malayalam": 0.1609,
+    "english": 0.2601,
+    "kannada": 0.5152,
+    "tamil": 0.5053,
+    "telugu": 0.4783
+   }
+  },
+  "5|0.14": {
+   "mean_lang": 0.3764,
+   "pooled": 0.3624,
+   "lang": {
+    "hindi": 0.3522,
+    "gujarati": 0.2889,
+    "malayalam": 0.1918,
+    "english": 0.2715,
+    "kannada": 0.5082,
+    "tamil": 0.5083,
+    "telugu": 0.514
+   }
+  },
+  "5|0.16": {
+   "mean_lang": 0.3808,
+   "pooled": 0.3704,
+   "lang": {
+    "hindi": 0.3616,
+    "gujarati": 0.3023,
+    "malayalam": 0.2047,
+    "english": 0.2818,
+    "kannada": 0.4706,
+    "tamil": 0.5,
+    "telugu": 0.5445
+   }
+  },
+  "5|0.18": {
+   "mean_lang": 0.3946,
+   "pooled": 0.3871,
+   "lang": {
+    "hindi": 0.3797,
+    "gujarati": 0.3038,
+    "malayalam": 0.2281,
+    "english": 0.296,
+    "kannada": 0.4771,
+    "tamil": 0.5128,
+    "telugu": 0.565
+   }
+  },
+  "5|0.2": {
+   "mean_lang": 0.4012,
+   "pooled": 0.3976,
+   "lang": {
+    "hindi": 0.3918,
+    "gujarati": 0.3429,
+    "malayalam": 0.2609,
+    "english": 0.3203,
+    "kannada": 0.4536,
+    "tamil": 0.4658,
+    "telugu": 0.5732
+   }
+  },
+  "5|0.22": {
+   "mean_lang": 0.3896,
+   "pooled": 0.4022,
+   "lang": {
+    "hindi": 0.4035,
+    "gujarati": 0.3125,
+    "malayalam": 0.241,
+    "english": 0.3239,
+    "kannada": 0.3908,
+    "tamil": 0.4539,
+    "telugu": 0.6013
+   }
+  },
+  "5|0.24": {
+   "mean_lang": 0.3846,
+   "pooled": 0.41,
+   "lang": {
+    "hindi": 0.4241,
+    "gujarati": 0.3571,
+    "malayalam": 0.24,
+    "english": 0.325,
+    "kannada": 0.3659,
+    "tamil": 0.391,
+    "telugu": 0.589
+   }
+  },
+  "5|0.26": {
+   "mean_lang": 0.3724,
+   "pooled": 0.4092,
+   "lang": {
+    "hindi": 0.428,
+    "gujarati": 0.3077,
+    "malayalam": 0.2388,
+    "english": 0.3363,
+    "kannada": 0.375,
+    "tamil": 0.3252,
+    "telugu": 0.5957
+   }
+  },
+  "5|0.28": {
+   "mean_lang": 0.3816,
+   "pooled": 0.4189,
+   "lang": {
+    "hindi": 0.4374,
+    "gujarati": 0.3404,
+    "malayalam": 0.2295,
+    "english": 0.3524,
+    "kannada": 0.3733,
+    "tamil": 0.3167,
+    "telugu": 0.6212
+   }
+  },
+  "5|0.3": {
+   "mean_lang": 0.3781,
+   "pooled": 0.4094,
+   "lang": {
+    "hindi": 0.4245,
+    "gujarati": 0.3721,
+    "malayalam": 0.25,
+    "english": 0.3719,
+    "kannada": 0.338,
+    "tamil": 0.3051,
+    "telugu": 0.5854
+   }
+  },
+  "5|0.32": {
+   "mean_lang": 0.365,
+   "pooled": 0.4135,
+   "lang": {
+    "hindi": 0.4368,
+    "gujarati": 0.2703,
+    "malayalam": 0.2745,
+    "english": 0.3804,
+    "kannada": 0.3333,
+    "tamil": 0.3051,
+    "telugu": 0.5546
+   }
+  },
+  "5|0.34": {
+   "mean_lang": 0.3509,
+   "pooled": 0.4021,
+   "lang": {
+    "hindi": 0.4233,
+    "gujarati": 0.2286,
+    "malayalam": 0.2727,
+    "english": 0.4024,
+    "kannada": 0.3175,
+    "tamil": 0.2759,
+    "telugu": 0.5357
+   }
+  },
+  "5|0.36": {
+   "mean_lang": 0.3327,
+   "pooled": 0.3926,
+   "lang": {
+    "hindi": 0.4265,
+    "gujarati": 0.2353,
+    "malayalam": 0.2564,
+    "english": 0.3671,
+    "kannada": 0.3051,
+    "tamil": 0.2202,
+    "telugu": 0.5185
+   }
+  },
+  "5|0.38": {
+   "mean_lang": 0.3415,
+   "pooled": 0.3926,
+   "lang": {
+    "hindi": 0.4205,
+    "gujarati": 0.2424,
+    "malayalam": 0.2857,
+    "english": 0.3862,
+    "kannada": 0.3214,
+    "tamil": 0.2202,
+    "telugu": 0.5143
+   }
+  },
+  "5|0.4": {
+   "mean_lang": 0.3039,
+   "pooled": 0.3698,
+   "lang": {
+    "hindi": 0.3958,
+    "gujarati": 0.1935,
+    "malayalam": 0.129,
+    "english": 0.3704,
+    "kannada": 0.3019,
+    "tamil": 0.2075,
+    "telugu": 0.5294
+   }
+  },
+  "5|0.42": {
+   "mean_lang": 0.295,
+   "pooled": 0.3657,
+   "lang": {
+    "hindi": 0.3944,
+    "gujarati": 0.1429,
+    "malayalam": 0.1429,
+    "english": 0.371,
+    "kannada": 0.3137,
+    "tamil": 0.1748,
+    "telugu": 0.5253
+   }
+  },
+  "5|0.44": {
+   "mean_lang": 0.2775,
+   "pooled": 0.3512,
+   "lang": {
+    "hindi": 0.3803,
+    "gujarati": 0.0769,
+    "malayalam": 0.1667,
+    "english": 0.3333,
+    "kannada": 0.28,
+    "tamil": 0.1748,
+    "telugu": 0.5306
+   }
+  },
+  "5|0.46": {
+   "mean_lang": 0.2566,
+   "pooled": 0.3323,
+   "lang": {
+    "hindi": 0.3726,
+    "gujarati": 0.08,
+    "malayalam": 0.1905,
+    "english": 0.3178,
+    "kannada": 0.2449,
+    "tamil": 0.1386,
+    "telugu": 0.4516
+   }
+  },
+  "5|0.48": {
+   "mean_lang": 0.2401,
+   "pooled": 0.312,
+   "lang": {
+    "hindi": 0.3489,
+    "gujarati": 0.0833,
+    "malayalam": 0.1905,
+    "english": 0.3232,
+    "kannada": 0.1739,
+    "tamil": 0.1212,
+    "telugu": 0.4396
+   }
+  },
+  "5|0.5": {
+   "mean_lang": 0.219,
+   "pooled": 0.2914,
+   "lang": {
+    "hindi": 0.3252,
+    "gujarati": 0.0833,
+    "malayalam": 0.1111,
+    "english": 0.2979,
+    "kannada": 0.1739,
+    "tamil": 0.102,
+    "telugu": 0.4396
+   }
+  },
+  "5|0.52": {
+   "mean_lang": 0.2082,
+   "pooled": 0.2674,
+   "lang": {
+    "hindi": 0.2951,
+    "gujarati": 0.0833,
+    "malayalam": 0.1176,
+    "english": 0.2727,
+    "kannada": 0.1778,
+    "tamil": 0.102,
+    "telugu": 0.4091
+   }
+  },
+  "5|0.54": {
+   "mean_lang": 0.2062,
+   "pooled": 0.257,
+   "lang": {
+    "hindi": 0.2794,
+    "gujarati": 0.0833,
+    "malayalam": 0.1333,
+    "english": 0.2588,
+    "kannada": 0.1778,
+    "tamil": 0.102,
+    "telugu": 0.4091
+   }
+  },
+  "5|0.56": {
+   "mean_lang": 0.1985,
+   "pooled": 0.247,
+   "lang": {
+    "hindi": 0.2675,
+    "gujarati": 0.0833,
+    "malayalam": 0.1333,
+    "english": 0.2716,
+    "kannada": 0.1364,
+    "tamil": 0.102,
+    "telugu": 0.3953
+   }
+  },
+  "5|0.58": {
+   "mean_lang": 0.1807,
+   "pooled": 0.232,
+   "lang": {
+    "hindi": 0.26,
+    "gujarati": 0.087,
+    "malayalam": 0.1333,
+    "english": 0.2716,
+    "kannada": 0.093,
+    "tamil": 0.0825,
+    "telugu": 0.3373
+   }
+  },
+  "5|0.6": {
+   "mean_lang": 0.1767,
+   "pooled": 0.2192,
+   "lang": {
+    "hindi": 0.2403,
+    "gujarati": 0.087,
+    "malayalam": 0.1333,
+    "english": 0.2632,
+    "kannada": 0.093,
+    "tamil": 0.0825,
+    "telugu": 0.3373
+   }
+  },
+  "8|0.0": {
+   "mean_lang": 0.318,
+   "pooled": 0.3057,
+   "lang": {
+    "hindi": 0.3003,
+    "gujarati": 0.2429,
+    "malayalam": 0.1134,
+    "english": 0.238,
+    "kannada": 0.4403,
+    "tamil": 0.481,
+    "telugu": 0.4099
+   }
+  },
+  "8|0.02": {
+   "mean_lang": 0.3236,
+   "pooled": 0.3114,
+   "lang": {
+    "hindi": 0.3055,
+    "gujarati": 0.2482,
+    "malayalam": 0.1181,
+    "english": 0.2428,
+    "kannada": 0.4387,
+    "tamil": 0.4978,
+    "telugu": 0.4143
+   }
+  },
+  "8|0.04": {
+   "mean_lang": 0.3404,
+   "pooled": 0.3251,
+   "lang": {
+    "hindi": 0.3171,
+    "gujarati": 0.2636,
+    "malayalam": 0.1327,
+    "english": 0.2538,
+    "kannada": 0.4755,
+    "tamil": 0.5093,
+    "telugu": 0.4308
+   }
+  },
+  "8|0.06": {
+   "mean_lang": 0.365,
+   "pooled": 0.3458,
+   "lang": {
+    "hindi": 0.3342,
+    "gujarati": 0.2857,
+    "malayalam": 0.1556,
+    "english": 0.2637,
+    "kannada": 0.5038,
+    "tamil": 0.5274,
+    "telugu": 0.4843
+   }
+  },
+  "8|0.08": {
+   "mean_lang": 0.3817,
+   "pooled": 0.3654,
+   "lang": {
+    "hindi": 0.3535,
+    "gujarati": 0.3061,
+    "malayalam": 0.1517,
+    "english": 0.2887,
+    "kannada": 0.5378,
+    "tamil": 0.5198,
+    "telugu": 0.5146
+   }
+  },
+  "8|0.1": {
+   "mean_lang": 0.4065,
+   "pooled": 0.3917,
+   "lang": {
+    "hindi": 0.3783,
+    "gujarati": 0.3333,
+    "malayalam": 0.1849,
+    "english": 0.3065,
+    "kannada": 0.5556,
+    "tamil": 0.5276,
+    "telugu": 0.5591
+   }
+  },
+  "8|0.12": {
+   "mean_lang": 0.4137,
+   "pooled": 0.4089,
+   "lang": {
+    "hindi": 0.3973,
+    "gujarati": 0.3429,
+    "malayalam": 0.1895,
+    "english": 0.3217,
+    "kannada": 0.5253,
+    "tamil": 0.5229,
+    "telugu": 0.5965
+   }
+  },
+  "8|0.14": {
+   "mean_lang": 0.415,
+   "pooled": 0.4194,
+   "lang": {
+    "hindi": 0.4077,
+    "gujarati": 0.339,
+    "malayalam": 0.1818,
+    "english": 0.3575,
+    "kannada": 0.5111,
+    "tamil": 0.517,
+    "telugu": 0.5912
+   }
+  },
+  "8|0.16": {
+   "mean_lang": 0.4307,
+   "pooled": 0.4311,
+   "lang": {
+    "hindi": 0.4174,
+    "gujarati": 0.4,
+    "malayalam": 0.2188,
+    "english": 0.3795,
+    "kannada": 0.5176,
+    "tamil": 0.4593,
+    "telugu": 0.6225
+   }
+  },
+  "8|0.18": {
+   "mean_lang": 0.4239,
+   "pooled": 0.4323,
+   "lang": {
+    "hindi": 0.4251,
+    "gujarati": 0.4545,
+    "malayalam": 0.2308,
+    "english": 0.375,
+    "kannada": 0.4416,
+    "tamil": 0.3968,
+    "telugu": 0.6434
+   }
+  },
+  "8|0.2": {
+   "mean_lang": 0.4244,
+   "pooled": 0.4269,
+   "lang": {
+    "hindi": 0.4128,
+    "gujarati": 0.4211,
+    "malayalam": 0.2609,
+    "english": 0.4051,
+    "kannada": 0.4638,
+    "tamil": 0.3607,
+    "telugu": 0.6466
+   }
+  },
+  "8|0.22": {
+   "mean_lang": 0.3921,
+   "pooled": 0.4195,
+   "lang": {
+    "hindi": 0.4192,
+    "gujarati": 0.3429,
+    "malayalam": 0.2162,
+    "english": 0.4054,
+    "kannada": 0.4308,
+    "tamil": 0.2906,
+    "telugu": 0.6393
+   }
+  },
+  "8|0.24": {
+   "mean_lang": 0.36,
+   "pooled": 0.4122,
+   "lang": {
+    "hindi": 0.423,
+    "gujarati": 0.2941,
+    "malayalam": 0.1818,
+    "english": 0.4085,
+    "kannada": 0.3214,
+    "tamil": 0.2523,
+    "telugu": 0.6387
+   }
+  },
+  "8|0.26": {
+   "mean_lang": 0.3414,
+   "pooled": 0.4097,
+   "lang": {
+    "hindi": 0.4226,
+    "gujarati": 0.2,
+    "malayalam": 0.1481,
+    "english": 0.4427,
+    "kannada": 0.3214,
+    "tamil": 0.2407,
+    "telugu": 0.614
+   }
+  },
+  "8|0.28": {
+   "mean_lang": 0.3203,
+   "pooled": 0.3893,
+   "lang": {
+    "hindi": 0.4006,
+    "gujarati": 0.1429,
+    "malayalam": 0.1667,
+    "english": 0.4444,
+    "kannada": 0.2692,
+    "tamil": 0.2075,
+    "telugu": 0.6111
+   }
+  },
+  "8|0.3": {
+   "mean_lang": 0.3097,
+   "pooled": 0.3581,
+   "lang": {
+    "hindi": 0.357,
+    "gujarati": 0.1481,
+    "malayalam": 0.1667,
+    "english": 0.4486,
+    "kannada": 0.28,
+    "tamil": 0.1905,
+    "telugu": 0.5769
+   }
+  },
+  "8|0.32": {
+   "mean_lang": 0.2908,
+   "pooled": 0.3448,
+   "lang": {
+    "hindi": 0.3493,
+    "gujarati": 0.0769,
+    "malayalam": 0.1739,
+    "english": 0.44,
+    "kannada": 0.28,
+    "tamil": 0.1553,
+    "telugu": 0.56
+   }
+  },
+  "8|0.34": {
+   "mean_lang": 0.2794,
+   "pooled": 0.3298,
+   "lang": {
+    "hindi": 0.3422,
+    "gujarati": 0.0833,
+    "malayalam": 0.2,
+    "english": 0.3956,
+    "kannada": 0.2857,
+    "tamil": 0.1386,
+    "telugu": 0.5106
+   }
+  },
+  "8|0.36": {
+   "mean_lang": 0.2758,
+   "pooled": 0.3063,
+   "lang": {
+    "hindi": 0.3019,
+    "gujarati": 0.0833,
+    "malayalam": 0.2,
+    "english": 0.4048,
+    "kannada": 0.2917,
+    "tamil": 0.1386,
+    "telugu": 0.5106
+   }
+  },
+  "8|0.38": {
+   "mean_lang": 0.2559,
+   "pooled": 0.2929,
+   "lang": {
+    "hindi": 0.2975,
+    "gujarati": 0.0833,
+    "malayalam": 0.2,
+    "english": 0.3951,
+    "kannada": 0.2174,
+    "tamil": 0.12,
+    "telugu": 0.4783
+   }
+  },
+  "8|0.4": {
+   "mean_lang": 0.2418,
+   "pooled": 0.2824,
+   "lang": {
+    "hindi": 0.2948,
+    "gujarati": 0.0833,
+    "malayalam": 0.2105,
+    "english": 0.3636,
+    "kannada": 0.1778,
+    "tamil": 0.101,
+    "telugu": 0.4615
+   }
+  },
+  "8|0.42": {
+   "mean_lang": 0.2245,
+   "pooled": 0.2584,
+   "lang": {
+    "hindi": 0.271,
+    "gujarati": 0.0833,
+    "malayalam": 0.2222,
+    "english": 0.274,
+    "kannada": 0.1778,
+    "tamil": 0.0816,
+    "telugu": 0.4615
+   }
+  },
+  "8|0.44": {
+   "mean_lang": 0.208,
+   "pooled": 0.2497,
+   "lang": {
+    "hindi": 0.262,
+    "gujarati": 0.0833,
+    "malayalam": 0.125,
+    "english": 0.2817,
+    "kannada": 0.1778,
+    "tamil": 0.0816,
+    "telugu": 0.4444
+   }
+  },
+  "8|0.46": {
+   "mean_lang": 0.1982,
+   "pooled": 0.2311,
+   "lang": {
+    "hindi": 0.235,
+    "gujarati": 0.087,
+    "malayalam": 0.125,
+    "english": 0.2899,
+    "kannada": 0.1364,
+    "tamil": 0.0825,
+    "telugu": 0.4318
+   }
+  },
+  "8|0.48": {
+   "mean_lang": 0.1947,
+   "pooled": 0.225,
+   "lang": {
+    "hindi": 0.2276,
+    "gujarati": 0.0909,
+    "malayalam": 0.125,
+    "english": 0.2687,
+    "kannada": 0.1364,
+    "tamil": 0.0825,
+    "telugu": 0.4318
+   }
+  },
+  "8|0.5": {
+   "mean_lang": 0.175,
+   "pooled": 0.208,
+   "lang": {
+    "hindi": 0.2203,
+    "gujarati": 0.0909,
+    "malayalam": 0.125,
+    "english": 0.2769,
+    "kannada": 0.093,
+    "tamil": 0.0426,
+    "telugu": 0.3765
+   }
+  },
+  "8|0.52": {
+   "mean_lang": 0.1557,
+   "pooled": 0.1875,
+   "lang": {
+    "hindi": 0.2044,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.25,
+    "kannada": 0.0476,
+    "tamil": 0.0426,
+    "telugu": 0.321
+   }
+  },
+  "8|0.54": {
+   "mean_lang": 0.1477,
+   "pooled": 0.1765,
+   "lang": {
+    "hindi": 0.1937,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.2258,
+    "kannada": 0.0476,
+    "tamil": 0.0426,
+    "telugu": 0.3
+   }
+  },
+  "8|0.56": {
+   "mean_lang": 0.1443,
+   "pooled": 0.1662,
+   "lang": {
+    "hindi": 0.1793,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.2373,
+    "kannada": 0.0476,
+    "tamil": 0.0215,
+    "telugu": 0.3
+   }
+  },
+  "8|0.58": {
+   "mean_lang": 0.1431,
+   "pooled": 0.1615,
+   "lang": {
+    "hindi": 0.1713,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.2373,
+    "kannada": 0.0476,
+    "tamil": 0.0215,
+    "telugu": 0.3
+   }
+  },
+  "8|0.6": {
+   "mean_lang": 0.1401,
+   "pooled": 0.157,
+   "lang": {
+    "hindi": 0.1674,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.2414,
+    "kannada": 0.0476,
+    "tamil": 0.0215,
+    "telugu": 0.2785
+   }
+  }
+ },
+ "A_pick": [
+  8,
+  0.16
+ ],
+ "B": {
+  "0.05": {
+   "mean_lang": 0.4558,
+   "pooled": 0.4477,
+   "lang": {
+    "hindi": 0.4335,
+    "gujarati": 0.3617,
+    "malayalam": 0.3636,
+    "english": 0.43,
+    "kannada": 0.4524,
+    "tamil": 0.7826,
+    "telugu": 0.3668
+   }
+  },
+  "0.1": {
+   "mean_lang": 0.5487,
+   "pooled": 0.5555,
+   "lang": {
+    "hindi": 0.5517,
+    "gujarati": 0.4746,
+    "malayalam": 0.4865,
+    "english": 0.5294,
+    "kannada": 0.5581,
+    "tamil": 0.7845,
+    "telugu": 0.4563
+   }
+  },
+  "0.15": {
+   "mean_lang": 0.5683,
+   "pooled": 0.6113,
+   "lang": {
+    "hindi": 0.6227,
+    "gujarati": 0.3922,
+    "malayalam": 0.5,
+    "english": 0.5766,
+    "kannada": 0.5882,
+    "tamil": 0.7758,
+    "telugu": 0.5229
+   }
+  },
+  "0.2": {
+   "mean_lang": 0.5715,
+   "pooled": 0.6422,
+   "lang": {
+    "hindi": 0.664,
+    "gujarati": 0.381,
+    "malayalam": 0.4545,
+    "english": 0.5625,
+    "kannada": 0.617,
+    "tamil": 0.7516,
+    "telugu": 0.5699
+   }
+  },
+  "0.25": {
+   "mean_lang": 0.5633,
+   "pooled": 0.662,
+   "lang": {
+    "hindi": 0.6889,
+    "gujarati": 0.3077,
+    "malayalam": 0.381,
+    "english": 0.6207,
+    "kannada": 0.575,
+    "tamil": 0.7517,
+    "telugu": 0.6182
+   }
+  },
+  "0.3": {
+   "mean_lang": 0.5383,
+   "pooled": 0.6672,
+   "lang": {
+    "hindi": 0.7116,
+    "gujarati": 0.2667,
+    "malayalam": 0.3,
+    "english": 0.6098,
+    "kannada": 0.6133,
+    "tamil": 0.6222,
+    "telugu": 0.6447
+   }
+  },
+  "0.35": {
+   "mean_lang": 0.5141,
+   "pooled": 0.6688,
+   "lang": {
+    "hindi": 0.7268,
+    "gujarati": 0.2222,
+    "malayalam": 0.2222,
+    "english": 0.6053,
+    "kannada": 0.6027,
+    "tamil": 0.5909,
+    "telugu": 0.6286
+   }
+  },
+  "0.4": {
+   "mean_lang": 0.4934,
+   "pooled": 0.6505,
+   "lang": {
+    "hindi": 0.7181,
+    "gujarati": 0.24,
+    "malayalam": 0.2222,
+    "english": 0.5352,
+    "kannada": 0.6087,
+    "tamil": 0.5238,
+    "telugu": 0.6061
+   }
+  },
+  "0.45": {
+   "mean_lang": 0.4835,
+   "pooled": 0.6374,
+   "lang": {
+    "hindi": 0.7047,
+    "gujarati": 0.25,
+    "malayalam": 0.2222,
+    "english": 0.5373,
+    "kannada": 0.5538,
+    "tamil": 0.4878,
+    "telugu": 0.629
+   }
+  },
+  "0.5": {
+   "mean_lang": 0.451,
+   "pooled": 0.618,
+   "lang": {
+    "hindi": 0.6906,
+    "gujarati": 0.1739,
+    "malayalam": 0.2222,
+    "english": 0.4688,
+    "kannada": 0.5,
+    "tamil": 0.4754,
+    "telugu": 0.6261
+   }
+  },
+  "0.55": {
+   "mean_lang": 0.4249,
+   "pooled": 0.6013,
+   "lang": {
+    "hindi": 0.6756,
+    "gujarati": 0.1739,
+    "malayalam": 0.125,
+    "english": 0.4444,
+    "kannada": 0.4746,
+    "tamil": 0.4628,
+    "telugu": 0.6182
+   }
+  },
+  "0.6": {
+   "mean_lang": 0.3949,
+   "pooled": 0.57,
+   "lang": {
+    "hindi": 0.6511,
+    "gujarati": 0.1739,
+    "malayalam": 0.125,
+    "english": 0.4262,
+    "kannada": 0.3929,
+    "tamil": 0.4103,
+    "telugu": 0.5849
+   }
+  },
+  "0.65": {
+   "mean_lang": 0.371,
+   "pooled": 0.5347,
+   "lang": {
+    "hindi": 0.6154,
+    "gujarati": 0.1739,
+    "malayalam": 0.125,
+    "english": 0.4,
+    "kannada": 0.3636,
+    "tamil": 0.3423,
+    "telugu": 0.5769
+   }
+  },
+  "0.7": {
+   "mean_lang": 0.3599,
+   "pooled": 0.5137,
+   "lang": {
+    "hindi": 0.5928,
+    "gujarati": 0.1739,
+    "malayalam": 0.1333,
+    "english": 0.4068,
+    "kannada": 0.3462,
+    "tamil": 0.3119,
+    "telugu": 0.5545
+   }
+  },
+  "0.75": {
+   "mean_lang": 0.3366,
+   "pooled": 0.4913,
+   "lang": {
+    "hindi": 0.5684,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.4068,
+    "kannada": 0.32,
+    "tamil": 0.2804,
+    "telugu": 0.5567
+   }
+  },
+  "0.8": {
+   "mean_lang": 0.302,
+   "pooled": 0.4442,
+   "lang": {
+    "hindi": 0.5229,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.3214,
+    "kannada": 0.32,
+    "tamil": 0.2308,
+    "telugu": 0.4946
+   }
+  },
+  "0.85": {
+   "mean_lang": 0.2778,
+   "pooled": 0.3781,
+   "lang": {
+    "hindi": 0.4339,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.3214,
+    "kannada": 0.32,
+    "tamil": 0.2136,
+    "telugu": 0.4318
+   }
+  },
+  "0.9": {
+   "mean_lang": 0.2152,
+   "pooled": 0.3113,
+   "lang": {
+    "hindi": 0.3711,
+    "gujarati": 0.0909,
+    "malayalam": 0.1333,
+    "english": 0.1923,
+    "kannada": 0.1778,
+    "tamil": 0.16,
+    "telugu": 0.381
+   }
+  }
+ },
+ "B_pick": 0.2,
+ "B_type_acc": 0.9284,
+ "dev_slots": {
+  "english": 2,
+  "gujarati": 1,
+  "hindi": 11,
+  "kannada": 1,
+  "malayalam": 1,
+  "tamil": 1,
+  "telugu": 2
+ }
+}

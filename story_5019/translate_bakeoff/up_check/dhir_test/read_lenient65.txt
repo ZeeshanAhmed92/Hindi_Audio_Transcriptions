@@ -1,0 +1,299 @@
+#1 357824087_101 News 18 India 106w fin=stop
+  STORY: This book, which is being called unsuccessful and is being questioned, has come at a time when assembly elections will be held in seven states of the country in the coming year. The BJP government is currently in power in five states, the Congress in one, and the Aam Aadmi Party in one. This is
+  12B : India · Upcoming assembly elections · Rahul Gandhi, Sonia Gandhi, BJP, Congress, Aam Aadmi Party, book launch [negative/politics]
+  DHIR: Assembly elections in seven states | Names: BJP, Congress, AAP, Rahul Gandhi, Sonia Gandhi, PM Modi, CM Yogi [neutral/politics]
+  DHIR+: The book launch timing is crucial amid assembly elections in seven states | Other channels: none Sonia Gandhi discusses her relationship with PM Modi in the boo
+#2 357202998_050 News 9 English 601w fin=stop
+  STORY: And as we wrap things up on this edition of Global Lens, an unlikely player is making waves in K-pop. South Korean brokerage Samsung Securities has created Lumina, an entirely AI-generated girl group. Unlike virtual bands that rely on human singers or motion capture, Lumina's music, the visuals, and all members are all produced using
+  12B : South Korea · Launch of an AI-generated K-pop girl group · Samsung Securities, Lumina, Um Sei Won [neutral/entertainment]
+  DHIR: K-pop AI girl group Lumina debuts [positive/entertainment]
+  DHIR+: Other Channels, SAME Time: (none)
+#3 357966711_076 24 News 123w fin=stop
+  STORY: If we say that the discussion is being stopped in the atmosphere today by challenging Narendra Modi's debate, it is a crucial struggle, a crucial struggle for the opposition in the country. In the years leading up to that struggle, if a system is weakened in a state ruled by its main party, what a
+  12B : India · Opposition protest against BJP/RSS communalism · Narendra Modi, BJP, RSS, Congress, Satchidanandan [negative/politics]
+  DHIR: (none) [positive/politics]
+#4 356759943_005 Reporter Tv 98w fin=stop
+  STORY: The headlines that have happened so far and are currently happening, the first round report of the district of Nedumangad. In the case of attempting to arrest a female PG doctor at the hospital, the accused doctor has been arrested. Despite receiving a complaint from the medical college premises around noon, the Nedumangad police filed
+  12B : Nedumangad, Kerala, India · Arrest of a doctor for assaulting a female PG doctor · Nedumangad police, Health Minister [negative/crime & law]
+  DHIR: Nedumangad district, India [neutral/crime & law]
+  DHIR+: The accused doctor arrested after a complaint; police filed FIR late despite noon complaint; Health Minister says strict action against doctor. Other channels s
+#5 356657175_065 India News HD 32w fin=stop
+  STORY: A major accident occurred in New Orleans, USA, and in Mississippi. A tanker collided with a cruise ship in the river, causing chaos as the ship capsized, with 129 passengers on board.
+  12B : New Orleans, Mississippi, USA · Cruise ship capsizing after colliding with a tanker [negative/weather & disaster]
+  DHIR: New Orleans, USA | Event: major accident involving a tanker and cruise ship collision [neutral/international]
+  DHIR+: Other channels reported the same incident: Republic Bharat, Tv9 Bharatvarsh, and News 18 India all covered the capsizing of a river cruise ship in New Orleans a
+#6 356656740_002 Wion Tv 43w fin=stop
+  STORY: The United States lists an hours-long ground stop at the nation's airport. The United States lists an hours-long ground stop at the nation's airports, with top officials explaining that the disruption was not due to a cyber attack or a sweeping Microsoft outage.
+  12B : United States · Airport ground stop and flight disruptions · United States airports, Microsoft [neutral/other]
+  DHIR: United States airports | Event: ground stop | Names: United States, Mossad, Roman Goffman, John Radcliffe [neutral/international]
+#7 357965452_132 News 18 Delhi NCR 41w fin=stop
+  STORY: Regarding the controversial statement by MLA Nandkishore Gujar from Roni, who said that Azam Khan was suffering the consequences of his sins and should go to the seventy-two Huroons, Shivpal Yadav said that he was meeting Azam Khan in Rampur Jail.
+  12B : Rampur, Uttar Pradesh · Political rivalry and statements regarding imprisoned leader · Nandkishore Gujar, Azam Khan, Shivpal Yadav [neutral/politics]
+  DHIR: Roni, Delhi NCR | Meeting Azam Khan in Rampur Jail [neutral/politics]
+  DHIR+: JUST BEFORE: S.P. Singh Patel viral video not confirmed JUST AFTER: Anganwadi bribe case filed against Gyan Tiwari Other Channels: none
+#8 356656692_028 Zee News 60w fin=stop
+  STORY: First, let's talk about Maharashtra. A case of a young woman being fatally attacked with a knife due to unrequited love has come to light in Ambernath, Maharashtra. The accused, near the Housing Board Gurudwara, stabbed Vishakha Gaikwad multiple times. The young woman is currently hospitalized in critical condition. Police have launched four teams to
+  12B : Ambernath, Maharashtra · Fatal stabbing and attempted murder · Vishakha Gaikwad, unnamed accused [negative/crime & law]
+  DHIR: Maharashtra | Ambernath, Maharashtra | stabbing case [neutral/crime & law]
+  DHIR+: JUST BEFORE IT: five major crime stories JUST AFTER IT: property dispute kills two in Karnataka OTHER CHANNELS: none
+#9 357203951_034 24 News 54w fin=stop
+  STORY: After hours of uncertainty in the United States, the FAA allowed domestic American flights to resume by restoring air traffic, but information indicates that many flights are delayed due to a communication failure that affects air route traffic control centers handling flights across the country, which has led to the suspension of air travel.
+  12B : United States · FAA air traffic control system communication failure and flight suspension · Federal Aviation Administration (FAA) [neutral/international]
+  DHIR: United States | Event: air travel crisis | Names: FAA, Nvidia CEO, US Department of Commerce [neutral/other]
+  DHIR+: Tone: neutral | Category: other | Context: United States | Event: air traffic crisis | Names: FAA, Nvidia CEO, US Department of Commerce
+#10 356656860_021 Reporter Tv 19w fin=stop
+  STORY: The number of satellites has also increased. In most parts of Delhi, the Air Quality Index is above 300.
+  12B : Delhi, India · Severe air pollution and high AQI levels · Delhi residents, hospitals [negative/weather & disaster]
+  DHIR: Delhi | Event: Starship launch [positive/science & technology]
+  DHIR+: Names: Starship, spacecraft, scientific community
+#11 356657343_097 News 18 India 75w fin=stop
+  STORY: I am the leader of the opposition, while an FIR has been registered against Kangana Ranaut in Shimla regarding a social media post. An FIR has been registered against Kangana for her comments on the Gandhi family. So, big news is coming out. An FIR has been registered in Shimla against Kangana Ranaut, the MP
+  12B : Shimla, Himachal Pradesh · FIR registration for inflammatory social media posts · Kangana Ranaut, Gandhi family, Atul Sharma [negative/crime & law]
+  DHIR: Shimla | Event: FIR against Kangana Ranaut for comments on Gandhi family [neutral/crime & law]
+  DHIR+: Other channels report the same FIR against Kangana Ranaut in Shimla. Meanwhile, BJP campaign starts for UP assembly elections ahead.
+#12 357966200_050 News Nation 202w fin=stop
+  STORY: Rohit Bhai, please ask them how much the sugarcane price was when Akhilesh Yadav became the Chief Minister in 2012, what was the MSP for a quintal of wheat, what was the MSP for paddy, and also tell me the cost price of pulses, how much has it increased today. Tell me about today's inflation,
+  12B : Uttar Pradesh, India · Political protest/criticism regarding agricultural prices and inflation · Akhilesh Yadav, Rohit Bhai [negative/politics]
+  DHIR: Uttar Pradesh, election 2024 [negative/politics]
+#13 356657319_025 NDTV Profit 211w fin=stop
+  STORY: Karen, do you agree with that assessment? Because as far as part two is concerned, I understand already. Karan, do you agree with that assessment? Because as far as part two is concerned, I understand already 60% of it is short, but the release has been pushed to Diwali 2028 because of the extensive visual
+  12B : India · Production and financial planning of a high-budget film sequel [neutral/entertainment]
+  DHIR: NDTV Profit, 2026-11-14 08:31:40 | film sequel planning [positive/entertainment]
+#14 357823529_003 DD News 1091w fin=stop
+  STORY: First of all, Ranjit Ji, we would like to know from you, this new picture that has come out, the positive belief towards investment that is visible in the industries, what kind of economic growth does it indicate, and what kind of impact would you like to explain to us? The report you just showed
+  12B : India · Foreign Direct Investment (FDI) growth and "China Plus One" supply chain shift · Dr. Ranjit Mehta, DD News [positive/business & economy]
+  DHIR: India | Event: economic growth | Names: Ranjit Ji, DD News, India [positive/business & economy]
+  DHIR+: Tone: positive Category: business & economy Context: India | Event: investment growth | Names: Ranjit Ji, DD News, India
+#15 357965963_078 India Tv Speed 82w fin=length
+  STORY: Rahul Gandhi called the BJP and RSS fascist. In Hyderabad, Rahul said that fascist forces are born when the system collapses. They think they know everything, so they don't listen to anyone and just shout. Rahul said that India's democracy ended in 2014, and since then, fascist people have been roaming openly. The BJP has
+  12B : Hyderabad, Telangana, India · Political rally and campaign speech · Rahul Gandhi, BJP, RSS, Congress [negative/politics]
+  DHIR: Hyderabad | Event: political speech by Rahul Gandhi [positive/politics]
+  DHIR+: Rahul Gandhi called BJP and RSS fascists in Hyderabad, saying fascist forces emerge when the system collapses and people don't listen. India's democracy ended i
+#16 356760722_005 Zee Business 117w fin=stop
+  STORY: Doctor Sameer, in the current scenario, when there are pressures regarding survival. In this context, how can we work on personal well-being? I think loneliness is a real problem, and I don't think it's just about organization. We talk less about loneliness, and we're not giving it enough importance in addressing it. There are two
+  12B : India · Mental health awareness and workplace well-being · Doctor Sameer, Doctor Kumar [positive/health]
+  DHIR: India | Event: mental health awareness [positive/health]
+  DHIR+: Doctor Sameer discusses personal well-being and loneliness, emphasizing the importance of meaningful relationships and mindfulness in daily life. The channel hi
+#17 357824219_043 Cnbc Tv 18 222w fin=stop
+  STORY: What's the toughest battle that you fought in the last 50 years? That it continues like that. What's the toughest battle that you fought in the last 50 years? I think the toughest battles, if I leave the early years out, where daily living was a challenge, because I come from a very small background,
+  12B : India · Telecom industry consolidation and competition · Reliance Industries, Mukesh Ambani [neutral/business & economy]
+  DHIR: India | Event: Telecom sector | Names: telecom companies, operators [positive/business & economy]
+  DHIR+: Tone: positive Category: business & economy
+#18 357966268_042 Republic Bharat 195w fin=stop
+  STORY: But I believe, I believe that Jamuna ji... I don't believe it's completely clean, and the audience, two days is not my topic, but I'm still telling you, even today, you can see an iron bridge, ATO Nizamuddin, ND, any one, one car, one scooter, one motorcycle, it's all standing there. And from that, making
+  12B : Delhi, India · Yamuna river pollution and waste management · Aam Aadmi Party, BJP, Congress, Vijayanand Sachdeva [negative/society]
+  DHIR: Jamuna river cleaning effort, Delhi [neutral/politics]
+  DHIR+: The story reports on ongoing efforts to clean the Jamuna river, noting that infrastructure like an iron bridge remains standing and plastic bundles are being us
+#19 356657223_030 India Tv Speed 59w fin=stop
+  STORY: Nineteen people were rescued by rescuers after they became trapped under a bridge in northern Italy due to rising water levels. They were caught under a railway bridge over the Roia River, where the water level had risen rapidly. The weather in northern Italy has been very bad for the past few days, causing significant
+  12B : Northern Italy · Flooding and rescue operation · Roia River [negative/weather & disaster]
+  DHIR: northern Italy | Event: rising water levels [positive/weather & disaster]
+  DHIR+: Rescued nineteen people after a bridge collapse | Names: none Other channels show no news at this time | Names: none
+#20 357824219_022 Cnbc Tv 18 119w fin=stop
+  STORY: One is connectivity. We should always. This group to be positioned? One is connectivity. We should always be a leader in connectivity, whether it's on terrestrial radios, fiber, or coming from space. This is one area which is what we do for a living. I mean, this is an area we must be very strong
+  12B : India · Telecom company business strategy and expansion into data centers and sovereign cloud [neutral/business & economy]
+  DHIR: data center business in India [positive/business & economy]
+  DHIR+: The news discusses the company's focus on connectivity and data centers for enterprise customers. Other channels had no coverage at this time.
+#21 356656574_035 DD Kisan 73w fin=stop
+  STORY: As steps are taken forward, new paths automatically open up. After an effort, happiness arrives here; there is discovery. The soil here gives birth to gold. The picture of the fields here is changed. We will show you the path to smart agriculture in developing India, from education to abundant crops, a picture that will
+  12B : India · Promotion of smart agriculture and farming research · DD Kisan, Agri Ki Udaan [positive/education]
+  DHIR: developing India | Event: smart agriculture initiative | Names: DD Kisan, Salil Chaudhary, Helen [positive/education]
+#22 356759196_014 Cnbc Awaaz 723w fin=stop
+  STORY: Look, Lakshman Ji, definitely, I think he has come back aggressively. We can't say any one particular reason for this, whether it's the only real reason for this, whether it's a deeper correction into AI stocks in the USA, or the whole thing that has come up regarding the Gulf, regarding war, the whole thing
+  12B : India · Indian stock market analysis and Foreign Institutional Investor (FII) trends · Lakshman Ji, Cnbc Awaaz [neutral/business & economy]
+  DHIR: India's stock market [positive/business & economy]
+#23 356760017_054 News 18 Delhi NCR 42w fin=stop
+  STORY: What was your name? My name is Dr. Surendra Ojha. Dr. Surendra Ojha, are you a good doctor? What is your specialization? I am an eye specialist because you are a doctor, so you will probably be able to talk better today.
+  12B : Delhi NCR, India · Interview with a medical professional · Dr. Surendra Ojha [neutral/health]
+  DHIR: Delhi NCR | Event: personal anecdote about food habits and family [neutral/health]
+  DHIR+: Dr. Ojha discusses eating habits in Delhi cities, while other channels report no news.
+#24 357966746_036 Bharat 24 164w fin=length
+  STORY: In the 2027 elections, the Bharatiya Janata Party is determined to form the government for the third time and is working among the people. However, the challenge of forming alliances and improving the results, as Dubey Sahib wants, cannot be denied, can it? And especially the 2024 Lok Sabha elections and the results that followed,
+  12B : Western UP, India · 2027 Uttar Pradesh Assembly Elections · Bharatiya Janata Party (BJP), Atal Bihari Vajpayee [neutral/politics]
+  DHIR: 2027 elections, BJP government formation, Purnima Ji's role, Atal Bihari Vajpayee's guidance, Jat voters support, Jayant Chaudhary, distance in support, alternative arrangements [positive/politics]
+  DHIR+: Tone: positive Category: politics Context: election meeting in Mathura, discussions with senior leaders, worker engagement, party strategy formulation Tone: pos
+#25 356759569_072 ABP News 17w fin=stop
+  STORY: In Sonbhadra, Uttar Pradesh, a brawl broke out at a tribal fair between people from two villages.
+  12B : Sonbhadra, Uttar Pradesh · Brawl at a tribal fair · People from two villages [negative/society]
+  DHIR: Sonbhadra, Uttar Pradesh | dispute over counterfeit notes [neutral/crime & law]
+#26 356657271_045 NDTV World 9w fin=stop
+  STORY: As always, we start with the headlines for you.
+  12B : India, UK · News headlines segment · NDTV World [neutral/other]
+  DHIR: India | Event: political commentary | Names: NDTV, British MP [neutral/politics]
+  DHIR+: Tone: neutral Category: politics
+#27 357823955_075 India Tv 88w fin=stop
+  STORY: You add it, right? The government is providing the system for that. The Election Commission is providing the arrangements for that. If you add it, it's a big festival, getting votes added. If it's your religion and our religion, then on what basis will the parties go to ask for votes? The first thing is
+  12B : Uttar Pradesh, India · Election voting process and voter turnout · Election Commission of India, PDA alliance [neutral/politics]
+  DHIR: elections in India | Event: vote counting process | Names: Election Commission, parties, voters [positive/politics]
+#28 356759519_093 News 18 India 9w fin=stop
+  STORY: The FAA has now lifted the ban, but flights...
+  12B : United States · Lifting of a nationwide ground stop on flights · FAA [positive/international]
+  DHIR: Delhi NCR | Event: air quality improvement [positive/government & policy]
+  DHIR+: FAA lifted ban; nationwide ground stop since 9/11 significant. Schedule settles, Delhi NCR poisonous air, AQI above 400. GRAP-3 strict regulations in place.
+#29 357824120_063 News 24 86w fin=stop
+  STORY: Now, the question is that the Muslim vote has indeed increased in Uttar Pradesh, and is that why Yogi Adityanath said that Akhilesh Yadav won't demand the withdrawal of the S.I.R. (Special Investigation Teams)? Now, the question is that voices both in support and against the S.I.R. are rising within the Bharatiya Janata Party itself.
+  12B : Uttar Pradesh, India · S.I.R. (Special Investigation Teams) and voter demographics · Yogi Adityanath, Akhilesh Yadav, BJP, Muslim and Hindu voters [negative/politics]
+  DHIR: Uttar Pradesh | Election/political development [neutral/politics]
+#30 357202998_012 News 9 English 23w fin=stop
+  STORY: How lawless can Gurugram get? A woman biker who was chased, car driver rammed into her and she was flung off the road.
+  12B : Gurugram, Haryana, India · Road rage attack and assault on a woman biker · Woman biker, car driver [negative/crime & law]
+  DHIR: Gurugram, India | Event: road accident involving a woman biker [positive/crime & law]
+  DHIR+: The woman was chased and hit by a car in Gurugram, India. Women are not allowed to ride motorcycles, but she chose to ride herself.
+#31 356657247_035 India Tv 203w fin=stop
+  STORY: You too are incarnations of Brahma, Vishnu, and Mahesh these days. You are the living, embodied form of Charak, Sushruta, and Dhanvantari. You are the one who explains why people are indulging in unhealthy food, junk food, when there are so many good options and such good food available to us. We inherited such good
+  12B : India · Spiritual discourse on traditional Indian heritage and healthy living · Swami Ji, Hussain Bhai [neutral/religion & culture]
+  DHIR: India | Event: cultural awareness and health education [positive/health]
+  DHIR+: The story highlights India's cultural heritage and emphasizes the importance of healthy living and food choices. It encourages people to embrace traditional pra
+#32 356657343_148 News 18 India 23w fin=stop
+  STORY: A team from the Municipal Corporation and the Forest Department rescued a life in the case of businessman Shiva Sharma's death in Lucknow.
+  12B : Lucknow, Uttar Pradesh · Death of businessman Shiva Sharma · Shiva Sharma, Municipal Corporation, Forest Department [negative/crime & law]
+  DHIR: Lucknow, Uttar Pradesh | Rescue of a businessman's life [positive/crime & law]
+#33 357823725_019 News 18 Delhi NCR 57w fin=stop
+  STORY: In its Kalka Ji gang rape case, the police have filed a charge sheet of 450 pages in Saket Court. On September 22nd, a seventeen-year-old girl was assaulted in Hastakunj. The gang rape that happened was due to the toxic air in Delhi NCR. The Air Quality Index in many areas of the capital is
+  12B : Delhi, India · Kalka Ji gang rape case · Saket Court, police [negative/crime & law]
+  DHIR: Delhi NCR, Kalka Ji gang rape case [positive/crime & law]
+#34 357824320_034 Reporter Tv 212w fin=stop
+  STORY: The controversy continues over the Speaker's failure to arrive for the unveiling of the statue of Kasaragod Kani, the International Desk reporter. The organizers have stated that they did not receive information, and Speaker Thiruvanchoor Radhakrishnan explained that he did not attend the unveiling because of this. However, the organizers replied that they had provided
+  12B : Kasaragod, Kerala · Controversy over Speaker's absence from statue unveiling · Thiruvanchoor Radhakrishnan, District Panchayat, Kasaragod Kani [negative/politics]
+  DHIR: Kasaragod | Event: statue unveiling controversy | Names: Speaker Thiruvanchoor Radhakrishnan, District Panchayat office [neutral/politics]
+  DHIR+: Tone: neutral Category: politics
+#35 356656621_054 News 9 English 90w fin=stop
+  STORY: Something was amiss. 81 minutes, one shot on goal. Football is played on the pitch and I think clearly Portugal struggled to live up to the hike. We know Vitinia has been playing a lot of games. He won the Champions League as well. What a fantastic run with Paris Saint-Germain. Your number 10 is
+  12B : Portugal · UEFA Nations League or International Friendly · Portugal, Vitinha, Paris Saint-Germain [negative/sports]
+  DHIR: Portugal vs Spain football match | Event: tournament match | Names: Portugal, Spain, Guardiola, Mourinho, Viviano, PSG [positive/sports]
+#36 356759719_090 Tv9 Bharatvarsh 23w fin=stop
+  STORY: After Karnataka, PM Modi arrived in Gandhinagar for a visit to Gujarat and will attend a meeting of the Sanskar Dham Trust today.
+  12B : Gandhinagar, Gujarat · PM Modi's official visit to Gujarat · PM Narendra Modi, Sanskar Dham Trust [neutral/politics]
+  DHIR: (none) [-/-]
+#37 356759271_010 Cnn News 18 24w fin=stop
+  STORY: The US Federal Aviation Administration means a nationwide ground stop imposed on departing flights. Now, Transportation Secretary Sean Duffy linked the On departing flights.
+  12B : USA · Nationwide ground stop of departing flights due to technical issues · US Federal Aviation Administration, Sean Duffy [negative/other]
+  DHIR: United States | Event: nationwide ground stop on departing flights | Names: US Federal Aviation Administration, Transportation Secretary Sean Duffy [neutral/government & policy]
+  DHIR+: The air quality in the national capital remains poor, with toxic air affecting the region and long-term health concerns raised. A study highlights damage to Lan
+#38 356656957_161 ABP News 33w fin=stop
+  STORY: During his visit to Gujarat, PM Modi will attend a meeting of the Sanskar Dham Trust at Lok Bhavan. The meeting will focus on discussing issues related to the development of the trust.
+  12B : Gandhinagar, Gujarat · PM Modi's Gujarat visit · PM Modi, Sanskar Dham Trust [neutral/politics]
+  DHIR: Gujarat | Event: PM Modi's visit and trust meeting [positive/politics]
+  DHIR+: Other channels report similar events today; ABP News adds a voter campaign announcement.
+#39 357204348_039 Cnn News 18 287w fin=stop
+  STORY: Our air quality generally worsens AQI because of the Delhi celebration, and apart from the other reasons. So, does your wife feel some problems or some symptoms due to the worsened AQI because she is already having such a problem? Some problems or some symptoms due to the worsened AQI because she is already having
+  12B : Delhi, India · Air pollution and respiratory health issues during Diwali · Fortis Memorial Research Institute, Dr. Manoj Kumar Goal [negative/health]
+  DHIR: Delhi, India | Event: celebration season [neutral/health]
+  DHIR+: Names: Dr. Manoj Kumar Goal, Dr. Amrish Mithal
+#40 356760872_029 ET Now 14w fin=stop
+  STORY: Every business is like a piece of land. From the outside, it looks ordinary.
+  12B : India · Brandverse business analysis segment · ET Now, Brandverse [neutral/business & economy]
+  DHIR: ET Now business segment [positive/business & economy]
+  DHIR+: Market rewards those ready. Ready before the bell. Sharp through the session. Clear at the close. That's why every market day on ET Now is built like a journey.
+#41 357966606_062 Zee NCR 22w fin=stop
+  STORY: In Ballia, there is enthusiasm among the people regarding the Chhath Mahaparv, with markets bustling with crowds. The traders' faces are bright.
+  12B : Ballia, Uttar Pradesh · Chhath Puja festival · local traders and people [positive/religion & culture]
+  DHIR: Ballia, Chhath Mahaparv festival | Event: festival celebration | Names: Ballia, traders, people [positive/society]
+#42 356656574_027 DD Kisan 53w fin=stop
+  STORY: The price of tomatoes in Kamrup Mandi is three thousand rupees. In today's market news, the tomato deals in Bhaav Buxar Mandi have strengthened at four hundred and ten rupees. For now, the only hope is that farmers are getting help from the market news in getting the right price for their produce.
+  12B : Kamrup, Assam and Bhaav Buxar, Bihar · Agricultural market price updates for tomatoes · DD Kisan, farmers [neutral/business & economy]
+  DHIR: Kamrup Mandi, market prices for tomatoes and mustard strengthened; farmers hope for better prices. [positive/business & economy]
+#43 357202915_070 Reporter Tv 56w fin=stop
+  STORY: Akhilesh Yadav will visit Ayodhya on the 12th of next month to assess the challenges posed by the voters' exodus through the SAR route, which has assigned specific responsibilities to MPs, and the Ayodhya Ram Temple donation controversies, which could be a challenge for the party. He will also visit Jharkhand to support a Dalit
+  12B : Ayodhya, Uttar Pradesh · Political visit and assessment of voter trends · Akhilesh Yadav, Samajwadi Party, Ram Janmabhoomi [neutral/politics]
+  DHIR: Uttar Pradesh | Event: Ayodhya visit and election strategies | Names: Akhilesh Yadav, BJP, Naresh Prasad Singh [neutral/politics]
+  DHIR+: Tone: neutral Category: politics
+#44 357965452_161 News 18 Delhi NCR 22w fin=stop
+  STORY: Delhi NCR is in the grip of toxic air. The Air Quality Index is above 400 in many areas of the capital.
+  12B : Delhi NCR, India · Severe air pollution and hazardous Air Quality Index (AQI) · Delhi NCR residents [negative/weather & disaster]
+  DHIR: Delhi NCR | Event: Kalakazi gang rape case [neutral/crime & law]
+  DHIR+: Tone: neutral Category: government & policy Context: Delhi NCR | Event: LG visit Basant Lok Market Tone: neutral Category: society Context: Delhi NCR | Event: a
+#45 356657391_011 News Nation 285w fin=stop
+  STORY: Professor Gargi Nandi Roy, who has taken up the issue of one-on-one debates, has been criticized by the Leader of the Opposition. Today, she has made a new allegation: "Sir, my phone is being tapped. I know what evidence there is on my phone, and the Prime Minister also knows, Ramesh Ji." And what is
+  12B : India · Allegations of phone tapping and Pegasus spyware · Professor Gargi Nandi Roy, Rahul Gandhi, Prime Minister, Justice R.V. Raveendran [negative/politics]
+  DHIR: India | Event: political debate and controversy | Names: Professor Gargi Nandi Roy, Leader of the Opposition, Prime Minister, Rahul Gandhi, Supreme Court Justice R. V. Raveendran [neutral/politics]
+  DHIR+: Tone: neutral Category: politics
+#46 356656957_023 ABP News 29w fin=stop
+  STORY: On his visit to Karnataka, Prime Minister Modi inaugurated and laid the foundation stone for development projects worth over fifteen thousand six hundred crore rupees, including a metro line.
+  12B : Karnataka, India · Infrastructure development and metro inauguration · Narendra Modi, Bengaluru Metro [positive/government & policy]
+  DHIR: Karnataka | Event: PM inaugurates metro project worth ₹15,600 crore [positive/government & policy]
+#47 357966606_012 Zee NCR 197w fin=stop
+  STORY: Here's the translation of the given Hindi text into English, following the provided guidelines: "Meanwhile, breaking news is emerging. A major news story related to Pakistan has come to light: Pakistan's Minister of Climate Change, Musadiq Masood Malik, will visit India and will also attend the SCO meeting in New Delhi. The Pakistani minister will
+  12B : New Delhi, India · Shanghai Cooperation Organisation (SCO) meeting · Musadiq Masood Malik, Pakistan Ministry of Foreign Affairs [neutral/international]
+  DHIR: India | Event: visit | Names: Musadiq Masood Malik, SCO [positive/international]
+  DHIR+: Tone: positive Category: international
+#48 357966472_032 Wion Tv 264w fin=stop
+  STORY: Former Bangladesh Prime Minister Sheikh Hasina, who has been living in India since August 2024, recently requested a new passport and national identity card through the Bangladesh High Commission in New Delhi. Passport and national identity card through the Bangladesh High Commission in New Delhi. A day after the deposed leader announced her move, nationwide
+  12B : Bangladesh · Protests following the ouster of Sheikh Hasina · Sheikh Hasina, Tariq Rahman, Avami League, Bangladesh Chhatra League [negative/politics]
+  DHIR: Bangladesh | Event: political unrest | Names: Sheikh Hasina, Prime Minister Tarek Rahman [neutral/politics]
+  DHIR+: Tone: neutral Category: politics
+#49 356656982_049 Aaj Tak 35w fin=stop
+  STORY: Goa CM Pramod Sawant interacted directly with Aaj Tak at the Viksit Goa Conclave. The CM said that Goa's vision is to be developed by 2037. Goa is at the forefront in all development parameters.
+  12B : Goa · Viksit Goa Conclave · Pramod Sawant, Goa Government [positive/government & policy]
+  DHIR: Goa, development by 2037 | Event: Viksit Goa Conclave [positive/government & policy]
+#50 356656982_099 Aaj Tak 26w fin=stop
+  STORY: In the southeastern Ukrainian city of Zaporozia, Russia launched an airstrike that killed a seventeen-year-old teenager and injured four people, including a ten-year-old child, said Cameron.
+  12B : Zaporozia, Ukraine · Russia-Ukraine war · Russia, Ukraine, Cameron [negative/international]
+  DHIR: Zaporozia, Ukraine | Event: airstrike [neutral/international]
+  DHIR+: Tone: neutral Category: international Context: Moscow, Russia | Event: explosion Tone: neutral Category: international Context: European peace talks | Event: Ru
+#51 356759419_011 India Tv 30w fin=stop
+  STORY: How will this "Add Votes" campaign be conducted? Which voters are to be targeted, which forms are to be filled out and when? Where are these forms to be submitted?
+  12B : Uttar Pradesh, India · Voter list revision (SSR) before assembly elections · CM Yogi Adityanath, Hindu voters [neutral/politics]
+  DHIR: India | Event: assembly elections | Names: CM Yogi, State Register of Electors, Dharampal Singh [neutral/politics]
+#52 356759619_015 News Nation 34w fin=length
+  STORY: The CCTV footage of the Kaziranga accident has surfaced, showing the lives of twenty-six people being destroyed in just two seconds. Forty-five passengers were on board the passenger vehicle with a capacity of twenty-seven.
+  12B : Kaziranga, Assam · Road accident involving a truck and a tempo traveler · 26 deceased passengers [negative/weather & disaster]
+  DHIR: Kaziranga, Assam | Event: road accident [neutral/crime & law]
+  DHIR+: Other channels report the same accident with similar details. Politics: not applicable Government & policy: not applicable Sports: not applicable Entertainment:
+#53 357823496_031 Zee News 95w fin=stop
+  STORY: Train tickets have been unavailable for months, and for those who do have tickets, getting on the train is like a battle. Flight prices have reached such high levels that you could travel abroad for that much money. The airfare from Delhi to Patna is around eighteen thousand rupees, and the fare from Delhi to
+  12B : India (Delhi, Patna, Darbhanga) · High airfare and train ticket scarcity during Chhath festival · Indian Railways, airlines [negative/society]
+  DHIR: Delhi | Flight prices rising [neutral/business & economy]
+  DHIR+: JUST BEFORE IT, SAME CHANNEL: AIMIM letter to BMC over Chhath puja JUST AFTER IT, SAME CHANNEL: Family at Delhi IGI Airport Terminal One, cost nearly eighty tho
+#54 357966302_033 Total Tv 326w fin=stop
+  STORY: For more news-related information, Total News Associate Editor Dr. Mahesh Kumar spoke exclusively with Dr. Babulal, Deputy Director of Agriculture in Hisar. Amidst the festive noise of Diwali firecrackers, cases of fire burning in fields have also come to light, and the entire administration appears to be quite aware of this. Eight cases of fire
+  12B : Hisar, Haryana, India · Stubble burning prevention during Diwali · Dr. Babulal, Agriculture Department, Parali Protection Force [positive/government & policy]
+  DHIR: Hisar district, India | Event: Diwali stubble burning incidents | Names: Dr. Mahesh Kumar, Dr. Babulal, Parali Protection Force, Agriculture Department [positive/government & policy]
+#55 356657128_034 ET Now Swadesh 76w fin=stop
+  STORY: The momentum of downloads or the market is quite remarkable. Today, we witnessed a wonderful move in the market. Every update from global markets is available first and in the most accurate and unbiased manner. All market news, every action in the IPO market, every trend in the industry is monitored first, so that you
+  12B : India · Stock market updates and IPO trends · ET Now Swadesh, Kavita Thapliyal [positive/business & economy]
+  DHIR: India | Event: market momentum | Names: Kavita Thapliyal, ABC of Investing [positive/business & economy]
+#56 356759594_043 News 24 99w fin=stop
+  STORY: My husband, my husband, drinks alcohol. I am doing the remedy you suggested. I am asking you to recite the fifth mantra of Chitrakundika. I am doing this, Pandit Ji, Pandit Ji. I want to ask, when I am doing this mantra, in the morning and evening, garlic and onion are cooked in my house.
+  12B : India · Religious consultation on domestic abuse and dietary restrictions · Pandit Ji, Siddha Kunjika Stotra [negative/religion & culture]
+  DHIR: Kalchakra, temple ritual | Event: personal devotion and family dispute [positive/religion & culture]
+  DHIR+: You can eat garlic and onions; Lord, please guide me. Place the ...
+#57 357203588_017 News Nation 20w fin=length
+  STORY: In Etawah, Uttar Pradesh, an elderly man died after being hit by a Scorpio car while sitting on a sidewalk.
+  12B : Etawah, Uttar Pradesh · Road accident · Elderly man, Scorpio car driver [negative/society]
+  DHIR: Etawah, Uttar Pradesh | Event: accident & violence [neutral/crime & law]
+  DHIR+: In Etawah, an elderly man died after being hit by a Scorpio car while sitting on a sidewalk. Just before it, the same channel reported four people, including a 
+#58 356759345_012 India News HD 1103w fin=stop
+  STORY: A new special visa plan for Sikhs has been introduced by the ISI. There's preparation for entry into Pakistan without a passport stamp. Yes, only select Indian Sikhs will get it. A special travel system. There's a plan to invite them to Pakistan via third countries. They will get entry through smart gates and green
+  12B : India, Pakistan · Alleged ISI conspiracy to recruit Indian Sikhs · ISI, Indian Sikhs, Punjab [negative/international]
+  DHIR: India | Event: visa policy for Sikhs | Names: ISI, Indian Sikhs [neutral/politics]
+#59 356759917_003 Zee NCR 562w fin=stop
+  STORY: If we talk about Sharad Sagarpur, what is the AQI recorded there at this time? I have been there, and what kind of situation prevails? Are there any problems that people are constantly facing due to increasing pollution? Look, I am in the Sagarpur area, where there is a UI around 370. If we talk
+  12B : Delhi, India · Severe air pollution and smog during autumn · Sharad Sagarpur, Roshan Lal Nagarwal [negative/weather & disaster]
+  DHIR: Delhi | Event: pollution | Names: Sharad Sagarpur, Roshan Lal Nagarwal, Sharad Bhardwaj, Pradeep Singh [negative/health]
+  DHIR+: Tone: negative Category: health
+#60 357965691_025 Cnbc Awaaz 362w fin=stop
+  STORY: You might be surprised to know that we have been making profits for the last eight years. So, is the profitable company doing well? It seems you might be aware that the prices of protein raw materials have increased almost fourfold in the last two years. That's why we haven't made much profit in the
+  12B : India · Financial performance and growth targets of a protein supplement company · As It Is Nutrition [positive/business & economy]
+  DHIR: India | Event: business growth and market expansion [positive/business & economy]
+#61 357965929_007 KNOWN India Today 29w fin=stop
+  STORY: He looks, he sees the ball go to the boundary, and it's popping. And look at that, look at the manner in which celebrated. He has almost brought down.
+  12B : India · Under-19 Cricket World Cup · Team India, Pakistan [positive/sports]
+  DHIR: India win over Pakistan tournament [positive/sports]
+#62 357203336_033 KNOWN India News HD 153w fin=stop
+  STORY: Don't think that Pakistan has started very brilliantly. There's no doubt about that. And right now, it seems that the bigger the score they are making, if you can put up a score above 350, So, the pressure on batting is definitely high. It's true that the pitch today seems easy and batting-friendly, but the
+  12B : India/Pakistan · ICC Cricket World Cup 2026 · India vs Pakistan cricket match [neutral/sports]
+  DHIR: Pakistan cricket match | Event: cricket tournament match | Names: Sunil Doshi, Pakistan team, India team [positive/sports]
+#63 357966031_003 KNOWN NDTV World 128w fin=stop
+  STORY: As far as the bowlers are concerned, Mohit Ulba today, you know, I was just listening before this chat started, I was listening to his interview for a live from Oman, and he was saying that, look, I fancy myself as a bit of an all-rounder. And on the evidence of what we have seen
+  12B : Oman · T20 International cricket series · Mohit Sharma, IPL teams [positive/sports]
+  DHIR: Mohit Ulba, IPL team scout [positive/sports]
+  DHIR+: Place: India Event: IPL match
+#64 356656716_039 KNOWN DD News 256w fin=stop
+  STORY: When is the competition starting? And if we look at India's strategy... So, if we want to win the match, and we expect to win this Under-19 World Cup match, what could be the best strategy in the final? Let's see India's strategy for this match. According to Indian time, it will start at 10:30
+  12B : India · Under-19 Cricket World Cup · India, Pakistan, Arjun Rajput, Hamza Zahoor [neutral/sports]
+  DHIR: India | Event: Under-19 World Cup match [positive/sports]
+#65 357824021_049 KNOWN NDTV India 150w fin=stop
+  STORY: If you talk about this IPL, there's a small, a very small question: how do you see the impact of this victory in the IPL? And regarding these players, there will be a hundred percent impact in the bidding. It has to be a hundred percent impact because you know that all the ten teams
+  12B : India · IPL cricket tournament · Vimal Mohan, Indian cricket team players [positive/sports]
+  DHIR: India won the Under-19 Asia Cup title [positive/sports]

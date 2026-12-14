@@ -1,0 +1,53 @@
+{
+ "tag": "v14_adtest",
+ "windows": 145,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 145,
+   "ok": 121,
+   "secs": 535,
+   "cards_per_s": 0.271,
+   "still_bad": {
+    "ads only": 22,
+    "failed": 1,
+    "no items": 1
+   },
+   "out_tokens_mean": 980
+  },
+  {
+   "pass": 2,
+   "windows": 24,
+   "ok": 8,
+   "secs": 190,
+   "cards_per_s": 0.126,
+   "still_bad": {
+    "ads only": 15,
+    "no items": 1
+   },
+   "out_tokens_mean": 1133
+  },
+  {
+   "pass": 3,
+   "windows": 16,
+   "ok": 11,
+   "secs": 61,
+   "cards_per_s": 0.263,
+   "still_bad": {
+    "ads only": 5
+   },
+   "out_tokens_mean": 934
+  }
+ ],
+ "seconds": 786,
+ "left_without_good_card": {
+  "285587519_04": "ads only",
+  "285586202_08": "ads only",
+  "285228238_09": "ads only",
+  "285223643_10": "ads only",
+  "285223164_11": "ads only"
+ },
+ "items": 2208,
+ "news_items": 1148,
+ "items_per_window": 15.23
+}

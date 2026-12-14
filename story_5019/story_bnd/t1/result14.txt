@@ -1,0 +1,6 @@
+PLAN14 test 1 RESULT (labels locked: labels14.sha256, then key opened). 60 stories, context line R/P/W, my reading, blind.
+31B        R 60 P 0 W 0  tone wrong 0
+26B-A4B    R 59 P 1 W 0  tone wrong 0   43: place "GNA, India" (GNA is a company)
+12B-it     R 59 P 1 W 0  tone wrong 0   55: names "Nitin Gadkari" for Nitin Navin
+Qwen3.5-9B R 57 P 3 W 0  tone wrong 2   2, 6, 48: names taken from the story before/after (Akshara Singh, Rahul Gandhi, BSP, LG Manoj Sinha); 16 fire = neutral, 38 stampede = positive
+Rule R >= 57 and W <= 3: 26B PASS, 12B PASS, Qwen PASS (at the edge).

@@ -1,0 +1,529 @@
+## 1 [S1] Q: wedding procession DJ clash
+   357965452_117 News 18 Delhi NCR 19:43 | Your words p 0.013 sim 0.428 | via RW enter | rare ['DJ']
+   context: Ballia, Uttar Pradesh · Death of an infant due to loud music during idol immersion · DJ operator, infant girl
+   text: ...The police also arrested a DJ operator in Ballia for the death of a twenty-day-old infant girl due to the DJ's loud music. The DJ was playing at a high volume during the idol immersion ceremony....
+
+## 2 [S1] Q: wedding procession DJ clash
+   357202970_070 News 18 Delhi NCR 13:11 | Your words p 0.010 sim 0.388 | via RW enter | rare ['DJ']
+   context: Ballia, Uttar Pradesh · Infant death due to loud music · DJ operator, infant
+   text: ...In Ballia, a twenty-day-old infant died due to the noise from a DJ. Police have taken the DJ operator into custody....
+
+## 3 [S1] Q: Bangladesh garment workers protest
+   356759144_033 Aaj Tak 09:31 | Your words p 0.023 sim 0.338 | via RW enter | rare ['garment']
+   context: Surat, Gujarat · Warehouse fire · Garment warehouse, fire engines
+   text: ...Goods worth lakhs of rupees were destroyed in residential areas of Surat. Eleven fire engines tackled the fire in the garment warehouse. The warehouse's goods and a car parked nearby were burned....
+
+## 4 [S1] Q: IRGC attack on US radar in Bahrain
+   357203588_061 News Nation 13:35 | Your words p 0.027 sim 0.364 | via RW enter | rare ['bahrain']
+   context: Iran, Israel, West Asia · Operation Epic Fury and the ongoing Iran-Israel-US military conflict · US, Israel, Iran, Ali Khamenei, Mostafa Khamenei, Trump
+   text: ... were targeted with long-range missiles, but Iran also left no stone unturned in its counterattack. With ballistic missiles and explosive drones, it targeted Israel and existing American military bases in the Gulf region. The heat of war has reached Bahrain, Kuwait, Qatar, Jordan, and the UAE, with the entire West Asia sitting on a pile of gunpowder. Iran has put pressure on the US's sore spot, the Strait of Hormuz, and has affected the movement of ships on this sea route, which is one of the world's most important oil transportation routes, causing turmoil in the oil market. In response, the US has retaliated by targeting Iranian ports. Trum...
+
+## 5 [S1] Q: IRGC attack on US radar in Bahrain
+   356759719_053 Tv9 Bharatvarsh 09:28 | Your words p 0.011 sim 0.428 | via RW enter | rare ['bahrain']
+   context: West Asia · Iran's missile capabilities and military threats · IRGC, Mustafa Izadi, Israel, USA
+   text: ... will it have, and how has the range been increased, is also something to be seen now. The big thing is that the range is fifteen kilometers. Israel, now, which places can be included in this range? Israel, Saudi Arabia, United Arab Emirates, Qatar, Bahrain, Kuwait, Jordan, Syria, and see, we are showing you through graphics, Cyprus, Azerbaijan, Iraq, Kuwait, these are the areas where... The range has now been increased, and the target can be hit. What is the big claim of IRGC? Is the land or sea anywhere safe from the enemy? What is Iran's warning? The entire West Asia will become a war zone....
+
+## 6 [S1] Q: IRGC attack on US radar in Bahrain
+   356657391_056 News Nation 08:39 | Your words p 0.056 sim 0.442 | via RW enter | rare ['bahrain']
+   context: Iran, USA · US-Iran military conflict and regime change efforts · Donald Trump, Ali Khamenei, US Military, Israel
+   text: ...were targeted with long-range missiles, but Iran also left no stone unturned in its counterattack. With ballistic missiles and explosive drones, it targeted existing American military bases in Israel and the Gulf regions. The heat of war has reached Bahrain, Kuwait, Qatar, Jordan, and the UAE, with the entire West Asia sitting on a pile of gunpowder. Iran has put pressure on the US's sore spot, the Strait of Hormuz, and has affected the movement of ships on this sea route, which is one of the world's most important oil transportation routes, causing turmoil in the oil market. In response, the US has retaliated by targeting Iranian ports. Trum...
+
+## 7 [S1] Q: IRGC attack on US radar in Bahrain
+   357823430_057 Tv9 Bharatvarsh 18:55 | Your words p 0.120 sim 0.438 | via RW enter | rare ['bahrain']
+   context: Bahrain, Iran, USA · Iran-Israel-US regional conflict and escalation · Iran, Bahrain, Donald Trump, Khamenei, Pazheshkian
+   text: ...It seemed like this was happening until now, because the US was constantly attacking around Hormuz, there were attacks in Sirik and other places, and Iran was not retaliating in that way. But the information that has come now, in which they attacked Bahrain after almost two months, and they said that they are carrying out this attack. Also, you should try to see this as a club. Just a few days ago, Pazheshkian said that Mushtaba Khamenei said that they will not allow this no war, no peace situation to continue. That is, if America wants the stalemate to continue, this is not acceptable to Iran because there are many economic constraints for t...
+
+## 8 [S1] Q: IRGC attack on US radar in Bahrain
+   357823430_052 Tv9 Bharatvarsh 18:51 | Your words p 0.066 sim 0.446 | via RW enter | rare ['bahrain']
+   context: Bahrain, Iran · Military conflict and missile threats · Bahal, Iran, Bahrain
+   text: ...But, but here, in a quick take, I would like to say, AS Bahal Sir is here. Show Bahal Sir, at fifty, fifty, Bahal Sir is saying Iran, that he will give the answer. This information is confirmed from many places that they attacked Bahrain....
+
+## 9 [S1] Q: gold watch donated to Shirdi temple
+   356656764_101 Times Now Navbharat TV 08:44 | Your words p 0.081 sim 0.411 | via RW enter | rare ['shirdi']
+   context: Shirdi, Maharashtra, India · Religious visit and pilgrimage · Ram Charan, Shirdi Sai Baba temple
+   text: ...Famous South Indian film actor Ram Charan visited the Shirdi Sai Baba temple, paid his respects, and received blessings....
+
+## 10 [S1] Q: Royal Enfield motorcycle launch
+   356759296_034 ET Now Swadesh 09:30 | Your words p 0.182 sim 0.416 | via RW enter | rare ['enfield']
+   context: Sicily, Italy · Motorcycle review and test ride · Royal Enfield Himalayan 750, Manav Sinha
+   text: ...I'm talking about the Royal Enfield Himalayan 750, and I got to ride it in a very special place in Italy. Take a look at that story....
+
+## 11 [S1] Q: Royal Enfield motorcycle launch
+   357203225_004 Cnbc Tv 18 13:04 | Match p 0.627 sim 0.456 | via RW enter | rare ['enfield']
+   context: India · Motorcycle review and test ride · Royal Enfield Himalayan 450 450
+   text: ...ortless. You don't have to be a pro at anything. The first for the Himalayan is, of course, the parallel. Feel effortless. You don't have to be a pro at anything. A first for the Himalayan is, of course, the paddle twin engine, but a first for Royal Enfield is twin discs at the front. Because with this kind of performance and with this kind of a mass, you always need better braking. And that is what is coming from those two discs. They are running by brake calipers, and the braking is actually quite good. There is a six-axis IMU, and it supports cornering ABS and anti-rear wheel lift. The front ABS feels well calibrated, even And anti-rear wh...
+
+## 12 [S1] Q: Royal Enfield motorcycle launch
+   356759296_031 ET Now Swadesh 09:30 | Your words p 0.234 sim 0.437 | via RW enter | rare ['enfield']
+   context: Sicily, Italy · Royal Enfield Himalayan 750 motorcycle review · Royal Enfield, Himalayan 750
+   text: ...Will start with the story of "We're Bringing You All the Way from Sicily in Italy in and Around Mount Etna Where We Have Readon" which is one of the most exciting adventure motorcycles that India has ever made. The Royal Enfield Himalayan 750 will tell you everything you need to know about it, and that's not it. In this episode, we're also doing things a little differently....
+
+## 13 [S1] Q: Royal Enfield motorcycle launch
+   357203281_040 ET Now Swadesh 13:30 | Your words p 0.281 sim 0.402 | via RW enter | rare ['enfield']
+   context: 
+   text: ... the Next Half an Hour We Will Start Off With the Story Which We Are Bringing You. All the way from Sicily in Italy in and around Mount Etna where we have read perhaps one of the most exciting adventure motorcycles that India has ever made the Royal Enfield Himalayan 75 will tell you everything you need to know about it and that's not it in this episode we are also doing things a little bit differently we love cars but we also love food and this festive season. We decided to bring the two together with the Skoda Kushaq, as you've seen, there's a lot more coming your way....
+
+## 14 [S1] Q: pharma CDMO China plus one
+   356760222_017 Cnbc Tv 18 09:12 | Your words p 0.114 sim 0.493 | via RW enter | rare ['CDMO']
+   context: India · CDMO sector growth and market expansion · CDMO companies, Lonza, Divis, Sci Life, China market
+   text: ...CDMO, that's the interesting theme. You know, there's blockbuster numbers from a couple of them. Sci Life, we just spoke to them a couple of days ago. Do you think that this kind of rally is going to sustain going into next year as well? Or do you think that the best is probably factored in for the likes of Loris and Divis and the others? No, because The likes of Loris and Divis and the others? No, because we have to compare the global market addressable TAM, you know, the total addressable market globally. And China in CDMO is 60 to 80% of the game in a lot of the products. Our individual companies are 120th to 150th, or even in some cases, ...
+
+## 15 [S1] Q: pharma CDMO China plus one
+   356760222_018 Cnbc Tv 18 09:13 | Your words p 0.015 sim 0.414 | via RW enter | rare ['CDMO']
+   context: India · Pharmaceutical and healthcare sector investment analysis · CDMO, diagnostics labs, hospitals
+   text: ...r generic pharma would not be something that. Your generic pharma would not be something that we like, absolutely. And healthcare would be something that you like or dislike, which is. So we like diagnostics labs within other parts of healthcare. So CDMO, diagnostics, and selected hospitals. Mir is something that's got the bulls very excited....
+
+## 16 [S1] Q: pharma CDMO China plus one
+   357203140_018 CNBC Prime HD 13:10 | Your words p 0.007 sim 0.319 | via RW enter | rare ['CDMO']
+   context: India · Investment analysis of Indian manufacturing sectors · CDMO, defense, power TD, auto ancillary, BDL
+   text: ... your investments internationally after the process. The four biggest themes that they've worked, and the stocks are all very well known. We don't have any microcaps. They're all out there. So the three or four big themes that have worked is: one is CDMO. Second is defense. Third is power TD. And fourth is auto ancillary. And those are all very, very well. Okay. And fourth is auto ancillary. Okay. Okay. And those are all very, very well known names, you know, like you know, your. But you know, c na okay now coming to defense, you know, the argument now is while there is a top line growth, but it's very lumpy, right, in terms of earnings and i...
+
+## 17 [S1] Q: pharma CDMO China plus one
+   357824522_027 Cnbc Awaaz 18:37 | Your words p 0.018 sim 0.434 | via RW enter | rare ['CDMO']
+   context: India · Growth of the pharmaceutical sector and CDMO space · Atmanirbhar Bharat, PLI schemes
+   text: ...gs for the Global Globe, and we benefited from it. But now, gradually, we are also moving towards a lot of innovation in the pipeline, where we are creating some fragments or some formulations. Which are used in new drugs as well. Besides that, this CDMO space is also emerging as a very big space. So, the growth that's coming in all these things is happening in the pharma sector, so this is the main reason behind these two sectors, because of which we have kept a fairly high exposure in it....
+
+## 18 [S1] Q: pharma CDMO China plus one
+   357203140_021 CNBC Prime HD 13:13 | Your words p 0.006 sim 0.367 | via RW enter | rare ['CDMO']
+   context: India · Stock market analysis and crude oil price correction · Trump, Interglobe Aviation, CDMO, diagnostics labs
+   text: ...healthcare space. Your generic pharma would not be something that healthcare would be something that you like or dislike, which is... So we like diagnostics labs within other parts of healthcare, so CDMO, diagnostics and selected hospitals. You know, Mir is something that's got the bulls very excited and for the Indian market itself which is very important is crude oil prices correcting. And hopefully it stays that way because we don't know what's on Mr. Trump's mind next. But for the time being we have got a good $20-23 dollars correction on crude oil prices. But for the time being, we've got a good $20, $23 correction on crude oil prices....
+
+## 19 [S1] Q: pharma CDMO China plus one
+   357203140_020 CNBC Prime HD 13:12 | Match p 0.752 sim 0.596 | via RW enter | rare ['CDMO']
+   context: India · Pharmaceutical CDMO market growth and China+1 strategy · SciLife, Lonza, Divis Laboratories
+   text: ...CDMO, that's the interesting theme. You know, there's blockbuster numbers from a couple of them, SciLife, we just spoke to them a couple of days ago. Do you think that this kind of rally is going to sustain going into next year as well? Or do you think that the best is probably factored in for the likes of Loris and Divis and the others? Is probably factored in for the likes of Loris and Divis and the others? No, because we have to compare the global market addressable TAM, you know, the total addressable market globally. And China in CDMO is 60 to 80% of the game in a lot of the products. Our individual companies are 120th to 150th, or even ...
+
+## 20 [S1] Q: Maharashtra drought relief
+   356656957_136 ABP News 08:50 | Your words p 0.046 sim 0.553 | via RW enter | rare ['drought']
+   context: Rajasthan, India · Drought relief package · Rajasthan government
+   text: ...The Rajasthan government has announced a special relief package for drought-affected areas, taking a terrible step due to debt distress. Eighty-seven tehsils in fifteen districts will receive assistance for drinking water, fodder, and employment arrangements for farmers and livestock farmers....
+
+## 21 [S1] Q: Maharashtra drought relief
+   356656716_054 DD News 08:59 | Your words p 0.044 sim 0.547 | via RW enter | rare ['drought']
+   context: Rajasthan, India · Drought relief measures · Bhajan Lal Sharma, Rajasthan Government
+   text: ...The Rajasthan government has announced a special relief package of ₹9,321 crore for drought-affected areas of the state. During a review meeting of relief work in Jaipur, Chief Minister Bhajan Lal Sharma also directed officials to ensure the availability of potable water irrigation and sufficient fodder for farmers and livestock in the affected areas....
+
+## 22 [S1] Q: Maharashtra drought relief
+   356759569_062 ABP News 09:13 | Your words p 0.039 sim 0.533 | via RW enter | rare ['drought']
+   context: Rajasthan, India · Drought relief package announcement · Rajasthan government, Chief Minister Bhajan Lal Sharma
+   text: ...The Rajasthan government has announced a special relief package for drought-affected areas. Eighty-seven tehsils in fifteen districts will receive assistance for drinking water, fodder, and employment arrangements for farmers and livestock farmers....
+
+## 23 [S1] Q: Maharashtra drought relief
+   356759220_026 Cnbc Bajar 09:19 | Your words p 0.034 sim 0.300 | via RW enter | rare ['drought']
+   context: India · Eighth Pay Commission implementation and its impact on rural consumption and premiumization · Government employees, pensioners
+   text: ...alue is outside, and if you compare it to that... Let's buy a free fridge TV AC from here, as there is a ninety percent benefit in India, so there should be a benefit towards premiumization in consumption, and it seems that the adverse effect of the drought will be compensated by the 80 percent commission. Basically, the Indian strategy of 'Indian by Indian,' like we're trying to bring America back up, we are also doing the same for India, to compensate....
+
+## 24 [S2] Q: drug seizure
+   356656645_110 Tv9 Bharatvarsh 08:51 | Your words p 0.036 sim 0.369 | via RW enter | rare ['seizure']
+   context: Nashik, Maharashtra · Seizure of illegal cash and arrest of a suspect · RPF, Amrit Bharat Express
+   text: ...A major operation by the Nashik Road Railway Station RPF has resulted in the seizure of approximately one and a half crore rupees in cash from a suspect. According to reports, the seizure occurred during an investigation of the Amrit Bharat Express, where bundles of 500, 200, and 100 rupee notes were found. Here are the bundles of 500, 200, and 100 rupee notes. The suspect did not appear to have any legitimate travel documents....
+
+## 25 [S2] Q: drug seizure
+   356759768_057 Zee News 09:08 | Your words p 0.008 sim 0.341 | via RW enter | rare ['seizure']
+   context: Delhi · Crackdown on property tax defaulters and illegal construction · Abu Talib, Atiq Ahmed, Delhi Municipal Corporation
+   text: ...Gaya's seizure: A major crackdown on the Delhi Municipal Corporation's defaulters. Five properties in the Vijay Vihar area were sealed for not paying property tax. This action was taken against Abu Talib, a close associate of Atiq Ahmed in Prayagraj. The administration's team has sealed illegal construction....
+
+## 26 [S2] Q: drug seizure
+   357965452_075 News 18 Delhi NCR 19:33 | Your words p 0.010 sim 0.334 | via RW enter | rare ['seizure']
+   context: Greater Noida, Uttar Pradesh · Seizure of illegal meat and potential ban · Police, Veterinary Department
+   text: ...The seizure of approximately twenty-five tons of meat from a container in Greater Noida is likely to be banned, leading to an uproar. The police and veterinary department sent the sample for testing....
+
+## 27 [S3] Q: caste census
+   356759569_028 ABP News 09:06 | Your words p 0.120 sim 0.365 | via RW enter | rare ['census']
+   context: Etah, Uttar Pradesh · India's next census and self-counting exercise · District Magistrate (DM), census employees
+   text: ...The DM in Etah, UP, has assured all possible assistance and administered the census oath. From November 16th to 30th, employees will visit homes from December 1st to conduct the self-counting exercise. More than four thousand employees have been deployed for the census....
+
+## 28 [S3] Q: caste census
+   356656957_111 ABP News 08:44 | Your words p 0.076 sim 0.339 | via RW enter | rare ['census']
+   context: Jhalawar, Rajasthan · India's next national census · Census employees
+   text: ...From November 16th to 30th, the opportunity for self-counting will reach every household from December 1st. Over four thousand employees have been deployed for the census in Jhalawar, Rajasthan....
+
+## 29 [S3] Q: caste census
+   356759768_053 Zee News 09:07 | Your words p 0.047 sim 0.326 | via RW enter | rare ['census']
+   context: Etah, Uttar Pradesh · 2027 Census registration · Government of India, citizens of Etah
+   text: ...Preparations for the 2027 census in Etah are in full swing. Online census will begin on November 16th. Until November 30th, citizens will be able to register their family details themselves....
+
+## 30 [S4] Q: teachers recruitment
+   356759569_168 ABP News 09:59 | Your words p 0.002 sim 0.314 | via RW enter | rare ['recruitment']
+   context: Western Uttar Pradesh, India · Recruitment for the 2027 war
+   text: ...In the news agenda, let me tell you, first of all, we will talk about the recruitment that is being done from Western Uttar Pradesh for the 2027 war....
+
+## 31 [S4] Q: gas cylinder price
+   356759768_078 Zee News 09:11 | Your words p 0.048 sim 0.339 | via RW enter | rare ['cylinder']
+   context: Indore, Madhya Pradesh · Illegal storage of gas cylinders · Police, accused person
+   text: ...In Indore, action was taken against the illegal storage of gas cylinders, and the accused was arrested. Seventeen gas cylinders were recovered....
+
+## 32 [S4] Q: cyclone warning
+   357966606_097 Zee NCR 19:47 | Your words p 0.188 sim 0.404 | via RW enter | rare ['cyclone']
+   context: France, Pennsylvania, Dallas, and New York, USA · Cyclone Chwa and severe weather including flooding, hailstorms, and snowfall · Cyclone Chwa
+   text: ...France is experiencing a series of adverse weather events, including rainfall and flooding, due to Cyclone Chwa. The torrential rain in France's Corfic is causing rivers to overflow, while in Pennsylvania, several areas are witnessing large hailstones falling from the sky and a layer of hailstones covering the roads. In the United States, the city of Dallas is also facing similar conditions. After a hail storm, a white sheet covering the ground, New York's first snowfall of the season, was seen with up to ten inches of snow in many areas....
+
+## 33 [S4] Q: cyclone warning
+   356759719_077 Tv9 Bharatvarsh 09:43 | Your words p 0.065 sim 0.300 | via RW enter | rare ['cyclone']
+   context: Iran, Persian Gulf, and USA · Escalating military tensions and potential war between the US and Iran · Donald Trump, IRGC, Hormuz, Bandar Abbas
+   text: ...The cyclone "Bariju" could strike Hormuz at any time. Trump has put the final seal on the blueprint at the White House. Now, Central Command awaits the green signal, and the attack rehearsal has also begun, as missile attacks on Iran's coastal areas indicate this. Iran has demonstrated its aggressive stance by launching an anti-ship missile attack, and this time, claims of attacks are being made that are many times larger. Was the peace talk just a show, or were there preparations for war behind the scenes? A complete investigation of the sudden change in equations in Arabia in this super-exclusive. In the report, you know The deal between Ir...
+
+## 34 [S4] Q: cyclone warning
+   357203700_029 Tv9 Bharatvarsh 13:33 | Your words p 0.047 sim 0.307 | via RW enter | rare ['cyclone']
+   context: Iran, Strait of Hormuz, USA · Escalation of military tensions and potential war between the US and Iran · Donald Trump, IRGC, Iran, United States
+   text: ...The cyclone "Bariju" could strike Hormuz at any time. Trump has put the final seal on the blueprint at the White House. Now, Central Command is waiting for the green signal, and the rehearsal for the attack has also begun, as missile attacks on Iran's coastal areas are indicating this. Meanwhile, Iran has displayed its aggressive stance by launching an anti-ship missile attack, and this time, claims of attacks are being made that are many times larger. Was the peace talk just a show, or were there war preparations happening behind the scenes? A complete investigation of the sudden change in equations in Arabia is in this super-exclusive. You ...
+
+## 35 [S4] Q: cyclone warning
+   356657440_040 24 News 08:36 | Your words p 0.012 sim 0.313 | via RW enter | rare ['cyclone']
+   context: Kerala, India · Implementation of HM Max software for police monitoring · DGP, ADGP P. Vijayan, Home Department
+   text: ...everything. There is a police response, a very good response, a very good response. The DGP himself has given instructions everywhere, and such a system has been started, and it has been said that it should be done properly. We saw the impact of the cyclone, the HMAX, and similarly, the cyclone, in general, it's just the shoes that are talking about it. Now, there won't be such a situation in the Home Department....
+
+## 36 [S4] Q: cyclone warning
+   356759917_101 Zee NCR 09:46 | Your words p 0.351 sim 0.419 | via RW enter | rare ['cyclone']
+   context: France · Cyclone Charles causing heavy rain, high waves, and flooding · Corsica
+   text: ...A cyclone in France. Due to the chance of rain and strong winds, high waves began to rise on the sea coasts. In Corsica, France, rivers overflowing due to torrential rains caused flooding in many areas, and people were appealed to be vigilant....
+
+## 37 [S4] Q: cyclone warning
+   356656551_022 DD India 08:30 | Your words p 0.192 sim 0.261 | via RW enter | rare ['cyclone']
+   context: Sundarbans, West Bengal, India · Coastal erosion and cyclone vulnerability due to mangrove deforestation · Dr. Pradeep Yaz, West Bengal Forest Department
+   text: ...Seawalls are expensive, like really expensive. It can cost anywhere between 30 to 50 crores to just build a kilometer of it, and without them, a single 50 crores to just build a kilometer of it. And without them, a single cyclone can wipe out entire cities, villages, roads, fields, and farms, and even livelihoods worth far more. So we build them. Crores of rupees, steel, concrete. Except there's something else that does a similar job, is free and it grows. But we're cutting it down. Free and it grows. But we're cutting it down. Sounds odd, right? Imagine a land that shifts constantly, forming and vanishing along the great rivers that flow int...
+
+## 38 [S4] Q: cyclone warning
+   356759768_011 Zee News 09:01 | Your words p 0.299 sim 0.427 | via RW enter | rare ['cyclone']
+   context: France · Cyclone Charles causing heavy rain, high waves, and flooding · Corsica
+   text: ...In France, due to Cyclone Charles, rain and strong winds wreaked havoc on the coasts, causing high waves. Due to torrential rains in Corsica, rivers are overflowing, posing a threat of flooding in many areas. People have been urged to remain vigilant....
+
+## 39 [S4] Q: cyclone warning
+   356656551_024 DD India 08:35 | Your words p 0.123 sim 0.304 | via RW enter | rare ['cyclone']
+   context: Shundarban, West Bengal, India · Mangrove forest restoration and coastal protection · Bibha, Jinmoy, local women's groups, NGOs
+   text: ...Bibha lives in Lokipur. In the aftermath of Cyclone Isla, she lost 13 acres of her land to the swelling river. The 2009 Cyclone Isla had uprooted more than a million families, forcing them to abandon their homes. Million families, forcing them to abandon their homes. Yet in Lokipur, Vibha and a dedicated group of women refused to leave, choosing to stay and rebuild the very barrier that once protected their village, supported by local NGOs. Restoration work is physically demanding and requires years of dedication. The women work in groups protecting planted saplings from anthropogenic elements and closely monitoring their growth. Usually, onl...
+
+## 40 [S4] Q: dowry harassment
+   357823791_024 News 9 English 18:33 | Your words p 0.334 sim 0.346 | via RW enter | rare ['dowry']
+   context: India · Murder and dowry death investigation · Tusha, Charchi, Chaji
+   text: ...This is not an ordinary case of cruelty and dowry death, but it's definitely a case of murder. According to Charchi, Tusha was messaging and calling up her close friends. According to Chaji, Tusha was messaging and calling up her close family to tell about the desperate situation. Who is saying the truth? What is the correct interpretation? You see him of Kerala that he rejected regressive statements. of Kerala that he rejected regressive statement of Mufti you cannot say that you are competing with Bujay a party a leader like Vijay or a party like TVK today...
+
+## 41 [S4] Q: dowry harassment
+   357965486_062 News 9 English 19:52 | Your words p 0.503 sim 0.375 | via RW enter | rare ['dowry']
+   context: India · Murder and dowry death investigation · Krishna, Charge Shi
+   text: ...This is not an ordinary case of cruelty and dowry theft. This is not an ordinary case of cruelty and Dowry death and it's definitely a case of murder. According to Charge Shi, Krishna was messaging and calling up her close family to tell about a desperate situation. Who is saying the truth? What is the truth? Who is saying the truth? What is the correct interpretation?...
+
+## 42 [S4] Q: dowry harassment
+   357202998_025 News 9 English 13:20 | Your words p 0.477 sim 0.384 | via RW enter | rare ['dowry']
+   context: India · Dowry death investigation · Trisha, Charchi
+   text: ...This is not an ordinary case of cruelty and Dowry death man is definitely a case of murder. According to Charchi, Trisha was messaging and calling up her close family to tell about a desperate situation....
+
+## 43 [S4] Q: dowry harassment
+   357965486_053 News 9 English 19:40 | Your words p 0.348 sim 0.350 | via RW enter | rare ['dowry']
+   context: Kerala, India · Murder and dowry death investigation · Tusha, Charch Shi
+   text: ...This is not an ordinary case of cruelty and dowry death, but it's definitely a case of murder. And Dowry death, but it's definitely a case of murder. According to Charch Shi, Tusha was messaging and calling up her close family to tell about a desperate situation. Who is saying the truth? What is the correct interpretation? Museum of Kerala. the truth what is the correct interpretation you see above Kerala that he rejected regressive statement of mufti you cannot say that you are competing with bhijay a party a leader like bijay or a party like tvk today...
+
+## 44 [S4] Q: dowry harassment
+   356759544_040 News 9 English 09:39 | Your words p 0.192 sim 0.346 | via RW enter | rare ['dowry']
+   context: Kerala, India · Murder and dowry death investigation · Tusha, CM of Kerala, Mufti
+   text: ...Sir, Sarkar. Mayanji, Sarkar. Yes, sir. This is not an ordinary case of cruelty and dowry death, but it's definitely a case of murder. According to Chaji, Tusha was messaging and calling up her close family to tell about a desperate situation. Who is saying the truth? What is the correct interpretation? The CM of Kerala that he rejected regressive statement Of Mufti. You cannot say that you are competing with Bhijai, a party, a leader like Bhijay, or a party like TVK today....
+
+## 45 [S4] Q: dowry harassment
+   356759544_012 News 9 English 09:10 | Your words p 0.329 sim 0.336 | via RW enter | rare ['dowry']
+   context: Kerala, India · Murder and dowry death investigation · Tusha, Charchrie, Chao Chi
+   text: ...This is not an ordinary case of cruelty and dowry death, but it is definitely a case of murder. According to Charchrie, Tusha was messaging and called. According to Chao Chi, Tusha was messaging and calling up her close family to tell about a desperate situation. Who is saying the truth? What is the correct interpretation? The Siem of Kerala that he rejected regrets. The CM of Kerala that he rejected regressive statement of Mufti you cannot say that you are competing with Bujay, a party, a leader like Vijay or a party like TVK today....
+
+## 46 [S4] Q: smuggling racket
+   356759669_030 Republic Bharat 09:40 | Your words p 0.055 sim 0.366 | via RW enter | rare ['racket']
+   context: Shahjahanpur, Uttar Pradesh, India · Busting of a counterfeit currency printing racket · Mohammad Akil, Reena, Mukarram
+   text: ...ive thousand, along with five mobile phones and a printer setup. According to the police, Aakal had taken a photography course and then chose to print counterfeit notes. He gathered information from the internet and involved his wife, Reena, in this racket. His wife was given small amounts of counterfeit currency so that they could be used to make change during shopping in the market. The police have taken five people into custody, and one of their accomplices is still on the run, who was involved in printing the counterfeit notes. These people themselves used to print them on their systems and then circulate them in the market. Among them ar...
+
+## 47 [S4] Q: smuggling racket
+   356759943_030 Reporter Tv 09:24 | Your words p 0.050 sim 0.306 | via RW enter | rare ['racket']
+   context: Kollam, Kerala · Counterfeit currency and hawala racket investigation · AB Jayashankar, Tincy, Crime Branch, CBI, High Court
+   text: ... bail for the arrest of more people who created the semi-official version and made the transactions. AB Jayashankar has approached the High Court with more information, but it was not just a case of counterfeit currency; was it also part of a hawala racket? What are the details that are now coming out?...
+
+## 48 [S4] Q: smuggling racket
+   356656597_010 News 18 Delhi NCR 08:11 | Your words p 0.065 sim 0.368 | via RW enter | rare ['racket']
+   context: Delhi, India · Arrest of a notorious gangster and busting of an illegal weapons racket · Rohit alias Haddi, Kala Jatheri gang, Jogendra, Johnny (Akshay)
+   text: ..., with ten serious cases registered against him, including attempted murder, robbery, arms act violations, and assault. Additionally, he is linked to a network involved in the illegal supply of weapons in Delhi. The Rohini Special Staff has busted a racket and arrested two accused in the case. A total of six weapons, including five sophisticated pistols and a country-made dagger, have been recovered from the accused. In addition, the police have seized twenty-four live cartridges and eleven lakh rupees in cash. The police have also impounded a vehicle used in the supply of weapons. The arrested accused have been identified as forty-year-old J...
+
+## 49 [S4] Q: smuggling racket
+   357203784_024 DD News 13:20 | Your words p 0.016 sim 0.316 | via RW enter | rare ['racket']
+   context: Raipur, Chhattisgarh, India · Mahadev online betting app fraud case · Saurabh Chandrakar, CBI, Enforcement Directorate (ED)
+   text: ...ious sports such as cricket, tennis, football, badminton, poker, and card games. According to investigative agencies, this is one of the major illegal online betting syndicates, and the investigation has uncovered the entire network involved in this racket. Black money and Hawala transactions worth thousands of crores were revealed, after which we saw how Saurabh Chandrakar, who was dedicated here, was brought from Oman, and after the CBI started its investigation when Saurabh Chandrakar was taken on remand, Saurabh presented many important clues and significant information, after which many... In many places, we have seen how the CBI team ha...
+
+## 50 [S4] Q: smuggling racket
+   356760372_019 India Tv Speed 09:06 | Your words p 0.204 sim 0.321 | via RW enter | rare ['racket']
+   context: Greater Noida, Uttar Pradesh · Drug trafficking and seizure of cannabis · Delhaury company, police
+   text: ...The case turned violent in Uttar Pradesh's Greater Noida after the police cracked down on a tax racket. Twenty kilograms of cannabis were seized from a warehouse belonging to the Delhaury company. According to the police, the seized cannabis is estimated to be worth ten lakh rupees. It is alleged that the twenty kilograms of cannabis, packed in two packets, came from Odisha and was to be supplied to Delhi....
+
+## 51 [S5] Q: farm loan waiver
+   356759818_031 Wion Tv 09:32 | Your words p 0.003 sim 0.323 | via RW enter | rare ['waiver']
+   context: USA · Jones Act shipping waiver extension · U.S. government, foreign flagged vessels
+   text: ...Act shipping waiver by another. has extended the Jones Act shipping waiver by another 90 days, allowing foreign flagged vessels to transport oil and other commodities between U.S. ports. The move aims to ease shipping bottlenecks and contain rising fuel and fertilizer prices....
+
+## 52 [S5] Q: liquor ban
+   356759868_016 Republic World 09:22 | Your words p 0.123 sim 0.349 | via RW enter | rare ['liquor']
+   context: Punjab, India · Drug menace and illegal liquor sales allegations · AAP government, Sukhbir Singh Badal, Nayab Singh Saini, Shiromaniya Akali Dal
+   text: ...In the latest, we understood we had reactions from Subbe Singh Badal, we had reactions coming from Nayab Singh. In fact, it's the Punjab's minister that are grilling the AAP government over the alleged open sale of drugs, liquor, and also the rising thefts in the area. In fact, it is the sarpanches that have been questioned by the In the area. In fact, it is the sarpanches that have been questioned by the government, by the ministers. In fact, the Nihang youth, Gurpreet Singh, recently questioned over the alleged open sale of chitta liquor and also rising thefts in the area. In fact, we got sharp reactions from Shirmani Akali Dal Chiefs Sukhb...
+
+## 53 [S5] Q: liquor ban
+   357966711_059 24 News 19:37 | Your words p 0.081 sim 0.343 | via RW enter | rare ['liquor']
+   context: Kerala, India · Political critique of LDF government policies · LDF, CPM, K. P. Rajendran, UDF
+   text: ...licy during the LDF era? Was there any clarity or not? We can talk about their excise policy itself. When they announced the excise policy decision, there was a press conference by the then CPI leader K. P. Rajendran, you know what? They can extract liquor from every coconut tree. When they said they would extract the liquor from the coconut tree in front of the bar and sell it in the bar, the CPM said they couldn't accept it. Then they said the policy has never seen the light of day. If they want to extract, even that coconut tree should be licensed. That's why the excise policy collapsed. What about their higher education policy? Didn't the...
+
+## 54 [S5] Q: liquor ban
+   357823922_033 India Tv Speed 18:14 | Your words p 0.073 sim 0.301 | via RW enter | rare ['liquor']
+   context: Bhind, Madhya Pradesh · Fatal brawl over liquor payment
+   text: ...And when he was taken to a hospital in Bhind, Madhya Pradesh, a dispute arose between two parties over not paying for the liquor. The dispute escalated to the point where one party attacked the other party's youth with an axe, rods, and sticks. The family who came to save the youth was also brutally beaten by the bullies. Three injured individuals were admitted to the hospital in critical condition, but one of the youth died during treatment. The police arrested seven accused, including a woman, within twenty-four hours....
+
+## 55 [S5] Q: liquor ban
+   357966711_011 24 News 19:10 | Your words p 0.208 sim 0.356 | via RW enter | rare ['liquor']
+   context: Kerala, India · Allegations of administrative overreach and lack of consultation regarding liquor policy · V. M. Sudheeran, K. Muraleedharan, UDF, Chief Minister
+   text: ...Do you know? The Excise Minister himself has clarified that this is not the case. V. M. Sudheeran, who is a spokesperson for the pure politics of Kerala, says that the liquor policy was introduced without even discussing it within the UDF. How can we intervene in a matter related to the Bekkadi without a liquor policy? We know the power of that file being moved. We know how quickly that file was moved. Didn't I tell you? At one point......
+
+## 56 [S5] Q: liquor ban
+   357965452_128 News 18 Delhi NCR 19:45 | Your words p 0.269 sim 0.403 | via RW enter | rare ['liquor']
+   context: Gorakhpur, Uttar Pradesh · Crackdown on illegal liquor manufacturing · Police, illicit liquor manufacturers
+   text: ...In Gorakhpur, a major crackdown against illegal country liquor has resulted in the recovery of 48 liters of illicit liquor, approximately 750 kg of 'lahan' (a type of sugar), and the destruction of several liquor manufacturing factories....
+
+## 57 [S5] Q: liquor ban
+   357966268_064 Republic Bharat 19:45 | Your words p 0.153 sim 0.324 | via RW enter | rare ['liquor']
+   context: Delhi, Punjab · Appointment of Foreign Liquor Distribution Committee · Arvind Kejriwal, Aam Aadmi Party
+   text: ...Former Chief Minister of Delhi, the honorable Arvind Kejriwal. He set a major record by appointing the first-ever Foreign Liquor Distribution Committee in Delhi, especially in Punjab. His party is going to teach a lesson in Punjab as well....
+
+## 58 [S5] Q: liquor ban
+   357966711_027 24 News 19:17 | Your words p 0.059 sim 0.303 | via RW enter | rare ['liquor']
+   context: Kerala, India · Criticism of Congress party leadership and liquor policy delays · KPCC, Thada Damodar Prasad, Pinarayi
+   text: ...Until now, I, Thada Damodar Prasad, here, here, here, was it really Sambasiva Rao's problem in the liquor policy, or is it a problem without a policy? It's a problem without a policy. Whose problem is it? Whose government's problem is it? The reason for the lack of policy should be asked about for six months. Where is the government policy? Who should be asked about it? It's the KPCC. The board hasn't been in place for six months. This corporation division hasn't happened yet. Why is it delayed? Who should be asked about it? It's the party. There isn't a strong party. There is no party president. Isn't that the issue? Damodar Prasad, the KPCC...
+
+## 59 [S5] Q: liquor ban
+   357824420_019 ABP News 18:02 | Your words p 0.093 sim 0.303 | via RW enter | rare ['liquor']
+   context: Basti, Uttar Pradesh · Public brawl · Two intoxicated youths
+   text: ...In Basti, Uttar Pradesh, a brawl broke out between two intoxicated youths in front of a liquor shop....
+
+## 60 [S5] Q: defence deal
+   356657128_020 ET Now Swadesh 08:39 | Your words p 0.265 sim 0.388 | via RW enter | rare ['defence']
+   context: India · Defense manufacturing and IT sector investment analysis · Defence Acquisition Council, Carnelian Asset Management, Manoj Baheti
+   text: ...And the third sector in which we have a positive opinion is defense and domestic manufacturing. In that, see the government's announcements and proposals. The Cabinet is clearing things out, and we're talking about quite large numbers. The Defence Acquisition Council has cleared proposals worth two lakh crore rupees, and a scheme worth ten thousand crore rupees has been approved for container manufacturing. Many such schemes are being approved, but we should be selective because, let's face it, valuation is not always justified by order books. We need to look at execution and margins, and as you mentioned, like Abhishek Ji, Q3, Q4, every quar...
+
+## 61 [S5] Q: defence deal
+   357203980_075 Bharat 24 13:52 | Your words p 0.062 sim 0.319 | via RW enter | rare ['defence']
+   context: India · Defense modernization and national security improvements · Prime Minister Narendra Modi, Chief of Defence Staff, Indian Armed Forces
+   text: ...A National War Memorial has been built in Delhi, and the defense budget has increased. The creation of the post of Chief of Defence Staff at the national level has strengthened coordination and integrated security strategy among the three armed forces. Today, there is a sense of respect for soldiers in society. The Prime Minister, who has become even more powerful than before, continues to celebrate the festival of Diwali every year by going among the border and security forces. This year, he celebrated Diwali with soldiers in Bastar, Chhattisgarh....
+
+## 62 [S5] Q: defence deal
+   357967835_067 Times Now Navbharat TV 19:49 | Your words p 0.182 sim 0.353 | via RW enter | rare ['defence']
+   context: Uttar Pradesh, India · Development of Defence Industrial Corridors · BrahMos, BDL, MSMEs
+   text: ...The country is progressing as an emerging manufacturing hub. The Defence Industrial Corridor, spread across Lucknow, Kanpur, Jhansi, Agra, Aligarh, and Chitrakoot, spans four thousand nine hundred. An investment of seventy-nine crore rupees has already been made, with approximately forty-two thousand four hundred and twenty-three crore rupees in proposed investments linked to the two hundred and fourteen agreements. Production of BrahMos missiles has commenced in Lucknow, and the manufacture of ammunition in Kanpur and defense electronics and small arms in Aligarh are also progressing. Friends, in the last nine years, we have tried to give a ...
+
+## 63 [S5] Q: defence deal
+   357203588_074 News Nation 13:54 | Your words p 0.070 sim 0.341 | via RW enter | rare ['defence']
+   context: India · Defense modernization and military achievements · Narendra Modi, Indian Armed Forces
+   text: ...t has honored the brave soldiers, which was pending for four decades. The demand for One Rank One Pension has been fulfilled, and a National War Memorial has been built in Delhi. The defense budget has increased. The creation of the post of Chief of Defence Staff at the national level has strengthened coordination among the three armed forces and the integrated security strategy. Today, the feeling of respect for soldiers has become stronger in society than before, and taking this forward, the respected Prime Minister celebrates the festival of Diwali every year by going among the border and security forces. This year, he celebrated it in Bas...
+
+## 64 [S5] Q: landslide deaths
+   357823463_040 Zee Business 18:58 | Your words p 0.162 sim 0.372 | via RW enter | rare ['landslide']
+   context: Gorkha district, Nepal · Landslide causing dust clouds and traffic disruption
+   text: ...A Pakistani minister who came to India, due to a landslide on a mountain in Nepal's Gorkha district, a dense cloud of dust due to the landslide affected traffic. There were no casualties in the landslide....
+
+## 65 [S5] Q: landslide deaths
+   357966133_056 News 18 India 19:45 | Your words p 0.185 sim 0.344 | via RW enter | rare ['landslide']
+   context: Gorkha district, Nepal · Massive landslide in Yaru Bagar area causing dust clouds and traffic disruption
+   text: ...There is chaos in the Gorkha district of Nepal, where a massive landslide has caused a cloud of dust rising from the mountains....
+
+## 66 [S5] Q: landslide deaths
+   357966133_066 News 18 India 19:50 | Your words p 0.209 sim 0.345 | via RW enter | rare ['landslide']
+   context: Gorkha district, Nepal · Massive landslide in Yaru Bagar area
+   text: ...There is chaos in the Gorkha district of Nepal, where a massive landslide has caused a cloud of dust rising from the mountains....
+
+## 67 [S5] Q: landslide deaths
+   357966404_060 Zee News 19:47 | Your words p 0.145 sim 0.403 | via RW enter | rare ['landslide']
+   context: Tuscany, Italy · Severe flooding and landslides caused by heavy rainfall
+   text: ...Tuscany, Italy, has been experiencing severe flooding for several days due to heavy rainfall. The continuous rain has led to terrifying landslides in some areas, while floods have caused widespread destruction in others. Watch this frightening video of a landslide, where a pile of debris accumulates on the road in just a few seconds. Large trees suddenly fall onto the road. Fortunately, traffic was halted there due to the risk of an accident, otherwise, imagine how big an accident could have been. The video is from Tuscany, Italy, where a sudden landslide occurred due to continuous rainfall. Before our eyes, debris fell onto the road, trappin...
+
+## 68 [S5] Q: landslide deaths
+   357823496_016 Zee News 18:01 | Your words p 0.190 sim 0.337 | via RW enter | rare ['landslide']
+   context: Gorkha district, Nepal · Landslide
+   text: ...In Nepal's Gorkha district, a dense cloud of dust hangs over a landslide-hit mountain....
+
+## 69 [S5] Q: landslide deaths
+   357823331_083 News Nation 18:55 | Your words p 0.234 sim 0.342 | via RW enter | rare ['landslide']
+   context: Gorkha district, Nepal · Landslide in Yaru Bagar area
+   text: ...In the disputed Gorkha district of Nepal, a massive landslide in the Yaru Bagar area caused a huge dust plume, causing great distress to people....
+
+## 70 [S5] Q: Olympic medal
+   357823824_066 Good News Today 18:44 | Your words p 0.377 sim 0.313 | via RW enter | rare ['olympic']
+   context: India · National Sports Awards · Divya, Lal Remjiami, Vivaan Kapoor, World Shooting Championship, Los Angeles Olympics
+   text: ...The award, which honored 17 other players, was also given to shooter Divya and hockey player Lal Remjiami. This honor was won by Vivaan Kapoor at the World Shooting Championship and Los Angeles Olympics....
+
+## 71 [S5] Q: music concert
+   356656764_094 Times Now Navbharat TV 08:43 | Your words p 0.352 sim 0.323 | via RW enter | rare ['concert']
+   context: Ahmedabad, Gujarat, India · Concert performance restrictions · Diljit Dosanjh, District Child Protection Unit, Police Commissioner
+   text: ... actor's forty-two years of journey, singer Diljit Dosanjh, who became the first Indian to perform at the Latin Grammy Awards, shared with Daddy Ankhi, the District Child Protection Unit's letter to the Police Commissioner regarding Diljit Dosanjh's concert in Ahmedabad, demanding that songs promoting drugs and weapons not be sung....
+
+## 72 [S5] Q: music concert
+   357966031_036 NDTV World 19:39 | Your words p 0.006 sim 0.453 | via RW enter | rare ['concert']
+   context: 
+   text: ...This is not a concert. You have arrived at a developers' conference....
+
+## 73 [S6] Q: coal shortage
+   356759370_024 India Today 09:30 | Your words p 0.041 sim 0.324 | via RW enter | rare ['coal']
+   context: India, Delhi · Impact of air pollution on human life expectancy · Diska Dyer, Jake Day, WHO
+   text: ... so they did a completely arbitrary thing, seemingly arbitrary. They drew a line across the middle of the country. It follows a river called the Hawaii River. And they said, if you live north of that line, it's on, baby. We're going to give you free coal from November 15th to March 15th. We're going to build boilers attached into most buildings. It's going to be. And provide heat and it's totally free and have at it and you'll be warm. On the flip side, if you're on the south side of the line, no winter heating for you, my friend. And so there were still high levels of pollution, air pollution on the south side, but they were much higher on t...
+
+## 74 [S6] Q: coal shortage
+   356759969_031 DD India 09:37 | Your words p 0.016 sim 0.303 | via RW enter | rare ['coal']
+   context: Turkey · COP31 Climate Summit · Ethiopia, USA, China, Trump, Turkey
+   text: ... fundamentally incomplete because it completely fails to specify how that new power should actually be generated. Specify how that new power should actually be generated. With roughly a third of all global electricity still produced by burning heavy coal, activists are making a final push urging for the protection of civic space so that civil society is not sidelined by heavy industrial and fossil fuel interests. The binding negotiations will ultimately live or die on money, but the geopolitical Negotiations will ultimately live or die on money, but the geopolitical backdrop has shifted violently. With global focus consumed by ongoing conflic...
+
+## 75 [S6] Q: coal shortage
+   357965656_036 CNBC Prime HD 19:42 | Your words p 0.039 sim 0.336 | via RW enter | rare ['coal']
+   context: Strait of Hormuz, Middle East · Fertilizer supply chain disruption and food inflation risks · Fertiglobe, World Bank, Iran war
+   text: ...link food security from energy security because the feedstock for that food security, that nitrogen fertilizer, which has to be applied every single year, you can't skip a year because it doesn't stay in the soil. The feedstock has historically been coal, and today, I mean, it's mainly produced from natural gas, and we produce it all from natural gas. And today, I mean, it's mainly produced from natural gas, and we produce it all from natural gas. And in the future, the idea is you can use decarbonization methods. The natural gas version is called gray ammonia, right? And gray urea. To make it lower carbon, you're going to produce it potentia...
+
+## 76 [S6] Q: garbage dumping
+   356759370_013 India Today 09:18 | Your words p 0.008 sim 0.353 | via RW enter | rare ['garbage']
+   context: Delhi, India · Air pollution and smog crisis · Delhi residents, Government of India
+   text: ...Pandra Salome Ahmadmi Party and Bharti Janta Party is the greenest capital of the world, garbage capital, and gas chamber. Muje Laktahei ki hum apne bacho ko eg bahati zerila bhaveshi dili me derai hai, or ye rajanetik mudda to haihi par ye her dili har dili nibasi ko chutawa mudda hai. And Iske lie sarkar ko gherna kadgare me kadakarna or kade sabal puchna bahadzaruli. Kamara exembo. Kadgare me Kadakarna or Kade Saval Puchna Bodzaruli. Kamara ek symbolic protestam Tamamun Logonki Terapsa Sargarsa Saval Pucha haiki Dilika EQI a panso chasso jasse rath badegi ye satso artso no so hajar pandraso do hajar takchala jata hai. Lekin Sarkari jo site...
+
+## 77 [S6] Q: garbage dumping
+   356759444_033 NDTV World 09:29 | Your words p 0.164 sim 0.370 | via RW enter | rare ['garbage']
+   context: Delhi, India · Severe air pollution and Yamuna river contamination · Delhi Government, Congress, BJP, Punjab Government, IIT Delhi, IIT Kanpur
+   text: ... a plot to dump dead fish into the Yamuna ahead of the Chhat Puja and even sought to file an FIR. Meanwhile, pollution has triggered a political blame game. The Congress has accused successive Ahmadi party and BJP governments of turning Delhi into a garbage capital. The BJP has hit back at the Ahmadi party's record while Punjab's Ahmadi party minister has questioned attempts to blame Punjab, pointing instead to vehicles and industries around Delhi. And remember that as the blame game continues, the government is looking at cloud seeding with IIT Kanpur ready for fresh trials amid the weather conditions permitting. The previous trials in 2025 ...
+
+## 78 [S6] Q: garbage dumping
+   356657271_027 NDTV World 08:22 | Your words p 0.362 sim 0.355 | via RW enter | rare ['garbage']
+   context: Delhi, India · Air pollution crisis and Yamuna river contamination · Delhi Government, Congress Party, BJP, Punjab Government
+   text: ...to the Yamuna ahead of the Chhat Puja and has also sought an FIR in this particular matter. Meanwhile, pollution has triggered a political blame gain. The Congress Party has accused successive Ahmadi party and BJP governments of turning Delhi into a garbage capital. The BJP has hit back at the Ahmadi party's record, while Punjab's Ahmadi Party minister has questioned attempts to blame Punjab. Record while Punjab's Ahmadi party minister has questioned attempts to blame Punjab, pointing instead to vehicles and industries around Delhi....
+
+## 79 [S6] Q: garbage dumping
+   357824556_066 24 News 18:50 | Your words p 0.200 sim 0.334 | via RW enter | rare ['garbage']
+   context: Thiruvananthapuram, Kerala · Abandoned government construction project and waste management issues · Kovalam beach, local Panchayat, corporation
+   text: ...so they went back. Even though they started the work, they were stuck in the complexities of the coastal regulations. The locals complained that the project had to be abandoned due to the increasing number of reptiles, stray dogs, and the problem of garbage disposal. They said that there is no development here, and everything is just thrown away as waste. There is no system for disposing of waste. Reptiles, stray dogs, and so on, are causing a lot of trouble. It's all going on as a hardship. It's only a tourist area, but there's nothing good. There isn't even a toilet. Even those who come to see foreign visitors don't have any facilities for ...
+
+## 80 [S6] Q: vaccine drive
+   357966234_026 News X 19:36 | Your words p 0.146 sim 0.278 | via RW enter | rare ['vaccine']
+   context: 
+   text: ...Well, the height is also, I didn't know that. Okay, but the vaccine, the second point is a very good one. I really wanted to talk. It is also. I didn't know that. Okay, but the vaccine, the second point is a very good one. I really wanted to talk to you about the cervical cancer vaccine. When to take it and how important is it? I'll take the second part first. It's extremely important. I think it should actually be considered like a mandatory vaccine. In fact, the government of India started giving a single dose to class six girls now. But at the same time, the recommended dosage is that if you're younger than 16, you need two doses six month...
+
+## 81 [S6] Q: chain snatching
+   357824556_067 24 News 18:53 | Your words p 0.034 sim 0.336 | via RW enter | rare ['snatching']
+   context: Thiruvananthapuram, Kerala · Large-scale gold robbery from a jewelry shop · Thiruvananthapuram City Police, Vaishnavi Jewellery
+   text: ...A very important news is about the gold robbery in Chalai, Thiruvananthapuram. In that, four people were arrested from Lakidil in Wayanad in connection with the incident of gold being stolen from the owners in Chalai, Thiruvananthapuram. That is a very important news. A news report is coming out now that Kalidasan Devadatta is sharing the news. There are indications that people connected to the jewelry business are involved in this arrest, and Shafeed Rawther is also reporting on this. A very important move is being taken by the police. The four people were arrested in Lakidi, Wayanad, and there is suspicion that they are natives of Thiruvana...
+
+## 82 [S6] Q: chain snatching
+   357824320_063 Reporter Tv 18:53 | Your words p 0.021 sim 0.307 | via RW enter | rare ['snatching']
+   context: Thiruvananthapuram, Kerala · Gold robbery from Vaishnavi Jewellery · Vaishnavi Jewellery owner, police, Wayanad and Thiruvananthapuram accused
+   text: ...The owner of Vaishnavi Jewellery, a prominent business in Maharashtra, stated that approximately two hundred or more sovereigns of gold were stolen. However, the police have significant doubts about the manner in which the robbery occurred. According to the owner's initial statement to the police, he was on a Chetak scooter when goods were being taken from the jewellery shop. It was at that time that a group of young men, or an armed gang, arrived on a bullet bike, and after kicking him off the scooter, they stole the gold. The police have further suspicions related to this matter. The investigation team is examining various aspects, includin...
+
+## 83 [S7] Q: Rajasthan chief minister Bhajan Lal Sharma
+   357823661_015 Zee NCR 18:18 | Your words p 0.002 sim 0.345 | via RW enter | rare ['bhajan']
+   context: Delhi, India · Chhath Puja festival and Kharna Puja rituals · Harsh Malhotra, Rekha Gupta, BJP
+   text: ...Currently, you're constantly showing pictures. Taniya, I want to ask if the cameraman can show what kind of preparations are being made because we can hear bhajans being sung behind you. If you can show through pictures what is seen in the small capital Delhi on the evening of Chhath. Look, it's time for Kharna Puja, and in a little while, BJP President Harsh Malhotra will arrive here. Along with him, Chief Minister Rekha Gupta will also come here at night, and other MLA leaders will also arrive here. So, you can see that full preparations have been made here. The bhajans here are being sung about Chhath Puja, the Chhath Mahaparva. From Kharn...
+
+## 84 [S7] Q: Rajasthan chief minister Bhajan Lal Sharma
+   356759768_026 Zee News 09:05 | Match p 0.930 sim 0.587 | via RW enter | rare ['bhajan']
+   context: Rajasthan, India · Public interaction and morning walk · CM Bhajan Lal Sharma, Deputy CM Premchand Bairwa
+   text: ...CM Bhajan Lal Sharma interacted with children, and Deputy CM Premchand Bairwa, who met him during a morning walk in every circle, was also present....
+
+## 85 [S7] Q: Rajasthan chief minister Bhajan Lal Sharma
+   357824420_011 ABP News 18:01 | Match p 0.925 sim 0.629 | via RW enter | rare ['bhajan']
+   context: Rajasthan · BJP organizational meeting · Bhajan Lal Sharma, Sunil Bansal, BJP
+   text: ...Chief Minister Bhajan Lal Sharma and BJP National General Secretary Sunil Bansal met at the CM's residence. They discussed strengthening the organization and making the resolution for public service effective....
+
+## 86 [S7] Q: Rajasthan chief minister Bhajan Lal Sharma
+   356656597_045 News 18 Delhi NCR 08:35 | Your words p 0.003 sim 0.298 | via RW enter | rare ['bhajan']
+   context: Bihar, India · Chhath Puja festival · Akshara Singh, Nitish Kumar, Samrat Chaudhary
+   text: ... Along with that, I also invite all the people of Bihar who are also... Those who are not celebrating Chhath, those who are not able to celebrate Chhath, all of you come, arrangements have been made for the fast on the fifteenth. We are organizing a Bhajan Sandhya for the devotees, where everyone is coming. You all should also come. The bow has been strung, the string has fallen, the bow has fallen. Ah, is this a bad Bhajan? Come, come, join them. And today's evening is special because it has begun today, and look at the arrival of all the guests who are here. The arrival of guests has already begun, and Akshara Singh has invited guests from ...
+
+## 87 [S7] Q: Meerut MLA Shamit Agarwal
+   357203672_034 Total Tv 13:35 | Match p 0.880 sim 0.592 | via RW enter | rare ['shamit']
+   context: Meerut, Uttar Pradesh · Ex-servicemen reunion program · Shamit Agarwal, Ashwini Tyagi, Harikant Ahluwalia, Gaurav Chaudhary, Sharad Vikram Singh, Atul Kumar
+   text: ...Honorable MLA Shamit Agarwal, Honorable Member of the Legislative Council Shri Ashwini Tyagi, Dharmendra Bhardwaj, Mayor Harikant Ahluwalia. At the ex-servicemen reunion program, District Panchayat President Shri Gaurav Chaudhary, Major General Retired Sharad Vikram Singh, Brigadier Retired Shri Atul Kumar, and others were present....
+
+## 88 [S7] Q: Meerut MLA Shamit Agarwal
+   357203980_050 Bharat 24 13:33 | Your words p 0.574 sim 0.590 | via RW enter | rare ['shamit']
+   context: Meerut, Uttar Pradesh · Ex-servicemen reunion program · Brigadier (Retd) Shaitul Kumar, Major General (Retd) Sharad Vikram Singh, Shamit Agarwal, Ashwini Tyagi
+   text: ...r Singh Ji, Brigadier Sanjay Mishra Ji, and the popular Member of Parliament from Meerut, Shri Arun Koil Ji, the honorable Member of Parliament from the Rajya Sabha, Shri Dr. Laxmikant Vajpayee Ji, the honorable Member of the Legislative Assembly... Shamit Agarwal, the honorable member of the Legislative Council, Mr. Ashwini Tyagi, Dharmendra Bhardwaj, Mayor Harikant Ahluwalia, and District Panchayat President Mr. Gaurav Chaudhary....
+
+## 89 [S7] Q: Congress MP Adoor Prakash
+   357966641_038 Reporter Tv 19:53 | Your words p 0.589 sim 0.450 | via RW enter | rare ['adoor']
+   context: Kerala, India · Internal friction and leadership dynamics within the Congress party · V. D. Satheesan, KPCC, AICC, KC Venugopal
+   text: ...Adoor Prakash became Adoor Prakash. Similarly, if everyone is Sunny Joseph, as the KPCC President, he cannot act as Sree Chekutty said. He is unable to act as the KPCC president, nor does he want to cling to it. I am ready to resign, but the AICC is the one that should decide. However, in reality, the consequences of that will fall on V. D. Satheesan. That is, the thing that the ACC should decide, the thing that KC Venugopal should take the initiative to do, was not done in time. As a result, there is no bridge between the party and the government, or exactly, what to say, there is no proper connection. Is V. D. Satheesan responsible for this...
+
+## 90 [S7] Q: Congress MP Adoor Prakash
+   357966641_033 Reporter Tv 19:45 | Your words p 0.294 sim 0.372 | via RW enter | rare ['adoor']
+   context: Kerala, India · Internal friction and leadership disputes within the Congress party · V.D. Satheesan, Rajmohan Unnithan, KPCC, KSU, Youth Congress
+   text: ...coming days? We cannot hope that this movement war will end immediately. Many think that we are bigger than the party. We are not affected by the party's discipline, or the party's existence, or the party's goodwill. We think that Rajmohan Unnithan, Adoor Prakash, Sunny Joseph, or whoever it may be, they will get their own backlash later. The problem with all this is that there is one thing that Congressmen never understand: once they get power. That power should be maintained by the people who follow them, rather than by those who come after them, or by party workers. These people have received more positions, honors, and opportunities than ...
+
+## 91 [S7] Q: Congress MP Adoor Prakash
+   357202915_067 Reporter Tv 13:45 | Your words p 0.035 sim 0.382 | via RW enter | rare ['adoor']
+   context: India · Political rivalry and allegations of phone tapping · Rahul Gandhi, Pavan Khera, Eknath Shinde, Pralhad Joshi
+   text: ...In the 1998 and 2004 elections, Kodikunnil Suresh was defeated in the Adoor constituency, and Rahul Gandhi faced strong criticism from the central government for allegedly tapping his phone. Pavan Khera ridiculed Rahul Gandhi's phone tapping allegations, stating that not only Rahul's phone but also the social media accounts of the public were being monitored. The central minister warned Rahul Gandhi not to run away if he comes forward for a discussion, saying that it is not just Rahul's phone that is being tapped, but also the social media accounts of the public. Eknath Shinde, with a mocking remark that Rahul Gandhi has a Modi phobia, was re...
+
+## 92 [S7] Q: Congress MP Adoor Prakash
+   357966711_073 24 News 19:47 | Your words p 0.226 sim 0.463 | via RW enter | rare ['adoor']
+   context: Kerala, India · Internal power struggle and leadership dynamics within the CPI(M) party · P.C. Viswanath, Anil Kumar, Sunny Joseph, Adoor Prakash
+   text: ...ers below the Chief Minister. Do you know when the last time someone was taken to the KPCA headquarters was? Was it Chief Minister V. D. or K. C.? Was it RC? The day the decision came, then the day the oath was taken, and then the news conference of Adoor Prakash, why was that news conference held? It was a news conference called to say that there was no stir here, that it was a news conference called to say that there was no stir here. That is my question. Is it a question that can be dismissed as completely negligible? It is not that negligible. It is important, it is an important question, perhaps. It is undoubtedly a matter that deserves ...
+
+## 93 [S7] Q: Congress MP Adoor Prakash
+   357824320_059 Reporter Tv 18:41 | Your words p 0.068 sim 0.337 | via RW enter | rare ['adoor']
+   context: Thiruvananthapuram, Kerala · Ban on singer Pushpavathi's music program at Manaveeyam Street · Pushpavathi, Adoor Gopalakrishnan, Zakariya, Mayor V.V. Rajesh
+   text: ...Film producer Adoor Gopalakrishnan and writer Zakariya have written to the Chief Minister and the Minister for Culture, demanding strong protests against the corporation's action of denying permission for singer Pushpavathi's music program at Manaveeyam Street. They stated that it is unfortunate that the artists were banned and urged the corporation to reconsider its decision. They added that if permission is not granted at Manaveeyam Street, facilities will be arranged for the program at Kanakakunnu and Nishagandhi, and that the new restrictions are hindering artistic activities. Mayor V.V. Rajesh, in a strong stance that the program cannot ...
+
+## 94 [S7] Q: Congress MP Adoor Prakash
+   357966641_008 Reporter Tv 19:16 | Your words p 0.414 sim 0.435 | via RW enter | rare ['adoor']
+   context: Kerala, India · Internal leadership conflict and decision-making disputes within the KPCC · KPCC, Chief Minister, Adoor Prakash, Podippara
+   text: ...We have held several Adoor Prakash press conferences and press conferences at the KPCC headquarters. The statements made by him, the Chief Minister's words, are all before us. We have the current situation here. The KPCC president, the two working presidents, and all the ministers, the discussion between the Chief Minister and these ministers is itself a consultation. That's how those things are being conveyed. Now, these deliberations of the board and corporations are happening without even the working presidents knowing. So, how can this be justified?...
+
+## 95 [S7] Q: East Delhi MP Harsh Malhotra
+   357823661_011 Zee NCR 18:11 | Your words p 0.203 sim 0.433 | via RW enter | rare ['malhotra']
+   context: Delhi, India · Chhath Puja festival preparations · BJP, Rekha Gupta, Nitin Navin, Santosh Ojha, Purvanchal community
+   text: ...the National President of the Bharatiya Janata Party, Shri Nitin Navin Ji. Today, the Bharatiya Janata Party government in Delhi is functioning under the leadership of the Honorable Smt. Rekha Gupta Ji. Under the guidance of the Honorable Shri Harsh Malhotra Ji, who is the State President of the Bharatiya Janata Party and a Union Minister of State, and under the guidance of the Honorable Shri Pawan Rana Ji, who is the General Secretary of our organization, and under the guidance of our Pravesh Verma Ji, the Honorable Minister, and our Kapil Mishra Ji, the Honorable Minister... Our local Member of Parliament, the respected Mrs. Bansuri Swaraj,...
+
+## 96 [S7] Q: East Delhi MP Harsh Malhotra
+   357966606_025 Zee NCR 19:28 | Your words p 0.324 sim 0.436 | via RW enter | rare ['malhotra']
+   context: New Delhi, Delhi · Chhath Puja festival preparations · BJP, Aam Aadmi Party, Harsh Malhotra, Sanjeev Jha, Manoj Tiwari
+   text: ...Preparations for Chhath Mahaparv have intensified in New Ashok Nagar, Delhi. BJP state president Harsh Malhotra has arranged for a grand Chhath Ghat. Decorations and cleaning work are also underway at the ghat. Chhath Ghat in Murad. The Aam Aadmi Party has raised questions about the preparations. Aam Aadmi Party leader Sanjeev Jha alleged that the arrangements at Shastri Park Chhath Ghat were incomplete. BJP MP Manoj Tiwari described the preparations for Chhath Puja in Delhi as better, and he said that water arrangements are being made at the ghats....
+
+## 97 [S7] Q: East Delhi MP Harsh Malhotra
+   357202970_018 News 18 Delhi NCR 13:02 | Your words p 0.014 sim 0.434 | via RW enter | rare ['malhotra']
+   context: Delhi, India · Bank loan fraud investigation · Balveer Singh Malhotra, Enforcement Directorate (ED), PMB, Indian Bank
+   text: ...ED takes major action in a bank loan fraud case. Delhi businessman Balveer Singh Malhotra arrested. PMB and Indian Bank accused of causing a loss of over 180 crore rupees....
+
+## 98 [S7] Q: East Delhi MP Harsh Malhotra
+   357823661_015 Zee NCR 18:18 | Your words p 0.130 sim 0.369 | via RW enter | rare ['malhotra']
+   context: Delhi, India · Chhath Puja festival and Kharna Puja rituals · Harsh Malhotra, Rekha Gupta, BJP
+   text: ...arations are being made because we can hear bhajans being sung behind you. If you can show through pictures what is seen in the small capital Delhi on the evening of Chhath. Look, it's time for Kharna Puja, and in a little while, BJP President Harsh Malhotra will arrive here. Along with him, Chief Minister Rekha Gupta will also come here at night, and other MLA leaders will also arrive here. So, you can see that full preparations have been made here. The bhajans here are being sung about Chhath Puja, the Chhath Mahaparva. From Kharna Puja, the women here are fully dressed up. The atmosphere here is filled with songs being sung. Everything is ...
+
+## 99 [S7] Q: actress Karisma Kapoor
+   356759419_022 India Tv 09:27 | Your words p 0.030 sim 0.303 | via RW enter | rare ['karisma']
+   context: 
+   text: ...ou were a king, but there wasn't even a horse in the house. You wondered, "What kind of king am I? You thought, "Okay, at least there's a buffalo," and you would get beaten up too. You would get beaten up because of movies, because I'm a huge fan of Karisma Kapoor. But you haven't stopped playing pranks, right? They say, "Sir, no matter how old a monkey gets, it never stops hitting the rose. Bhojpuri cinema's superstar Nirahua, in your court tonight at ten o'clock, will expose every voice raised against the country. What is the reality? Every night at eight o'clock, only on India TV."...
+
+## 100 [S7] Q: Muslim League leader Kunhalikutty
+   357966711_018 24 News 19:14 | Your words p 0.114 sim 0.382 | via RW enter | rare ['kunhalikutty']
+   context: Kerala, India · Cabinet reshuffle and internal party power struggles · Kunhalikutty Sahib, UDF, Congress
+   text: ...In this state, where people believe that Kunhalikutty Sahib is Mukkam Kunhalikutty Sahib once the Chief Minister is gone, there is a protest against the minister for changing the secretary in the minister's group. Why is that happening? So, in short, this is not just a problem of the Congress or the UDF alone. This power, which is said to be power hungry, is interfering in every matter with a power-hungry attitude of manipulation. Why is it interfering? That is something we will see in the coming days....
+
+## 101 [S7] Q: Sonipat DC Neha Singh
+   357203560_023 News 24 13:22 | Your words p 0.023 sim 0.329 | via RW enter | rare ['neha']
+   context: Lucknow, Uttar Pradesh · Wedding of cricketer Rinku Singh and MP Priya Saroj · Rinku Singh, Priya Saroj, Yogi Adityanath, Bina Devi, Sonu Singh, Neha Singh
+   text: ...arting a new chapter in his life amidst wedding preparations. Rinku's family has arrived in Lucknow to invite Chief Minister Yogi Adityanath to the wedding. During this visit, Rinku Singh's mother, Bina Devi, and his brother, Sonu Singh, and sister, Neha Singh, met with CM Yogi. The family invited him to the wedding of Rinku and Samajwadi Party MP Priya Saroj. Rinku Singh and Priya Saroj are getting married on December 4th in Lucknow. Both families are excited about this upcoming wedding in Lucknow, and the tradition of inviting guests to such ceremonies has already begun. The pair of cricketer Rinku Singh and MP Priya Saroj is constantly in ...
+
+## 102 [S7] Q: Sonipat DC Neha Singh
+   356656764_110 Times Now Navbharat TV 08:50 | Your words p 0.005 sim 0.264 | via RW enter | rare ['neha']
+   context: Mokama, Bihar, India · Wedding of Shivangi Singh · Anant Singh (MLA), Shivangi Singh
+   text: ...there are reports of special models and guests coming from Dubai. Somu Sood, Udit Narayan, Ravi Kishan, Manoj Tiwari, Pawan Singh, Gunjan Singh, Abhishek Singh, Golu Raja Kallu Rakesh Mishra Aryan Babu Shiv Kumar Piku Soiya Akash Singh Anupama Yadav Neha Nishtha Khushi Kakkar Monika Sona Singh Shilpi Raghwani Akshara Singh Kareena Pandey Hema Pandey Maithili Thakur Archana Tiwari Queen Salni And many people are coming from Dubai. This wedding of Shivangi Singh, to be held on November 25th in Ladma, Mokama, is going to be counted among the most talked-about weddings in the history of Bihar. But the interest is still high in knowing which guest...
+
+## 103 [S7] Q: RSS chief Mohan Bhagwat
+   356657391_002 News Nation 08:00 | Your words p 0.295 sim 0.304 | via RW enter | rare ['bhagwat']
+   context: India · Political allegations and challenge for a public debate · Rahul Gandhi, Narendra Modi, Adani, Mohan Bhagwat
+   text: ...ome, let's have a public debate, let there be a one-on-one session. And in that, he even said that the judges who will... The judgment will decide who is right and who isn't. It could be based on facts, based on information. Adani ji can come, Mohan Bhagwat can come, or whoever Modi ji says. When he has given such an open challenge, such an open challenge that he wants a public debate, he is also saying that you level allegations against me, and I will counter-allegations. And we will refute that thing there itself, and there, whatever is right or wrong, we will do it in a public platform so that everyone knows....
+
+## 104 [AD] Q: anything on rahul dravid son anvay dravid
+   357824021_048 NDTV India 18:41 | Your words p 0.037 sim 0.400 | via RW enter | rare ['anvay', 'dravid', 'dravid']
+   context: Asia · Under-19 Asia Cup cricket tournament final · India, Pakistan, R.V. Sehwag, Kavi Patel, C. Venkat
+   text: ...ryavir Sehwag got out, who scored the most runs in the tournament. Sehwag's son... He scored a century in this tournament, and he has over 350 runs to his name. He got out, and the captain wasn't maintaining much pace because he had to save wickets. Anvay Dravid got out, and there was no hope left. Chasing such a big target with the last two wickets wasn't expected, but whatever the Indian team did, it showed the strength of cricket, the strength of the youngsters, and how strong the bench is. Whatever praise is given for all of this... Look at the young players, everyone has a different background. Some have fathers who are cricketers and pl...
+
+## 105 [AD] Q: anything on rahul dravid son anvay dravid
+   357824320_061 Reporter Tv 18:44 | Your words p 0.042 sim 0.348 | via RW enter | rare ['anvay', 'dravid', 'dravid']
+   context: Asia · Under-19 Asia Cup cricket final · India, Pakistan, Mohit Ulua, Venkat Venkat, Aaryavir Sehwag, Lakshya Rai Cheran, Manali Chauhan
+   text: ...rnament. If you ask if he has his father's style, it's not quite the same. We can see more footwork from Arya Veer Sehwag. Unlike Virender Sehwag, Arya Veer Sehwag's batting wasn't about hitting every ball for a boundary. Another thing to mention is Anvay Dravid. Anvay Dravid, but he hasn't performed that well in this tournament. He has performed well as a wicketkeeper, behind the wicket, but his batting hasn't been able to reach that level of excellence. However, in this final against Pakistan, at a stage when victory was not expected at all, this magnificent comeback and the crowning of that victory are now being celebrated by India's teena...
+
+## 106 [AD] Q: anything on rahul dravid son anvay dravid
+   357966065_004 NDTV India 19:04 | Your words p 0.120 sim 0.452 | via RW enter | rare ['anvay', 'dravid', 'dravid']
+   context: Asia · Under-19 Asia Cup Final · India, Pakistan, Lakshya Raichandani, Aryavir Sehwag, Anvay Dravid, Arjun Rajput, Mohit Ulwa
+   text: ..., the top batter, he batted so brilliantly. Yashovardhan Chauhan, he is Yere Gowda, the coach, Gowda is the coach. He had mentioned that the most talented player of this generation is Arjun Rajput. You saw him in the last match, he scored a century. Anvay Dravid, Dravid's son, you saw Manal Chauhan, he is counted among the bowlers, but as an all-rounder. But you saw him batting. After that, Kavi Patel, it's a big deal, a big change, a big transformation, we got to see. Where we used to talk that if six or seven wickets fell, then our breath would start going up and down, but now our previous batsmen have shown that we can also take it to vict...

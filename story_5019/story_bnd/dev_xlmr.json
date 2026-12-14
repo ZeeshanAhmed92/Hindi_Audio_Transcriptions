@@ -1,0 +1,58 @@
+{
+ "enc": "xlmr",
+ "examples_train": 70051,
+ "epochs": [
+  {
+   "epoch": 0,
+   "train_s": 798,
+   "thr": 0.3,
+   "mean_lang": 0.6882,
+   "pooled": 0.7518,
+   "lang": {
+    "hindi": 0.7626,
+    "gujarati": 0.8108,
+    "malayalam": 0.3333,
+    "english": 0.6667,
+    "kannada": 0.6667,
+    "tamil": 0.8452,
+    "telugu": 0.732
+   },
+   "type_acc": 0.9617
+  },
+  {
+   "epoch": 1,
+   "train_s": 800,
+   "thr": 0.15,
+   "mean_lang": 0.7425,
+   "pooled": 0.7888,
+   "lang": {
+    "hindi": 0.7979,
+    "gujarati": 0.8718,
+    "malayalam": 0.4348,
+    "english": 0.699,
+    "kannada": 0.75,
+    "tamil": 0.8383,
+    "telugu": 0.8058
+   },
+   "type_acc": 0.9618
+  },
+  {
+   "epoch": 2,
+   "train_s": 801,
+   "thr": 0.15,
+   "mean_lang": 0.7327,
+   "pooled": 0.7881,
+   "lang": {
+    "hindi": 0.799,
+    "gujarati": 0.8,
+    "malayalam": 0.4348,
+    "english": 0.7429,
+    "kannada": 0.7158,
+    "tamil": 0.8421,
+    "telugu": 0.7945
+   },
+   "type_acc": 0.9636
+  }
+ ],
+ "best_mean_lang": 0.7425
+}

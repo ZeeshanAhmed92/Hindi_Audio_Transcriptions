@@ -1,0 +1,65 @@
+{
+ "winner": "v13",
+ "rules": {
+  "1 topics >= 97.0%": false,
+  "2 names >= 73.0%": false,
+  "3 numbers >= 52%": true,
+  "4 context >= 33 wrong <= 6, misspelt >= 32": false,
+  "5 news after ads >= 6/8": true,
+  "6 ads-only windows with news <= 3/11": false,
+  "7 adverts written as news": false,
+  "8 tokens/card <= 1.05 x v13": true
+ },
+ "table": {
+  "tune40 topics": [
+   "171/173 = 98.8%",
+   "160/173 = 92.5%"
+  ],
+  "tune40 names": [
+   "499/662 = 75.4%",
+   "479/662 = 72.4%"
+  ],
+  "tune40 numbers": [
+   "123/226 = 54%",
+   "125/226 = 55%"
+  ],
+  "tune40 context (wrong)": [
+   "34/37 (4)",
+   "26/37 (3)"
+  ],
+  "tune40 misspelt (wrong)": [
+   "34/37 (3)",
+   "27/37 (2)"
+  ],
+  "tune40 out tokens/card": [
+   1305,
+   1147
+  ],
+  "ad windows: news after ads found /8": [
+   0,
+   7
+  ],
+  "ad windows: ads-only given news /11": [
+   0,
+   9
+  ],
+  "ad windows: news entries": [
+   846,
+   1130
+  ],
+  "ad windows: news entries that describe an advert": [
+   44,
+   78
+  ],
+  "ad windows: ad items with a summary": [
+   1580,
+   649
+  ],
+  "ad windows: out tokens/card": [
+   1256,
+   987
+  ]
+ },
+ "windows": 145,
+ "v14_cards": 145
+}

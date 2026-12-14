@@ -1,0 +1,2369 @@
+{
+"farm loan waiver": {
+"set": "S5",
+"rows": [
+{
+"id": "357823955_032",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions loan relief for farmers.",
+"quote": "loan relief under the Punya Shlok Ahilya Devi Holkar Kisan Karz Mukti Yojana",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+}
+],
+"secs": 76.1,
+"engine": {
+"secs": {
+"first_rows": 28.81,
+"judge": 72.29,
+"planner": 3.27,
+"recall": 0.56,
+"total": 76.12
+},
+"candidates": 535,
+"queued": 300,
+"judged": 300,
+"not_judged": 235,
+"llm_tokens": {
+"in": 45499,
+"out": 19688
+},
+"two_hop": null,
+"planner": {
+"core_subject": "farm loan waiver policies",
+"fts_queries": [
+{
+"all": [
+"farm",
+"loan"
+],
+"any": [
+"waiver",
+"forgiveness"
+]
+},
+{
+"all": [
+"loan"
+],
+"any": [
+"waiver",
+"forgiveness",
+"relief"
+]
+},
+{
+"all": [
+"waiver"
+],
+"any": [
+"farm",
+"loan"
+]
+},
+{
+"all": [
+"policies"
+],
+"any": [
+"farm",
+"loan",
+"waiver"
+]
+}
+],
+"rare_entities": [
+"farm loan waiver",
+"loan forgiveness",
+"agricultural debt relief"
+],
+"semantic_angles": [
+"government measures to forgive farm loans",
+"agricultural debt relief initiatives",
+"loan forgiveness schemes for farmers"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 1,
+"fts_story": 6,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"child marriage": {
+"set": "S5",
+"rows": [
+{
+"id": "357203504_044",
+"tab": "direct",
+"kind": "direct",
+"why": "Discussion about child marriage practices.",
+"quote": "These days, everything is so expensive, education, marriage.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357824522_010",
+"tab": "direct",
+"kind": "direct",
+"why": "Discussion about cyber fraud and online dangers to children.",
+"quote": "All of this can only happen if the school, where the child spends eight to ten hours, and the rest of the time they spend at home, if the parents and the child, this child and the school, become stakeholders and acknowledge that they can also be at risk.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357824522_016",
+"tab": "direct",
+"kind": "direct",
+"why": "Discussion about social media addiction and guidelines for children.",
+"quote": "It becomes everyone's responsibility, the parents' responsibility, the school's responsibility, or the child's responsibility, whoever they are with, whoever they are under supervision, to ensure they are watching what they are seeing, reading, and understanding on the internet.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+}
+],
+"secs": 77.4,
+"engine": {
+"secs": {
+"first_rows": 27.54,
+"judge": 74.51,
+"planner": 2.56,
+"recall": 0.31,
+"total": 77.38
+},
+"candidates": 559,
+"queued": 300,
+"judged": 300,
+"not_judged": 259,
+"llm_tokens": {
+"in": 45941,
+"out": 20419
+},
+"two_hop": null,
+"planner": {
+"core_subject": "child marriage",
+"fts_queries": [
+{
+"all": [
+"child",
+"marriage"
+],
+"any": []
+},
+{
+"all": [
+"marriage"
+],
+"any": [
+"child",
+"minor"
+]
+},
+{
+"all": [
+"wedding"
+],
+"any": [
+"child",
+"young"
+]
+},
+{
+"all": [
+"parents"
+],
+"any": [
+"child",
+"marriage"
+]
+}
+],
+"rare_entities": [
+"child marriage"
+],
+"semantic_angles": [
+"forced marriage of minors",
+"underage marriage",
+"marriage of children"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 14,
+"fts_story": 30,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"traffic jam": {
+"set": "S5",
+"rows": [
+{
+"id": "356656909_021",
+"tab": "direct",
+"kind": "direct",
+"why": "Traffic jam mentioned in the context of protests.",
+"quote": "causing a traffic jam on the GT Road",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823889_024",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions traffic scandal involving NVIDIA CEO.",
+"quote": "Bureau report, Business Today Television. So, who are the main characters of this entire sensational drama?",
+"sources": [
+"window"
+]
+},
+{
+"id": "356760069_029",
+"tab": "direct",
+"kind": "passing",
+"why": "Brief mention of traffic being blocked by snow.",
+"quote": "When I fall, the roads get blocked.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759271_048.5",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions traffic congestion.",
+"quote": "traffic, if it's flowing smoothly, the cars pollute less.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357204348_046",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions traffic congestion.",
+"quote": "traffic, if it's flowing smoothly, the cars pollute less.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357965452_153",
+"tab": "direct",
+"kind": "context",
+"why": "Discusses traffic congestion among other local concerns.",
+"quote": "traffic, and parking.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759694_013",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions traffic congestion.",
+"quote": "Despite Diwali, the traffic situation is very bad.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357824253_035.4",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions traffic congestion.",
+"quote": "decrease traffic congestion and bottlenecks.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357203672_019",
+"tab": "direct",
+"kind": "direct",
+"why": "Discusses traffic jams and their prediction.",
+"quote": "provides information about traffic jams and other issues",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759694_021",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions traffic congestion as a problem.",
+"quote": "daily traffic jams for the past two months",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203054_053",
+"tab": "direct",
+"kind": "direct",
+"why": "Describes a traffic jam caused by a personal dispute.",
+"quote": "Meanwhile, a long traffic jam formed on the road.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759569_131",
+"tab": "direct",
+"kind": "direct",
+"why": "Describes a traffic jam caused by a personal dispute.",
+"quote": "Meanwhile, a long traffic jam formed on the road.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357206030_073",
+"tab": "direct",
+"kind": "direct",
+"why": "Describes a major traffic jam caused by a protest.",
+"quote": "The whole area was jammed like Lucknow.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759843_008",
+"tab": "direct",
+"kind": "direct",
+"why": "Discusses air pollution leading to traffic congestion.",
+"quote": "traffic congestion and health concerns for residents",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656764_107",
+"tab": "direct",
+"kind": "direct",
+"why": "Discusses air pollution leading to traffic congestion.",
+"quote": "traffic congestion is inevitable, which further increases pollution.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203281_024",
+"tab": "direct",
+"kind": "direct",
+"why": "Discusses air pollution leading to traffic congestion.",
+"quote": "traffic congestion and health emergencies",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203812_021",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet mentions a traffic jam caused by the protest.",
+"quote": "The protest led to a traffic jam on the GT Road",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203281_049",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet explicitly mentions encountering a traffic jam.",
+"quote": "the first thing in typical daily fashion that we encountered is a traffic jam",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759296_043",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet explicitly mentions encountering a traffic jam.",
+"quote": "the first thing in typical daily fashion that we encountered is a traffic jam",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357823725_020",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet mentions traffic issues which are related to traffic jams.",
+"quote": "assuring them of solutions to the problems of encroachment and traffic parking.",
+"sources": [
+"passage"
+]
+},
+{
+"id": "357823661_013",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet mentions cleaning the river and providing facilities, which can indirectly relate to managing traffic around the river.",
+"quote": "clean the Yamuna River. Also, the top-class facilities that have been prepared at the Chhath Ghat here should be provided for the Chhath devotees.",
+"sources": [
+"card"
+]
+},
+{
+"id": "357824253_023",
+"tab": "context",
+"kind": "context",
+"why": "Indirectly related to traffic congestion in a tech hub.",
+"quote": "Another city where rapid growth has put enormous pressure on the roads.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823889_023",
+"tab": "context",
+"kind": "context",
+"why": "Indirectly related to traffic congestion in the context of political intervention.",
+"quote": "publicly suggesting that former Apple chief Tim Cook take over the chipmaker",
+"sources": [
+"window"
+]
+},
+{
+"id": "356759917_086",
+"tab": "context",
+"kind": "context",
+"why": "Traffic jam mentioned in the context of a public incident.",
+"quote": "funeral procession was stranded in a traffic jam.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357824253_022",
+"tab": "context",
+"kind": "context",
+"why": "Indirectly mentions traffic congestion in economic terms.",
+"quote": "Every hour wasted in traffic has an economic cost.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357824253_029",
+"tab": "context",
+"kind": "context",
+"why": "Mentions traffic congestion as a potential issue to be addressed.",
+"quote": "Which is also where heavily where we see the traffic congestion, that is when we can actually say that the traffic congestion will be eased.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656692_063",
+"tab": "context",
+"kind": "passing",
+"why": "The traffic jam mentioned is a consequence of the accident, not the main focus.",
+"quote": "Following the accident, a long traffic jam ensued at the scene.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759694_057",
+"tab": "context",
+"kind": "context",
+"why": "The traffic jam is a result of the protest, which is indirectly related to the topic.",
+"quote": "The protest led to a traffic jam on the GT Road",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656909_020",
+"tab": "context",
+"kind": "context",
+"why": "The traffic jam is a result of the protest, which is indirectly related to the topic.",
+"quote": "The protest led to a traffic jam on the GT Road",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759917_087",
+"tab": "context",
+"kind": "context",
+"why": "The traffic jam is a consequence of the funeral procession being stranded, not the main focus.",
+"quote": "People involved in the funeral procession, stuck in a traffic jam",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656957_113",
+"tab": "context",
+"kind": "context",
+"why": "The traffic congestion is a result of the misuse of government vehicles, which is indirectly related to the topic.",
+"quote": "people faced difficulties as government vehicles were blown up, and the roads were blocked by people driving on the wrong side of the road",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357202970_153",
+"tab": "context",
+"kind": "context",
+"why": "The traffic disruption is a result of the new SOP, which is indirectly related to the topic.",
+"quote": "you cannot block roads, footpaths, or emergency routes",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203532_025",
+"tab": "context",
+"kind": "context",
+"why": "The traffic disruption is a result of the new SOP, which is indirectly related to the topic.",
+"quote": "you will also not be able to block roads, footpaths, and emergency routes",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+}
+],
+"secs": 72.2,
+"engine": {
+"secs": {
+"first_rows": 27.63,
+"judge": 69.25,
+"planner": 2.73,
+"recall": 0.25,
+"total": 72.23
+},
+"candidates": 567,
+"queued": 300,
+"judged": 300,
+"not_judged": 267,
+"llm_tokens": {
+"in": 46303,
+"out": 18914
+},
+"two_hop": null,
+"planner": {
+"core_subject": "traffic congestion",
+"fts_queries": [
+{
+"all": [
+"traffic"
+],
+"any": [
+"jam",
+"congestion",
+"block"
+]
+},
+{
+"all": [
+"congestion"
+],
+"any": [
+"traffic",
+"jam",
+"block"
+]
+},
+{
+"all": [
+"jam"
+],
+"any": [
+"traffic",
+"congestion",
+"block"
+]
+},
+{
+"all": [
+"block"
+],
+"any": [
+"traffic",
+"congestion",
+"jam"
+]
+}
+],
+"rare_entities": [],
+"semantic_angles": [
+"roadblock due to traffic",
+"rush hour traffic issues"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 27,
+"fts_story": 39,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"stray dogs": {
+"set": "S5",
+"rows": [
+{
+"id": "357824556_066",
+"tab": "direct",
+"kind": "passing",
+"why": "Brief mention of stray dogs in relation to waste disposal.",
+"quote": "Reptiles, stray dogs, and so on, are causing a lot of trouble.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357966472_041",
+"tab": "direct",
+"kind": "context",
+"why": "Honoring stray dogs during a festival.",
+"quote": "Both pet and stray dogs were honored during the festive period",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357823889_024",
+"tab": "direct",
+"kind": "passing",
+"why": "Mention of NVIDIA CEO facing a scandal involving allegations of espionage and personal misconduct.",
+"quote": "NVIDIA CEO Jensen Huang is facing a major scandal",
+"sources": [
+"window"
+]
+},
+{
+"id": "356657343_046",
+"tab": "direct",
+"kind": "passing",
+"why": "Incident involving a stray bull trampling a woman and a child.",
+"quote": "A stray bull trampled a woman and an innocent child",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823595_036",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet mentions 'rape cases' and 'explicit content', which are related to the issue of stray dogs and their impact on society.",
+"quote": "In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, 220 rape cases took place in one year.",
+"sources": [
+"card"
+]
+}
+],
+"secs": 72.4,
+"engine": {
+"secs": {
+"first_rows": 27.47,
+"judge": 69.17,
+"planner": 2.99,
+"recall": 0.26,
+"total": 72.42
+},
+"candidates": 534,
+"queued": 300,
+"judged": 300,
+"not_judged": 234,
+"llm_tokens": {
+"in": 45293,
+"out": 17475
+},
+"two_hop": null,
+"planner": {
+"core_subject": "stray dog management",
+"fts_queries": [
+{
+"all": [
+"stray",
+"dogs"
+],
+"any": [
+"management",
+"control",
+"issues"
+]
+},
+{
+"all": [
+"dogs"
+],
+"any": [
+"stray",
+"population"
+]
+},
+{
+"all": [
+"stray"
+],
+"any": [
+"dog",
+"managing"
+]
+},
+{
+"all": [
+"stray",
+"dogs"
+],
+"any": [
+"control",
+"population",
+"managing"
+]
+}
+],
+"rare_entities": [
+"stray dogs",
+"managing"
+],
+"semantic_angles": [
+"control of stray dog population",
+"stray dog issues in cities"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 3,
+"fts_story": 5,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"tiger attack": {
+"set": "S5",
+"rows": [
+{
+"id": "356759144_080",
+"tab": "direct",
+"kind": "direct",
+"why": "Describes a tigress with cubs on a road, causing a stir.",
+"quote": "In Chandrapur, Maharashtra, a tigress was spotted roaming on the road with five tigers and four cubs.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357966404_058",
+"tab": "direct",
+"kind": "direct",
+"why": "Describes a tiger attack on a TikToker and a farm worker.",
+"quote": "During this time, a nineteen-year-old man working at a tiger farm is attacked by a tiger.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203560_010",
+"tab": "direct",
+"kind": "direct",
+"why": "Describes a tiger attack on a teenager during a TikTok video shoot.",
+"quote": "A tiger killed a teenager during a TikTok video shoot.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759768_008",
+"tab": "direct",
+"kind": "direct",
+"why": "Describes a tiger attack on a minor.",
+"quote": "What has been expected is that filming a reel with a tiger in Lahore, Pakistan, has turned out to be very dangerous, resulting in the death of a minor in a tiger attack.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203756_017",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet directly mentions a tigress attacking a worker during a TikTok video shoot.",
+"quote": "A tigress attacked the young man.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357824420_020",
+"tab": "context",
+"kind": "context",
+"why": "Wild animal attack in rural area, possibly tiger.",
+"quote": "An unidentified wild animal attacked people in Bahraich, Uttar Pradesh, last night.",
+"sources": [
+"fts_story"
+]
+}
+],
+"secs": 72.3,
+"engine": {
+"secs": {
+"first_rows": 27.71,
+"judge": 69.23,
+"planner": 2.71,
+"recall": 0.32,
+"total": 72.26
+},
+"candidates": 683,
+"queued": 300,
+"judged": 300,
+"not_judged": 383,
+"llm_tokens": {
+"in": 46173,
+"out": 16308
+},
+"two_hop": null,
+"planner": {
+"core_subject": "tiger attack incident",
+"fts_queries": [
+{
+"all": [
+"tiger",
+"attack"
+],
+"any": []
+},
+{
+"all": [
+"attack"
+],
+"any": [
+"tiger"
+]
+},
+{
+"all": [
+"incident"
+],
+"any": [
+"tiger",
+"attack"
+]
+},
+{
+"all": [
+"conservation"
+],
+"any": [
+"tiger",
+"attack"
+]
+}
+],
+"rare_entities": [
+"tiger attack"
+],
+"semantic_angles": [
+"tiger attacks in India",
+"wildlife conservation challenges",
+"human-wildlife conflict cases"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 65,
+"fts_story": 158,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"cancer treatment": {
+"set": "S5",
+"rows": [
+{
+"id": "357823693_009",
+"tab": "direct",
+"kind": "direct",
+"why": "Discusses diabetes among younger people.",
+"quote": "even among younger people, the problem of diabetes is increasingly visible",
+"sources": [
+"passage"
+]
+},
+{
+"id": "357823693_008",
+"tab": "direct",
+"kind": "direct",
+"why": "Explains misconceptions about diabetes.",
+"quote": "it's a very common misconception about diabetes",
+"sources": [
+"passage"
+]
+},
+{
+"id": "357823693_019",
+"tab": "direct",
+"kind": "direct",
+"why": "Addresses diabetes and sleep myths.",
+"quote": "Let's move on now, and a viewer has sent an email to include in the program.",
+"sources": [
+"passage"
+]
+},
+{
+"id": "357823562_031.4",
+"tab": "direct",
+"kind": "context",
+"why": "Discusses Rameshwaram's significance in the Ramayana.",
+"quote": "Our journey now takes us to the southern coast of Tamil Nadu, to Rameshwaram",
+"sources": [
+"card"
+]
+},
+{
+"id": "357966099_028",
+"tab": "direct",
+"kind": "passing",
+"why": "brief mention of cancer treatment",
+"quote": "get to know early, it's treatable better",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357823988_004.4",
+"tab": "direct",
+"kind": "direct",
+"why": "specifically about cancer patients and treatment",
+"quote": "when Mr. Tata, when Rathan started the Tata Medical Center in Calcutta, there were two things that were built at the same time: a dormitory for patients' families, and then the Tata Medical Center.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823889_024",
+"tab": "direct",
+"kind": "passing",
+"why": "brief mention of Jensen Huang's scandal involving allegations of espionage and personal misconduct",
+"quote": "Bureau report, Business Today Television. So, who are the main characters of this entire sensational drama?",
+"sources": [
+"window"
+]
+},
+{
+"id": "356759118_040",
+"tab": "context",
+"kind": "context",
+"why": "linked through discussion of drug addiction and health issues",
+"quote": "late is too different terms one is called awareness second is called prevention. Most of the time, we feel that we only talk about prevention. People are aware that it is harmful, that it can create health-related issues, including cancer, but they are aware, but they are not able to prevent it.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357965519_048",
+"tab": "context",
+"kind": "asr_variant",
+"why": "misspelled name and discussion of medicinal uses including cancer treatment",
+"quote": "primarily, black seed is cultivated for its seeds, which you...",
+"sources": [
+"fts_story"
+]
+}
+],
+"secs": 76.1,
+"engine": {
+"secs": {
+"first_rows": 28.09,
+"judge": 73.27,
+"planner": 2.61,
+"recall": 0.24,
+"total": 76.12
+},
+"candidates": 539,
+"queued": 300,
+"judged": 300,
+"not_judged": 239,
+"llm_tokens": {
+"in": 45572,
+"out": 18280
+},
+"two_hop": null,
+"planner": {
+"core_subject": "cancer treatment",
+"fts_queries": [
+{
+"all": [
+"cancer",
+"treatment"
+],
+"any": []
+},
+{
+"all": [
+"treatment"
+],
+"any": [
+"cancer"
+]
+},
+{
+"all": [
+"therapy"
+],
+"any": [
+"cancer"
+]
+},
+{
+"all": [
+"methods"
+],
+"any": [
+"cancer",
+"treatment"
+]
+}
+],
+"rare_entities": [
+"cancer",
+"treatment"
+],
+"semantic_angles": [
+"new cancer treatment methods",
+"advancements in cancer therapy"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 2,
+"fts_story": 10,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"medical college admissions": {
+"set": "S5",
+"rows": [
+{
+"id": "357823693_027",
+"tab": "direct",
+"kind": "direct",
+"why": "Medical expert discussing gestational diabetes, relevant to medical field.",
+"quote": "Doctor Rekha, I would like to talk to you about pregnant women.",
+"sources": [
+"passage"
+]
+},
+{
+"id": "357823693_026",
+"tab": "direct",
+"kind": "direct",
+"why": "Medical expert discussing diabetes management, relevant to medical field.",
+"quote": "Lead to number two, insulin.",
+"sources": [
+"passage"
+]
+},
+{
+"id": "357823889_007.1",
+"tab": "direct",
+"kind": "passing",
+"why": "brief mention of YouTubers involved in a jewelry heist",
+"quote": "YouTubers Nishant and his girlfriend Minakshi are the accused.",
+"sources": [
+"window"
+]
+},
+{
+"id": "357823889_007.2",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions YouTuber Nishanth and arrest related to gold heist.",
+"quote": "Now, Anaga Kesav joining us on the broadcast with more details. Underway near the lift shaft.",
+"sources": [
+"window"
+]
+}
+],
+"secs": 77.0,
+"engine": {
+"secs": {
+"first_rows": 29.34,
+"judge": 73.68,
+"planner": 3.08,
+"recall": 0.25,
+"total": 77.02
+},
+"candidates": 535,
+"queued": 300,
+"judged": 296,
+"not_judged": 235,
+"llm_tokens": {
+"in": 45428,
+"out": 19465
+},
+"two_hop": null,
+"planner": {
+"core_subject": "medical college admission process",
+"fts_queries": [
+{
+"all": [
+"medical",
+"college"
+],
+"any": [
+"admission",
+"admissions",
+"process"
+]
+},
+{
+"all": [
+"admission"
+],
+"any": [
+"medical",
+"college"
+]
+},
+{
+"all": [
+"criteria",
+"procedures"
+],
+"any": [
+"medical",
+"college"
+]
+},
+{
+"all": [
+"medical",
+"admission"
+],
+"any": []
+}
+],
+"rare_entities": [
+"medical college",
+"admission process"
+],
+"semantic_angles": [
+"medical school admission criteria and procedures",
+"admission standards for medical colleges",
+"process of getting admitted to medical schools"
+]
+},
+"sources": {
+"card": 150,
+"fts_story": 7,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"online scam": {
+"set": "S5",
+"rows": [
+{
+"id": "357203784_005",
+"tab": "direct",
+"kind": "direct",
+"why": "The CBI is investigating a specific online scam.",
+"quote": "Mahadev Online scam",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357966438_045",
+"tab": "direct",
+"kind": "direct",
+"why": "A victim reports being scammed and advises caution.",
+"quote": "failed refund after falling prey to a financial scam",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759943_040.2",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions cyber fraud gangs targeting residents in Kannur.",
+"quote": "fraud gangs in Kannur are targeting residents",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759943_040.3",
+"tab": "direct",
+"kind": "direct",
+"why": "Warns the public against cyber fraud schemes using fake links and QR codes.",
+"quote": "warned the public against cyber fraud schemes",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357824522_010",
+"tab": "direct",
+"kind": "direct",
+"why": "Discusses vulnerability to cyber fraud and online dangers.",
+"quote": "The biggest danger right now is to poor families.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357203812_022",
+"tab": "direct",
+"kind": "passing",
+"why": "brief mention of scams in the context of dating apps",
+"quote": "dating apps have turned into a breeding ground for deception, scams, and digital fraud",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759943_038",
+"tab": "direct",
+"kind": "direct",
+"why": "describes a specific scam involving an elderly man",
+"quote": "Scammers posed as officials from the National Payments Corporation of India (NPCI)",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759793_010",
+"tab": "direct",
+"kind": "context",
+"why": "discusses cyber scams and frauds as a national issue",
+"quote": "cyber scams, cyber frauds, all these things are happening, it's a very serious matter",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759793_031",
+"tab": "direct",
+"kind": "context",
+"why": "discusses cyber scams and frauds as a national issue",
+"quote": "cyber scams, cyber frauds, all these things are happening, it's a very serious matter",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357202915_092",
+"tab": "direct",
+"kind": "passing",
+"why": "mentions a cyber fraud scam orchestrated by a suspect's wife",
+"quote": "The wife of a suspect in the Kollam counterfeit currency case has been arrested",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357965452_116",
+"tab": "direct",
+"kind": "direct",
+"why": "describes a specific online fraud scheme using a Ludo game",
+"quote": "Police have arrested three members of a gang that defrauded eight crore people of their money",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759917_095",
+"tab": "direct",
+"kind": "context",
+"why": "discusses a school awareness program on cyber security",
+"quote": "In Saharanpur, an awareness program on cyber security was organized at a school",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357202970_069",
+"tab": "direct",
+"kind": "direct",
+"why": "describes a specific online fraud scheme using a Ludo game",
+"quote": "The police, through a Telegram message, revealed an online fraud of eight crores",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357202970_068",
+"tab": "direct",
+"kind": "direct",
+"why": "describes a specific online fraud scheme using a Ludo game",
+"quote": "In Aligarh, the grand preparations for the Tilak ceremony of Basic Education Minister Sandeep Singh",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823889_007.1",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet directly mentions a jewelry heist and arrests, which could be related to online scams.",
+"quote": "It's a big update on the Tanish store heist case from Madurai in Tamil Nadu. Two arrests have been made by the Madurai police where YouTubers Nishant and his girlfriend Minakshi are the accused.",
+"sources": [
+"window"
+]
+},
+{
+"id": "357823595_012",
+"tab": "context",
+"kind": "context",
+"why": "Ramchandra criticizes Gandhi, possibly indirectly related to scams.",
+"quote": "Ramchandra slammed Rahul Gandhi for allegedly politicizing an investment summit",
+"sources": [
+"card"
+]
+}
+],
+"secs": 67.2,
+"engine": {
+"secs": {
+"first_rows": 19.06,
+"judge": 64.03,
+"planner": 2.91,
+"recall": 0.26,
+"total": 67.2
+},
+"candidates": 544,
+"queued": 300,
+"judged": 291,
+"not_judged": 244,
+"llm_tokens": {
+"in": 45568,
+"out": 16464
+},
+"two_hop": null,
+"planner": {
+"core_subject": "online scams",
+"fts_queries": [
+{
+"all": [
+"online",
+"scam"
+],
+"any": []
+},
+{
+"all": [
+"scam"
+],
+"any": [
+"fraud",
+"deception",
+"cheat"
+]
+},
+{
+"all": [
+"internet",
+"online"
+],
+"any": [
+"scam",
+"fraud"
+]
+},
+{
+"all": [
+"phishing"
+],
+"any": [
+"attack",
+"fraud"
+]
+}
+],
+"rare_entities": [
+"online scam",
+"phishing"
+],
+"semantic_angles": [
+"fraudulent online schemes",
+"internet fraud cases",
+"phishing attacks"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 5,
+"fts_story": 15,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"fake currency": {
+"set": "S5",
+"rows": [
+{
+"id": "356759569_073",
+"tab": "direct",
+"kind": "direct",
+"why": "clearly about fake currency production",
+"quote": "A gang involved in printing counterfeit notes was exposed.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357202915_091",
+"tab": "direct",
+"kind": "direct",
+"why": "clearly about fake currency production",
+"quote": "The Crime Branch has taken several individuals into custody for their alleged involvement in the Kollam counterfeit currency case.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759768_070",
+"tab": "direct",
+"kind": "direct",
+"why": "clearly about fake currency production",
+"quote": "The Shahjahanpur police revealed a gang involved in printing counterfeit notes.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356656692_087",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly reports on busting a counterfeit currency gang.",
+"quote": "The Shahjahanpur police team busted a gang involved in printing counterfeit notes and arrested five people, including a woman. The woman was involved in selling the counterfeit notes.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759669_030",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet clearly describe the busting of a counterfeit currency gang.",
+"quote": "Police in Shahjahanpur, UP, the police have busted a similar gang.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656764_078",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet detail the arrest of individuals involved in printing and distributing fake currency.",
+"quote": "We have arrested Suhel, Imran, and Ashutosh, all three of them.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656885_010",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet describe the busting of a counterfeit currency gang and the recovery of fake currency.",
+"quote": "Police have recovered approximately one lakh rupees in fake currency",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357823595_036",
+"tab": "direct",
+"kind": "direct",
+"why": "The speaker discusses rape cases and the role of explicit content, linking to fake currency production.",
+"quote": "In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, 220 rape cases took place in one year.",
+"sources": [
+"card"
+]
+}
+],
+"secs": 71.1,
+"engine": {
+"secs": {
+"first_rows": 27.44,
+"judge": 67.72,
+"planner": 3.1,
+"recall": 0.25,
+"total": 71.06
+},
+"candidates": 537,
+"queued": 300,
+"judged": 300,
+"not_judged": 237,
+"llm_tokens": {
+"in": 45419,
+"out": 16545
+},
+"two_hop": null,
+"planner": {
+"core_subject": "fake currency production or distribution",
+"fts_queries": [
+{
+"all": [
+"fake",
+"currency"
+],
+"any": []
+},
+{
+"all": [
+"production",
+"distribution"
+],
+"any": [
+"fake",
+"currency"
+]
+},
+{
+"all": [
+"manufacturing",
+"trafficking"
+],
+"any": [
+"fake",
+"currency"
+]
+},
+{
+"all": [
+"seizure",
+"detection"
+],
+"any": [
+"fake",
+"currency"
+]
+}
+],
+"rare_entities": [
+"fake currency",
+"counterfeit money",
+"forged currency"
+],
+"semantic_angles": [
+"counterfeit money manufacturing or trafficking",
+"forged currency circulation or detection",
+"illegal currency notes production or seizure"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 3,
+"fts_story": 8,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"gang war": {
+"set": "S5",
+"rows": [
+{
+"id": "357966302_042",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions a gang-related murder.",
+"quote": "The murder is linked to a broader investigation into the activities of the Rohit Godara gang.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759669_029",
+"tab": "direct",
+"kind": "direct",
+"why": "Linked to gang war and revenge killings.",
+"quote": "\"Approximately fourteen to fifteen rounds of bullets were fired in this murder case. The story is not limited to just bullets; a post that surfaced on social media linked it to a gang war and old animosity.\"",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656645_105",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions a gang and murder.",
+"quote": "\"News from Haryana reports the murder of a property dealer in Sonipat. The shooter, who fired at the property dealer while he was leaving the office, fired fourteen to fifteen rounds.\"",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356657343_039",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions a gang and arrest.",
+"quote": "\"A wanted gangster of the gangster Kala Jathedi gang from Delhi was arrested. A semi-automatic pistol and three cartridges were recovered from the accused.\"",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823889_045",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet directly mention 'Saw Wars Bulletin,' indicating coverage of gang wars.",
+"quote": "Very good evening, viewers. You're watching India today with me, Sri Akundu, and we are tracking all of the top stories in the Saw Wars Bulletin.",
+"sources": [
+"window"
+]
+},
+{
+"id": "356657343_038",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions a crime scene recreation in a gang-related murder case.",
+"quote": "In the case of the death of businessman Shiva Sharma in Lucknow, the crime scene was recreated at the flat and balcony area of the accused Shraddha Dubey.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356657223_043",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions a murder by motorcycle-borne attackers and the arrest of a gang member.",
+"quote": "A motorcycle-borne assailant engaged in a scuffle with a miscreant. When the police intervened, the assailant started running and opened fire.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823725_019",
+"tab": "direct",
+"kind": "direct",
+"why": "The story is about a gang rape incident, which is directly related to the query 'gang war'.",
+"quote": "Police have filed a 450-page charge sheet in the Saket Court regarding the gang rape of a 17-year-old girl.",
+"sources": [
+"passage"
+]
+}
+],
+"secs": 74.9,
+"engine": {
+"secs": {
+"first_rows": 26.94,
+"judge": 72.22,
+"planner": 2.45,
+"recall": 0.24,
+"total": 74.91
+},
+"candidates": 540,
+"queued": 300,
+"judged": 300,
+"not_judged": 240,
+"llm_tokens": {
+"in": 45586,
+"out": 18722
+},
+"two_hop": null,
+"planner": {
+"core_subject": "gang conflict",
+"fts_queries": [
+{
+"all": [
+"gang",
+"war"
+],
+"any": []
+},
+{
+"all": [
+"conflict"
+],
+"any": [
+"gang"
+]
+},
+{
+"all": [
+"dispute"
+],
+"any": [
+"gang"
+]
+},
+{
+"all": [
+"rivalry"
+],
+"any": [
+"gang"
+]
+}
+],
+"rare_entities": [
+"gang",
+"war"
+],
+"semantic_angles": [
+"gang violence",
+"gang dispute",
+"gang rivalry"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 3,
+"fts_story": 11,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"custodial death": {
+"set": "S5",
+"rows": [
+{
+"id": "357823988_023",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions a death in police custody.",
+"quote": "custodial torture led to a death",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357967016_029",
+"tab": "direct",
+"kind": "direct",
+"why": "The speech criticizes the minority community for failing to recognize issues like custodial deaths.",
+"quote": "custodial deaths in police stations",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823758_004",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet mentions historical issues of police violence against sugarcane farmers in Meerut, which could be related to custodial deaths.",
+"quote": "Illegal slaughterhouses and mafia rule had become common in the country, and our soldiers were being killed.",
+"sources": [
+"passage"
+]
+}
+],
+"secs": 71.2,
+"engine": {
+"secs": {
+"first_rows": 27.92,
+"judge": 67.87,
+"planner": 3.12,
+"recall": 0.25,
+"total": 71.25
+},
+"candidates": 539,
+"queued": 300,
+"judged": 300,
+"not_judged": 239,
+"llm_tokens": {
+"in": 45598,
+"out": 15976
+},
+"two_hop": null,
+"planner": {
+"core_subject": "death in police custody",
+"fts_queries": [
+{
+"all": [
+"custodial",
+"death"
+],
+"any": []
+},
+{
+"all": [
+"police",
+"custody"
+],
+"any": [
+"death"
+]
+},
+{
+"all": [
+"brutality",
+"misconduct"
+],
+"any": [
+"police",
+"death"
+]
+},
+{
+"all": [
+"in-custody"
+],
+"any": [
+"death"
+]
+}
+],
+"rare_entities": [
+"custodial death",
+"police brutality",
+"in-custody death"
+],
+"semantic_angles": [
+"police brutality leading to death",
+"in-custody death",
+"police misconduct resulting in death"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 6,
+"fts_story": 10,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"liquor ban": {
+"set": "S5",
+"rows": [
+{
+"id": "357965997_064",
+"tab": "direct",
+"kind": "direct",
+"why": "The story mentions the illegal sale of banned beauty products, which is related to the concept of banning certain items.",
+"quote": "The Madhya Pradesh police are investigating how these products are reaching the market in Madhya Pradesh despite the ban",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823595_036",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet discuss rape cases linked to explicit content, which could relate to liquor bans in a broader context.",
+"quote": "In Krishna district of Andhra Pradesh, of which I think Vishakapatnam is the capital, in a given year, very recently, 220 rape cases took place in one year.",
+"sources": [
+"card"
+]
+},
+{
+"id": "357966711_027",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions criticism of the Congress party's lack of policy on the liquor ban.",
+"quote": "It's a problem without a policy? It's a problem without a policy.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356656692_017",
+"tab": "direct",
+"kind": "direct",
+"why": "The incident involves a container of meat being suspected of being banned.",
+"quote": "\u201cA major commotion erupted in Bisrakh, Greater Noida, regarding a container filled with twenty-five tons of meat, where Hindu Gauraksha Dal workers expressed suspicion of the meat being banned.\u201d",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759868_016",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions the sale of liquor in Punjab.",
+"quote": "In fact, the Nihang youth, Gurpreet Singh, recently questioned over the alleged open sale of chitta liquor",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759868_015.1",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions the confrontation over the sale of liquor in Sanghroor.",
+"quote": "Gurpreet Singh confronted Punjab Chief Minister Bhagwant Mann and Minister Aman Arora over allegations of drug and liquor sales",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759868_035",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions the confrontation over the sale of drugs and liquor in Sangrur.",
+"quote": "Residents of Sangrur in Punjab confronted a local Sarpanch and government officials over the alleged open sale of drugs, liquor, and rising thefts",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759868_036",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions the confrontation over the sale of chitta and liquor.",
+"quote": "Nihang youth and local residents confronted a village Sarpanch in Punjab over the open sale of chitta, liquor, and rising thefts",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357966404_046",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions the seizure of illicit liquor in Bihar.",
+"quote": "Police in Bihar seized 216 liters of illicit liquor from a vehicle disguised with government markings",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356759868_015.3",
+"tab": "direct",
+"kind": "direct",
+"why": "The story directly mentions the confrontation over the sale of chitta and liquor.",
+"quote": "Aman Roda, the chief of the Pandav Ahmadi party, has confronted individuals for the open sale of chitta and liquor in Punjab villages",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357823889_007.1",
+"tab": "direct",
+"kind": "passing",
+"why": "Brief mention of YouTubers involved in a jewelry heist.",
+"quote": "YouTubers Nishant and his girlfriend Minakshi are the accused.",
+"sources": [
+"window"
+]
+},
+{
+"id": "356656597_082",
+"tab": "context",
+"kind": "passing",
+"why": "The snippet mentions 'meat' and 'banned', but the story is about a different incident.",
+"quote": "\u201cTwenty-five tons of meat seized from a container in Greater Noida, with the possibility of being banned, caused an uproar.\u201d",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357824556_009",
+"tab": "context",
+"kind": "context",
+"why": "The snippet mentions a suggestion for strict prohibition on the sale of alcohol, but the main focus is on lowering the juvenile justice age limit.",
+"quote": "The suggestion came while hearing a petition seeking strict prohibition on the sale of alcohol to those under twenty-three",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+}
+],
+"secs": 79.6,
+"engine": {
+"secs": {
+"first_rows": 27.75,
+"judge": 76.52,
+"planner": 2.83,
+"recall": 0.29,
+"total": 79.64
+},
+"candidates": 558,
+"queued": 300,
+"judged": 300,
+"not_judged": 258,
+"llm_tokens": {
+"in": 46185,
+"out": 20107
+},
+"two_hop": null,
+"planner": {
+"core_subject": "Liquor prohibition",
+"fts_queries": [
+{
+"all": [
+"liquor",
+"ban"
+],
+"any": []
+},
+{
+"all": [
+"prohibition"
+],
+"any": [
+"alcohol",
+"ban"
+]
+},
+{
+"all": [
+"sales"
+],
+"any": [
+"liquor",
+"ban"
+]
+},
+{
+"all": [
+"legal"
+],
+"any": [
+"prohibition",
+"ban"
+]
+}
+],
+"rare_entities": [
+"liquor",
+"ban"
+],
+"semantic_angles": [
+"Alcohol ban implementation",
+"Restrictions on liquor sales",
+"Legal measures against alcohol consumption"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 14,
+"fts_story": 31,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+},
+"highway construction": {
+"set": "S5",
+"rows": [
+{
+"id": "356656860_073",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions bridge project construction.",
+"quote": "However, the main work of this project started in 2018",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357966302_029",
+"tab": "direct",
+"kind": "direct",
+"why": "The snippet mentions highways, which is related to highway construction.",
+"quote": "National Highways",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357203951_061",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet mention highway construction projects.",
+"quote": "Adimali-Kumily National Highway",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203644_029",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet mention a road construction contractor.",
+"quote": "road construction contractor",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357824590_034",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet mention a road widening project.",
+"quote": "two thousand crore rupee project for the construction and widening of roads",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357824185_033",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet mention road construction around a temple.",
+"quote": "construction of roads around the Modhera Sun Temple",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357966065_051",
+"tab": "direct",
+"kind": "direct",
+"why": "The summary and snippet mention construction and pollution.",
+"quote": "construction, the dust for construction",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357203588_056",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly about highway construction.",
+"quote": "authorities in Delhi are completing extensive infrastructure preparations for the Chhath Puja festival, including the construction of over 1,400 temporary and 81 permanent ghats.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759993_054",
+"tab": "direct",
+"kind": "passing",
+"why": "Brief mention of a construction worker stepping into the road.",
+"quote": "I was furious when the construction worker walked out into the middle of the road to talk to me while I was crossing.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656692_064",
+"tab": "direct",
+"kind": "context",
+"why": "Incident targeting road construction workers.",
+"quote": "During the shooting, the criminals left a note under the hotel with Rahul Dubey's name on it.",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "356656860_071",
+"tab": "direct",
+"kind": "direct",
+"why": "Inauguration of a bridge related to highway construction.",
+"quote": "The new parallel bridge across the Pamba River in Kozhencherry is set to be inaugurated tomorrow to ease traffic on the Thiruvalla-Kumbaza state highway.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356657343_156",
+"tab": "direct",
+"kind": "context",
+"why": "Protest demanding construction of new roads and bridges.",
+"quote": "In Vidisha, Madhya Pradesh, people created a ruckus demanding roads and bridges, blocking the collector's path to protest.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "356759694_021",
+"tab": "direct",
+"kind": "direct",
+"why": "Directly mentions traffic congestion and pollution.",
+"quote": "Diwali has passed, but the difficulties in the industrial city of Panipat are not abating. Along with pollution, the city has been struggling with daily traffic jams for the past two months.",
+"sources": [
+"fts_story"
+]
+},
+{
+"id": "357823856_041",
+"tab": "context",
+"kind": "context",
+"why": "The story mentions infrastructure development but not specifically highway construction.",
+"quote": "good roads have been constructed",
+"sources": [
+"fts_sentence",
+"fts_story"
+]
+},
+{
+"id": "357824556_053",
+"tab": "context",
+"kind": "context",
+"why": "Discussion of highway safety and infrastructure issues.",
+"quote": "Anyway, the criticisms, suggestions, and verdicts that arise from the courts are often implemented by the responsible people concerned, but it is unclear why they are reluctant to do so.",
+"sources": [
+"fts_story"
+]
+}
+],
+"secs": 68.3,
+"engine": {
+"secs": {
+"first_rows": 28.67,
+"judge": 65.06,
+"planner": 2.89,
+"recall": 0.29,
+"total": 68.25
+},
+"candidates": 562,
+"queued": 300,
+"judged": 300,
+"not_judged": 262,
+"llm_tokens": {
+"in": 46383,
+"out": 15857
+},
+"two_hop": null,
+"planner": {
+"core_subject": "highway construction",
+"fts_queries": [
+{
+"all": [
+"highway",
+"construction"
+],
+"any": []
+},
+{
+"all": [
+"highway"
+],
+"any": [
+"building",
+"development",
+"infrastructure"
+]
+},
+{
+"all": [
+"construction"
+],
+"any": [
+"highway",
+"road"
+]
+},
+{
+"all": [
+"misspelled",
+"name"
+],
+"any": [
+"highway",
+"construction"
+]
+}
+],
+"rare_entities": [
+"highway",
+"construction"
+],
+"semantic_angles": [
+"road building projects",
+"new highway development",
+"infrastructure improvement"
+]
+},
+"sources": {
+"card": 150,
+"fts_sentence": 16,
+"fts_story": 34,
+"passage": 300,
+"window": 79
+},
+"error": null,
+"planner_error": null
+}
+}
+}

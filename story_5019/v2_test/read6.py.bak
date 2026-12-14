@@ -1,0 +1,37 @@
+"""PLAN5 reading sheet: per question, stories (parent ids) whose presence in Direct differs between LC (results4.json)
+and V2 (results5.json). Pairs already labelled (keys2 keys, labels5 via read5_pairs) are reused, the rest listed.
+-> read6.txt + read6_pairs.json"""
+import hashlib, json, re, sys
+W = "/home/mediaplanet/.cache/translate_bakeoff/up_check/wordgate_test"; sys.path.insert(0, W)
+from keys2 import keys
+K, _ = keys()
+P5 = json.load(open(f"{W}/read5_pairs.json"))["pairs"]
+L5 = {int(m.group(1)): m.group(2) for l in open(f"{W}/labels5.txt") for m in [re.match(r"^(\d+)\s+([gbj])\b", l)] if m}
+ST = {s["id"]: s for s in json.load(open("index/meta.json"))}
+LC = json.load(open(f"{W}/results4.json")); V2 = json.load(open("results5.json"))
+par = lambda i: i.split(".")[0]
+def known(q, i):
+    if (q, i) in K: return K[(q, i)]
+    p = P5.get(f"{q}|{i}"); return L5.get(p["n"]) if p else None
+md5 = lambda s: hashlib.md5(s.encode()).hexdigest()
+pairs, sides, out, n = {}, {}, [], 0
+for q, d in V2.items():
+    if "rows" not in d or q not in LC: continue
+    lc = {r["id"] for r in LC[q]["LC"]["rows"] if r["tab"] == "direct"}
+    v2rows = {}
+    for r in d["rows"]:
+        if r["tab"] == "direct": v2rows.setdefault(par(r["id"]), r)
+    v2 = set(v2rows)
+    for side, ids in (("enter", v2 - lc), ("leave", lc - v2)):
+        ids = sorted(ids); kn = [i for i in ids if known(q, i)]; rest = [i for i in ids if not known(q, i)]
+        listed = sorted(rest, key=lambda i: md5(f"{q}|{i}"))[:10]
+        sides[f"{q}|{side}"] = {"ids": ids, "listed": listed, "unread_total": len(rest)}
+        for i in listed:
+            n += 1; pairs[f"{q}|{i}"] = {"n": n}
+            s = ST.get(i) or next((v for k, v in ST.items() if par(k) == i), {})
+            r = v2rows.get(i, {})
+            out.append(f"## {n} [{d['set']}] Q: {q}\n   {i} {s.get('channel_name')} {str(s.get('start'))[11:16]} | {side} Direct"
+                       + (f" | judge {r.get('kind')}: {r.get('why')} | quote: {r.get('quote')}" if r else "")
+                       + f"\n   summary: {s.get('summary') or '-'}\n   text: {' '.join(str(s.get('text', '')).split()[:140])}\n")
+open("read6.txt", "w").write("\n".join(out)); json.dump({"pairs": pairs, "sides": sides}, open("read6_pairs.json", "w"), indent=0)
+print("questions", len(V2), "blocks to read", n)

@@ -1,0 +1,23 @@
+{
+ "tag": "smoke2_q9",
+ "ports": [
+  11441,
+  11442
+ ],
+ "workers": 8,
+ "sources": 92,
+ "cards": 8,
+ "seconds": 79,
+ "cards_per_s_after_1min": 0.104,
+ "hour_windows": 1104,
+ "projected_min_per_broadcast_hour": 176.6,
+ "projected_min_per_hour_80_sources": 153.6,
+ "tick_done_s": {},
+ "bad_json": 2,
+ "errors": 0,
+ "truncated": 2,
+ "items_mean": 8.17,
+ "in_tokens_mean": 2060,
+ "out_tokens_mean": 897,
+ "card_secs_median": 37.07
+}

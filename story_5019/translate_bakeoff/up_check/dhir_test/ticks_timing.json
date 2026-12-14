@@ -1,0 +1,34 @@
+[
+ {
+  "hour": "2026-11-14 09",
+  "tick": 5,
+  "clips": 39,
+  "cuts": 961,
+  "first_pass_s": 19.9,
+  "percut_s": 25.4,
+  "percut_same": 663,
+  "check_answer_not_new_or_same": 0,
+  "first_pass_length_stops": 0,
+  "first_pass_errors": 0,
+  "final_starts_dhir": 298,
+  "starts_both": 93,
+  "starts_only_12b": 169,
+  "starts_only_dhir": 205
+ },
+ {
+  "hour": "2026-11-14 19",
+  "tick": 8,
+  "clips": 39,
+  "cuts": 1069,
+  "first_pass_s": 80.3,
+  "percut_s": 26.4,
+  "percut_same": 804,
+  "check_answer_not_new_or_same": 0,
+  "first_pass_length_stops": 0,
+  "first_pass_errors": 0,
+  "final_starts_dhir": 265,
+  "starts_both": 68,
+  "starts_only_12b": 156,
+  "starts_only_dhir": 197
+ }
+]

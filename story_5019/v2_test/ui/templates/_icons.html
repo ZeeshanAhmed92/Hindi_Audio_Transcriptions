@@ -1,0 +1,24 @@
+{# Shared icons.
+
+   The three actions that move a file — download, export, upload — used to be
+   drawn three different ways: two hollow Unicode arrows (⇩ ⇧, which no font
+   renders filled, so they read as outlines beside solid text), and two
+   stroke-only SVGs of a tray. Same action, four appearances, none of them
+   matching. These are one filled shape, mirrored for direction.
+
+   fill="currentColor" and no stroke: the arrow is whatever colour the button's
+   own text is, which is white on every button that carries one, and stays
+   right if a button is ever restyled. aria-hidden because the word beside it
+   already says what it does. #}
+
+{% macro arrow_down(size=14) -%}
+<svg class="ic-arrow" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}"
+     fill="currentColor" aria-hidden="true" focusable="false"
+     ><path d="M10.5 3h3v7H17l-5 6.5L7 10h3.5z"/><path d="M4 19h16v2H4z"/></svg>
+{%- endmacro %}
+
+{% macro arrow_up(size=14) -%}
+<svg class="ic-arrow" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}"
+     fill="currentColor" aria-hidden="true" focusable="false"
+     ><path d="M10.5 17v-7H7l5-6.5L17 10h-3.5v7z"/><path d="M4 19h16v2H4z"/></svg>
+{%- endmacro %}

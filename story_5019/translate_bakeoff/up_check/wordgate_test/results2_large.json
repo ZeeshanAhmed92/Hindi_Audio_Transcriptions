@@ -1,0 +1,5948 @@
+{
+"farm loan waiver": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357823955_032",
+"tab": "direct",
+"level": "Match",
+"p": 0.953,
+"sim": 0.488,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"waiver",
+2
+],
+[
+"farm",
+32
+],
+[
+"loan",
+70
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 0
+},
+"secs": 0.5,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 0.31,
+"total": 0.47
+},
+"checked": 10,
+"candidates": 10,
+"stop": "all checked",
+"total6": 1,
+"total7": 0
+}
+},
+"child marriage": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357203504_044",
+"tab": "direct",
+"level": "Your words",
+"p": 0.174,
+"sim": 0.318,
+"words": true
+},
+{
+"id": "356657343_157",
+"tab": "direct",
+"level": "Your words",
+"p": 0.019,
+"sim": 0.214,
+"words": true
+},
+{
+"id": "357966234_040",
+"tab": "direct",
+"level": "Your words",
+"p": 0.001,
+"sim": 0.217,
+"words": true
+}
+],
+"words": {
+"added": 3,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"marriage",
+38
+],
+[
+"child",
+167
+]
+],
+"near": 0,
+"passages_read": 4,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 3
+},
+"secs": 0.7,
+"engine_secs": {
+"embed": 0.14,
+"rerank": 0.53,
+"total": 0.67
+},
+"checked": 21,
+"candidates": 21,
+"stop": "all checked",
+"total6": 3,
+"total7": 0
+}
+},
+"traffic jam": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356656835_042",
+"tab": "direct",
+"level": "Match",
+"p": 0.865,
+"sim": 0.411,
+"words": true
+},
+{
+"id": "356759694_021",
+"tab": "direct",
+"level": "Match",
+"p": 0.861,
+"sim": 0.443,
+"words": true
+},
+{
+"id": "357824253_022",
+"tab": "direct",
+"level": "Match",
+"p": 0.839,
+"sim": 0.237,
+"words": true
+},
+{
+"id": "357203672_019",
+"tab": "direct",
+"level": "Match",
+"p": 0.836,
+"sim": 0.412,
+"words": true
+},
+{
+"id": "356759917_087",
+"tab": "direct",
+"level": "Match",
+"p": 0.831,
+"sim": 0.489,
+"words": true
+},
+{
+"id": "357203054_053",
+"tab": "direct",
+"level": "Match",
+"p": 0.768,
+"sim": 0.4,
+"words": true
+},
+{
+"id": "356759569_131",
+"tab": "direct",
+"level": "Match",
+"p": 0.72,
+"sim": 0.38,
+"words": true
+},
+{
+"id": "356760372_102",
+"tab": "direct",
+"level": "Match",
+"p": 0.673,
+"sim": 0.383,
+"words": false
+},
+{
+"id": "356759694_057",
+"tab": "direct",
+"level": "Match",
+"p": 0.673,
+"sim": 0.333,
+"words": true
+},
+{
+"id": "357966606_008",
+"tab": "direct",
+"level": "Match",
+"p": 0.651,
+"sim": 0.313,
+"words": false
+},
+{
+"id": "356656692_063",
+"tab": "direct",
+"level": "Match",
+"p": 0.646,
+"sim": 0.292,
+"words": true
+},
+{
+"id": "356759271_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.63,
+"sim": 0.336,
+"words": true
+},
+{
+"id": "356656909_020",
+"tab": "direct",
+"level": "Match",
+"p": 0.6,
+"sim": 0.333,
+"words": true
+},
+{
+"id": "357824253_029",
+"tab": "direct",
+"level": "Lower",
+"p": 0.594,
+"sim": 0.304,
+"words": false
+},
+{
+"id": "357203281_049",
+"tab": "direct",
+"level": "Your words",
+"p": 0.588,
+"sim": 0.262,
+"words": true
+},
+{
+"id": "356759296_043",
+"tab": "direct",
+"level": "Your words",
+"p": 0.58,
+"sim": 0.261,
+"words": true
+},
+{
+"id": "357203392_124",
+"tab": "direct",
+"level": "Lower",
+"p": 0.54,
+"sim": 0.379,
+"words": false
+},
+{
+"id": "357202970_015",
+"tab": "direct",
+"level": "Lower",
+"p": 0.532,
+"sim": 0.378,
+"words": false
+},
+{
+"id": "357204348_046",
+"tab": "direct",
+"level": "Your words",
+"p": 0.53,
+"sim": 0.342,
+"words": true
+},
+{
+"id": "357202970_153",
+"tab": "direct",
+"level": "Lower",
+"p": 0.5,
+"sim": 0.306,
+"words": false
+},
+{
+"id": "356760372_021",
+"tab": "direct",
+"level": "Lower",
+"p": 0.447,
+"sim": 0.369,
+"words": false
+},
+{
+"id": "356759694_013",
+"tab": "direct",
+"level": "Lower",
+"p": 0.447,
+"sim": 0.344,
+"words": false
+},
+{
+"id": "357203392_033",
+"tab": "direct",
+"level": "Lower",
+"p": 0.416,
+"sim": 0.337,
+"words": false
+},
+{
+"id": "357823496_013",
+"tab": "direct",
+"level": "Lower",
+"p": 0.404,
+"sim": 0.317,
+"words": false
+},
+{
+"id": "357203532_041",
+"tab": "direct",
+"level": "Lower",
+"p": 0.331,
+"sim": 0.316,
+"words": false
+},
+{
+"id": "356656835_043",
+"tab": "context",
+"level": "Lower",
+"p": 0.318,
+"sim": 0.333,
+"words": false
+}
+],
+"words": {
+"added": 5,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"jam",
+30
+],
+[
+"traffic",
+338
+]
+],
+"near": 0,
+"passages_read": 6,
+"plural": false,
+"scope": "passage",
+"secs": 0.05,
+"stories": 14
+},
+"secs": 1.4,
+"engine_secs": {
+"embed": 0.14,
+"rerank": 1.27,
+"total": 1.41
+},
+"checked": 103,
+"candidates": 103,
+"stop": "all checked",
+"total6": 25,
+"total7": 1
+}
+},
+"stray dogs": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357824556_066",
+"tab": "direct",
+"level": "Match",
+"p": 0.698,
+"sim": 0.307,
+"words": true
+},
+{
+"id": "357966472_041",
+"tab": "direct",
+"level": "Match",
+"p": 0.691,
+"sim": 0.363,
+"words": true
+},
+{
+"id": "357966404_057",
+"tab": "direct",
+"level": "Your words",
+"p": 0.292,
+"sim": 0.288,
+"words": true
+}
+],
+"words": {
+"added": 1,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"stray",
+10
+],
+[
+"dogs",
+16
+]
+],
+"near": 0,
+"passages_read": 1,
+"plural": false,
+"scope": "passage",
+"secs": 0.03,
+"stories": 3
+},
+"secs": 0.3,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.18,
+"total": 0.33
+},
+"checked": 9,
+"candidates": 9,
+"stop": "all checked",
+"total6": 3,
+"total7": 0
+}
+},
+"tiger attack": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357966404_058",
+"tab": "direct",
+"level": "Match",
+"p": 0.962,
+"sim": 0.537,
+"words": true
+},
+{
+"id": "357203560_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.955,
+"sim": 0.483,
+"words": true
+},
+{
+"id": "357203756_017",
+"tab": "direct",
+"level": "Match",
+"p": 0.949,
+"sim": 0.501,
+"words": false
+},
+{
+"id": "356759768_008",
+"tab": "direct",
+"level": "Match",
+"p": 0.911,
+"sim": 0.476,
+"words": true
+},
+{
+"id": "356759569_065",
+"tab": "direct",
+"level": "Lower",
+"p": 0.34,
+"sim": 0.311,
+"words": false
+},
+{
+"id": "357823496_055",
+"tab": "direct",
+"level": "Your words",
+"p": 0.003,
+"sim": 0.292,
+"words": true
+},
+{
+"id": "357202943_019",
+"tab": "context",
+"level": "Match",
+"p": 0.852,
+"sim": 0.392,
+"words": false
+}
+],
+"words": {
+"added": 1,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"tiger",
+25
+],
+[
+"attack",
+680
+]
+],
+"near": 0,
+"passages_read": 1,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 4
+},
+"secs": 0.6,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.45,
+"total": 0.61
+},
+"checked": 46,
+"candidates": 46,
+"stop": "all checked",
+"total6": 6,
+"total7": 1
+}
+},
+"cancer treatment": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357966099_028",
+"tab": "direct",
+"level": "Your words",
+"p": 0.087,
+"sim": 0.256,
+"words": true
+},
+{
+"id": "356759118_040",
+"tab": "direct",
+"level": "Your words",
+"p": 0.011,
+"sim": 0.203,
+"words": true
+}
+],
+"words": {
+"added": 2,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"cancer",
+50
+],
+[
+"treatment",
+170
+]
+],
+"near": 0,
+"passages_read": 2,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 2
+},
+"secs": 0.3,
+"engine_secs": {
+"embed": 0.18,
+"rerank": 0.11,
+"total": 0.29
+},
+"checked": 2,
+"candidates": 2,
+"stop": "all checked",
+"total6": 2,
+"total7": 0
+}
+},
+"medical college admissions": {
+"set": "S5",
+"L": {
+"rows": [],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"admissions",
+11
+],
+[
+"college",
+109
+],
+[
+"medical",
+123
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 0
+},
+"secs": 0.2,
+"engine_secs": {
+"embed": 0.2,
+"rerank": 0.0,
+"total": 0.2
+},
+"checked": 0,
+"candidates": 0,
+"stop": "all checked",
+"total6": 0,
+"total7": 0
+}
+},
+"online scam": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357202970_069",
+"tab": "direct",
+"level": "Match",
+"p": 0.758,
+"sim": 0.352,
+"words": false
+},
+{
+"id": "357202915_092",
+"tab": "direct",
+"level": "Match",
+"p": 0.732,
+"sim": 0.33,
+"words": false
+},
+{
+"id": "357965452_116",
+"tab": "direct",
+"level": "Match",
+"p": 0.7,
+"sim": 0.394,
+"words": false
+},
+{
+"id": "356759943_040",
+"tab": "direct",
+"level": "Match",
+"p": 0.689,
+"sim": 0.421,
+"words": false
+},
+{
+"id": "356759943_038",
+"tab": "direct",
+"level": "Match",
+"p": 0.686,
+"sim": 0.396,
+"words": false
+},
+{
+"id": "356657367_014",
+"tab": "direct",
+"level": "Lower",
+"p": 0.497,
+"sim": 0.394,
+"words": false
+},
+{
+"id": "356657007_032",
+"tab": "direct",
+"level": "Lower",
+"p": 0.458,
+"sim": 0.326,
+"words": false
+},
+{
+"id": "357966065_034",
+"tab": "direct",
+"level": "Lower",
+"p": 0.442,
+"sim": 0.333,
+"words": false
+},
+{
+"id": "356759793_010",
+"tab": "direct",
+"level": "Lower",
+"p": 0.442,
+"sim": 0.328,
+"words": false
+},
+{
+"id": "356759917_095",
+"tab": "direct",
+"level": "Lower",
+"p": 0.405,
+"sim": 0.304,
+"words": false
+},
+{
+"id": "357203784_024",
+"tab": "direct",
+"level": "Lower",
+"p": 0.397,
+"sim": 0.319,
+"words": false
+},
+{
+"id": "356759793_031",
+"tab": "direct",
+"level": "Lower",
+"p": 0.39,
+"sim": 0.328,
+"words": false
+},
+{
+"id": "357203867_030",
+"tab": "context",
+"level": "Lower",
+"p": 0.424,
+"sim": 0.427,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"scam",
+37
+],
+[
+"online",
+119
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 0
+},
+"secs": 0.9,
+"engine_secs": {
+"embed": 0.22,
+"rerank": 0.68,
+"total": 0.91
+},
+"checked": 35,
+"candidates": 35,
+"stop": "all checked",
+"total6": 12,
+"total7": 1
+}
+},
+"fake currency": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356759669_030",
+"tab": "direct",
+"level": "Match",
+"p": 0.979,
+"sim": 0.472,
+"words": true
+},
+{
+"id": "356656885_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.969,
+"sim": 0.442,
+"words": true
+},
+{
+"id": "356656764_078",
+"tab": "direct",
+"level": "Match",
+"p": 0.967,
+"sim": 0.457,
+"words": true
+},
+{
+"id": "356759768_070",
+"tab": "direct",
+"level": "Match",
+"p": 0.932,
+"sim": 0.411,
+"words": false
+},
+{
+"id": "356656885_084",
+"tab": "direct",
+"level": "Match",
+"p": 0.927,
+"sim": 0.428,
+"words": false
+},
+{
+"id": "357202915_091",
+"tab": "direct",
+"level": "Match",
+"p": 0.918,
+"sim": 0.413,
+"words": false
+},
+{
+"id": "356759943_032",
+"tab": "direct",
+"level": "Match",
+"p": 0.916,
+"sim": 0.396,
+"words": false
+},
+{
+"id": "356759569_073",
+"tab": "direct",
+"level": "Match",
+"p": 0.912,
+"sim": 0.419,
+"words": false
+},
+{
+"id": "356656957_098",
+"tab": "direct",
+"level": "Match",
+"p": 0.88,
+"sim": 0.414,
+"words": false
+},
+{
+"id": "356656692_087",
+"tab": "direct",
+"level": "Match",
+"p": 0.866,
+"sim": 0.409,
+"words": false
+},
+{
+"id": "356656957_097",
+"tab": "direct",
+"level": "Match",
+"p": 0.84,
+"sim": 0.393,
+"words": false
+},
+{
+"id": "356759943_030",
+"tab": "direct",
+"level": "Match",
+"p": 0.818,
+"sim": 0.375,
+"words": false
+},
+{
+"id": "356656645_110",
+"tab": "direct",
+"level": "Lower",
+"p": 0.381,
+"sim": 0.314,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"currency",
+61
+],
+[
+"fake",
+78
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 3
+},
+"secs": 0.7,
+"engine_secs": {
+"embed": 0.17,
+"rerank": 0.51,
+"total": 0.68
+},
+"checked": 41,
+"candidates": 41,
+"stop": "all checked",
+"total6": 13,
+"total7": 0
+}
+},
+"gang war": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356759669_029",
+"tab": "direct",
+"level": "Match",
+"p": 0.865,
+"sim": 0.364,
+"words": true
+},
+{
+"id": "356759569_104",
+"tab": "direct",
+"level": "Match",
+"p": 0.765,
+"sim": 0.368,
+"words": false
+},
+{
+"id": "356759519_141",
+"tab": "direct",
+"level": "Lower",
+"p": 0.333,
+"sim": 0.305,
+"words": false
+},
+{
+"id": "357966302_041",
+"tab": "direct",
+"level": "Your words",
+"p": 0.035,
+"sim": 0.247,
+"words": true
+},
+{
+"id": "357966404_044",
+"tab": "context",
+"level": "Lower",
+"p": 0.506,
+"sim": 0.339,
+"words": false
+}
+],
+"words": {
+"added": 1,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"gang",
+200
+],
+[
+"war",
+434
+]
+],
+"near": 0,
+"passages_read": 1,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 2
+},
+"secs": 0.7,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.54,
+"total": 0.7
+},
+"checked": 63,
+"candidates": 63,
+"stop": "all checked",
+"total6": 4,
+"total7": 1
+}
+},
+"custodial death": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357967835_091",
+"tab": "direct",
+"level": "Match",
+"p": 0.886,
+"sim": 0.451,
+"words": false
+},
+{
+"id": "357823331_001",
+"tab": "direct",
+"level": "Match",
+"p": 0.737,
+"sim": 0.205,
+"words": true
+},
+{
+"id": "357823988_023",
+"tab": "direct",
+"level": "Match",
+"p": 0.729,
+"sim": 0.352,
+"words": true
+},
+{
+"id": "356759144_111",
+"tab": "direct",
+"level": "Your words",
+"p": 0.547,
+"sim": 0.358,
+"words": true
+},
+{
+"id": "357206030_003",
+"tab": "direct",
+"level": "Lower",
+"p": 0.489,
+"sim": 0.33,
+"words": false
+}
+],
+"words": {
+"added": 2,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"custodial",
+6
+],
+[
+"death",
+383
+]
+],
+"near": 0,
+"passages_read": 3,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 3
+},
+"secs": 0.6,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 0.4,
+"total": 0.55
+},
+"checked": 32,
+"candidates": 32,
+"stop": "all checked",
+"total6": 5,
+"total7": 0
+}
+},
+"liquor ban": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357966404_046",
+"tab": "direct",
+"level": "Match",
+"p": 0.788,
+"sim": 0.434,
+"words": true
+},
+{
+"id": "357202970_082",
+"tab": "direct",
+"level": "Lower",
+"p": 0.333,
+"sim": 0.401,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"liquor",
+22
+],
+[
+"ban",
+108
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 1
+},
+"secs": 0.5,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.34,
+"total": 0.49
+},
+"checked": 27,
+"candidates": 27,
+"stop": "all checked",
+"total6": 2,
+"total7": 0
+}
+},
+"highway construction": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357203951_061",
+"tab": "direct",
+"level": "Match",
+"p": 0.632,
+"sim": 0.364,
+"words": false
+},
+{
+"id": "357823496_023",
+"tab": "direct",
+"level": "Lower",
+"p": 0.375,
+"sim": 0.302,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"highway",
+59
+],
+[
+"construction",
+152
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 0
+},
+"secs": 0.4,
+"engine_secs": {
+"embed": 0.14,
+"rerank": 0.28,
+"total": 0.43
+},
+"checked": 22,
+"candidates": 22,
+"stop": "all checked",
+"total6": 2,
+"total7": 0
+}
+},
+"airport expansion": {
+"set": "S5",
+"L": {
+"rows": [],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"expansion",
+41
+],
+[
+"airport",
+216
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 0
+},
+"secs": 0.4,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 0.2,
+"total": 0.36
+},
+"checked": 22,
+"candidates": 22,
+"stop": "all checked",
+"total6": 0,
+"total7": 0
+}
+},
+"railway fares": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357823661_050",
+"tab": "direct",
+"level": "Match",
+"p": 0.87,
+"sim": 0.398,
+"words": false
+},
+{
+"id": "357203951_032",
+"tab": "direct",
+"level": "Match",
+"p": 0.837,
+"sim": 0.394,
+"words": true
+},
+{
+"id": "356760043_017",
+"tab": "direct",
+"level": "Match",
+"p": 0.784,
+"sim": 0.378,
+"words": true
+},
+{
+"id": "356760043_014",
+"tab": "direct",
+"level": "Lower",
+"p": 0.451,
+"sim": 0.367,
+"words": false
+},
+{
+"id": "357823496_031",
+"tab": "context",
+"level": "Lower",
+"p": 0.347,
+"sim": 0.367,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"fares",
+44
+],
+[
+"railway",
+126
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 2
+},
+"secs": 0.6,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.39,
+"total": 0.55
+},
+"checked": 29,
+"candidates": 29,
+"stop": "all checked",
+"total6": 4,
+"total7": 1
+}
+},
+"car sales": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357203196_043",
+"tab": "direct",
+"level": "Match",
+"p": 0.854,
+"sim": 0.436,
+"words": false
+},
+{
+"id": "357965828_019",
+"tab": "direct",
+"level": "Match",
+"p": 0.746,
+"sim": 0.275,
+"words": true
+},
+{
+"id": "356657128_025",
+"tab": "direct",
+"level": "Match",
+"p": 0.672,
+"sim": 0.257,
+"words": true
+},
+{
+"id": "356760043_073",
+"tab": "direct",
+"level": "Your words",
+"p": 0.003,
+"sim": 0.181,
+"words": true
+},
+{
+"id": "357202915_086",
+"tab": "direct",
+"level": "Your words",
+"p": 0.003,
+"sim": 0.167,
+"words": true
+}
+],
+"words": {
+"added": 4,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"sales",
+89
+],
+[
+"car",
+458
+]
+],
+"near": 0,
+"passages_read": 4,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 4
+},
+"secs": 0.3,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 0.14,
+"total": 0.29
+},
+"checked": 3,
+"candidates": 3,
+"stop": "all checked",
+"total6": 5,
+"total7": 0
+}
+},
+"tourism industry": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357823562_038",
+"tab": "direct",
+"level": "Match",
+"p": 0.976,
+"sim": 0.342,
+"words": true
+},
+{
+"id": "357823562_040",
+"tab": "direct",
+"level": "Match",
+"p": 0.972,
+"sim": 0.478,
+"words": true
+},
+{
+"id": "357823562_042",
+"tab": "direct",
+"level": "Match",
+"p": 0.963,
+"sim": 0.429,
+"words": true
+},
+{
+"id": "357823562_039",
+"tab": "direct",
+"level": "Match",
+"p": 0.909,
+"sim": 0.37,
+"words": false
+},
+{
+"id": "356656551_029",
+"tab": "direct",
+"level": "Match",
+"p": 0.899,
+"sim": 0.388,
+"words": false
+},
+{
+"id": "356656551_025",
+"tab": "direct",
+"level": "Match",
+"p": 0.894,
+"sim": 0.354,
+"words": false
+},
+{
+"id": "356656957_074",
+"tab": "direct",
+"level": "Match",
+"p": 0.785,
+"sim": 0.336,
+"words": false
+},
+{
+"id": "357203111_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.785,
+"sim": 0.308,
+"words": false
+},
+{
+"id": "357823562_033",
+"tab": "direct",
+"level": "Match",
+"p": 0.781,
+"sim": 0.339,
+"words": true
+},
+{
+"id": "357823562_041",
+"tab": "direct",
+"level": "Match",
+"p": 0.779,
+"sim": 0.343,
+"words": false
+},
+{
+"id": "356657055_011",
+"tab": "direct",
+"level": "Match",
+"p": 0.734,
+"sim": 0.408,
+"words": false
+},
+{
+"id": "357823824_049",
+"tab": "direct",
+"level": "Match",
+"p": 0.701,
+"sim": 0.314,
+"words": false
+},
+{
+"id": "356656551_030",
+"tab": "direct",
+"level": "Match",
+"p": 0.69,
+"sim": 0.329,
+"words": false
+},
+{
+"id": "356657007_040",
+"tab": "direct",
+"level": "Match",
+"p": 0.684,
+"sim": 0.326,
+"words": false
+},
+{
+"id": "356759321_018",
+"tab": "direct",
+"level": "Lower",
+"p": 0.521,
+"sim": 0.319,
+"words": false
+},
+{
+"id": "357824556_066",
+"tab": "direct",
+"level": "Lower",
+"p": 0.415,
+"sim": 0.307,
+"words": false
+},
+{
+"id": "356656835_044",
+"tab": "direct",
+"level": "Your words",
+"p": 0.205,
+"sim": 0.191,
+"words": true
+},
+{
+"id": "356657751_006",
+"tab": "context",
+"level": "Match",
+"p": 0.658,
+"sim": 0.32,
+"words": false
+}
+],
+"words": {
+"added": 1,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"tourism",
+69
+],
+[
+"industry",
+305
+]
+],
+"near": 0,
+"passages_read": 1,
+"plural": false,
+"scope": "passage",
+"secs": 0.03,
+"stories": 5
+},
+"secs": 0.9,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.69,
+"total": 0.85
+},
+"checked": 34,
+"candidates": 34,
+"stop": "all checked",
+"total6": 17,
+"total7": 1
+}
+},
+"GST collection": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356759296_018",
+"tab": "direct",
+"level": "Match",
+"p": 0.923,
+"sim": 0.524,
+"words": true
+},
+{
+"id": "357965828_019",
+"tab": "direct",
+"level": "Match",
+"p": 0.781,
+"sim": 0.203,
+"words": true
+},
+{
+"id": "357966065_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.747,
+"sim": 0.422,
+"words": true
+},
+{
+"id": "356657128_025",
+"tab": "direct",
+"level": "Match",
+"p": 0.714,
+"sim": 0.218,
+"words": true
+},
+{
+"id": "357965828_007",
+"tab": "direct",
+"level": "Lower",
+"p": 0.518,
+"sim": 0.394,
+"words": false
+},
+{
+"id": "356657128_009",
+"tab": "direct",
+"level": "Lower",
+"p": 0.476,
+"sim": 0.381,
+"words": false
+},
+{
+"id": "356759196_038",
+"tab": "direct",
+"level": "Your words",
+"p": 0.454,
+"sim": 0.161,
+"words": true
+},
+{
+"id": "356759296_019",
+"tab": "direct",
+"level": "Your words",
+"p": 0.296,
+"sim": 0.225,
+"words": true
+}
+],
+"words": {
+"added": 4,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"GST",
+31
+],
+[
+"collection",
+43
+]
+],
+"near": 0,
+"passages_read": 4,
+"plural": false,
+"scope": "passage",
+"secs": 0.05,
+"stories": 6
+},
+"secs": 0.5,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.29,
+"total": 0.45
+},
+"checked": 16,
+"candidates": 16,
+"stop": "all checked",
+"total6": 8,
+"total7": 0
+}
+},
+"defence deal": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357823562_014",
+"tab": "direct",
+"level": "Match",
+"p": 0.718,
+"sim": 0.385,
+"words": false
+},
+{
+"id": "356656740_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.691,
+"sim": 0.404,
+"words": false
+},
+{
+"id": "356656645_059",
+"tab": "direct",
+"level": "Match",
+"p": 0.637,
+"sim": 0.377,
+"words": false
+},
+{
+"id": "356759619_004",
+"tab": "direct",
+"level": "Lower",
+"p": 0.588,
+"sim": 0.32,
+"words": false
+},
+{
+"id": "356656740_043",
+"tab": "direct",
+"level": "Lower",
+"p": 0.579,
+"sim": 0.36,
+"words": false
+},
+{
+"id": "357966336_048",
+"tab": "direct",
+"level": "Lower",
+"p": 0.448,
+"sim": 0.362,
+"words": false
+},
+{
+"id": "357966472_003",
+"tab": "context",
+"level": "Lower",
+"p": 0.465,
+"sim": 0.317,
+"words": false
+},
+{
+"id": "357823562_002",
+"tab": "context",
+"level": "Lower",
+"p": 0.456,
+"sim": 0.328,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"defence",
+17
+],
+[
+"deal",
+210
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 0
+},
+"secs": 0.7,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.54,
+"total": 0.7
+},
+"checked": 43,
+"candidates": 43,
+"stop": "all checked",
+"total6": 6,
+"total7": 2
+}
+},
+"naval exercise": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357966438_011",
+"tab": "direct",
+"level": "Match",
+"p": 0.985,
+"sim": 0.536,
+"words": true
+},
+{
+"id": "357823824_058",
+"tab": "direct",
+"level": "Match",
+"p": 0.984,
+"sim": 0.523,
+"words": true
+},
+{
+"id": "356759321_039",
+"tab": "direct",
+"level": "Match",
+"p": 0.984,
+"sim": 0.522,
+"words": true
+},
+{
+"id": "357203026_019",
+"tab": "direct",
+"level": "Match",
+"p": 0.982,
+"sim": 0.578,
+"words": true
+},
+{
+"id": "357203026_020",
+"tab": "direct",
+"level": "Match",
+"p": 0.973,
+"sim": 0.524,
+"words": false
+},
+{
+"id": "357203026_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.959,
+"sim": 0.503,
+"words": false
+},
+{
+"id": "357824420_014",
+"tab": "direct",
+"level": "Match",
+"p": 0.901,
+"sim": 0.524,
+"words": false
+},
+{
+"id": "357823562_011",
+"tab": "direct",
+"level": "Match",
+"p": 0.893,
+"sim": 0.473,
+"words": true
+},
+{
+"id": "357966438_007",
+"tab": "direct",
+"level": "Match",
+"p": 0.695,
+"sim": 0.441,
+"words": false
+},
+{
+"id": "357966438_013",
+"tab": "direct",
+"level": "Match",
+"p": 0.606,
+"sim": 0.478,
+"words": false
+},
+{
+"id": "357203026_024",
+"tab": "context",
+"level": "Lower",
+"p": 0.446,
+"sim": 0.417,
+"words": false
+},
+{
+"id": "356759719_046",
+"tab": "context",
+"level": "Lower",
+"p": 0.324,
+"sim": 0.375,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"naval",
+34
+],
+[
+"exercise",
+130
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 5
+},
+"secs": 0.9,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 0.76,
+"total": 0.91
+},
+"checked": 72,
+"candidates": 72,
+"stop": "all checked",
+"total6": 10,
+"total7": 2
+}
+},
+"peace talks": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356656740_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.948,
+"sim": 0.382,
+"words": true
+},
+{
+"id": "356656740_016",
+"tab": "direct",
+"level": "Match",
+"p": 0.948,
+"sim": 0.365,
+"words": true
+},
+{
+"id": "357966472_020",
+"tab": "direct",
+"level": "Match",
+"p": 0.947,
+"sim": 0.378,
+"words": true
+},
+{
+"id": "357203812_012",
+"tab": "direct",
+"level": "Match",
+"p": 0.946,
+"sim": 0.383,
+"words": true
+},
+{
+"id": "356759144_086",
+"tab": "direct",
+"level": "Match",
+"p": 0.939,
+"sim": 0.357,
+"words": true
+},
+{
+"id": "357824354_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.927,
+"sim": 0.36,
+"words": false
+},
+{
+"id": "357823331_070",
+"tab": "direct",
+"level": "Match",
+"p": 0.917,
+"sim": 0.401,
+"words": true
+},
+{
+"id": "356656788_039",
+"tab": "direct",
+"level": "Match",
+"p": 0.91,
+"sim": 0.435,
+"words": true
+},
+{
+"id": "356656740_049",
+"tab": "direct",
+"level": "Match",
+"p": 0.906,
+"sim": 0.355,
+"words": false
+},
+{
+"id": "356656740_017",
+"tab": "direct",
+"level": "Match",
+"p": 0.892,
+"sim": 0.347,
+"words": false
+},
+{
+"id": "356656885_124",
+"tab": "direct",
+"level": "Match",
+"p": 0.884,
+"sim": 0.43,
+"words": false
+},
+{
+"id": "357824253_014",
+"tab": "direct",
+"level": "Match",
+"p": 0.875,
+"sim": 0.362,
+"words": false
+},
+{
+"id": "356656982_100",
+"tab": "direct",
+"level": "Match",
+"p": 0.855,
+"sim": 0.392,
+"words": true
+},
+{
+"id": "357966472_021",
+"tab": "direct",
+"level": "Match",
+"p": 0.852,
+"sim": 0.338,
+"words": false
+},
+{
+"id": "357203812_013",
+"tab": "direct",
+"level": "Match",
+"p": 0.851,
+"sim": 0.337,
+"words": false
+},
+{
+"id": "356759719_081",
+"tab": "direct",
+"level": "Match",
+"p": 0.75,
+"sim": 0.321,
+"words": false
+},
+{
+"id": "357203588_061",
+"tab": "direct",
+"level": "Match",
+"p": 0.672,
+"sim": 0.368,
+"words": false
+},
+{
+"id": "357966676_016",
+"tab": "direct",
+"level": "Match",
+"p": 0.661,
+"sim": 0.366,
+"words": true
+},
+{
+"id": "356657295_022",
+"tab": "direct",
+"level": "Match",
+"p": 0.63,
+"sim": 0.291,
+"words": true
+},
+{
+"id": "357823758_075",
+"tab": "direct",
+"level": "Lower",
+"p": 0.504,
+"sim": 0.337,
+"words": false
+},
+{
+"id": "356656740_009",
+"tab": "direct",
+"level": "Your words",
+"p": 0.476,
+"sim": 0.376,
+"words": true
+},
+{
+"id": "357203951_022",
+"tab": "direct",
+"level": "Your words",
+"p": 0.467,
+"sim": 0.263,
+"words": true
+},
+{
+"id": "356656740_042",
+"tab": "direct",
+"level": "Your words",
+"p": 0.465,
+"sim": 0.35,
+"words": true
+},
+{
+"id": "356656740_015",
+"tab": "direct",
+"level": "Lower",
+"p": 0.451,
+"sim": 0.325,
+"words": false
+},
+{
+"id": "357203784_043",
+"tab": "direct",
+"level": "Lower",
+"p": 0.384,
+"sim": 0.337,
+"words": false
+},
+{
+"id": "356759144_116",
+"tab": "direct",
+"level": "Lower",
+"p": 0.381,
+"sim": 0.308,
+"words": false
+},
+{
+"id": "356656645_109",
+"tab": "direct",
+"level": "Your words",
+"p": 0.357,
+"sim": 0.241,
+"words": true
+},
+{
+"id": "357203588_039",
+"tab": "direct",
+"level": "Your words",
+"p": 0.355,
+"sim": 0.298,
+"words": true
+},
+{
+"id": "357965621_016",
+"tab": "direct",
+"level": "Lower",
+"p": 0.344,
+"sim": 0.328,
+"words": false
+},
+{
+"id": "356759719_086",
+"tab": "direct",
+"level": "Your words",
+"p": 0.284,
+"sim": 0.256,
+"words": true
+},
+{
+"id": "356759719_077",
+"tab": "direct",
+"level": "Your words",
+"p": 0.277,
+"sim": 0.267,
+"words": true
+},
+{
+"id": "357203700_045",
+"tab": "direct",
+"level": "Your words",
+"p": 0.261,
+"sim": 0.27,
+"words": true
+},
+{
+"id": "356656645_103",
+"tab": "direct",
+"level": "Your words",
+"p": 0.238,
+"sim": 0.26,
+"words": true
+},
+{
+"id": "356657465_009",
+"tab": "direct",
+"level": "Your words",
+"p": 0.227,
+"sim": 0.331,
+"words": true
+},
+{
+"id": "357203700_029",
+"tab": "direct",
+"level": "Your words",
+"p": 0.225,
+"sim": 0.26,
+"words": true
+},
+{
+"id": "357203700_033",
+"tab": "direct",
+"level": "Your words",
+"p": 0.225,
+"sim": 0.241,
+"words": true
+},
+{
+"id": "357966746_057",
+"tab": "direct",
+"level": "Your words",
+"p": 0.201,
+"sim": 0.281,
+"words": true
+},
+{
+"id": "357966746_026",
+"tab": "direct",
+"level": "Your words",
+"p": 0.128,
+"sim": 0.251,
+"words": true
+},
+{
+"id": "357203922_018",
+"tab": "direct",
+"level": "Your words",
+"p": 0.01,
+"sim": 0.192,
+"words": true
+},
+{
+"id": "356759170_014",
+"tab": "direct",
+"level": "Your words",
+"p": 0.004,
+"sim": 0.236,
+"words": true
+},
+{
+"id": "357203672_047",
+"tab": "direct",
+"level": "Your words",
+"p": 0.003,
+"sim": 0.325,
+"words": true
+},
+{
+"id": "356760222_026",
+"tab": "direct",
+"level": "Your words",
+"p": 0.003,
+"sim": 0.258,
+"words": true
+},
+{
+"id": "357824253_040",
+"tab": "context",
+"level": "Lower",
+"p": 0.35,
+"sim": 0.318,
+"words": false
+},
+{
+"id": "357824354_008",
+"tab": "context",
+"level": "Lower",
+"p": 0.332,
+"sim": 0.337,
+"words": false
+}
+],
+"words": {
+"added": 19,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"peace",
+133
+],
+[
+"talks",
+1126
+]
+],
+"near": 0,
+"passages_read": 19,
+"plural": false,
+"scope": "passage",
+"secs": 0.18,
+"stories": 28
+},
+"secs": 1.3,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 1.17,
+"total": 1.32
+},
+"checked": 74,
+"candidates": 74,
+"stop": "all checked",
+"total6": 42,
+"total7": 2
+}
+},
+"refugee crisis": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356759969_036",
+"tab": "direct",
+"level": "Match",
+"p": 0.863,
+"sim": 0.384,
+"words": false
+},
+{
+"id": "357965895_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.81,
+"sim": 0.379,
+"words": true
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"refugee",
+21
+],
+[
+"crisis",
+202
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 1
+},
+"secs": 0.5,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.33,
+"total": 0.49
+},
+"checked": 21,
+"candidates": 21,
+"stop": "all checked",
+"total6": 2,
+"total7": 0
+}
+},
+"visa rules": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357823725_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.726,
+"sim": 0.345,
+"words": true
+},
+{
+"id": "357823725_004",
+"tab": "direct",
+"level": "Match",
+"p": 0.713,
+"sim": 0.316,
+"words": true
+},
+{
+"id": "357965452_002",
+"tab": "direct",
+"level": "Match",
+"p": 0.679,
+"sim": 0.313,
+"words": true
+},
+{
+"id": "357966336_006",
+"tab": "direct",
+"level": "Lower",
+"p": 0.475,
+"sim": 0.312,
+"words": false
+},
+{
+"id": "356657271_054",
+"tab": "direct",
+"level": "Your words",
+"p": 0.466,
+"sim": 0.194,
+"words": true
+},
+{
+"id": "357823725_070",
+"tab": "direct",
+"level": "Your words",
+"p": 0.414,
+"sim": 0.334,
+"words": true
+},
+{
+"id": "357965452_050",
+"tab": "direct",
+"level": "Your words",
+"p": 0.398,
+"sim": 0.287,
+"words": true
+},
+{
+"id": "356657271_058",
+"tab": "direct",
+"level": "Your words",
+"p": 0.305,
+"sim": 0.129,
+"words": true
+}
+],
+"words": {
+"added": 4,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"visa",
+38
+],
+[
+"rules",
+264
+]
+],
+"near": 0,
+"passages_read": 5,
+"plural": false,
+"scope": "passage",
+"secs": 0.05,
+"stories": 7
+},
+"secs": 0.4,
+"engine_secs": {
+"embed": 0.14,
+"rerank": 0.25,
+"total": 0.39
+},
+"checked": 11,
+"candidates": 11,
+"stop": "all checked",
+"total6": 8,
+"total7": 0
+}
+},
+"climate change": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357966472_024",
+"tab": "direct",
+"level": "Match",
+"p": 0.97,
+"sim": 0.3,
+"words": true
+},
+{
+"id": "357965895_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.965,
+"sim": 0.342,
+"words": true
+},
+{
+"id": "356759969_030",
+"tab": "direct",
+"level": "Match",
+"p": 0.96,
+"sim": 0.36,
+"words": true
+},
+{
+"id": "357203082_015",
+"tab": "direct",
+"level": "Match",
+"p": 0.915,
+"sim": 0.249,
+"words": true
+},
+{
+"id": "356656716_025",
+"tab": "direct",
+"level": "Match",
+"p": 0.913,
+"sim": 0.274,
+"words": true
+},
+{
+"id": "357966472_009",
+"tab": "direct",
+"level": "Match",
+"p": 0.897,
+"sim": 0.283,
+"words": true
+},
+{
+"id": "357966302_035",
+"tab": "direct",
+"level": "Match",
+"p": 0.889,
+"sim": 0.263,
+"words": true
+},
+{
+"id": "356656551_022",
+"tab": "direct",
+"level": "Match",
+"p": 0.881,
+"sim": 0.242,
+"words": true
+},
+{
+"id": "356759969_031",
+"tab": "direct",
+"level": "Match",
+"p": 0.859,
+"sim": 0.321,
+"words": false
+},
+{
+"id": "356759969_029",
+"tab": "direct",
+"level": "Match",
+"p": 0.83,
+"sim": 0.303,
+"words": false
+},
+{
+"id": "357965895_004",
+"tab": "direct",
+"level": "Match",
+"p": 0.703,
+"sim": 0.195,
+"words": true
+},
+{
+"id": "357824253_011",
+"tab": "direct",
+"level": "Your words",
+"p": 0.563,
+"sim": 0.194,
+"words": true
+},
+{
+"id": "357966336_009",
+"tab": "direct",
+"level": "Your words",
+"p": 0.45,
+"sim": 0.153,
+"words": true
+},
+{
+"id": "357204348_012",
+"tab": "direct",
+"level": "Your words",
+"p": 0.389,
+"sim": 0.105,
+"words": true
+},
+{
+"id": "357966472_008",
+"tab": "direct",
+"level": "Your words",
+"p": 0.378,
+"sim": 0.176,
+"words": true
+},
+{
+"id": "357965929_013",
+"tab": "direct",
+"level": "Your words",
+"p": 0.355,
+"sim": 0.21,
+"words": true
+},
+{
+"id": "357966606_012",
+"tab": "direct",
+"level": "Your words",
+"p": 0.337,
+"sim": 0.247,
+"words": true
+},
+{
+"id": "357824253_016",
+"tab": "direct",
+"level": "Your words",
+"p": 0.248,
+"sim": 0.174,
+"words": true
+},
+{
+"id": "357203364_008",
+"tab": "direct",
+"level": "Your words",
+"p": 0.146,
+"sim": 0.14,
+"words": true
+},
+{
+"id": "356760722_027",
+"tab": "direct",
+"level": "Your words",
+"p": 0.009,
+"sim": 0.133,
+"words": true
+},
+{
+"id": "356759843_031",
+"tab": "direct",
+"level": "Your words",
+"p": 0.004,
+"sim": 0.128,
+"words": true
+}
+],
+"words": {
+"added": 16,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"climate",
+84
+],
+[
+"change",
+651
+]
+],
+"near": 0,
+"passages_read": 21,
+"plural": false,
+"scope": "passage",
+"secs": 0.2,
+"stories": 19
+},
+"secs": 0.8,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 0.62,
+"total": 0.78
+},
+"checked": 21,
+"candidates": 21,
+"stop": "all checked",
+"total6": 21,
+"total7": 0
+}
+},
+"forest fire": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357965895_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.628,
+"sim": 0.223,
+"words": true
+},
+{
+"id": "356657343_150",
+"tab": "direct",
+"level": "Lower",
+"p": 0.39,
+"sim": 0.314,
+"words": false
+},
+{
+"id": "356656692_073",
+"tab": "direct",
+"level": "Lower",
+"p": 0.364,
+"sim": 0.328,
+"words": false
+}
+],
+"words": {
+"added": 1,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"forest",
+108
+],
+[
+"fire",
+555
+]
+],
+"near": 0,
+"passages_read": 1,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 1
+},
+"secs": 1.5,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 1.29,
+"total": 1.45
+},
+"checked": 233,
+"candidates": 233,
+"stop": "all checked",
+"total6": 3,
+"total7": 0
+}
+},
+"landslide deaths": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357202915_076",
+"tab": "direct",
+"level": "Match",
+"p": 0.905,
+"sim": 0.464,
+"words": true
+},
+{
+"id": "357202915_034",
+"tab": "direct",
+"level": "Match",
+"p": 0.824,
+"sim": 0.448,
+"words": false
+},
+{
+"id": "357824320_035",
+"tab": "direct",
+"level": "Match",
+"p": 0.778,
+"sim": 0.443,
+"words": false
+},
+{
+"id": "357203951_051",
+"tab": "direct",
+"level": "Match",
+"p": 0.75,
+"sim": 0.473,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"landslide",
+22
+],
+[
+"deaths",
+383
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 1
+},
+"secs": 1.0,
+"engine_secs": {
+"embed": 0.16,
+"rerank": 0.79,
+"total": 0.95
+},
+"checked": 103,
+"candidates": 103,
+"stop": "all checked",
+"total6": 4,
+"total7": 0
+}
+},
+"Olympic medal": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356759118_020",
+"tab": "direct",
+"level": "Match",
+"p": 0.667,
+"sim": 0.301,
+"words": true
+},
+{
+"id": "357203980_061",
+"tab": "direct",
+"level": "Match",
+"p": 0.666,
+"sim": 0.274,
+"words": true
+},
+{
+"id": "357203336_039",
+"tab": "direct",
+"level": "Match",
+"p": 0.664,
+"sim": 0.27,
+"words": true
+},
+{
+"id": "357206030_089",
+"tab": "direct",
+"level": "Match",
+"p": 0.641,
+"sim": 0.262,
+"words": true
+},
+{
+"id": "357203532_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.613,
+"sim": 0.273,
+"words": true
+},
+{
+"id": "357203644_039",
+"tab": "direct",
+"level": "Your words",
+"p": 0.552,
+"sim": 0.298,
+"words": true
+},
+{
+"id": "357824354_040",
+"tab": "direct",
+"level": "Your words",
+"p": 0.521,
+"sim": 0.277,
+"words": true
+},
+{
+"id": "356656885_079",
+"tab": "direct",
+"level": "Lower",
+"p": 0.419,
+"sim": 0.329,
+"words": false
+},
+{
+"id": "357824354_041",
+"tab": "direct",
+"level": "Your words",
+"p": 0.376,
+"sim": 0.269,
+"words": true
+},
+{
+"id": "356759118_018",
+"tab": "direct",
+"level": "Your words",
+"p": 0.248,
+"sim": 0.283,
+"words": true
+},
+{
+"id": "357823824_066",
+"tab": "context",
+"level": "Lower",
+"p": 0.377,
+"sim": 0.313,
+"words": false
+}
+],
+"words": {
+"added": 8,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"olympic",
+17
+],
+[
+"medal",
+58
+]
+],
+"near": 0,
+"passages_read": 9,
+"plural": false,
+"scope": "passage",
+"secs": 0.1,
+"stories": 9
+},
+"secs": 0.4,
+"engine_secs": {
+"embed": 0.18,
+"rerank": 0.22,
+"total": 0.4
+},
+"checked": 6,
+"candidates": 6,
+"stop": "all checked",
+"total6": 10,
+"total7": 1
+}
+},
+"music concert": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356657440_017",
+"tab": "direct",
+"level": "Match",
+"p": 0.843,
+"sim": 0.352,
+"words": true
+},
+{
+"id": "356657465_036",
+"tab": "direct",
+"level": "Match",
+"p": 0.836,
+"sim": 0.342,
+"words": false
+},
+{
+"id": "356657465_042",
+"tab": "direct",
+"level": "Match",
+"p": 0.802,
+"sim": 0.336,
+"words": false
+},
+{
+"id": "357823922_027",
+"tab": "direct",
+"level": "Match",
+"p": 0.716,
+"sim": 0.378,
+"words": false
+},
+{
+"id": "357823922_093",
+"tab": "direct",
+"level": "Match",
+"p": 0.659,
+"sim": 0.375,
+"words": false
+},
+{
+"id": "357965963_137",
+"tab": "direct",
+"level": "Match",
+"p": 0.657,
+"sim": 0.388,
+"words": false
+},
+{
+"id": "356657751_036",
+"tab": "direct",
+"level": "Match",
+"p": 0.602,
+"sim": 0.282,
+"words": true
+},
+{
+"id": "356657440_031",
+"tab": "direct",
+"level": "Match",
+"p": 0.599,
+"sim": 0.309,
+"words": false
+},
+{
+"id": "357965963_095",
+"tab": "direct",
+"level": "Lower",
+"p": 0.596,
+"sim": 0.375,
+"words": false
+},
+{
+"id": "357965963_021",
+"tab": "direct",
+"level": "Lower",
+"p": 0.507,
+"sim": 0.371,
+"words": false
+},
+{
+"id": "356656982_065",
+"tab": "direct",
+"level": "Lower",
+"p": 0.366,
+"sim": 0.351,
+"words": false
+},
+{
+"id": "357967903_036",
+"tab": "direct",
+"level": "Your words",
+"p": 0.298,
+"sim": 0.206,
+"words": true
+},
+{
+"id": "356656957_147",
+"tab": "direct",
+"level": "Your words",
+"p": 0.202,
+"sim": 0.243,
+"words": true
+},
+{
+"id": "356759669_040",
+"tab": "context",
+"level": "Match",
+"p": 0.677,
+"sim": 0.412,
+"words": false
+},
+{
+"id": "357823364_059",
+"tab": "context",
+"level": "Lower",
+"p": 0.498,
+"sim": 0.41,
+"words": false
+},
+{
+"id": "356656764_094",
+"tab": "context",
+"level": "Lower",
+"p": 0.352,
+"sim": 0.323,
+"words": false
+}
+],
+"words": {
+"added": 3,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"concert",
+20
+],
+[
+"music",
+77
+]
+],
+"near": 0,
+"passages_read": 3,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 4
+},
+"secs": 0.6,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 0.45,
+"total": 0.6
+},
+"checked": 19,
+"candidates": 19,
+"stop": "all checked",
+"total6": 13,
+"total7": 3
+}
+},
+"hate speech": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "356656764_039",
+"tab": "direct",
+"level": "Match",
+"p": 0.913,
+"sim": 0.305,
+"words": false
+},
+{
+"id": "356656764_037",
+"tab": "direct",
+"level": "Match",
+"p": 0.803,
+"sim": 0.346,
+"words": false
+},
+{
+"id": "356656885_035",
+"tab": "context",
+"level": "Lower",
+"p": 0.333,
+"sim": 0.309,
+"words": false
+}
+],
+"words": {
+"added": 0,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"hate",
+15
+],
+[
+"speech",
+51
+]
+],
+"near": 0,
+"passages_read": 0,
+"plural": false,
+"scope": "passage",
+"secs": 0.0,
+"stories": 0
+},
+"secs": 0.3,
+"engine_secs": {
+"embed": 0.14,
+"rerank": 0.12,
+"total": 0.26
+},
+"checked": 4,
+"candidates": 4,
+"stop": "all checked",
+"total6": 2,
+"total7": 1
+}
+},
+"students protest": {
+"set": "S5",
+"L": {
+"rows": [
+{
+"id": "357203812_020",
+"tab": "direct",
+"level": "Match",
+"p": 0.967,
+"sim": 0.556,
+"words": true
+},
+{
+"id": "356759544_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.95,
+"sim": 0.498,
+"words": false
+},
+{
+"id": "357966472_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.947,
+"sim": 0.55,
+"words": true
+},
+{
+"id": "357823562_019",
+"tab": "direct",
+"level": "Match",
+"p": 0.944,
+"sim": 0.559,
+"words": true
+},
+{
+"id": "357966472_008",
+"tab": "direct",
+"level": "Match",
+"p": 0.938,
+"sim": 0.505,
+"words": true
+},
+{
+"id": "357202998_007",
+"tab": "direct",
+"level": "Match",
+"p": 0.928,
+"sim": 0.467,
+"words": false
+},
+{
+"id": "356656957_096",
+"tab": "direct",
+"level": "Match",
+"p": 0.926,
+"sim": 0.452,
+"words": false
+},
+{
+"id": "357203812_017",
+"tab": "direct",
+"level": "Match",
+"p": 0.871,
+"sim": 0.518,
+"words": true
+},
+{
+"id": "356657367_051",
+"tab": "direct",
+"level": "Match",
+"p": 0.868,
+"sim": 0.44,
+"words": false
+},
+{
+"id": "356759544_007",
+"tab": "direct",
+"level": "Match",
+"p": 0.863,
+"sim": 0.497,
+"words": false
+},
+{
+"id": "357824320_014",
+"tab": "direct",
+"level": "Match",
+"p": 0.804,
+"sim": 0.414,
+"words": true
+},
+{
+"id": "357203867_046",
+"tab": "direct",
+"level": "Match",
+"p": 0.771,
+"sim": 0.48,
+"words": true
+},
+{
+"id": "357203867_044",
+"tab": "direct",
+"level": "Match",
+"p": 0.765,
+"sim": 0.46,
+"words": true
+},
+{
+"id": "357823562_017",
+"tab": "direct",
+"level": "Match",
+"p": 0.707,
+"sim": 0.467,
+"words": true
+},
+{
+"id": "357203951_060",
+"tab": "direct",
+"level": "Match",
+"p": 0.679,
+"sim": 0.401,
+"words": true
+},
+{
+"id": "357966472_032",
+"tab": "direct",
+"level": "Match",
+"p": 0.611,
+"sim": 0.388,
+"words": true
+},
+{
+"id": "357823430_018",
+"tab": "direct",
+"level": "Match",
+"p": 0.601,
+"sim": 0.344,
+"words": false
+},
+{
+"id": "357203364_008",
+"tab": "direct",
+"level": "Lower",
+"p": 0.585,
+"sim": 0.327,
+"words": false
+},
+{
+"id": "357202915_023",
+"tab": "direct",
+"level": "Lower",
+"p": 0.552,
+"sim": 0.4,
+"words": false
+},
+{
+"id": "357202915_003",
+"tab": "direct",
+"level": "Lower",
+"p": 0.533,
+"sim": 0.427,
+"words": false
+},
+{
+"id": "357966472_009",
+"tab": "direct",
+"level": "Lower",
+"p": 0.523,
+"sim": 0.374,
+"words": false
+},
+{
+"id": "357966268_026",
+"tab": "direct",
+"level": "Lower",
+"p": 0.483,
+"sim": 0.399,
+"words": false
+},
+{
+"id": "357203867_028",
+"tab": "direct",
+"level": "Lower",
+"p": 0.483,
+"sim": 0.304,
+"words": false
+},
+{
+"id": "357202915_051",
+"tab": "direct",
+"level": "Lower",
+"p": 0.473,
+"sim": 0.414,
+"words": false
+},
+{
+"id": "357202915_031",
+"tab": "direct",
+"level": "Your words",
+"p": 0.467,
+"sim": 0.343,
+"words": true
+},
+{
+"id": "357966472_033",
+"tab": "direct",
+"level": "Lower",
+"p": 0.463,
+"sim": 0.317,
+"words": false
+},
+{
+"id": "357966711_055",
+"tab": "direct",
+"level": "Lower",
+"p": 0.431,
+"sim": 0.406,
+"words": false
+},
+{
+"id": "356760043_065",
+"tab": "direct",
+"level": "Lower",
+"p": 0.419,
+"sim": 0.384,
+"words": false
+},
+{
+"id": "357203812_016",
+"tab": "direct",
+"level": "Lower",
+"p": 0.396,
+"sim": 0.442,
+"words": false
+},
+{
+"id": "357824320_040",
+"tab": "direct",
+"level": "Your words",
+"p": 0.151,
+"sim": 0.335,
+"words": true
+},
+{
+"id": "356759669_011",
+"tab": "direct",
+"level": "Your words",
+"p": 0.072,
+"sim": 0.167,
+"words": true
+},
+{
+"id": "357203867_045",
+"tab": "context",
+"level": "Match",
+"p": 0.896,
+"sim": 0.51,
+"words": false
+},
+{
+"id": "357966711_048",
+"tab": "context",
+"level": "Match",
+"p": 0.606,
+"sim": 0.372,
+"words": false
+},
+{
+"id": "357966711_064",
+"tab": "context",
+"level": "Lower",
+"p": 0.52,
+"sim": 0.377,
+"words": false
+},
+{
+"id": "357966711_057",
+"tab": "context",
+"level": "Lower",
+"p": 0.494,
+"sim": 0.401,
+"words": false
+},
+{
+"id": "357966711_052",
+"tab": "context",
+"level": "Lower",
+"p": 0.47,
+"sim": 0.339,
+"words": false
+},
+{
+"id": "357203867_034",
+"tab": "context",
+"level": "Lower",
+"p": 0.432,
+"sim": 0.342,
+"words": false
+},
+{
+"id": "357966711_053",
+"tab": "context",
+"level": "Lower",
+"p": 0.427,
+"sim": 0.319,
+"words": false
+},
+{
+"id": "357203951_026",
+"tab": "context",
+"level": "Lower",
+"p": 0.367,
+"sim": 0.329,
+"words": false
+},
+{
+"id": "357966711_054",
+"tab": "context",
+"level": "Lower",
+"p": 0.359,
+"sim": 0.373,
+"words": false
+},
+{
+"id": "357824320_016",
+"tab": "context",
+"level": "Lower",
+"p": 0.341,
+"sim": 0.358,
+"words": false
+}
+],
+"words": {
+"added": 3,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"students",
+242
+],
+[
+"protest",
+260
+]
+],
+"near": 0,
+"passages_read": 3,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 14
+},
+"secs": 3.8,
+"engine_secs": {
+"embed": 0.15,
+"rerank": 3.64,
+"total": 3.79
+},
+"checked": 390,
+"candidates": 390,
+"stop": "all checked",
+"total6": 31,
+"total7": 10
+}
+},
+"Stories on hindu vote": {
+"set": "IN",
+"L": {
+"rows": [
+{
+"id": "356759469_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.917,
+"sim": 0.453,
+"words": true
+},
+{
+"id": "356656692_020",
+"tab": "direct",
+"level": "Match",
+"p": 0.893,
+"sim": 0.45,
+"words": true
+},
+{
+"id": "357823955_051",
+"tab": "direct",
+"level": "Match",
+"p": 0.891,
+"sim": 0.477,
+"words": true
+},
+{
+"id": "356759469_036",
+"tab": "direct",
+"level": "Match",
+"p": 0.89,
+"sim": 0.471,
+"words": true
+},
+{
+"id": "356759144_119",
+"tab": "direct",
+"level": "Match",
+"p": 0.89,
+"sim": 0.432,
+"words": true
+},
+{
+"id": "357203588_024",
+"tab": "direct",
+"level": "Match",
+"p": 0.879,
+"sim": 0.451,
+"words": false
+},
+{
+"id": "356759469_045",
+"tab": "direct",
+"level": "Match",
+"p": 0.869,
+"sim": 0.494,
+"words": true
+},
+{
+"id": "357966404_004",
+"tab": "direct",
+"level": "Match",
+"p": 0.862,
+"sim": 0.494,
+"words": true
+},
+{
+"id": "357823364_002",
+"tab": "direct",
+"level": "Match",
+"p": 0.858,
+"sim": 0.506,
+"words": true
+},
+{
+"id": "356759419_067",
+"tab": "direct",
+"level": "Match",
+"p": 0.857,
+"sim": 0.464,
+"words": false
+},
+{
+"id": "356657223_061",
+"tab": "direct",
+"level": "Match",
+"p": 0.843,
+"sim": 0.463,
+"words": false
+},
+{
+"id": "356657295_052",
+"tab": "direct",
+"level": "Match",
+"p": 0.841,
+"sim": 0.48,
+"words": true
+},
+{
+"id": "356759370_016",
+"tab": "direct",
+"level": "Match",
+"p": 0.841,
+"sim": 0.475,
+"words": false
+},
+{
+"id": "356759519_076",
+"tab": "direct",
+"level": "Match",
+"p": 0.824,
+"sim": 0.472,
+"words": true
+},
+{
+"id": "356759469_072",
+"tab": "direct",
+"level": "Match",
+"p": 0.818,
+"sim": 0.485,
+"words": true
+},
+{
+"id": "357203867_011",
+"tab": "direct",
+"level": "Match",
+"p": 0.812,
+"sim": 0.435,
+"words": false
+},
+{
+"id": "356657343_076",
+"tab": "direct",
+"level": "Match",
+"p": 0.804,
+"sim": 0.444,
+"words": true
+},
+{
+"id": "356759419_073",
+"tab": "direct",
+"level": "Match",
+"p": 0.8,
+"sim": 0.492,
+"words": true
+},
+{
+"id": "357824454_061",
+"tab": "direct",
+"level": "Match",
+"p": 0.8,
+"sim": 0.483,
+"words": true
+},
+{
+"id": "357203476_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.796,
+"sim": 0.473,
+"words": true
+},
+{
+"id": "357203392_002",
+"tab": "direct",
+"level": "Match",
+"p": 0.792,
+"sim": 0.454,
+"words": false
+},
+{
+"id": "356760372_134",
+"tab": "direct",
+"level": "Match",
+"p": 0.788,
+"sim": 0.48,
+"words": false
+},
+{
+"id": "357965963_047",
+"tab": "direct",
+"level": "Match",
+"p": 0.783,
+"sim": 0.352,
+"words": true
+},
+{
+"id": "356759469_005",
+"tab": "direct",
+"level": "Match",
+"p": 0.782,
+"sim": 0.398,
+"words": true
+},
+{
+"id": "356759569_118",
+"tab": "direct",
+"level": "Match",
+"p": 0.777,
+"sim": 0.487,
+"words": true
+},
+{
+"id": "356657295_011",
+"tab": "direct",
+"level": "Match",
+"p": 0.777,
+"sim": 0.478,
+"words": true
+},
+{
+"id": "357203392_013",
+"tab": "direct",
+"level": "Match",
+"p": 0.777,
+"sim": 0.318,
+"words": true
+},
+{
+"id": "356657104_019",
+"tab": "direct",
+"level": "Match",
+"p": 0.776,
+"sim": 0.439,
+"words": false
+},
+{
+"id": "357823955_028",
+"tab": "direct",
+"level": "Match",
+"p": 0.773,
+"sim": 0.334,
+"words": true
+},
+{
+"id": "356759419_012",
+"tab": "direct",
+"level": "Match",
+"p": 0.771,
+"sim": 0.437,
+"words": false
+},
+{
+"id": "357203700_003",
+"tab": "direct",
+"level": "Match",
+"p": 0.77,
+"sim": 0.431,
+"words": true
+},
+{
+"id": "356656982_055",
+"tab": "direct",
+"level": "Match",
+"p": 0.769,
+"sim": 0.445,
+"words": false
+},
+{
+"id": "357823955_023",
+"tab": "direct",
+"level": "Match",
+"p": 0.766,
+"sim": 0.495,
+"words": true
+},
+{
+"id": "357965586_039",
+"tab": "direct",
+"level": "Match",
+"p": 0.763,
+"sim": 0.479,
+"words": true
+},
+{
+"id": "357823922_110",
+"tab": "direct",
+"level": "Match",
+"p": 0.761,
+"sim": 0.343,
+"words": true
+},
+{
+"id": "356759419_007",
+"tab": "direct",
+"level": "Match",
+"p": 0.755,
+"sim": 0.458,
+"words": false
+},
+{
+"id": "357965963_100",
+"tab": "direct",
+"level": "Match",
+"p": 0.75,
+"sim": 0.307,
+"words": true
+},
+{
+"id": "356759569_117",
+"tab": "direct",
+"level": "Match",
+"p": 0.748,
+"sim": 0.46,
+"words": false
+},
+{
+"id": "356759144_025",
+"tab": "direct",
+"level": "Match",
+"p": 0.744,
+"sim": 0.423,
+"words": true
+},
+{
+"id": "357823955_009",
+"tab": "direct",
+"level": "Match",
+"p": 0.744,
+"sim": 0.296,
+"words": true
+},
+{
+"id": "356657247_083",
+"tab": "direct",
+"level": "Match",
+"p": 0.743,
+"sim": 0.398,
+"words": false
+},
+{
+"id": "357203476_045",
+"tab": "direct",
+"level": "Match",
+"p": 0.742,
+"sim": 0.469,
+"words": true
+},
+{
+"id": "357823922_082",
+"tab": "direct",
+"level": "Match",
+"p": 0.736,
+"sim": 0.337,
+"words": true
+},
+{
+"id": "356759444_018",
+"tab": "direct",
+"level": "Match",
+"p": 0.728,
+"sim": 0.436,
+"words": false
+},
+{
+"id": "357824021_004",
+"tab": "direct",
+"level": "Match",
+"p": 0.728,
+"sim": 0.362,
+"words": true
+},
+{
+"id": "357823922_047",
+"tab": "direct",
+"level": "Match",
+"p": 0.728,
+"sim": 0.339,
+"words": true
+},
+{
+"id": "356759271_032",
+"tab": "direct",
+"level": "Match",
+"p": 0.725,
+"sim": 0.437,
+"words": false
+},
+{
+"id": "357823955_082",
+"tab": "direct",
+"level": "Match",
+"p": 0.724,
+"sim": 0.47,
+"words": true
+},
+{
+"id": "357824021_047",
+"tab": "direct",
+"level": "Match",
+"p": 0.723,
+"sim": 0.474,
+"words": true
+},
+{
+"id": "357965997_009",
+"tab": "direct",
+"level": "Match",
+"p": 0.72,
+"sim": 0.383,
+"words": true
+},
+{
+"id": "357203392_102",
+"tab": "direct",
+"level": "Match",
+"p": 0.719,
+"sim": 0.338,
+"words": true
+},
+{
+"id": "357965586_032",
+"tab": "direct",
+"level": "Match",
+"p": 0.717,
+"sim": 0.459,
+"words": true
+},
+{
+"id": "357824420_098",
+"tab": "direct",
+"level": "Match",
+"p": 0.712,
+"sim": 0.491,
+"words": true
+},
+{
+"id": "356657367_043",
+"tab": "direct",
+"level": "Match",
+"p": 0.71,
+"sim": 0.421,
+"words": true
+},
+{
+"id": "357823955_001",
+"tab": "direct",
+"level": "Match",
+"p": 0.707,
+"sim": 0.452,
+"words": true
+},
+{
+"id": "356656982_001",
+"tab": "direct",
+"level": "Match",
+"p": 0.697,
+"sim": 0.43,
+"words": true
+},
+{
+"id": "357965963_083",
+"tab": "direct",
+"level": "Match",
+"p": 0.696,
+"sim": 0.306,
+"words": true
+},
+{
+"id": "357823922_016",
+"tab": "direct",
+"level": "Match",
+"p": 0.689,
+"sim": 0.304,
+"words": true
+},
+{
+"id": "357965963_126",
+"tab": "direct",
+"level": "Match",
+"p": 0.687,
+"sim": 0.302,
+"words": true
+},
+{
+"id": "356656885_145",
+"tab": "direct",
+"level": "Match",
+"p": 0.685,
+"sim": 0.38,
+"words": false
+},
+{
+"id": "356759271_041",
+"tab": "direct",
+"level": "Match",
+"p": 0.682,
+"sim": 0.462,
+"words": false
+},
+{
+"id": "356759271_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.677,
+"sim": 0.415,
+"words": false
+},
+{
+"id": "357203560_022",
+"tab": "direct",
+"level": "Match",
+"p": 0.676,
+"sim": 0.38,
+"words": false
+},
+{
+"id": "357965929_024",
+"tab": "direct",
+"level": "Match",
+"p": 0.673,
+"sim": 0.449,
+"words": false
+},
+{
+"id": "357823364_024",
+"tab": "direct",
+"level": "Match",
+"p": 0.667,
+"sim": 0.48,
+"words": true
+},
+{
+"id": "357203364_035",
+"tab": "direct",
+"level": "Match",
+"p": 0.667,
+"sim": 0.441,
+"words": false
+},
+{
+"id": "357203420_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.667,
+"sim": 0.4,
+"words": false
+},
+{
+"id": "357967016_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.665,
+"sim": 0.496,
+"words": true
+},
+{
+"id": "356759569_013",
+"tab": "direct",
+"level": "Match",
+"p": 0.661,
+"sim": 0.462,
+"words": true
+},
+{
+"id": "356657295_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.66,
+"sim": 0.44,
+"words": false
+},
+{
+"id": "357824420_112",
+"tab": "direct",
+"level": "Match",
+"p": 0.648,
+"sim": 0.352,
+"words": true
+},
+{
+"id": "356657367_004",
+"tab": "direct",
+"level": "Match",
+"p": 0.645,
+"sim": 0.442,
+"words": true
+},
+{
+"id": "356656645_084",
+"tab": "direct",
+"level": "Match",
+"p": 0.631,
+"sim": 0.472,
+"words": true
+},
+{
+"id": "356656982_040",
+"tab": "direct",
+"level": "Match",
+"p": 0.628,
+"sim": 0.366,
+"words": true
+},
+{
+"id": "357965586_042",
+"tab": "direct",
+"level": "Match",
+"p": 0.627,
+"sim": 0.476,
+"words": true
+},
+{
+"id": "356657271_020",
+"tab": "direct",
+"level": "Match",
+"p": 0.627,
+"sim": 0.403,
+"words": false
+},
+{
+"id": "357965963_015",
+"tab": "direct",
+"level": "Match",
+"p": 0.623,
+"sim": 0.297,
+"words": true
+},
+{
+"id": "357203054_029",
+"tab": "direct",
+"level": "Match",
+"p": 0.615,
+"sim": 0.427,
+"words": true
+},
+{
+"id": "357824021_019",
+"tab": "direct",
+"level": "Match",
+"p": 0.613,
+"sim": 0.399,
+"words": true
+},
+{
+"id": "356759719_072",
+"tab": "direct",
+"level": "Match",
+"p": 0.604,
+"sim": 0.473,
+"words": true
+},
+{
+"id": "356656716_018",
+"tab": "direct",
+"level": "Match",
+"p": 0.602,
+"sim": 0.408,
+"words": true
+},
+{
+"id": "356759719_092",
+"tab": "direct",
+"level": "Match",
+"p": 0.599,
+"sim": 0.462,
+"words": true
+},
+{
+"id": "357824120_020",
+"tab": "direct",
+"level": "Your words",
+"p": 0.591,
+"sim": 0.462,
+"words": true
+},
+{
+"id": "356657343_099",
+"tab": "direct",
+"level": "Your words",
+"p": 0.584,
+"sim": 0.438,
+"words": true
+},
+{
+"id": "357203392_101",
+"tab": "direct",
+"level": "Lower",
+"p": 0.583,
+"sim": 0.38,
+"words": false
+},
+{
+"id": "357967016_045",
+"tab": "direct",
+"level": "Your words",
+"p": 0.571,
+"sim": 0.42,
+"words": true
+},
+{
+"id": "357203392_012",
+"tab": "direct",
+"level": "Lower",
+"p": 0.565,
+"sim": 0.397,
+"words": false
+},
+{
+"id": "357203054_028",
+"tab": "direct",
+"level": "Lower",
+"p": 0.558,
+"sim": 0.374,
+"words": false
+},
+{
+"id": "356759271_038",
+"tab": "direct",
+"level": "Lower",
+"p": 0.555,
+"sim": 0.41,
+"words": false
+},
+{
+"id": "356759569_119",
+"tab": "direct",
+"level": "Your words",
+"p": 0.55,
+"sim": 0.485,
+"words": true
+},
+{
+"id": "357824454_003",
+"tab": "direct",
+"level": "Your words",
+"p": 0.512,
+"sim": 0.353,
+"words": true
+},
+{
+"id": "356759444_002",
+"tab": "direct",
+"level": "Lower",
+"p": 0.5,
+"sim": 0.447,
+"words": false
+},
+{
+"id": "357823364_003",
+"tab": "direct",
+"level": "Your words",
+"p": 0.5,
+"sim": 0.322,
+"words": true
+},
+{
+"id": "356656645_075",
+"tab": "direct",
+"level": "Your words",
+"p": 0.497,
+"sim": 0.347,
+"words": true
+},
+{
+"id": "356657104_021",
+"tab": "direct",
+"level": "Lower",
+"p": 0.492,
+"sim": 0.402,
+"words": false
+},
+{
+"id": "357203420_039",
+"tab": "direct",
+"level": "Your words",
+"p": 0.488,
+"sim": 0.267,
+"words": true
+},
+{
+"id": "357965486_009",
+"tab": "direct",
+"level": "Your words",
+"p": 0.485,
+"sim": 0.472,
+"words": true
+},
+{
+"id": "356656645_031",
+"tab": "direct",
+"level": "Your words",
+"p": 0.475,
+"sim": 0.417,
+"words": true
+},
+{
+"id": "357965586_013",
+"tab": "direct",
+"level": "Your words",
+"p": 0.472,
+"sim": 0.386,
+"words": true
+},
+{
+"id": "356656957_151",
+"tab": "direct",
+"level": "Your words",
+"p": 0.465,
+"sim": 0.447,
+"words": true
+},
+{
+"id": "356759271_029",
+"tab": "direct",
+"level": "Lower",
+"p": 0.463,
+"sim": 0.395,
+"words": false
+},
+{
+"id": "356759669_007",
+"tab": "direct",
+"level": "Lower",
+"p": 0.456,
+"sim": 0.429,
+"words": false
+},
+{
+"id": "357203420_002",
+"tab": "direct",
+"level": "Your words",
+"p": 0.443,
+"sim": 0.401,
+"words": true
+},
+{
+"id": "356656645_120",
+"tab": "direct",
+"level": "Your words",
+"p": 0.442,
+"sim": 0.403,
+"words": true
+},
+{
+"id": "357203420_041",
+"tab": "direct",
+"level": "Your words",
+"p": 0.441,
+"sim": 0.407,
+"words": true
+},
+{
+"id": "357965586_031",
+"tab": "direct",
+"level": "Your words",
+"p": 0.439,
+"sim": 0.444,
+"words": true
+},
+{
+"id": "356657104_017",
+"tab": "direct",
+"level": "Lower",
+"p": 0.439,
+"sim": 0.413,
+"words": false
+},
+{
+"id": "356759519_095",
+"tab": "direct",
+"level": "Lower",
+"p": 0.437,
+"sim": 0.332,
+"words": false
+},
+{
+"id": "357965586_040",
+"tab": "direct",
+"level": "Your words",
+"p": 0.427,
+"sim": 0.312,
+"words": true
+},
+{
+"id": "357203392_072",
+"tab": "direct",
+"level": "Lower",
+"p": 0.427,
+"sim": 0.311,
+"words": false
+},
+{
+"id": "356759669_004",
+"tab": "direct",
+"level": "Your words",
+"p": 0.42,
+"sim": 0.372,
+"words": true
+},
+{
+"id": "356657295_016",
+"tab": "direct",
+"level": "Your words",
+"p": 0.416,
+"sim": 0.422,
+"words": true
+},
+{
+"id": "357965586_017",
+"tab": "direct",
+"level": "Your words",
+"p": 0.416,
+"sim": 0.389,
+"words": true
+},
+{
+"id": "357824454_024",
+"tab": "direct",
+"level": "Your words",
+"p": 0.413,
+"sim": 0.458,
+"words": true
+},
+{
+"id": "356656885_037",
+"tab": "direct",
+"level": "Lower",
+"p": 0.41,
+"sim": 0.325,
+"words": false
+},
+{
+"id": "357824120_058",
+"tab": "direct",
+"level": "Your words",
+"p": 0.396,
+"sim": 0.441,
+"words": true
+},
+{
+"id": "357823955_058",
+"tab": "direct",
+"level": "Your words",
+"p": 0.389,
+"sim": 0.451,
+"words": true
+},
+{
+"id": "357203420_019",
+"tab": "direct",
+"level": "Your words",
+"p": 0.388,
+"sim": 0.365,
+"words": true
+},
+{
+"id": "356657343_098",
+"tab": "direct",
+"level": "Lower",
+"p": 0.385,
+"sim": 0.305,
+"words": false
+},
+{
+"id": "357203420_014",
+"tab": "direct",
+"level": "Lower",
+"p": 0.367,
+"sim": 0.371,
+"words": false
+},
+{
+"id": "357203588_025",
+"tab": "direct",
+"level": "Your words",
+"p": 0.365,
+"sim": 0.435,
+"words": true
+},
+{
+"id": "356759719_001",
+"tab": "direct",
+"level": "Your words",
+"p": 0.362,
+"sim": 0.375,
+"words": true
+},
+{
+"id": "357823364_009",
+"tab": "direct",
+"level": "Your words",
+"p": 0.358,
+"sim": 0.394,
+"words": true
+},
+{
+"id": "357824120_035",
+"tab": "direct",
+"level": "Your words",
+"p": 0.352,
+"sim": 0.44,
+"words": true
+},
+{
+"id": "357966200_026",
+"tab": "direct",
+"level": "Your words",
+"p": 0.35,
+"sim": 0.388,
+"words": true
+},
+{
+"id": "357967016_005",
+"tab": "direct",
+"level": "Your words",
+"p": 0.344,
+"sim": 0.371,
+"words": true
+},
+{
+"id": "356657199_024",
+"tab": "direct",
+"level": "Lower",
+"p": 0.334,
+"sim": 0.413,
+"words": false
+},
+{
+"id": "357965997_049",
+"tab": "direct",
+"level": "Your words",
+"p": 0.326,
+"sim": 0.371,
+"words": true
+},
+{
+"id": "357824454_014",
+"tab": "direct",
+"level": "Your words",
+"p": 0.281,
+"sim": 0.357,
+"words": true
+},
+{
+"id": "357823856_049",
+"tab": "direct",
+"level": "Your words",
+"p": 0.279,
+"sim": 0.449,
+"words": true
+},
+{
+"id": "357965586_047",
+"tab": "direct",
+"level": "Your words",
+"p": 0.278,
+"sim": 0.411,
+"words": true
+},
+{
+"id": "357824120_096",
+"tab": "direct",
+"level": "Your words",
+"p": 0.276,
+"sim": 0.32,
+"words": true
+},
+{
+"id": "357823955_052",
+"tab": "direct",
+"level": "Your words",
+"p": 0.273,
+"sim": 0.357,
+"words": true
+},
+{
+"id": "357824120_033",
+"tab": "direct",
+"level": "Your words",
+"p": 0.263,
+"sim": 0.428,
+"words": true
+},
+{
+"id": "357824454_022",
+"tab": "direct",
+"level": "Your words",
+"p": 0.251,
+"sim": 0.45,
+"words": true
+},
+{
+"id": "357823955_089",
+"tab": "direct",
+"level": "Your words",
+"p": 0.25,
+"sim": 0.392,
+"words": true
+},
+{
+"id": "357823955_084",
+"tab": "direct",
+"level": "Your words",
+"p": 0.24,
+"sim": 0.429,
+"words": true
+},
+{
+"id": "357823955_086",
+"tab": "direct",
+"level": "Your words",
+"p": 0.238,
+"sim": 0.457,
+"words": true
+},
+{
+"id": "357965586_025",
+"tab": "direct",
+"level": "Your words",
+"p": 0.222,
+"sim": 0.435,
+"words": true
+},
+{
+"id": "357965586_023",
+"tab": "direct",
+"level": "Your words",
+"p": 0.207,
+"sim": 0.456,
+"words": true
+},
+{
+"id": "357966746_049",
+"tab": "direct",
+"level": "Your words",
+"p": 0.199,
+"sim": 0.459,
+"words": true
+},
+{
+"id": "356759370_018",
+"tab": "direct",
+"level": "Your words",
+"p": 0.193,
+"sim": 0.395,
+"words": true
+},
+{
+"id": "357824590_018",
+"tab": "direct",
+"level": "Your words",
+"p": 0.186,
+"sim": 0.478,
+"words": true
+},
+{
+"id": "357203420_034",
+"tab": "direct",
+"level": "Your words",
+"p": 0.186,
+"sim": 0.316,
+"words": true
+},
+{
+"id": "357824120_075",
+"tab": "direct",
+"level": "Your words",
+"p": 0.174,
+"sim": 0.467,
+"words": true
+},
+{
+"id": "357965486_023",
+"tab": "direct",
+"level": "Your words",
+"p": 0.168,
+"sim": 0.337,
+"words": true
+},
+{
+"id": "357204348_011",
+"tab": "direct",
+"level": "Your words",
+"p": 0.16,
+"sim": 0.342,
+"words": true
+},
+{
+"id": "357203420_017",
+"tab": "direct",
+"level": "Your words",
+"p": 0.159,
+"sim": 0.409,
+"words": true
+},
+{
+"id": "357203700_064",
+"tab": "direct",
+"level": "Your words",
+"p": 0.142,
+"sim": 0.369,
+"words": true
+},
+{
+"id": "357966065_011",
+"tab": "direct",
+"level": "Your words",
+"p": 0.14,
+"sim": 0.297,
+"words": true
+},
+{
+"id": "357824120_023",
+"tab": "direct",
+"level": "Your words",
+"p": 0.121,
+"sim": 0.39,
+"words": true
+},
+{
+"id": "357203420_031",
+"tab": "direct",
+"level": "Your words",
+"p": 0.111,
+"sim": 0.378,
+"words": true
+},
+{
+"id": "357824120_077",
+"tab": "direct",
+"level": "Your words",
+"p": 0.083,
+"sim": 0.429,
+"words": true
+},
+{
+"id": "357965586_021",
+"tab": "direct",
+"level": "Your words",
+"p": 0.082,
+"sim": 0.281,
+"words": true
+},
+{
+"id": "357823364_022",
+"tab": "direct",
+"level": "Your words",
+"p": 0.077,
+"sim": 0.344,
+"words": true
+},
+{
+"id": "356759370_017",
+"tab": "direct",
+"level": "Your words",
+"p": 0.045,
+"sim": 0.396,
+"words": true
+},
+{
+"id": "357824120_025",
+"tab": "direct",
+"level": "Your words",
+"p": 0.021,
+"sim": 0.396,
+"words": true
+},
+{
+"id": "357965929_025",
+"tab": "direct",
+"level": "Your words",
+"p": 0.002,
+"sim": 0.372,
+"words": true
+},
+{
+"id": "356759419_011",
+"tab": "context",
+"level": "Match",
+"p": 0.754,
+"sim": 0.441,
+"words": false
+},
+{
+"id": "357823955_085",
+"tab": "context",
+"level": "Lower",
+"p": 0.537,
+"sim": 0.501,
+"words": false
+},
+{
+"id": "357965586_030",
+"tab": "context",
+"level": "Lower",
+"p": 0.524,
+"sim": 0.426,
+"words": false
+},
+{
+"id": "356759444_001",
+"tab": "context",
+"level": "Lower",
+"p": 0.488,
+"sim": 0.409,
+"words": false
+},
+{
+"id": "356760372_005",
+"tab": "context",
+"level": "Lower",
+"p": 0.444,
+"sim": 0.357,
+"words": false
+},
+{
+"id": "357824120_063",
+"tab": "context",
+"level": "Lower",
+"p": 0.384,
+"sim": 0.432,
+"words": false
+},
+{
+"id": "357965586_026",
+"tab": "context",
+"level": "Lower",
+"p": 0.381,
+"sim": 0.349,
+"words": false
+},
+{
+"id": "357824120_027",
+"tab": "context",
+"level": "Lower",
+"p": 0.379,
+"sim": 0.425,
+"words": false
+},
+{
+"id": "356760372_086",
+"tab": "context",
+"level": "Lower",
+"p": 0.376,
+"sim": 0.355,
+"words": false
+},
+{
+"id": "356656764_022",
+"tab": "context",
+"level": "Lower",
+"p": 0.369,
+"sim": 0.413,
+"words": false
+},
+{
+"id": "356759569_169",
+"tab": "context",
+"level": "Lower",
+"p": 0.343,
+"sim": 0.384,
+"words": false
+},
+{
+"id": "357823955_064",
+"tab": "context",
+"level": "Lower",
+"p": 0.321,
+"sim": 0.411,
+"words": false
+}
+],
+"words": {
+"added": 63,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"hindu",
+358
+],
+[
+"vote",
+569
+]
+],
+"near": 0,
+"passages_read": 71,
+"plural": false,
+"scope": "passage",
+"secs": 0.75,
+"stories": 119
+},
+"secs": 8.6,
+"engine_secs": {
+"embed": 0.17,
+"rerank": 8.42,
+"total": 8.59
+},
+"checked": 672,
+"candidates": 718,
+"stop": "all checked",
+"total6": 158,
+"total7": 12
+}
+},
+"Stories on under 19 Asia cup": {
+"set": "IN",
+"L": {
+"rows": [
+{
+"id": "357823758_067",
+"tab": "direct",
+"level": "Match",
+"p": 1.0,
+"sim": 0.601,
+"words": true
+},
+{
+"id": "357823725_075",
+"tab": "direct",
+"level": "Match",
+"p": 1.0,
+"sim": 0.596,
+"words": true
+},
+{
+"id": "357823331_032",
+"tab": "direct",
+"level": "Match",
+"p": 1.0,
+"sim": 0.587,
+"words": true
+},
+{
+"id": "357824590_040",
+"tab": "direct",
+"level": "Match",
+"p": 1.0,
+"sim": 0.583,
+"words": true
+},
+{
+"id": "357823430_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.615,
+"words": true
+},
+{
+"id": "357824590_056",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.608,
+"words": true
+},
+{
+"id": "357823430_042",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.603,
+"words": true
+},
+{
+"id": "357824120_094",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.596,
+"words": true
+},
+{
+"id": "357965963_004",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.594,
+"words": true
+},
+{
+"id": "357824021_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.593,
+"words": true
+},
+{
+"id": "357823856_071",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.586,
+"words": true
+},
+{
+"id": "357824087_090",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.584,
+"words": true
+},
+{
+"id": "357966746_029",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.571,
+"words": true
+},
+{
+"id": "357966234_020",
+"tab": "direct",
+"level": "Match",
+"p": 0.999,
+"sim": 0.569,
+"words": true
+},
+{
+"id": "357965963_031",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.601,
+"words": true
+},
+{
+"id": "357823463_037",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.598,
+"words": true
+},
+{
+"id": "357965895_029",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.595,
+"words": true
+},
+{
+"id": "357823824_093",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.594,
+"words": true
+},
+{
+"id": "357965452_102",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.59,
+"words": true
+},
+{
+"id": "357965452_001",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.589,
+"words": true
+},
+{
+"id": "357965929_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.582,
+"words": false
+},
+{
+"id": "357824320_061",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.582,
+"words": true
+},
+{
+"id": "357967835_108",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.581,
+"words": true
+},
+{
+"id": "356759321_037",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.58,
+"words": true
+},
+{
+"id": "357966404_040",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.579,
+"words": true
+},
+{
+"id": "357823824_076",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.578,
+"words": true
+},
+{
+"id": "356759519_104",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.574,
+"words": true
+},
+{
+"id": "357203784_008",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.566,
+"words": true
+},
+{
+"id": "356657465_046",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.565,
+"words": true
+},
+{
+"id": "357966302_049",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.563,
+"words": true
+},
+{
+"id": "357824354_034",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.559,
+"words": true
+},
+{
+"id": "357965621_054",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.548,
+"words": true
+},
+{
+"id": "357824420_073",
+"tab": "direct",
+"level": "Match",
+"p": 0.998,
+"sim": 0.538,
+"words": true
+},
+{
+"id": "357965895_016",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.609,
+"words": true
+},
+{
+"id": "357965586_012",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.596,
+"words": true
+},
+{
+"id": "357966065_053",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.586,
+"words": true
+},
+{
+"id": "357966370_004",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.581,
+"words": true
+},
+{
+"id": "357824590_041",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.578,
+"words": true
+},
+{
+"id": "356657223_090",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.572,
+"words": true
+},
+{
+"id": "357965997_001",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.572,
+"words": true
+},
+{
+"id": "357824021_064",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.568,
+"words": true
+},
+{
+"id": "357824556_063",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.566,
+"words": true
+},
+{
+"id": "357823988_061",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.563,
+"words": true
+},
+{
+"id": "356760372_023",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.552,
+"words": true
+},
+{
+"id": "357965586_058",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.55,
+"words": true
+},
+{
+"id": "357203336_030",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.55,
+"words": true
+},
+{
+"id": "357967835_114",
+"tab": "direct",
+"level": "Match",
+"p": 0.997,
+"sim": 0.547,
+"words": true
+},
+{
+"id": "357824454_067",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.593,
+"words": true
+},
+{
+"id": "356657152_005",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.588,
+"words": true
+},
+{
+"id": "357824021_060",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.582,
+"words": true
+},
+{
+"id": "357966065_028",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.58,
+"words": true
+},
+{
+"id": "356656716_038",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.578,
+"words": true
+},
+{
+"id": "357203951_005",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.575,
+"words": true
+},
+{
+"id": "356759118_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.566,
+"words": true
+},
+{
+"id": "356656716_011",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.559,
+"words": true
+},
+{
+"id": "357965895_040",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.559,
+"words": true
+},
+{
+"id": "356759419_053",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.556,
+"words": true
+},
+{
+"id": "357824590_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.55,
+"words": true
+},
+{
+"id": "357824454_057",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.543,
+"words": true
+},
+{
+"id": "357823331_085",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.542,
+"words": true
+},
+{
+"id": "357966133_067",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.53,
+"words": true
+},
+{
+"id": "357967016_080",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.524,
+"words": true
+},
+{
+"id": "357966746_061",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.492,
+"words": true
+},
+{
+"id": "357967835_048",
+"tab": "direct",
+"level": "Match",
+"p": 0.996,
+"sim": 0.483,
+"words": true
+},
+{
+"id": "357202915_044",
+"tab": "direct",
+"level": "Match",
+"p": 0.995,
+"sim": 0.585,
+"words": true
+},
+{
+"id": "356759619_016",
+"tab": "direct",
+"level": "Match",
+"p": 0.995,
+"sim": 0.558,
+"words": true
+},
+{
+"id": "357203784_045",
+"tab": "direct",
+"level": "Match",
+"p": 0.995,
+"sim": 0.554,
+"words": true
+},
+{
+"id": "357966065_005",
+"tab": "direct",
+"level": "Match",
+"p": 0.995,
+"sim": 0.529,
+"words": false
+},
+{
+"id": "357965452_170",
+"tab": "direct",
+"level": "Match",
+"p": 0.995,
+"sim": 0.504,
+"words": true
+},
+{
+"id": "357966065_018",
+"tab": "direct",
+"level": "Match",
+"p": 0.994,
+"sim": 0.563,
+"words": true
+},
+{
+"id": "356759917_122",
+"tab": "direct",
+"level": "Match",
+"p": 0.994,
+"sim": 0.563,
+"words": true
+},
+{
+"id": "356759619_046",
+"tab": "direct",
+"level": "Match",
+"p": 0.994,
+"sim": 0.551,
+"words": true
+},
+{
+"id": "357824454_073",
+"tab": "direct",
+"level": "Match",
+"p": 0.994,
+"sim": 0.548,
+"words": true
+},
+{
+"id": "356759917_063",
+"tab": "direct",
+"level": "Match",
+"p": 0.994,
+"sim": 0.536,
+"words": true
+},
+{
+"id": "357967016_076",
+"tab": "direct",
+"level": "Match",
+"p": 0.994,
+"sim": 0.5,
+"words": true
+},
+{
+"id": "356657247_070",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.568,
+"words": true
+},
+{
+"id": "356657223_034",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.568,
+"words": true
+},
+{
+"id": "356759419_034",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.561,
+"words": true
+},
+{
+"id": "357966065_041",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.558,
+"words": true
+},
+{
+"id": "356759519_110",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.557,
+"words": true
+},
+{
+"id": "356657343_181",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.551,
+"words": true
+},
+{
+"id": "356759768_025",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.539,
+"words": true
+},
+{
+"id": "357966472_007",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.534,
+"words": true
+},
+{
+"id": "357824320_009",
+"tab": "direct",
+"level": "Match",
+"p": 0.993,
+"sim": 0.495,
+"words": true
+},
+{
+"id": "357823725_067",
+"tab": "direct",
+"level": "Match",
+"p": 0.992,
+"sim": 0.548,
+"words": true
+},
+{
+"id": "356657343_008",
+"tab": "direct",
+"level": "Match",
+"p": 0.992,
+"sim": 0.546,
+"words": true
+},
+{
+"id": "357965929_009",
+"tab": "direct",
+"level": "Match",
+"p": 0.992,
+"sim": 0.532,
+"words": false
+},
+{
+"id": "356656860_011",
+"tab": "direct",
+"level": "Match",
+"p": 0.992,
+"sim": 0.507,
+"words": true
+},
+{
+"id": "357824253_044",
+"tab": "direct",
+"level": "Match",
+"p": 0.992,
+"sim": 0.502,
+"words": true
+},
+{
+"id": "356656597_084",
+"tab": "direct",
+"level": "Match",
+"p": 0.991,
+"sim": 0.523,
+"words": true
+},
+{
+"id": "357824021_050",
+"tab": "direct",
+"level": "Match",
+"p": 0.99,
+"sim": 0.564,
+"words": true
+},
+{
+"id": "357965929_010",
+"tab": "direct",
+"level": "Match",
+"p": 0.99,
+"sim": 0.543,
+"words": false
+},
+{
+"id": "357965621_002",
+"tab": "direct",
+"level": "Match",
+"p": 0.99,
+"sim": 0.516,
+"words": true
+},
+{
+"id": "357965862_059",
+"tab": "direct",
+"level": "Match",
+"p": 0.99,
+"sim": 0.483,
+"words": true
+},
+{
+"id": "356657343_107",
+"tab": "direct",
+"level": "Match",
+"p": 0.989,
+"sim": 0.537,
+"words": true
+},
+{
+"id": "357824556_005",
+"tab": "direct",
+"level": "Match",
+"p": 0.987,
+"sim": 0.522,
+"words": true
+},
+{
+"id": "356759943_016",
+"tab": "direct",
+"level": "Match",
+"p": 0.987,
+"sim": 0.502,
+"words": true
+},
+{
+"id": "357965929_011",
+"tab": "direct",
+"level": "Match",
+"p": 0.985,
+"sim": 0.542,
+"words": true
+},
+{
+"id": "356657295_039",
+"tab": "direct",
+"level": "Match",
+"p": 0.983,
+"sim": 0.554,
+"words": true
+},
+{
+"id": "357966031_002",
+"tab": "direct",
+"level": "Match",
+"p": 0.982,
+"sim": 0.501,
+"words": false
+},
+{
+"id": "356656835_065",
+"tab": "direct",
+"level": "Match",
+"p": 0.973,
+"sim": 0.569,
+"words": false
+},
+{
+"id": "357965794_005",
+"tab": "direct",
+"level": "Match",
+"p": 0.966,
+"sim": 0.462,
+"words": true
+},
+{
+"id": "357824420_081",
+"tab": "direct",
+"level": "Match",
+"p": 0.939,
+"sim": 0.364,
+"words": true
+},
+{
+"id": "357824354_031",
+"tab": "direct",
+"level": "Match",
+"p": 0.836,
+"sim": 0.265,
+"words": true
+},
+{
+"id": "356656716_006",
+"tab": "direct",
+"level": "Match",
+"p": 0.811,
+"sim": 0.281,
+"words": true
+},
+{
+"id": "356656716_039",
+"tab": "direct",
+"level": "Match",
+"p": 0.729,
+"sim": 0.377,
+"words": false
+},
+{
+"id": "357966031_005",
+"tab": "direct",
+"level": "Lower",
+"p": 0.562,
+"sim": 0.415,
+"words": false
+},
+{
+"id": "357824454_058",
+"tab": "direct",
+"level": "Lower",
+"p": 0.394,
+"sim": 0.342,
+"words": false
+},
+{
+"id": "357965794_001",
+"tab": "context",
+"level": "Match",
+"p": 0.987,
+"sim": 0.489,
+"words": false
+},
+{
+"id": "357966031_001",
+"tab": "context",
+"level": "Match",
+"p": 0.986,
+"sim": 0.421,
+"words": false
+},
+{
+"id": "357966031_004",
+"tab": "context",
+"level": "Match",
+"p": 0.984,
+"sim": 0.453,
+"words": false
+},
+{
+"id": "356759469_022",
+"tab": "context",
+"level": "Match",
+"p": 0.983,
+"sim": 0.512,
+"words": false
+},
+{
+"id": "357965621_001",
+"tab": "context",
+"level": "Match",
+"p": 0.982,
+"sim": 0.471,
+"words": false
+},
+{
+"id": "357202915_045",
+"tab": "context",
+"level": "Match",
+"p": 0.973,
+"sim": 0.543,
+"words": false
+},
+{
+"id": "357966065_004",
+"tab": "context",
+"level": "Match",
+"p": 0.969,
+"sim": 0.493,
+"words": false
+},
+{
+"id": "357966065_006",
+"tab": "context",
+"level": "Match",
+"p": 0.952,
+"sim": 0.427,
+"words": false
+},
+{
+"id": "357965929_007",
+"tab": "context",
+"level": "Lower",
+"p": 0.444,
+"sim": 0.386,
+"words": false
+}
+],
+"words": {
+"added": 2,
+"capped": false,
+"forms": false,
+"gate": false,
+"gated_out": 0,
+"groups": [
+[
+"cup",
+185
+],
+[
+"19",
+208
+],
+[
+"asia",
+284
+]
+],
+"near": 0,
+"passages_read": 2,
+"plural": false,
+"scope": "passage",
+"secs": 0.04,
+"stories": 99
+},
+"secs": 3.5,
+"engine_secs": {
+"embed": 0.18,
+"rerank": 3.33,
+"total": 3.51
+},
+"checked": 252,
+"candidates": 252,
+"stop": "all checked",
+"total6": 108,
+"total7": 9
+}
+}
+}

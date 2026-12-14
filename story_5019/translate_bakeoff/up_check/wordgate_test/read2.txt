@@ -1,0 +1,388 @@
+[1] IN Q='Stories on hindu vote' 356656764_022 TimesNowNavbha 08:14 29w | A:context/Lower C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[2] IN Q='Stories on hindu vote' 356656885_145 RepublicBharat 08:57 48w | A:context/Lower C:direct/Your words N:direct/Your words L:direct/Match | KNOWN g
+[3] IN Q='Stories on hindu vote' 356656957_041 ABPNewsYT 08:28 121w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[4] IN Q='Stories on hindu vote' 356657223_068 IndiaTvSpeedYT 08:34 53w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[5] IN Q='Stories on hindu vote' 356657465_016 Bharat242 08:14 239w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[6] IN Q='Stories on hindu vote' 356759419_045 IndiaTvYT 09:40 175w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[7] IN Q='Stories on hindu vote' 356759519_095 News18IndiaYT 09:15 465w | A:context/Lower C:direct/Your words N:direct/Your words L:direct/Lower | KNOWN g
+[8] IN Q='Stories on hindu vote' 356759569_169 ABPNewsYT 09:59 69w | A:- C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[9] IN Q='Stories on hindu vote' 356759669_019 RepublicBharat 09:28 69w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[10] IN Q='Stories on hindu vote' 356759669_049 RepublicBharat 09:57 90w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[11] IN Q='Stories on hindu vote' 356759843_047 TimesNowNavbha 09:46 252w | A:- C:direct/Your words N:- L:- | KNOWN b
+[12] IN Q='Stories on hindu vote' 356760372_005 IndiaTvSpeedYT 09:01 62w | A:- C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[13] IN Q='Stories on hindu vote' 356760372_086 IndiaTvSpeedYT 09:38 58w | A:- C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[14] IN Q='Stories on hindu vote' 357203111_012 AajTakYT 13:20 441w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[15] IN Q='Stories on hindu vote' 357203392_072 IndiaTvSpeedYT 13:31 147w | A:- C:direct/Your words N:direct/Your words L:direct/Lower | KNOWN g
+[16] IN Q='Stories on hindu vote' 357203420_005 IndiaTvYT 13:03 300w | A:direct/Match C:direct/Match N:direct/Match L:- | KNOWN g
+[17] IN Q='Stories on hindu vote' 357203420_015 IndiaTvYT 13:12 84w | A:context/Lower C:direct/Your words N:context/Lower L:- | KNOWN g
+[18] IN Q='Stories on hindu vote' 357203420_021 IndiaTvYT 13:22 213w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[19] IN Q='Stories on hindu vote' 357203420_022 IndiaTvYT 13:23 133w | A:direct/Match C:direct/Match N:direct/Match L:- | KNOWN g
+[20] IN Q='Stories on hindu vote' 357203420_023 IndiaTvYT 13:24 181w | A:context/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[21] IN Q='Stories on hindu vote' 357203420_030 IndiaTvYT 13:29 1051w | A:- C:direct/Your words N:- L:- | KNOWN b
+[22] IN Q='Stories on hindu vote' 357203420_031 IndiaTvYT 13:35 130w | A:direct/Your words C:direct/Your words N:- L:direct/Your words | KNOWN j
+[23] IN Q='Stories on hindu vote' 357203420_058 IndiaTvYT 13:57 52w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[24] IN Q='Stories on hindu vote' 357204348_051 CnnNews18 13:59 47w | A:- C:direct/Your words N:- L:- | KNOWN g
+[25] IN Q='Stories on hindu vote' 357823758_013 TimesNowNavbha 18:12 205w | A:- C:direct/Your words N:- L:- | KNOWN b
+[26] IN Q='Stories on hindu vote' 357823955_055 IndiaTvYT 18:29 264w | A:- C:direct/Your words N:- L:- | KNOWN g
+[27] IN Q='Stories on hindu vote' 357823955_059 IndiaTvYT 18:32 606w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[28] IN Q='Stories on hindu vote' 357823955_064 IndiaTvYT 18:37 144w | A:- C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[29] IN Q='Stories on hindu vote' 357823955_070 IndiaTvYT 18:40 205w | A:- C:direct/Your words N:- L:- | KNOWN g
+[30] IN Q='Stories on hindu vote' 357823955_078 IndiaTvYT 18:44 1006w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[31] IN Q='Stories on hindu vote' 357823955_085 IndiaTvYT 18:53 89w | A:direct/Lower C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[32] IN Q='Stories on hindu vote' 357824021_016 NDTVIndiaYT 18:18 240w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[33] IN Q='Stories on hindu vote' 357824021_020 NDTVIndiaYT 18:22 131w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[34] IN Q='Stories on hindu vote' 357824021_022 NDTVIndiaYT 18:23 183w | A:- C:direct/Your words N:- L:- | KNOWN b
+[35] IN Q='Stories on hindu vote' 357824120_022 News24YT 18:10 129w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[36] IN Q='Stories on hindu vote' 357824120_025 News24YT 18:12 309w | A:direct/Your words C:direct/Your words N:- L:direct/Your words | KNOWN j
+[37] IN Q='Stories on hindu vote' 357824120_027 News24YT 18:15 296w | A:context/Lower C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[38] IN Q='Stories on hindu vote' 357824120_030 News24YT 18:18 41w | A:- C:direct/Your words N:- L:- | KNOWN g
+[39] IN Q='Stories on hindu vote' 357824120_031 News24YT 18:18 86w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[40] IN Q='Stories on hindu vote' 357824120_046 News24YT 18:28 107w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[41] IN Q='Stories on hindu vote' 357824120_060 News24YT 18:36 51w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[42] IN Q='Stories on hindu vote' 357824120_063 News24YT 18:37 86w | A:direct/Lower C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[43] IN Q='Stories on hindu vote' 357824120_066 News24YT 18:38 80w | A:context/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[44] IN Q='Stories on hindu vote' 357824120_068 News24YT 18:39 71w | A:- C:direct/Your words N:- L:- | KNOWN b
+[45] IN Q='Stories on hindu vote' 357824120_075 News24YT 18:42 161w | A:direct/Your words C:direct/Your words N:- L:direct/Your words | KNOWN j
+[46] IN Q='Stories on hindu vote' 357824590_010 Bharat242 18:07 594w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[47] IN Q='Stories on hindu vote' 357965586_026 ABPNewsYT 19:25 219w | A:context/Lower C:direct/Your words N:direct/Your words L:context/Lower | KNOWN g
+[48] IN Q='Stories on hindu vote' 357965586_036 ABPNewsYT 19:34 201w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[49] IN Q='Stories on hindu vote' 357965621_025 AajTakYT 19:28 155w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[50] IN Q='Stories on hindu vote' 357965929_025 IndiaTodayYT 19:25 269w | A:direct/Your words C:direct/Your words N:- L:direct/Your words | KNOWN j
+[51] IN Q='Stories on hindu vote' 357966065_011 NDTVIndiaYT 19:13 180w | A:direct/Your words C:direct/Your words N:- L:direct/Your words | KNOWN j
+[52] IN Q='Stories on hindu vote' 357966200_005 NewsNationYT 19:07 303w | A:direct/Lower C:direct/Your words N:direct/Your words L:- | KNOWN g
+[53] IN Q='Stories on hindu vote' 357966746_040 Bharat242 19:33 580w | A:- C:direct/Your words N:direct/Your words L:- | KNOWN g
+[54] IN Q='Stories on hindu vote' 357967016_048 News24YT 19:35 295w | A:- C:direct/Your words N:- L:- | KNOWN b
+[55] IN Q='Stories on hindu vote' 357967016_064 News24YT 19:44 122w | A:- C:direct/Your words N:- L:- | KNOWN b
+[56] IN Q='Stories on under 19 Asia cup' 357966031_005 NDTV24x7 19:03 239w | A:context/Lower C:context/Lower N:context/Lower L:direct/Lower | KNOWN g
+[57] S5 Q='GST collection' 356657128_009 ETNowSwadeshYT 08:23 198w | A:- C:- N:- L:direct/Lower
+    CTX: India · GST Council tax rate reforms and compliance relaxations · GST Council, Chirag Ji
+    START: Now, my last question will be, sir, that during this Diwali, we saw that the GST Council also made big announcements. So, which announcement do you think has been beneficial for the common people, and after that, we... We will
+    WORDS: …be, sir, that during this Diwali, we saw that the GST Council also made big announcements. So, which announcement do you… || …Besides, the government has relaxed the filing of returns, registration, GST compliance, arrest powers, and all that. That will be very…
+[58] S5 Q='GST collection' 357965828_007 ETNowSwadeshYT 19:20 227w | A:- C:- N:- L:direct/Lower
+    CTX: India · GST Council tax rate optimization and compliance relaxation · GST Council, Chirag Ji
+    START: Now, the last question I have, sir, is that during this Diwali, we saw that the GST Council also made big announcements. So, which announcement do you think has been beneficial for the common people? And after that, we will
+    WORDS: …sir, is that during this Diwali, we saw that the GST Council also made big announcements. So, which announcement do you… || …lower side. So, it's a big advantage. Otherwise, the registration GST compliance, arrest powers, the government has relaxed all those things,…
+[59] S5 Q='Olympic medal' 356656885_079 RepublicBharat 08:39 23w | A:- C:- N:- L:direct/Lower
+    CTX: Bulandshahar, Uttar Pradesh, India · Arjuna Award presentation · Arvind Singh, Tokyo Olympics, Asian Games
+    START: Olympian Arvind Singh, from Bulandshahar, was awarded the Arjuna Award. He represented the country in rowing at the Tokyo Olympics and Asian Games.
+    WORDS: …Olympian Arvind Singh, from Bulandshahar, was awarded the Arjuna Award. He…
+[60] S5 Q='Olympic medal' 356759118_018 SansadTv1 09:18 107w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: Doha, Qatar · ISSF Shooting World Championship · Vivaan Kapoor, Elfehan, Udayveer Singh Jai
+    START: In the Shooting World Championship, India's Vivaan Kapoor has won a silver medal in the men's trap event with a शानदार performance. In the final of the championship held in Doha, Vivaan won the gold medal after shooting 29 out
+    WORDS: …Shooting World Championship, India's Vivaan Kapoor has won a silver medal in the men's trap event with a शानदार performance. In… || …Vivaan also secured India's quota for the Los Angeles 2028 Olympics. India's Udayveer Singh Jai came in sixth place. This is…
+[61] S5 Q='airport expansion' 357823791_009 News9English 18:14 1019w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: United States · Nationwide aviation ground stop and flight cancellations due to a telecommunications outage · Federal Aviation Administration (FAA), Sean Duffy
+    START: Imagine arriving at an airport, checking in your luggage, collecting your boarding pass, and taking your seat. Your aircraft is ready, the passengers are on board, the engines are running, but suddenly across the United States, aircrafts are ordered to
+    WORDS: …Imagine arriving at an airport, checking in your luggage, collecting your boarding pass, and taking… || …system experienced a nationwide disruption that grounded departing flights at airports across the country and the incident raises a much bigger…
+[62] S5 Q='cancer treatment' 356759118_040 SansadTv1 09:45 1751w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: India · Awareness and prevention of substance abuse and addiction among youth · Dr. Kanauadia, Gauri ji, Sansad Tv
+    START: So, we understand that various factors are responsible for substance use, and you know that various initiatives are being taken by the government. But Dr. Kumar, of an addiction, does not happen overnight. It starts gradually, and families fail to
+    WORDS: …will get the next dose that is a time the treatment must be initiated early prevention is nothing better than this… || …it is harmful, that it can create health-related issues, including cancer, but they are aware, but they are not able to…
+[63] S5 Q='cancer treatment' 357966099_028 NDTVProfitYT 19:38 1058w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: India · Advancements in minimally invasive neurosurgery for brain aneurysms · Dr. Kohler (or Dr. Cohen)
+    START: Okay, like you said, we should get a scan done, right? An MRI, for example. And if somebody finds out they have an aneurysm, which is good that they find out in time, like they say, you know, even whether
+    WORDS: …in time, like they say, you know, even whether it's cancer, get to know early, it's treatable better. When do you… || …place stents, stent-like devices, and it's a very minimally invasive treatment, which is. Stent-like devices, and it's a very minimally invasive…
+[64] S5 Q='car sales' 356760043_073 24NewsYT 09:47 102w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: Kozhikode, Kerala · Drug trafficking and road accident · Mohammed Safan, MDMA, Puthuppady
+    START: The incident of a young man from Kozhikode, who was involved in an accident while driving a car with excessive MDMA, led to the recovery of the drug from the car of the accused, Mohammed Safan, a native of Kakkoor.
+    WORDS: …Kozhikode, who was involved in an accident while driving a car with excessive MDMA, led to the recovery of the drug… || …Kakkoor. Police have seized over six lakh rupees from the sale of MDMA in more than thirty villages. The incident occurred…
+[65] S5 Q='car sales' 357202915_086 ReporterTvYT 13:54 64w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: Kozhikode, Kerala, India · Drug trafficking and road accident · Mohammed Shafan
+    START: In a Finland investigation, thirty grams of MDMA and sixty thousand rupees were seized in an accident caused by hitting a car that had drugs inside. The police have transferred Mohammed Shafan, a native of Kakos, who was found unconscious,
+    WORDS: …rupees were seized in an accident caused by hitting a car that had drugs inside. The police have transferred Mohammed Shafan,… || …the hospital, assessing that the money was obtained from drug sales. The police also stated that the youth is accused in…
+[66] S5 Q='child marriage' 356657343_157 News18IndiaYT 08:55 55w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: Ajmer, Rajasthan and Prayagraj, Uttar Pradesh · Stray bull attack and domestic murder
+    START: Here's the translation of the Hindi text into English, following the provided guidelines: * In Ajmer, Rajasthan, a woman and an innocent child were trampled by a stray bull that went berserk. * In Prayagraj, Uttar Pradesh, a wife killed
+    WORDS: …guidelines: * In Ajmer, Rajasthan, a woman and an innocent child were trampled by a stray bull that went berserk. *… || …smashing him with stones, just three months after their love marriage.…
+[67] S5 Q='child marriage' 357966234_040 NewsXYT 19:51 1334w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: -
+    START: Hello and welcome back to We Women Want. We're here discussing women's health today and I couldn't have had a better panel. So we were talking about, Ritu, you said 35 is the age when a person should start coming
+    WORDS: …and you're not having any other issues, or you're not married, you don't need a preconception counseling. I think 30 is… || …your fertility plan. It's not about you should have a child at 30, you should have a child, you should have…
+[68] S5 Q='climate change' 356760722_027 ZeeBusinessYT 09:45 686w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: India · Automotive product review and launch · Volvo, Volvo XC60 (2027 model)
+    START: The company has given a major update to the 2027 Volvo XC60, after which the entire driving experience of this car has changed. Let's find out how much Volvo's popular car has changed from before. So friends, today I have
+    WORDS: …after which the entire driving experience of this car has changed. Let's find out how much Volvo's popular car has changed… || …look is quite good, and there's no need for any changes, so the company has retained the look and design. Let's…
+[69] S5 Q='climate change' 357966472_008 WionTvYT 19:02 147w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: France · Anti-government protests and strikes · French government, high school teachers, students
+    START: The world is grappling with growing public discontent as people take to the streets to demand change, challenge government policies, and make their voice. To the streets to demand change, challenge government policies, and make their voices heard. From Europe
+    WORDS: …public discontent as people take to the streets to demand change, challenge government policies, and make their voice. To the streets… || …protests are unfolding over a wide range of issues, from climate action and political decisions to rising prices and government accountability.…
+[70] S5 Q='custodial death' 356656860_052 ReporterTvYT 08:36 117w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Kozhikode, Kerala · Suicide of a woman during a bank property seizure · Kavitha, South Indian Bank, Perambra police
+    START: The post-mortem of Kavitha, who was found dead during the seizure operation in Perambra, Kozhikode, was conducted today. When bank officials and the police arrived at the house, they found Kavitha hanging in the kitchen of her old house adjacent
+    WORDS: …adjacent to the house. Relatives allege that the cause of death was mental distress due to the threat of seizure. However,… || …were delayed. Perambra police have registered a case of unnatural death and started an investigation. Abhijith has more information. Was it…
+[71] S5 Q='custodial death' 356656885_101 RepublicBharat 08:42 15w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Chandigarh, Punjab · Suicide of a police officer · Head Constable Gurmangal Singh
+    START: In Chandigarh, Head Constable Gurmangal Singh committed suicide by shooting himself with his licensed gun.
+    WORDS: 
+[72] S5 Q='custodial death' 356657343_058 News18IndiaYT 08:07 27w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Chandigarh, Punjab · Death of a police officer · Punjab Police head constable
+    START: In Chandigarh, a Punjab Police head constable died after being shot with a government-issued gun. Police are investigating whether the death was a suicide or an accident.
+    WORDS: …shot with a government-issued gun. Police are investigating whether the death was a suicide or an accident.…
+[73] S5 Q='custodial death' 356657343_160 News18IndiaYT 08:55 29w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Chandigarh, Punjab · Suicide of a police officer · Head Constable Gurmangal Singh, Punjab Police
+    START: In Chandigarh, a head constable of the Punjab Police died after being shot with a government-issued gun. Police are investigating whether the death was a suicide or an accident.
+    WORDS: …shot with a government-issued gun. Police are investigating whether the death was a suicide or an accident.…
+[74] S5 Q='custodial death' 356759519_040 News18IndiaYT 09:05 29w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Chandigarh, Punjab · Suicide of a police officer · Gurmangal Singh, Punjab Police
+    START: In Chandigarh, a police head constable from Punjab Police died after being shot with a government-issued gun. Police are investigating whether the death was a suicide or an accident.
+    WORDS: …shot with a government-issued gun. Police are investigating whether the death was a suicide or an accident.…
+[75] S5 Q='custodial death' 356759719_012 Tv9Bharatvarsh 09:04 35w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Chandigarh, Punjab · Death of a police officer · Gurmangat Singh, Punjab Police
+    START: In Panjab University, a head constable of the Punjab Police, deployed on security duty, died under suspicious circumstances. According to initial information, Gurmangat Singh, a thirty-six-year-old head constable, allegedly shot himself with his service weapon.
+    WORDS: 
+[76] S5 Q='custodial death' 357823988_022 NDTV24x7 18:37 276w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Madurai, Tamil Nadu · Death of a truck driver in a police station restroom · TBK, Satya Kumar, Madurai Police
+    START: TBK spokesperson Satya Kumar responds to the opposition's criticism over a complaint found dead at a Madurai police station. He has responded to TBK's charges. Found dead at a Madurai police station. He has responded to TBK's charges saying that
+    WORDS: …has responded to TBK's charges saying that the politics over death is condemnable and an inquiry has been ordered. But at… || …By looking at the facts, definitely it's not a lock-up death. The opposition is trying to bring in this kind of…
+[77] S5 Q='defence deal' 357823562_002 WionTvYT 18:00 45w | A:direct/Match C:direct/Match N:direct/Match L:context/Lower
+    CTX: Japan · US-Japan security and defense cost-sharing negotiations · United States, Japan
+    START: Japanese media reports citing sources claim that US has asked Tokyo to triple the payments for the American forces stationed in the country, seeking $19 for expenses in 2027, three times the previous amount. Seeking $19 for expenses in 2027,
+    WORDS: 
+[78] S5 Q='defence deal' 357966472_003 WionTvYT 19:00 34w | A:direct/Match C:direct/Match N:direct/Match L:context/Lower
+    CTX: Japan · US-Japan security and defense funding negotiations · United States, Japan
+    START: Japanese media reports, citing sources claim that the US has asked Tokyo to triple the payments for American forces stationed in the country, seeking $19 for expenses in 2027, three times the previous amount.
+    WORDS: 
+[79] S5 Q='fake currency' 356656645_110 Tv9Bharatvarsh 08:51 75w | A:- C:- N:- L:direct/Lower
+    CTX: Nashik, Maharashtra · Seizure of illegal cash and arrest of a suspect · RPF, Amrit Bharat Express
+    START: A major operation by the Nashik Road Railway Station RPF has resulted in the seizure of approximately one and a half crore rupees in cash from a suspect. According to reports, the seizure occurred during an investigation of the Amrit
+    WORDS: 
+[80] S5 Q='forest fire' 356656692_073 ZeeNewsYT 08:36 46w | A:- C:- N:- L:direct/Lower
+    CTX: Chakradharpur, Jharkhand · Massive fire and explosions · Chunchun Tal
+    START: A massive fire broke out in Chunchun Tal in Chakradharpur, Jharkhand, and the flames took a devastating turn. The intense flames caused a commotion, and the entire area was in disarray. The rapid explosions created a chaotic situation, and the
+    WORDS: …A massive fire broke out in Chunchun Tal in Chakradharpur, Jharkhand, and the…
+[81] S5 Q='gang war' 356657367_060 News24YT 08:38 39w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Delhi NCR, India · Arrest of a gang member · Rohit (alias Haddi), Kala Jathedi gang
+    START: The arrest of Rohit, also known as "Hadi," a wanted member of the notorious Kala Jathedi gang, took place in the Bhalsawa Dairy area. Rohit has been charged with attempted murder, robbery, and ten cases under the Arms Act.
+    WORDS: …as "Hadi," a wanted member of the notorious Kala Jathedi gang, took place in the Bhalsawa Dairy area. Rohit has been…
+[82] S5 Q='gang war' 356759917_032 ZeeNCR 09:29 36w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Delhi, India · Police encounter and arrest of a gangster · Prakash (alias Akash or Chinu), Delhi Police
+    START: In Delhi's Patel Nagar, an encounter between police and criminals resulted in the arrest of a gangster named Prakash, also known as Akash, also known as Chinu. During the encounter, he was shot in the leg.
+    WORDS: …between police and criminals resulted in the arrest of a gangster named Prakash, also known as Akash, also known as Chinu.…
+[83] S5 Q='gang war' 357203644_031 RepublicBharat 13:33 190w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Dholpur, Madhya Pradesh · Election-related violence and street brawl · Two rival groups, local police
+    START: A bureau report from Republic Bharat, and the news is now from Dholpur. In Basedi, Dholpur district, a violent fight broke out between two groups over an election dispute. Lathis and sticks were used by both sides, and one person
+    WORDS: 
+[84] S5 Q='gang war' 357823496_059 ZeeNewsYT 18:32 1298w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Portugal, India · Investigation into a transnational extortion and money laundering syndicate · Lawrence Bishnoi, Goldie Brar, Rohit Godara
+    START: The story of the Portugal Gangster Network started from a warehouse and reached the pizza and kebab business in Portugal, which surprised the investigating agencies. The investigation revealed a person who received money through hawala. My brother who lives in
+    WORDS: …The story of the Portugal Gangster Network started from a warehouse and reached the pizza and… || …moved under the guise of this system. This means that gangsters sitting abroad are not only playing the game of threats,…
+[85] S5 Q='gang war' 357966302_041 TotalTv 19:46 367w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: Mohali, Punjab and Delhi, India · Ransom and threat case against Arvind Kejriwal · Komal Jangra (alias Cobra), Tilakraj, Arvind Kejriwal
+    START: In Badgange Khabar, the family of Komal Jangra alias Cobra, the accused in the case of demanding a ransom of seven crore rupees and threatening to harm former Delhi Chief Minister Arvind Kejriwal and his family, has come forward in
+    WORDS: …Komal innocent, saying that he has no connection with any gang. He alleged that Komal is being used as a political… || …that it has been deliberately framed according to the political war, and the matter is being given a political tool. It…
+[86] S5 Q='hate speech' 356656764_039 TimesNowNavbha 08:19 166w | A:context/Lower C:context/Lower N:context/Lower L:direct/Match
+    CTX: India · Allegations of radicalization and hate speech · Zakir Naik, Islamic Research Foundation, Modi government
+    START: Until ten years ago, Zakir Naik lived in Mumbai and ran the Islamic Research Foundation. Zakir Naik founded the Islamic Research Foundation in February 1991. There was a TV channel called Peace TV, and it was through that channel that
+    WORDS: …in a way that would incite people's emotions and create hatred in their hearts. He would praise terrorists like Osama bin… || …terrorist. Zakir Naik justified suicide attacks and spread animosity and hatred on religious grounds, making objectionable comments about Hindu deities and…
+[87] S5 Q='highway construction' 357823496_023 ZeeNewsYT 18:05 12w | A:- C:- N:- L:direct/Lower
+    CTX: Meerut, Uttar Pradesh, India · Infrastructure development and connectivity · Delhi Meerut Expressway, Ganga Expressway
+    START: The Delhi Meerut Expressway. And the Ganga Expressway from Meerut to Prayagraj.
+    WORDS: 
+[88] S5 Q='liquor ban' 357965452_128 News18DelhiNCR 19:45 37w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Gorakhpur, Uttar Pradesh · Crackdown on illegal liquor manufacturing · Police, illicit liquor manufacturers
+    START: In Gorakhpur, a major crackdown against illegal country liquor has resulted in the recovery of 48 liters of illicit liquor, approximately 750 kg of 'lahan' (a type of sugar), and the destruction of several liquor manufacturing factories.
+    WORDS: …In Gorakhpur, a major crackdown against illegal country liquor has resulted in the recovery of 48 liters of illicit… || …'lahan' (a type of sugar), and the destruction of several liquor manufacturing factories.…
+[89] S5 Q='music concert' 356656982_065 AajTakYT 08:37 40w | A:- C:- N:- L:direct/Lower
+    CTX: Ahmedabad, Gujarat · Diljit Dosanjh concert at Narendra Modi Stadium · Diljit Dosanjh, search committee, Narendra Modi Stadium
+    START: For an hour and a half, the search committee at the customs house, in the office of the committee president, demanded a ban on four songs and bullet belts at Diljit's show at the Narendra Modi Stadium on November 21st.
+    WORDS: 
+[90] S5 Q='music concert' 356657440_031 24NewsYT 08:25 162w | A:context/Lower C:context/Lower N:context/Lower L:direct/Match
+    CTX: Dubai, UAE · Live concert performance · Siddhu (singer), Coca-Cola Arena
+    START: When I was talking to him, I think the dear viewers misunderstood when I used 'coke' instead of 'chachiya' while talking to our sister. I didn't refer to the beverage as 'paaniyam'; I mentioned 'coke arena,' which is the largest
+    WORDS: …we consider the top ten singers in our South Indian music scene, Siddhu, who has transformed into a singer, is going…
+[91] S5 Q='naval exercise' 357823562_012 WionTvYT 18:08 97w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Taiwan, China · Chinese military drills and regional tensions · China, Taiwan, G7 foreign ministers
+    START: The drills also come amid a piece of. Taipei would not bow to pressure. The drills also come amid a period of internal turmoil with China's military establishment following the expulsion of several senior military officials during the Communist Party's
+    WORDS: 
+[92] S5 Q='online scam' 356657007_032 CNBCPrimeHD 08:38 65w | A:context/Lower C:context/Lower N:context/Lower L:direct/Lower
+    CTX: USA · Fraudulent drug rehabilitation and addiction treatment scams · Chapman
+    START: And to attract new clients, Chapman mirrors the legitimate treatment industry with evocative advertising, as seen here on his website. You'd see these. seen here on his website. You'd see these beautiful websites. You'd see these wonderful pictures of sunsets,
+    WORDS: 
+[93] S5 Q='online scam' 356759793_010 DDNews2 09:27 51w | A:- C:- N:- L:direct/Lower
+    CTX: India · Cyber security awareness campaign · Cyber Alert program
+    START: These cyber alerts are actually a very important issue because cyber scams, cyber frauds, all these things are happening, it's a very serious matter, and creating awareness about it, and this cyber alert program that you people have created is
+    WORDS: …cyber alerts are actually a very important issue because cyber scams, cyber frauds, all these things are happening, it's a very…
+[94] S5 Q='online scam' 356759793_031 DDNews2 09:52 52w | A:- C:- N:- L:direct/Lower
+    CTX: India · Cyber security awareness campaign · DD News, cyber alert program
+    START: These cyber alerts are actually a very important issue because cyber scams, cyber frauds, all these things are happening, it's a very serious matter, and creating awareness about it, and this cyber alert program that you people have created is
+    WORDS: …cyber alerts are actually a very important issue because cyber scams, cyber frauds, all these things are happening, it's a very…
+[95] S5 Q='online scam' 356759917_095 ZeeNCR 09:44 25w | A:- C:- N:- L:direct/Lower
+    CTX: Saharanpur, Uttar Pradesh · Cyber security awareness program · School students, local authorities
+    START: In Saharanpur, an awareness program on cyber security was organized at a school, where students were taught ways to avoid digital arrests and online fraud.
+    WORDS: …where students were taught ways to avoid digital arrests and online fraud.…
+[96] S5 Q='online scam' 356759943_038 ReporterTvYT 09:30 761w | A:context/Lower C:context/Lower N:context/Lower L:direct/Match
+    CTX: Kozhikode, Kerala, India · Cyber fraud and impersonation scam · NPCI, First On report, elderly man, Abhijith
+    START: Following a complaint by an elderly man stating that ₹3,000 was lost from his First On report Kozhikode account, a resident of Muzhikkal filed a complaint with the NPCA stating that ₹3,000 was lost again. Subsequently, the NPCA contacted the
+    WORDS: …complaint has been filed with the NCP. The NCP controls online transactions and UP transactions. But should we understand whether these… || …happening in the name of the NCP, or whether a scam is happening in the name of the NPCI? Abhijith. Arun…
+[97] S5 Q='online scam' 357203784_024 DDNews2 13:20 1681w | A:- C:- N:- L:direct/Lower
+    CTX: Raipur, Chhattisgarh, India · Mahadev online betting app fraud case · Saurabh Chandrakar, CBI, Enforcement Directorate (ED)
+    START: Tell you, the troubles of Saurabh Chandrakar, the main accused in the much-talked-about Mahadev online power app case in Chhattisgarh, have now increased even more. After being extradited from Oman, Saurabh Chandakar was produced in the special CBI court in
+    WORDS: …of Saurabh Chandrakar, the main accused in the much-talked-about Mahadev online power app case in Chhattisgarh, have now increased even more.… || …states at the premises of the operator of the illegal online betting platform, the Mahadev app. The CBI stated that these…
+[98] S5 Q='online scam' 357966065_034 NDTVIndiaYT 19:29 435w | A:context/Lower C:context/Lower N:context/Lower L:direct/Lower
+    CTX: India, Oman, Dubai · Mahadev online betting app scam investigation and raids · Saurabh Chandrakar, CBI, Enforcement Directorate (ED)
+    START: In the betting-related Mahadev online betting app case, the CBI took major action today, conducting raids at thirty-three locations of mastermind Saurabh Chandrakar. CBI teams have been active in six states since morning for this. The CBI has launched a
+    WORDS: …In the betting-related Mahadev online betting app case, the CBI took major action today, conducting… || …and the UAE, with betting panels present in different cities. Online betting was conducted, covering many sports including cricket." The money…
+[99] S5 Q='peace talks' 356656716_036 DDNews2 08:40 133w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Shenzhen, China · APEC Summit trilateral meeting · Donald Trump, Vladimir Putin, Xi Jinping, Olivia Wells, US, Russia, China, Iran, Ukraine
+    START: US President Donald Trump, Russian President Vladimir Putin, and Chinese President Xi Jinping are scheduled to meet in Shenzhen, China, next week. This meeting of the three leaders will take place on Thursday during the Asia-Pacific Summit. White House spokeswoman
+    WORDS: …dangerous. According to news agency AFP, Trump will also hold talks with the presidents of China and Russia on the issue…
+[100] S5 Q='peace talks' 356656740_015 WionTvYT 08:10 86w | A:context/Lower C:context/Lower N:context/Lower L:direct/Lower
+    CTX: China, USA, Russia, Ukraine · Trilateral talks and Ukraine war negotiations · Donald Trump, China, Russia, Ukraine
+    START: According to a senior U.S. official, U.S. President Donald Trump is not expected to talk about Russia's war on Ukraine with his Chinese and Russian counterparts in trilateral talks in China next week. The official said that Washington has another
+    WORDS: …U.S. official, U.S. President Donald Trump is not expected to talk about Russia's war on Ukraine with his Chinese and Russian…
+[101] S5 Q='peace talks' 356656740_042 WionTvYT 08:32 351w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: West Asia, USA, Iran · Israel-Iran military tensions and nuclear concerns · Benjamin Netanyahu, Roman Goffman, Donald Trump, Xi Jinping, Vladimir Putin, IAEA
+    START: Let's begin with the latest on the West Asia conflict. And amid reports that Israeli Prime Minister Benjamin Netanyahu, who is pressing for a resumption of war in Iran, reports say that Israeli spy chief is in Washington for talks
+    WORDS: …reports say that Israeli spy chief is in Washington for talks with officials in the Trump administration. According to an Axios… || …report that Iran may have diverted nuclear material away from peaceful purposes. In its report, the International Atomic Energy Agency or…
+[102] S5 Q='peace talks' 356657391_057 NewsNationYT 08:45 111w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Iran · Succession of Ali Khamenei and ongoing Iran-Israel/regional conflict · Ali Khamenei, Mostafa Khamenei, Iran, Pakistan
+    START: After Ali Khamenei's death, his son Mostafa Khamenei was made the Supreme Leader, which changed the face of the leadership. However, the entire structure of power remained intact. The Iranian army and the Revolutionary Guard were certainly affected, but the
+    WORDS: …mediation. However, this diplomatic exercise could not lead to lasting peace, nor was a formal declaration of the end of the…
+[103] S5 Q='peace talks' 356759144_116 AajTakYT 09:58 32w | A:- C:- N:- L:direct/Lower
+    CTX: Shenzhen, China · Nuclear arms race summit · Donald Trump, Vladimir Putin, Xi Jinping, Iran
+    START: To curb the nuclear arms race, the world's three major powers will meet in Shenzhen, China, next Thursday. President Trump, President Putin, and Chinese President Xi Jinping are likely to discuss Iran.
+    WORDS: 
+[104] S5 Q='peace talks' 356759170_014 CNBCPrimeHD 09:30 301w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: -
+    START: Let's talk money Hello and welcome to the festive edition special Let's Talk Money at the outset You know it's that time of the year and we want to start wishing all of our viewers a very very joyous happy
+    WORDS: …Let's talk money Hello and welcome to the festive edition special Let's… || …this Sambhat bring you prosperity, wealth, more importantly, health and peace of mind. The wealth part we are going to take…
+[105] S5 Q='peace talks' 356760222_026 CnbcTv18YT 09:30 287w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: -
+    START: Let's talk money. Hello and welcome to the festive edition special Let's Talk Money. At the outset, you know it's that time of the year and we want to start wishing all of our viewers a very, very joyous, happy
+    WORDS: …Let's talk money. Hello and welcome to the festive edition special Let's… || …this Sambhat bring you prosperity, wealth, more importantly, health and peace of mind. The wealth part we are going to take…
+[106] S5 Q='peace talks' 357203922_018 ZeeNCR 13:27 1237w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: -
+    START: Hello and welcome to the new episode of Delhi Dil Se, I am Deepika Ojha here with another new episode about the hectic life of Delhi, where people don't have time, people are so busy going to the office. Their
+    WORDS: …this fast-paced life, when you get a break, everyone wants peace, and where will you find peace? By experiencing nature. And… || …in today's time, it's very difficult to find such a peaceful place in a place like Delhi. The lake you see…
+[107] S5 Q='peace talks' 357965621_016 AajTakYT 19:21 275w | A:- C:- N:- L:direct/Lower
+    CTX: Shenzhen, China · APEC Summit trilateral meeting · Donald Trump, Vladimir Putin, Xi Jinping, Iran war, nuclear arms control
+    START: Now, today, for the first time, three nuclear powers are coming together on the global stage for a grand meeting of the great powers, and a meeting is being held to discuss complex issues such as global nuclear arms control,
+    WORDS: …and President Xi, and it will be interesting. We will talk about a lot of things, including denuclearization, but we are…
+[108] S5 Q='railway fares' 357966404_018 ZeeNewsYT 19:16 178w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: India (Delhi, Patna, Bihar) · Chhath Mahaparv festival travel · Airline companies, common man
+    START: With the start of Chhath Mahaparv, there's a surge in the number of people returning home. Trains and buses are packed to the brim, and there's a long waiting list for reservations. As a result, people are forced to travel
+    WORDS: …also taking advantage of the situation by skyrocketing air travel fares. The fare from Delhi to Patna has reached fourteen thousand,… || …but for tickets booked three months ago. What kind of fare did you all have to pay? Almost eighty thousand for…
+[109] S5 Q='students protest' 356760043_065 24NewsYT 09:45 79w | A:- C:- N:- L:direct/Lower
+    CTX: Kerala, India · Protest against reduction in allowances for LPSC rank holders · Jayakrishnan, Anuvadam, Rank Holders Indian Olympic Association
+    START: Twenty-four-one, twenty-four continues, with an indefinite strike in front of the Secretariat. The LPSC rank holder, who was on a hunger strike, remains in Valarmi Hospital. Authorities estimate that he will have to stay in Valarmi for two more days.
+    WORDS: …two more days. Along with Valarmi, rank holder Jayakrishnan and student teacher Anuvadam are continuing their hunger strike, insisting that reducing…
+[110] S5 Q='students protest' 357203364_008 IndiaTodayYT 13:11 1753w | A:- C:- N:- L:direct/Lower
+    CTX: Hyderabad, Telangana · Bharat Summit 2026 · Rahul Gandhi, BJP Yuva Morcha (BJYM), Congress Party
+    START: The Telangana BJP Yuva Morcha is protesting against Rahul Gandhi. This is breaking news that just coming in from Telangana where Rahul Gandhi is in fact there for a public Is in fact there for a public meeting, and the
+    WORDS: …The Telangana BJP Yuva Morcha is protesting against Rahul Gandhi. This is breaking news that just coming… || …a public meeting, and the Telangana BJP youth wing is protesting against Rahul Gandhi by tearing up the posters. Abdul Goshi…
+[111] S5 Q='students protest' 357203867_028 RepublicWorldY 13:29 130w | A:- C:- N:- L:direct/Lower
+    CTX: Delhi, India · Discussion on student leadership and campus safety · Delhi University Students' Union, Yash Dawas, Ria Chauvre
+    START: And we now turn our attention to young leaders and their role in creating safer spaces because students understand better the kind of problems they are facing and that's why the responsibility is more on the student leaders. The college
+    WORDS: …young leaders and their role in creating safer spaces because students understand better the kind of problems they are facing and… || …like ours, but also by young entrepreneurs and also college students and their leaders, because whichever College you're studying, and you'll…
+[112] S5 Q='students protest' 357203867_030 RepublicWorldY 13:30 307w | A:- C:direct/Your words N:direct/Your words L:-
+    CTX: Delhi, India · Cybercrime and online scams targeting college students · Ramanujan College, NSUI, Yashiz
+    START: So, the campus may be recently a problem with students, messages like fake WhatsApp groups spreading over all the colleges. You can join this, you will get notes. You can join this, you will get notes, you can join this,
+    WORDS: …So, the campus may be recently a problem with students, messages like fake WhatsApp groups spreading over all the colleges.… || …other website or something which you get trapped in. So, students have to do that, cyber crimes, cyber digital. Cyber crimes,…
+[113] S5 Q='students protest' 357203951_060 24NewsYT 13:50 202w | A:direct/Match C:direct/Match N:context/Match L:direct/Match
+    CTX: Kerala, India · Protests by LPSC rank holders and students at Kalady University · Sara Joseph, CPI(M), LDF government, UDF government
+    START: Writer Sarah Joseph's response was that she should be excluded from the arrogance of being a cultural leader, as the CPI(M) continues to criticize the silence of cultural leaders in the Palakkad LPSC Kaladi University protests and on social media.
+    WORDS: …silence of cultural leaders in the Palakkad LPSC Kaladi University protests and on social media. The question raised by the left-wing… || …leaders who criticized the LDF government in support of the protest are now. This criticism is based on incidents like the…
+[114] S5 Q='students protest' 357823725_014 News18DelhiNCR 18:17 240w | A:direct/Match C:direct/Match N:direct/Match L:-
+    CTX: Delhi, India · Manipur Assembly elections · BJP MP Basuri Swaraj, Congress MP Bimal Ajoykumar, JNU students
+    START: In Delhi, BJP MP Basuri Swaraj has accused the Congress of adopting double standards. She is referring to the eleven JNU students who are protesting against Congress MP Bimal Aojibam. Referring to the serious allegations leveled against him, Basuri Swaraj
+    WORDS: …adopting double standards. She is referring to the eleven JNU students who are protesting against Congress MP Bimal Aojibam. Referring to… || …hand, you know that not one, not two, but eleven students, including JNU women, leveled such serious allegations against Bimal Ajoy…
+[115] S5 Q='students protest' 357824320_040 ReporterTvYT 18:32 184w | A:direct/Your words C:direct/Your words N:- L:direct/Your words
+    CTX: Kerala, India · Media ban and political controversy at MG University · MG University, V.K. Sanoj, Dr. D. Mavood, Higher Education Minister
+    START: It's not surprising that film actor Unni Mukundan is the brand ambassador of the project when the UDF is in power. V. K. Sanoj MLA alleges that the higher education sector has been completely RSS-ized, and that the stance in
+    WORDS: …been completely RSS-ized, and that the stance in the Kalady protest was Sangh Parivar subservience. Following the criticism, MG University Vice-Chancellor… || …media is being prevented from collecting information. The Syndicate and student organizations stated that no decision has been taken, and the…
+[116] S5 Q='students protest' 357966472_009 WionTvYT 19:03 80w | A:- C:- N:- L:direct/Lower
+    CTX: Germany · COP31 climate summit protests · Fridays for Future, German Chancellor Friedrich Merz
+    START: Meanwhile, climate protesters have taken to the streets in dozens of German cities, including Berlin and Frankfurt, as the COP31 climate summit continues in Turkey. The rally is organized by the environmental movement. Summit continues in Turkey. The rally is
+    WORDS: …Meanwhile, climate protesters have taken to the streets in dozens of German cities,… || …pressure on world leaders to act on climate change. The protests come as leaders gather for the COP31 summit, with German…
+[117] S5 Q='students protest' 357966472_033 WionTvYT 19:34 108w | A:- C:- N:- L:direct/Lower
+    CTX: Bangladesh · Post-ouster protests and civil unrest · Bangladesh Chhatra League, Sheikh Hasina
+    START: Traffic was disrupted in some parts of the country as protesters tried to set up roadblocks using burning tires. Early on Tuesday, a 60-year-old driver of a passenger bus was killed by smoke inhalation after people set fire to the
+    WORDS: …Traffic was disrupted in some parts of the country as protesters tried to set up roadblocks using burning tires. Early on… || …city of Faripur. In the days leading up to the protests, more than 50 crude bomb explosions were reported and at…
+[118] S5 Q='students protest' 357966711_048 24NewsYT 19:32 53w | A:context/Match C:direct/Match N:direct/Match L:context/Match
+    CTX: Kalady, Kerala · Student expulsions and protest over exams · VC (Vice Chancellor), Congress leaders
+    START: They are spreading a blatant lie that the VC, who was the only one who protested and appealed after a few students were expelled from Kalady, saying they shouldn't write the exam, was the one who assaulted the VC. Everyone
+    WORDS: …lie that the VC, who was the only one who protested and appealed after a few students were expelled from Kalady,…
+[119] S5 Q='tiger attack' 356759569_065 ABPNewsYT 09:14 31w | A:- C:- N:- L:direct/Lower
+    CTX: Chandrapur, Maharashtra · Wild tigers and cubs roaming on a public road · Tigress, four cubs
+    START: In Chandrapur, Maharashtra, a family of tigers was spotted on the road with four cubs. A video of the tigress stopping vehicles and making a scene went viral on social media.
+    WORDS: …In Chandrapur, Maharashtra, a family of tigers was spotted on the road with four cubs. A video…
+[120] S5 Q='tourism industry' 356656551_025 DDIndiaYT 08:38 1042w | A:- C:- N:- L:direct/Match
+    CTX: Albania · Protests against over-tourism and environmental destruction of flamingo habitats · Flamingo Revolution, Viosa River
+    START: Albania was having a moment on the internet this summer. Hashtag flamingo revolution in case you missed it. This pink bird became a symbol of a protest movement against over-tourism. Tourism brings with it jobs and growth and opportunities and
+    WORDS: …bird became a symbol of a protest movement against over-tourism. Tourism brings with it jobs and growth and opportunities and money,… || …better to be poor than to have this kind of tourism. Tourism is used just as a facade. What it ends…
+[121] S5 Q='tourism industry' 356656551_029 DDIndiaYT 08:47 95w | A:- C:- N:- L:direct/Match
+    CTX: India · Tourism development and environmental conservation in Kaziranga National Park · Indian government, tourism investors, environmental activists
+    START: I believe that the two things can coexist. On one hand, foreign investments that bring knowledge and experience. And on the other hand, the government needs to be more transparent and needs to put an Needs to be more transparent
+    WORDS: …to be more transparent and needs to put a national tourism sustainability plan that protects the environment and the protected area.… || …course, against tourism and potentially even on the increasing of tourism. It's just a matter of defining the ecological boundaries of…
+[122] S5 Q='tourism industry' 356656551_030 DDIndiaYT 08:48 57w | A:- C:- N:- L:direct/Match
+    CTX: Albania · Tourism development vs. environmental conservation in wild areas
+    START: In Albania, this story is playing out in one of How to ramp tourism. In Albania, this story is playing out in one of Europe's last wild places. On one side stands an ecosystem that holds promise for the future
+    WORDS: …story is playing out in one of How to ramp tourism. In Albania, this story is playing out in one of…
+[123] S5 Q='tourism industry' 356657007_040 CNBCPrimeHD 08:51 170w | A:context/Lower C:context/Lower N:context/Lower L:direct/Match
+    CTX: Raitehima, New Zealand · Tourism branding and expansion strategy · Raitehima tourism board
+    START: Understanding when a destination's brand or their story needs to shift or evolve is really challenging and it doesn't happen frequently. I look at a destination like New Zealand who have had the same brand tagline of 100% pure New
+    WORDS: 
+[124] S5 Q='tourism industry' 356759321_018 GoodNewsTodayY 09:05 30w | A:- C:- N:- L:direct/Lower
+    CTX: Jammu and Kashmir, India · Snowfall and tourism · Tourists, traders
+    START: A milestone for tourists in Jammu and Kashmir. After the snowfall, tourists are enjoying the beautiful weather, and the happy faces of the traders are visible all over the world.
+    WORDS: …A milestone for tourists in Jammu and Kashmir. After the snowfall, tourists are enjoying…
+[125] S5 Q='tourism industry' 357824556_066 24NewsYT 18:50 522w | A:- C:- N:- L:direct/Lower
+    CTX: Thiruvananthapuram, Kerala · Abandoned government construction project and waste management issues · Kovalam beach, local Panchayat, corporation
+    START: This is government land in Kovalam, the most visited tourist spot in Thiruvananthapuram, where a multi-story building was announced years ago as part of tourism. Now, we are seeing concrete pillars. The concrete pillars that were erected years ago are
+    WORDS: …This is government land in Kovalam, the most visited tourist spot in Thiruvananthapuram, where a multi-story building was announced years… || …Later, pillars were erected to establish a cultural center for tourists, but the work had to be abandoned midway. Crores of…
+[126] S5 Q='traffic jam' 356656957_070 ABPNewsYT 08:35 67w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Jammu and Kashmir, India · Heavy snowfall and road closures · Zojila Pass, Srinagar-Leh National Highway, BRO team
+    START: Snowfall has become a disaster in Jammu and Kashmir, with the Mughal Road being closed due to continuous snowfall. Due to the road obstruction, people are facing difficulties. In Ladakh, the snow accumulated up to five to six inches at
+    WORDS: …Snowfall has become a disaster in Jammu and Kashmir, with the Mughal Road being closed due to…
+[127] S5 Q='traffic jam' 356759694_013 TotalTv 09:11 27w | A:- C:- N:- L:direct/Lower
+    CTX: Panipat, Haryana · Industrial protest and traffic issues · Local entrepreneurs, District Magistrate (DC)
+    START: Even today, in the city, despite Diwali, the traffic situation is very bad. It is noteworthy that the economy of Panipat is dependent on the district's industry.
+    WORDS: …Even today, in the city, despite Diwali, the traffic situation is very bad. It is noteworthy that the economy…
+[128] S5 Q='traffic jam' 356760372_021 IndiaTvSpeedYT 09:07 123w | A:context/Lower C:context/Lower N:context/Lower L:direct/Lower
+    CTX: Delhi, India · Chhath Mahaparv festival · Government, Traffic Police
+    START: Further, on the second day of Chhath Mahaparva, which is Kharna, after having the evening prasad, the devotees observe a fast of about thirty-six hours without water. This grand festival, which will last for four days, will begin with the
+    WORDS: …in Delhi have made extensive preparations for Chhath Mahaparv. The traffic police have issued an advisory regarding Chhath, and several routes… || …people coming to celebrate Chhath do not face any difficulties. Traffic will remain normal as usual.…
+[129] S5 Q='traffic jam' 356760372_102 IndiaTvSpeedYT 09:44 122w | A:context/Lower C:context/Lower N:context/Lower L:direct/Match
+    CTX: Delhi, India · Chhath Mahaparva festival · Delhi government, traffic police
+    START: The next step will be the second day of Chhath Mahaparva, which is today, Kharna. From this evening, after taking the prasad, the fast of the devotees will begin, lasting approximately thirty-six hours without water. In this four-day festival, the
+    WORDS: …and administration have made extensive preparations for Chhath Mahaparva. The traffic police have issued an advisory regarding Chhath. The traffic diversions…
+[130] S5 Q='traffic jam' 357202970_015 News18DelhiNCR 13:02 27w | A:- C:- N:- L:direct/Lower
+    CTX: Delhi, India · Chhath Puja festival traffic management · Delhi Traffic Police
+    START: In light of Chhath Puja, the Delhi Traffic Police issued a traffic advisory for November 15th and 16th, imposing traffic restrictions and route diversions in several areas.
+    WORDS: …In light of Chhath Puja, the Delhi Traffic Police issued a traffic advisory for November 15th and 16th,…
+[131] S5 Q='traffic jam' 357202970_153 News18DelhiNCR 13:57 299w | A:- C:- N:- L:direct/Lower
+    CTX: Delhi, India · New Standard Operating Procedures (SOP) for public protests and rallies · Delhi Police, Ramlila Maidan, MCD
+    START: Priya Sharma is reporting on the rules for protests and rallies at Ramlila Maidan in Delhi. According to sources, a new rule is being formulated for protests in Delhi. The Delhi Police has also prepared a draft of the new
+    WORDS: …flights around the protest site. Also, The organizers will coordinate traffic and parking arrangements with the police, and only then will… || …Maidan, incorporating several new measures. If there is too much traffic, it causes problems in the capital, and roads have to…
+[132] S5 Q='traffic jam' 357203336_048 IndiaNewsYT 13:52 41w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Rohtang Pass, Himachal Pradesh, India · Heavy snowfall and traffic standstill
+    START: From Ladakh to Himachal, there is a period of snowfall, a white sheet of snow stretches from Dras to Rohtang. In Rohtang, up to five inches of snow caused vehicular traffic to come to a standstill, averting a US flight
+    WORDS: …In Rohtang, up to five inches of snow caused vehicular traffic to come to a standstill, averting a US flight crisis.…
+[133] S5 Q='traffic jam' 357203392_033 IndiaTvSpeedYT 13:12 52w | A:- C:- N:- L:direct/Lower
+    CTX: Delhi, India · Chhath Mahaparv festival · Delhi Traffic Police, Government of India
+    START: In Delhi, the government and administration have made extensive preparations for the Chhath Mahaparv festival, including traffic arrangements. The traffic police have issued an advisory regarding Chhath, and several routes have also been diverted to ensure that people coming to
+    WORDS: …have made extensive preparations for the Chhath Mahaparv festival, including traffic arrangements. The traffic police have issued an advisory regarding Chhath,… || …coming to celebrate Chhath do not face any difficulties, and traffic flows as usual.…
+[134] S5 Q='traffic jam' 357203392_124 IndiaTvSpeedYT 13:55 116w | A:context/Lower C:context/Lower N:context/Lower L:direct/Lower
+    CTX: Delhi, India · Chhath Mahaparv festival · Delhi government, traffic police
+    START: Today is Kharna, the second day of Chhath Mahaparva, and the thirty-six-hour-long, uninterrupted fast of the devotees begins this evening after receiving Prasad. In this four-day festival, the first offering is made on the ghats on Sunday evening, and the
+    WORDS: …administration have made extensive preparations for the Chhath Mahaparv, including traffic management. The traffic police have issued an advisory regarding Chhath.… || …coming to celebrate Chhath do not face any difficulties, and traffic continues as usual.…
+[135] S5 Q='traffic jam' 357823496_013 ZeeNewsYT 18:01 23w | A:- C:- N:- L:direct/Lower
+    CTX: Noida, Uttar Pradesh · Chhath Puja festival traffic management · Noida Traffic Police
+    START: Traffic advisories have been issued in Noida regarding Chhath Puja. Diversions will be in place on several routes on November 15th and 16th.
+    WORDS: …Traffic advisories have been issued in Noida regarding Chhath Puja. Diversions…
+[136] S5 Q='traffic jam' 357823562_020 WionTvYT 18:20 78w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Chile · Truck drivers' strikes and road blockages over fuel prices · Transport associations, Chilean government
+    START: Meanwhile, truck drivers across Chile staged strikes and road blockage on November 11, protesting rising fuel prices and disrupting traffic on major highways and port routes that was organized by transportation. Disrupting traffic on major highways and port routes that
+    WORDS: …blockage on November 11, protesting rising fuel prices and disrupting traffic on major highways and port routes that was organized by…
+[137] S5 Q='traffic jam' 357823824_052 GoodNewsTodayY 18:40 151w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Jammu and Kashmir, India · First major snowfall of the season and tourism boost · BRO, Gulmarg, Sonamarg, Gurez, Zojila
+    START: Meanwhile, tourists in Jammu and Kashmir are enjoying the pleasant weather after the snowfall. The increasing number of tourists is boosting local businesses, and traders are benefiting. The faces of the mountains are blooming in Jammu and Kashmir's Shopian, where
+    WORDS: …Meanwhile, tourists in Jammu and Kashmir are enjoying the pleasant weather after the snowfall.… || …are benefiting. The faces of the mountains are blooming in Jammu and Kashmir's Shopian, where the Mughal Road, covered in a…
+[138] S5 Q='traffic jam' 357824253_029 CnnNews18 18:40 571w | A:- C:- N:- L:direct/Lower
+    CTX: -
+    START: I am now joined by my three colleagues from three different cities witnessing the metro revolution. I have Rohini Swami from Bangalore, Purnima Murli from Chennai, and Smriti Mishra joining me from Noida. Well, coming to you, Rohini, first. Bangalore
+    WORDS: …in your view, put a dent in the city's notorious traffic nightmare? And who are the biggest beneficiaries of this new… || …that will explain to you whether this will ease the traffic in Bengaluru. Bengaluru has the population around 1.5 crore, and…
+[139] S5 Q='traffic jam' 357824420_086 ABPNewsYT 18:51 64w | A:direct/Lower C:direct/Lower N:direct/Lower L:-
+    CTX: Jammu and Kashmir, India · Heavy snowfall and road closures · BRO (Border Roads Organization), Srinagar-Leh National Highway, Zojila Pass, Mughal Road
+    START: Snowfall has become a disaster in Jammu and Kashmir, with the Mughal Road being closed due to continuous snowfall. Work is underway to clear the snow from the road. In Ladakh, a BRO team is working to clear the snow
+    WORDS: …Snowfall has become a disaster in Jammu and Kashmir, with the Mughal Road being closed due to… || …the snow from the Zojila Pass, which has affected vehicle traffic on the Srinagar-Leh National Highway due to the five to…

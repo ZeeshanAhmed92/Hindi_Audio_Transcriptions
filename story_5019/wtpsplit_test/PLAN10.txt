@@ -1,0 +1,35 @@
+PLAN10 -- SeLeCT (Stokes, Carthy, Smeaton 2004, "SeLeCT: a lexical cohesion based news story segmentation system",
+AI Communications 17(1); + Stokes HLT-NAACL 2003 student workshop) on the 10 gold hours. User 2026-11-26: "also test
+SeLect model". Written before any SeLeCT output. CPU only, production keeps running. No code was released by the
+authors -> re-implemented from the papers. Data = PLAN7 hours.json / trans.jsonl, PLAN8 units (seg8/*.json).
+
+ALGORITHM (paper's best configuration: "optimal performance ... when only patterns of proper noun and noun repetition
+were examined"; WordNet / statistical links did not help in the paper and are not used):
+ 1 Tokeniser. ENGLISH (Sarvam English of the 9 hours; source text of the English hour): spaCy en_core_web_sm (installed in
+   pyenv 3.12.3). Tokens = noun phrases: maximal runs of PROPN tokens (proper noun phrase) and Justeson-Katz style runs of
+   (ADJ|NOUN)* NOUN (compound / single common nouns), words lemmatised (plural -> singular), lowercased; each token keeps
+   its set of content words (len >= 2, not a spaCy stopword) and its word position.
+   REGIONAL (own-language DB text; no POS tagger for these languages here -> ADAPTATION, not the paper): tokens = single
+   words after stripping punctuation, minus stopwords = the 150 word forms with the highest chunk document frequency in
+   the same language on other days (read-only DB: up to 40 slots from the 2 days before the gold date, else after),
+   minus tokens with < 2 letters or containing digits.
+ 2 Chainer (single pass). A token joins the most recently updated chain that holds a related token whose word distance
+   to it is < D; else it seeds a new chain. Related = share at least one content word (paper: full match, then partial
+   full-word match "U.S President -> President Bush"). REGIONAL: related = same word form (exact).
+   REGIONAL-PREFIX (secondary variant): related = same form, or both >= 5 characters with the same first 5 characters.
+   Chains with 1 member are dropped (no cohesion).
+ 3 Detector. w(n, n+1) = number of chains whose span ends at unit n + number of chains whose span begins at unit n+1.
+   Candidate boundary if w > mean of all non-zero w. Error filter: candidates closer than x units to a higher-scoring
+   kept boundary are removed (greedy by score; ties -> the later one is kept, as in the paper's Fig. 2).
+   Story starts = unit 0 + unit n+1 of every kept boundary.
+ NOT included (English-only resources, small gain in the 2003 paper): NOMLEX verb nominalisation, reference /
+   conjunction filter, WordNet relations, "constrained partial word match" (not specified precisely).
+UNITS (the paper used paragraphs = speaker turns): chunk = each DB chunk; sentence = PLAN8 units (regional: SaT-12l-sm
+   + chunk starts; English: Sarvam sentences). A sentence-unit start is scored at its chunk.
+PARAMETERS not given in the paper -> chosen leave-one-hour-out over the 9 non-English hours (pick on 8, score the 9th):
+   D in {50, 100, 200, 400, 800, no limit} words; x in {1, 2, 3, 4, 6, 8} (chunk units), {1, 2, 3, 4, 6, 8, 12, 16}
+   (sentence units). In-sample best also reported (oracle, not for the verdict).
+METRIC = PLAN7 primary (eval_seg chunk rule), pooled over the 9 non-English hours; English hour reported apart.
+RULE: SeLeCT USABLE as a story cutter if pooled leave-one-out F1 >= 0.67 for any input x unit (same bar as PLAN9).
+   Compared with: every chunk 0.282, wtpsplit alone 0.19-0.24, L3Cube best 0.42, Gemma 12B english 0.684 / regional 0.721.
+REPORTED, NO RULE: regional vs English per hour, CPU seconds, chains per hour, stopword list head per language.

@@ -1,0 +1,1674 @@
+{
+ "health": {
+  "ad_windows": 0,
+  "coverage": "31 Oct 2026, 8 PM to midnight, and 1 Nov 2026, 5 PM to 8 PM (v13 cards)",
+  "cut": 0.35,
+  "cut_multi": 0.32,
+  "engine": "cards + bge-reranker-v2-m3",
+  "entries": 105107,
+  "ok": true,
+  "rr_budget_s": 3.0,
+  "rr_max_tokens": 256,
+  "rr_min": 0.1,
+  "skip_ad_time": false,
+  "word_any_word": true,
+  "word_budget_s": 60.0,
+  "word_names_first": true,
+  "word_stop_empty": 0,
+  "word_v2": false
+ },
+ "summary": {
+  "context": {
+   "relevant": 37,
+   "found_by_card": 31,
+   "found_by_second_net": 1,
+   "found_total": 32,
+   "other_labelled_chunks": 3
+  },
+  "misspelt": {
+   "relevant": 37,
+   "found_by_card": 30,
+   "found_by_second_net": 2,
+   "found_total": 32,
+   "other_labelled_chunks": 2
+  },
+  "search_secs": {
+   "median": 4.63,
+   "p90": 7.54,
+   "max": 8.61
+  }
+ },
+ "rows": [
+  {
+   "mode": "context",
+   "q": "Rahul Gandhi on the protest against the Election Commission",
+   "secs": 5.71,
+   "results": 382,
+   "rel": 2,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.34,
+    "rerank": 3.36,
+    "total": 5.69,
+    "words": 1.97
+   },
+   "card_checked": "448/7550",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 231,
+    "checked": 231,
+    "confirmed": 27,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "secs": 5.89,
+   "results": 403,
+   "rel": 3,
+   "by_card": 1,
+   "by_second_net": 1,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 3.14,
+    "total": 5.87,
+    "words": 2.46
+   },
+   "card_checked": "448/3173",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 225,
+    "checked": 225,
+    "confirmed": 68,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Keshav Prasad Maurya attacks Akhilesh Yadav over goondaism",
+   "secs": 6.21,
+   "results": 79,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 1,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 3.06,
+    "total": 6.2,
+    "words": 2.89
+   },
+   "card_checked": "320/1532",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 180,
+    "checked": 180,
+    "confirmed": 5,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Vande Bharat sleeper train",
+   "secs": 5.89,
+   "results": 135,
+   "rel": 3,
+   "by_card": 3,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 2.91,
+    "total": 5.88,
+    "words": 2.71
+   },
+   "card_checked": "360/360",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 445,
+    "checked": 445,
+    "confirmed": 6,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "discount on diamond jewellery",
+   "secs": 2.23,
+   "results": 85,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 1,
+   "engine_secs": {
+    "embed": 0.24,
+    "rerank": 1.73,
+    "total": 2.23,
+    "words": 0.26
+   },
+   "card_checked": "314/314",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 45,
+    "checked": 45,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Air Marshal Ashutosh Dixit takes over as Air Force chief",
+   "secs": 5.66,
+   "results": 53,
+   "rel": 2,
+   "by_card": 2,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 0.84,
+    "total": 5.65,
+    "words": 4.57
+   },
+   "card_checked": "104/104",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 706,
+    "checked": 706,
+    "confirmed": 2,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "human egg trafficking racket in Hyderabad",
+   "secs": 4.79,
+   "results": 23,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 1.88,
+    "total": 4.79,
+    "words": 2.64
+   },
+   "card_checked": "256/320",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 418,
+    "checked": 418,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Suvendu Adhikari reopens cases of Left Front violence",
+   "secs": 5.99,
+   "results": 29,
+   "rel": 1,
+   "by_card": 0,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 1.93,
+    "total": 5.98,
+    "words": 3.78
+   },
+   "card_checked": "320/338",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 582,
+    "checked": 582,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Mugdha Deshmukh found dead near Pune",
+   "secs": 3.99,
+   "results": 16,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 1.41,
+    "total": 3.99,
+    "words": 2.32
+   },
+   "card_checked": "192/511",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 301,
+    "checked": 301,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "YouTuber Rajan Joseph attacked at Adoor police station",
+   "secs": 8.13,
+   "results": 34,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 2.46,
+    "total": 8.13,
+    "words": 5.4
+   },
+   "card_checked": "320/797",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 530,
+    "checked": 530,
+    "confirmed": 4,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Lula wins Brazil presidential election",
+   "secs": 1.78,
+   "results": 8,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.28,
+    "rerank": 0.43,
+    "total": 1.78,
+    "words": 1.07
+   },
+   "card_checked": "53/53",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 129,
+    "checked": 129,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Flavio Bolsonaro flees Brazil",
+   "secs": 0.97,
+   "results": 14,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 0.34,
+    "total": 0.96,
+    "words": 0.38
+   },
+   "card_checked": "37/37",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 51,
+    "checked": 51,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Amit Shah praises Yogi Adityanath model in Lucknow",
+   "secs": 6.08,
+   "results": 54,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.28,
+    "rerank": 3.13,
+    "total": 6.08,
+    "words": 2.66
+   },
+   "card_checked": "448/2019",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 341,
+    "checked": 341,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "anger over new UGC rules",
+   "secs": 2.82,
+   "results": 12,
+   "rel": 2,
+   "by_card": 0,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 0.89,
+    "total": 2.82,
+    "words": 1.68
+   },
+   "card_checked": "107/107",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 209,
+    "checked": 209,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "cyclone warning for Tamil Nadu ports",
+   "secs": 7.5,
+   "results": 79,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.38,
+    "rerank": 3.03,
+    "total": 7.49,
+    "words": 4.08
+   },
+   "card_checked": "384/998",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 619,
+    "checked": 619,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "gold price falls in Chennai",
+   "secs": 8.61,
+   "results": 37,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 2.13,
+    "total": 8.61,
+    "words": 6.23
+   },
+   "card_checked": "320/529",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 948,
+    "checked": 948,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Hasan Mushrif accuses Satej Patil of casteist campaign in Gokul election",
+   "secs": 7.98,
+   "results": 13,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 2.07,
+    "total": 7.97,
+    "words": 5.65
+   },
+   "card_checked": "256/493",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 667,
+    "checked": 667,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Raju Shetti sugarcane price agitation",
+   "secs": 5.83,
+   "results": 51,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 2.03,
+    "total": 5.82,
+    "words": 3.54
+   },
+   "card_checked": "256/902",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 557,
+    "checked": 557,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "ISRO launches NavIC navigation satellite",
+   "secs": 2.72,
+   "results": 78,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 1.34,
+    "total": 2.71,
+    "words": 1.11
+   },
+   "card_checked": "198/198",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 127,
+    "checked": 127,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Italy nationwide strike over wages and inflation",
+   "secs": 3.82,
+   "results": 44,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 1.12,
+    "total": 3.82,
+    "words": 2.43
+   },
+   "card_checked": "158/158",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 385,
+    "checked": 385,
+    "confirmed": 6,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "US midterm elections impact on India",
+   "secs": 6.23,
+   "results": 31,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.29,
+    "rerank": 3.19,
+    "total": 6.23,
+    "words": 2.75
+   },
+   "card_checked": "448/575",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 444,
+    "checked": 444,
+    "confirmed": 2,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Pentagon Fortress plan for military bases",
+   "secs": 2.27,
+   "results": 2,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 0.27,
+    "total": 2.27,
+    "words": 1.73
+   },
+   "card_checked": "34/34",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 234,
+    "checked": 234,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Devendra Fadnavis completes 12 years as chief minister",
+   "secs": 3.61,
+   "results": 47,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 3.18,
+    "total": 3.6,
+    "words": 0.16
+   },
+   "card_checked": "448/580",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 27,
+    "checked": 27,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "PHP vulnerability cyber attacks on banks",
+   "secs": 2.75,
+   "results": 15,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 1.0,
+    "total": 2.74,
+    "words": 1.49
+   },
+   "card_checked": "137/137",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 232,
+    "checked": 232,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Manoj Bajpayee on abusive dialogues",
+   "secs": 3.36,
+   "results": 8,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.28,
+    "rerank": 1.69,
+    "total": 3.35,
+    "words": 1.38
+   },
+   "card_checked": "256/1258",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 156,
+    "checked": 156,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "girl attacked with electric saw in school",
+   "secs": 5.55,
+   "results": 131,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 1,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 3.41,
+    "total": 5.54,
+    "words": 1.87
+   },
+   "card_checked": "448/612",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 265,
+    "checked": 265,
+    "confirmed": 5,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Pacific golden plover sighted in Corbett",
+   "secs": 1.33,
+   "results": 1,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 0.22,
+    "total": 1.33,
+    "words": 0.85
+   },
+   "card_checked": "26/26",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 134,
+    "checked": 134,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "MEMU train services launched in Varanasi",
+   "secs": 5.47,
+   "results": 40,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 2.43,
+    "total": 5.46,
+    "words": 2.77
+   },
+   "card_checked": "320/336",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 430,
+    "checked": 430,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Trent share price target",
+   "secs": 5.17,
+   "results": 3,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 0.27,
+    "total": 5.17,
+    "words": 4.64
+   },
+   "card_checked": "34/34",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 702,
+    "checked": 702,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "context",
+   "q": "Ranbir Kapoor Ramayana release",
+   "secs": 2.67,
+   "results": 28,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 1.33,
+    "total": 2.66,
+    "words": 1.08
+   },
+   "card_checked": "178/178",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 173,
+    "checked": 173,
+    "confirmed": 2,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Rahul Gandhi on the protest against the Elecshun Comission",
+   "secs": 5.24,
+   "results": 302,
+   "rel": 2,
+   "by_card": 0,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.29,
+    "rerank": 3.03,
+    "total": 5.23,
+    "words": 1.89
+   },
+   "card_checked": "384/5772",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 234,
+    "checked": 234,
+    "confirmed": 19,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "secs": 5.88,
+   "results": 382,
+   "rel": 3,
+   "by_card": 1,
+   "by_second_net": 1,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 3.47,
+    "total": 5.86,
+    "words": 2.11
+   },
+   "card_checked": "448/2751",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 208,
+    "checked": 208,
+    "confirmed": 47,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Keshav Prasad Mourya attacks Akilesh Yadav over goondaism",
+   "secs": 5.67,
+   "results": 73,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 1,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 3.27,
+    "total": 5.66,
+    "words": 2.13
+   },
+   "card_checked": "448/1480",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 294,
+    "checked": 294,
+    "confirmed": 6,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Vande Bharath sleeper train",
+   "secs": 5.8,
+   "results": 135,
+   "rel": 3,
+   "by_card": 3,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.24,
+    "rerank": 2.9,
+    "total": 5.79,
+    "words": 2.64
+   },
+   "card_checked": "375/375",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 445,
+    "checked": 445,
+    "confirmed": 6,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "discount on dimond jewelery",
+   "secs": 1.67,
+   "results": 73,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 1,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 1.15,
+    "total": 1.66,
+    "words": 0.26
+   },
+   "card_checked": "226/226",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 45,
+    "checked": 45,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Air Marshal Ashutosh Dixith takes over as Air Force chief",
+   "secs": 5.61,
+   "results": 54,
+   "rel": 2,
+   "by_card": 2,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.29,
+    "rerank": 0.81,
+    "total": 5.61,
+    "words": 4.52
+   },
+   "card_checked": "100/100",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 704,
+    "checked": 704,
+    "confirmed": 2,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "human egg trafficking racket in Hydrabad",
+   "secs": 4.2,
+   "results": 7,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 1.46,
+    "total": 4.2,
+    "words": 2.48
+   },
+   "card_checked": "192/251",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 419,
+    "checked": 419,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Shubhendu Adhikary reopens cases of Left Front violence",
+   "secs": 8.43,
+   "results": 37,
+   "rel": 1,
+   "by_card": 0,
+   "by_second_net": 1,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 1.94,
+    "total": 8.43,
+    "words": 6.21
+   },
+   "card_checked": "320/418",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 699,
+    "checked": 699,
+    "confirmed": 9,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Mugda Deshmuk found dead near Pune",
+   "secs": 3.74,
+   "results": 16,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 1.53,
+    "total": 3.74,
+    "words": 1.93
+   },
+   "card_checked": "192/489",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 355,
+    "checked": 355,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "YouTuber Rajan Josef attacked at Adur police station",
+   "secs": 4.39,
+   "results": 30,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 2.55,
+    "total": 4.39,
+    "words": 1.58
+   },
+   "card_checked": "320/789",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 203,
+    "checked": 203,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Lulla wins Brazil presidential election",
+   "secs": 1.67,
+   "results": 8,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 0.41,
+    "total": 1.67,
+    "words": 1.0
+   },
+   "card_checked": "50/50",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 129,
+    "checked": 129,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Flavio Bolsanaro flees Brazil",
+   "secs": 0.93,
+   "results": 13,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 0.31,
+    "total": 0.93,
+    "words": 0.37
+   },
+   "card_checked": "38/38",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 52,
+    "checked": 52,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Amit Sha praises Yogi Adityanth model in Lucknow",
+   "secs": 6.2,
+   "results": 50,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 3.24,
+    "total": 6.2,
+    "words": 2.7
+   },
+   "card_checked": "448/1122",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 338,
+    "checked": 338,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "anger over new U G C rules",
+   "secs": 2.2,
+   "results": 13,
+   "rel": 2,
+   "by_card": 0,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 0.83,
+    "total": 2.2,
+    "words": 1.11
+   },
+   "card_checked": "100/100",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 209,
+    "checked": 209,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "cyclone warning for Tamilnadu ports",
+   "secs": 4.48,
+   "results": 65,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 3.02,
+    "total": 4.48,
+    "words": 1.2
+   },
+   "card_checked": "384/940",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 220,
+    "checked": 220,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "gold prise falls in Chennai",
+   "secs": 8.36,
+   "results": 12,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 1.97,
+    "total": 8.36,
+    "words": 6.12
+   },
+   "card_checked": "256/395",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 950,
+    "checked": 950,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Hasan Mushriff accuses Satej Patel of casteist campaign in Gokul election",
+   "secs": 4.36,
+   "results": 13,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.28,
+    "rerank": 1.91,
+    "total": 4.36,
+    "words": 2.17
+   },
+   "card_checked": "256/487",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 365,
+    "checked": 365,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Raju Shetty sugar cane price agitation",
+   "secs": 6.1,
+   "results": 47,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 2.05,
+    "total": 6.1,
+    "words": 3.79
+   },
+   "card_checked": "256/783",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 546,
+    "checked": 546,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "ISRO launches Navik navigation satellite",
+   "secs": 2.39,
+   "results": 84,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 1.36,
+    "total": 2.39,
+    "words": 0.75
+   },
+   "card_checked": "201/201",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 125,
+    "checked": 125,
+    "confirmed": 4,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Itly nationwide strike over wages and inflation",
+   "secs": 3.27,
+   "results": 38,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.26,
+    "rerank": 1.14,
+    "total": 3.27,
+    "words": 1.87
+   },
+   "card_checked": "147/147",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 315,
+    "checked": 315,
+    "confirmed": 6,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "US mid term elections impact on India",
+   "secs": 7.93,
+   "results": 30,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 2.17,
+    "total": 7.93,
+    "words": 5.51
+   },
+   "card_checked": "320/611",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 880,
+    "checked": 880,
+    "confirmed": 4,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Pentagon Fortres plan for military bases",
+   "secs": 2.62,
+   "results": 2,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 0.31,
+    "total": 2.62,
+    "words": 2.04
+   },
+   "card_checked": "41/41",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 234,
+    "checked": 234,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Devendra Phadnavis completes 12 years as chief minister",
+   "secs": 3.44,
+   "results": 39,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 3.01,
+    "total": 3.44,
+    "words": 0.16
+   },
+   "card_checked": "384/417",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 27,
+    "checked": 27,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "PHP vulnerabilty cyber attacks on banks",
+   "secs": 2.79,
+   "results": 14,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.31,
+    "rerank": 1.05,
+    "total": 2.79,
+    "words": 1.43
+   },
+   "card_checked": "143/143",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 232,
+    "checked": 232,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Manoj Bajpai on abusive dialogues",
+   "secs": 2.62,
+   "results": 4,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 1.16,
+    "total": 2.62,
+    "words": 1.21
+   },
+   "card_checked": "192/1424",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 160,
+    "checked": 160,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "girl attacked with electric saw in scool",
+   "secs": 4.92,
+   "results": 72,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.29,
+    "rerank": 3.41,
+    "total": 4.91,
+    "words": 1.21
+   },
+   "card_checked": "448/684",
+   "card_stop": "time budget",
+   "words": {
+    "candidates": 198,
+    "checked": 198,
+    "confirmed": 4,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Pacific golden plower sighted in Corbet",
+   "secs": 1.25,
+   "results": 1,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.25,
+    "rerank": 0.12,
+    "total": 1.24,
+    "words": 0.87
+   },
+   "card_checked": "22/22",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 134,
+    "checked": 134,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "MEMU train services launched in Varanasi Banaras",
+   "secs": 5.76,
+   "results": 20,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 2.49,
+    "total": 5.75,
+    "words": 3.0
+   },
+   "card_checked": "320/324",
+   "card_stop": "no more matches",
+   "words": {
+    "candidates": 499,
+    "checked": 499,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Trent share prise target",
+   "secs": 4.85,
+   "results": 1,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.27,
+    "rerank": 0.17,
+    "total": 4.85,
+    "words": 4.41
+   },
+   "card_checked": "18/18",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 704,
+    "checked": 704,
+    "confirmed": 0,
+    "stop": "all checked"
+   }
+  },
+  {
+   "mode": "misspelt",
+   "q": "Ranbeer Kapoor Ramayan release",
+   "secs": 2.57,
+   "results": 25,
+   "rel": 1,
+   "by_card": 1,
+   "by_second_net": 0,
+   "other_labelled": 0,
+   "engine_secs": {
+    "embed": 0.29,
+    "rerank": 1.14,
+    "total": 2.57,
+    "words": 1.14
+   },
+   "card_checked": "142/142",
+   "card_stop": "all checked",
+   "words": {
+    "candidates": 201,
+    "checked": 201,
+    "confirmed": 1,
+    "stop": "all checked"
+   }
+  }
+ ],
+ "misses": [
+  {
+   "mode": "context",
+   "q": "Rahul Gandhi on the protest against the Election Commission",
+   "chunk": "285589732_01",
+   "second_net": "not a candidate",
+   "snippet_p": null,
+   "rare_words": [
+    "protest",
+    "commission"
+   ],
+   "words": [
+    "rahul:common",
+    "gandhi:common",
+    "protest:rare",
+    "election:common",
+    "commission:rare"
+   ]
+  },
+  {
+   "mode": "context",
+   "q": "impeachment motion against chief election commissioner Gyanesh Kumar",
+   "chunk": "285588566_04",
+   "second_net": "not a candidate",
+   "snippet_p": null,
+   "rare_words": [
+    "impeachment",
+    "motion",
+    "commissioner",
+    "gyanesh"
+   ],
+   "words": [
+    "impeachment:rare",
+    "motion:rare",
+    "chief:common",
+    "election:common",
+    "commissioner:rare",
+    "gyanesh:rare",
+    "kumar:common"
+   ]
+  },
+  {
+   "mode": "context",
+   "q": "Suvendu Adhikari reopens cases of Left Front violence",
+   "chunk": "285588566_04",
+   "second_net": "not a candidate",
+   "snippet_p": null,
+   "rare_words": [
+    "suvendu",
+    "cases",
+    "left",
+    "front",
+    "violence"
+   ],
+   "words": [
+    "suvendu:rare",
+    "adhikari:common",
+    "reopens:not in transcripts",
+    "cases:rare",
+    "left:rare",
+    "front:rare",
+    "violence:rare"
+   ]
+  },
+  {
+   "mode": "context",
+   "q": "anger over new UGC rules",
+   "chunk": "285586496_07",
+   "second_net": "not a candidate",
+   "snippet_p": null,
+   "rare_words": [
+    "anger",
+    "ugc",
+    "rules"
+   ],
+   "words": [
+    "anger:rare",
+    "ugc:rare",
+    "rules:rare"
+   ]
+  },
+  {
+   "mode": "context",
+   "q": "anger over new UGC rules",
+   "chunk": "285587806_07",
+   "second_net": "candidate",
+   "snippet_p": 0.006,
+   "rare_words": [
+    "anger",
+    "ugc",
+    "rules"
+   ],
+   "words": [
+    "anger:rare",
+    "ugc:rare",
+    "rules:rare"
+   ]
+  },
+  {
+   "mode": "misspelt",
+   "q": "Rahul Gandhi on the protest against the Elecshun Comission",
+   "chunk": "285589732_01",
+   "second_net": "not a candidate",
+   "snippet_p": null,
+   "rare_words": [
+    "protest",
+    "comission"
+   ],
+   "words": [
+    "rahul:common",
+    "gandhi:common",
+    "protest:rare",
+    "elecshun:common",
+    "comission:rare"
+   ]
+  },
+  {
+   "mode": "misspelt",
+   "q": "Rahul Gandhi on the protest against the Elecshun Comission",
+   "chunk": "285588488_07",
+   "second_net": "not a candidate",
+   "snippet_p": null,
+   "rare_words": [
+    "protest",
+    "comission"
+   ],
+   "words": [
+    "rahul:common",
+    "gandhi:common",
+    "protest:rare",
+    "elecshun:common",
+    "comission:rare"
+   ]
+  },
+  {
+   "mode": "misspelt",
+   "q": "impeachment motion against chief election commissioner Gyanes Kumaar",
+   "chunk": "285588566_04",
+   "second_net": "not a candidate",
+   "snippet_p": null,
+   "rare_words": [
+    "impeachment",
+    "motion",
+    "commissioner",
+    "gyanes"
+   ],
+   "words": [
+    "impeachment:rare",
+    "motion:rare",
+    "chief:common",
+    "election:common",
+    "commissioner:rare",
+    "gyanes:rare",
+    "kumaar:common"
+   ]
+  },
+  {
+   "mode": "misspelt",
+   "q": "anger over new U G C rules",
+   "chunk": "285586496_07",
+   "second_net": "not a candidate",
+   "snippet_p": null,
+   "rare_words": [
+    "anger",
+    "ugc",
+    "rules"
+   ],
+   "words": [
+    "anger:rare",
+    "ugc:rare",
+    "rules:rare"
+   ]
+  },
+  {
+   "mode": "misspelt",
+   "q": "anger over new U G C rules",
+   "chunk": "285587806_07",
+   "second_net": "candidate",
+   "snippet_p": 0.006,
+   "rare_words": [
+    "anger",
+    "ugc",
+    "rules"
+   ],
+   "words": [
+    "anger:rare",
+    "ugc:rare",
+    "rules:rare"
+   ]
+  }
+ ]
+}

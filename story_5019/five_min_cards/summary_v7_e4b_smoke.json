@@ -1,0 +1,20 @@
+{
+ "tag": "v7_e4b_smoke",
+ "windows": 8,
+ "passes": [
+  {
+   "pass": 1,
+   "windows": 8,
+   "ok": 8,
+   "secs": 55,
+   "cards_per_s": 0.147,
+   "still_bad": {},
+   "out_tokens_mean": 1482
+  }
+ ],
+ "seconds": 55,
+ "left_without_good_card": {},
+ "items": 99,
+ "news_items": 99,
+ "items_per_window": 12.38
+}

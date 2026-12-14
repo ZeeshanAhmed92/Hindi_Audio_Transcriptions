@@ -1,0 +1,49 @@
+SECOND TEST, written 2026-11-23 ~19:00 IST BEFORE any code change or run (user: "you mean mxbai-large takes time but it
+has better results then other rerankers? go ahead with your recommendation with best reranker and embedding").
+Recommendation being tested: the word step C (forms + Hindus plural + similarity gate, PLAN.txt) plus a NEAR window, and a
+direct check of mxbai-rerank-large-v1 against the live mxbai-rerank-base-v1 on fresh questions read by me (16 Nov: large
+5.6x slower on GPU, P@10 .857 vs .870 by 12B labels; today: more on-topic at equal junk on all 3 topics, AUC .52 on Hindu
+vote). Nothing live changes: engine COPY (story_engine_wg.py + story_query.py here) on :5064, same index_ctx, same env as
+live. Live story_engine.py / story_query.py and :5014 / :5019 untouched. No LLM anywhere; every label is my reading.
+
+EMBEDDING: not changed and not re-encoded. Arctic-L-v2 + EmbeddingGemma beat every other model tried (11-02 cards,
+11-16 mxbai-embed-large .834 vs .877), and today's cut check lost <= 8.7% of on-topic stories (rule was > 10%).
+bge-reranker-v2-m3 is not re-run: it lost to base on 16 Nov (P@10 .827 vs .870, UP 15/37 vs 29/37) and on UP today.
+
+QUESTIONS: S5 = questions5.json (30 fresh, written now). IN = "Stories on hindu vote", "Stories on under 19 Asia cup".
+CALIBRATION (volume only, no labels): S2 + S3 (60 questions of the first test).
+
+SETUPS (per request; the engine default stays as live):
+  A  live: mxbai base, exact word net
+  C  forms=1 plural=1 gate=1 (first test)
+  N  C + near=12: every question word group inside a 12-token span of one passage (exact and widened matches; the gate's
+     exact-word check uses the same window). 12 = the 20 Nov window, NOT retuned here.
+  L  as A but reranker mxbai-rerank-large-v1 (fp16, max_length 256, same inputs), with cuts calibrated offline (calib.py)
+     so that over the 60 calibration questions it gives the SAME number of Match stories (base >= .56) and Match+Lower
+     stories (base >= .33) as base: full pool sim >= .30 (cap 4000) of the cleaned question, story = best passage,
+     context line + text as live. Cuts are fixed before L sees S5.
+
+LABELS: every story whose tab (Direct / Related by context / not shown) differs from A, on S5 and IN; Hindu vote / U19
+pairs in the 20-21 Nov keys use the key, the rest read by me: good / borderline / junk. If one side of one question has
+more than 10 unread rows for L, I read the 10 with the lowest md5(question|story) and scale that side's counts.
+
+SCORE vs A on the DIRECT tab (the first tab): dGood = good entering Direct - good leaving Direct; dJunk likewise.
+Moves Direct <-> Related count as leaving / entering Direct; rows only in Related are reported separately.
+
+PASS -- C and N (each):
+  1. Hindu vote: >= 20 of the 27 on-topic misses of 20 Nov in Direct, and <= 5 junk entering Direct.
+  2. S5: dGood - dJunk > 0.
+  3. S5: dGood >= 0 (no recall loss on balance).
+  4. median seconds per search <= A + 1 s.
+  If both pass: the higher dGood - dJunk on S5 is proposed; tie -> C.
+PASS -- L:
+  1. Hindu vote AND U19: on-topic stories in Direct >= A's, and junk in Direct <= A's + 5.
+  2./3. as above on S5.
+  Speed is reported (median here, and passages/s x the 4,000-passage cap for a 14-day all-channel index) for the user
+  to decide; it is not a pass rule.
+PROPOSAL to the user = the passing word step (or none) + L only if it passes. Nothing goes live without the user's OK.
+
+ADDED 2026-11-23 ~19:45 AFTER the PLAN2 score (post hoc, NOT a pre-registered test): no setup passed (C rule 2 on S5
+dGood-dJunk 0; N rule 1 Hindu vote 18/27; L rule 1 Hindu vote dGood -10). Exploratory only: LC = large reranker + C word
+step, LN = large + N, same S5 + IN, same labels; any new changed row read by me. A result here is only a candidate for a
+fresh pre-registered batch, never a pass.

@@ -1,0 +1,26 @@
+{
+ "enc": "xlmr",
+ "epoch": 1,
+ "thr": 0.15,
+ "dev": {
+  "epoch": 1,
+  "train_s": 800,
+  "thr": 0.15,
+  "mean_lang": 0.7425,
+  "pooled": 0.7888,
+  "lang": {
+   "hindi": 0.7979,
+   "gujarati": 0.8718,
+   "malayalam": 0.4348,
+   "english": 0.699,
+   "kannada": 0.75,
+   "tamil": 0.8383,
+   "telugu": 0.8058
+  },
+  "type_acc": 0.9618
+ },
+ "others": {
+  "muril": 0.7367,
+  "xlmr": 0.7425
+ }
+}

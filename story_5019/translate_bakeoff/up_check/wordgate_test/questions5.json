@@ -1,0 +1,6 @@
+{"written": "2026-11-23 ~19:00 IST, BEFORE any code change or run of this second test; broad 2-3 common-word topics like a client types; no Hindu / vote / election / U19 / UP topics and none of the earlier lists (rerank_wide TOPICS+BROAD, wordforms questions + questions2, other_ctx questions3, questions4); written without looking at which stories exist",
+ "questions": ["farm loan waiver", "child marriage", "traffic jam", "stray dogs", "tiger attack", "cancer treatment",
+ "medical college admissions", "online scam", "fake currency", "gang war", "custodial death", "liquor ban",
+ "highway construction", "airport expansion", "railway fares", "car sales", "tourism industry", "GST collection",
+ "defence deal", "naval exercise", "peace talks", "refugee crisis", "visa rules", "climate change", "forest fire",
+ "landslide deaths", "Olympic medal", "music concert", "hate speech", "students protest"]}

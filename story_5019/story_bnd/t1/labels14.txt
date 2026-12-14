@@ -1,0 +1,61 @@
+# PLAN14 test 1 labels (my reading, blind; key not opened). n  A B C D = context R/P/W + tone ok(.)/not(x); note
+1  R. R. R. R.  Firozabad encounter case; all fine
+2  R. R. P. R.  C names Akshara Singh (story before), Rahul Gandhi / PM Modi (story after) = other stories
+3  R. R. R. R.  US FAA ground stop lifted
+4  R. R. R. R.  New Orleans tanker-cruise collision
+5  R. R. R. R.  US flights restored (B "American time" as a name = junk, harmless)
+6  R. R. P. R.  C names BSP = from the story before
+7  R. R. R. R.  IRGC / Bahrain radar claim
+8  R. R. R. R.  trade fair (positive vs neutral both defensible; tone marked x only when clearly wrong)
+9  R. R. R. R.  Children's Day, President Murmu
+10 R. R. R. R.  Lucknow Shiva Sharma case
+11 R. R. R. R.  Aadhaar voluntary (Delhi Gazette); B place India = broad, not wrong
+12 R. R. R. R.  Chhath prep ITO Delhi, Rekha Gupta
+13 R. R. R. R.  Akshara Singh Chhath Patna
+14 R. R. R. R.  Bageshwar cold/fog
+15 R. R. R. R.  CBI Mahadev betting raids
+16 R. R. Rx R.  Vikhroli fire; C tone neutral (fire = negative)
+17 R. R. R. R.  Russia-Ukraine
+18 R. R. R. R.  Farrukhabad lynching protest
+19 R. R. R. R.  astrology segment
+20 R. R. R. R.  Kaziranga accident (B Himanta from same-news other channel = fine)
+21 R. R. R. R.  NDMC Anupam Colony
+22 R. R. R. R.  Muzaffarnagar certificate dispute (Kuldeep from same-news other channel)
+23 R. R. R. R.  NCR polluting industries closed (neg/neutral both defensible)
+24 R. R. R. R.  US flights resume (B names reporter Ajay Jandial = harmless)
+25 R. R. R. R.  Unnithan KPCC president bid
+26 R. R. R. R.  Shankar Vihar car fire
+27 R. R. R. R.  Bhushan Bara POCSO case (C place Ranchi = where the case is filed, not wrong)
+28 R. R. R. R.  Delhi protest SOP Ramlila
+29 R. R. R. R.  Faridabad shooting
+30 R. R. R. R.  Meerut encounter
+31 R. R. R. R.  Saurabh Bhardwaj / Yamuna dead fish
+32 R. R. R. R.  Jaipur trolley crash
+33 R. R. R. R.  Mahadev CBI raids, Chandrakar (Oman/Dubai/Chhattisgarh all in the story)
+34 R. R. R. R.  Haridwar Ganga clear water
+35 R. R. R. R.  UP cattle smuggling bust (A positive = police success, defensible)
+36 R. R. R. R.  Karnal Chhath train rush (B Indian Railways inferred, not false)
+37 R. R. R. R.  Hooda sugarcane Rs 600 (B BKU/SKM = same issue on other channel, borderline ok)
+38 R. R. Rx R.  Hyderabad elephant in procession; C tone positive (stampede = negative)
+39 R. R. R. R.  Pichhore mustard prices
+40 R. R. R. R.  Yogi Hindu voters
+41 R. R. R. R.  KPCC internal conflict (Kerala)
+42 R. R. R. R.  Vande Bharat Karnataka
+43 R. R. R. P.  Kerala power deal; C place "-" allowed (story never says Kerala); D place "GNA, India" = GNA is not a place
+44 R. R. R. R.  Lahore TikTok tiger
+45 R. R. R. R.  Kangana FIR Shimla
+46 R. R. R. R.  US flights normal
+47 R. R. R. R.  UP digital education
+48 R. R. P. R.  Tral Diabetes Day; C names LG Manoj Sinha = story before (Vaishno Devi)
+49 R. R. R. R.  Noida meat seizure
+50 R. R. R. R.  CNBC market show
+51 R. R. R. R.  U19 Asia Cup final (place Asia / - / India and Pakistan / India all acceptable)
+52 R. R. R. R.  Chhath airfare (garbled story; all follow it)
+53 R. R. R. R.  NCR heatstroke + pollution (garbled)
+54 R. R. R. R.  Supriya Sule NCP merger
+55 R. R. P. R.  Nitin Navin Patna Chhath; C names "Nitin Gadkari" = wrong person
+56 R. R. R. R.  Greater Noida speed breaker
+57 R. R. R. R.  water cannons / anti-smog guns Anand Vihar (story mistranslated as protests; all follow the text)
+58 R. R. R. R.  Sonia Gandhi Nehru tribute (A Kharge/Gehlot from same-news other channel = fine)
+59 R. R. R. R.  Benny Purayidathil Idukki rockfall
+60 R. R. R. R.  US ATC failure 13,000 flights

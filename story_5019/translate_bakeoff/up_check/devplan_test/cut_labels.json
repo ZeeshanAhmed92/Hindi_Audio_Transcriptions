@@ -1,0 +1,8 @@
+{"_how": "My reading of read_cuts.txt (60 of the 186 disagreements, seeded order 'cuts-2026-11-21'); which check is right at this cut: percut | perclip | unclear. Read 2026-11-21 ~16:25.",
+ "labels": {"1":"unclear","2":"percut","3":"percut","4":"percut","5":"perclip","6":"perclip","7":"percut","8":"percut","9":"perclip","10":"percut",
+ "11":"percut","12":"percut","13":"perclip","14":"perclip","15":"unclear","16":"percut","17":"perclip","18":"perclip","19":"perclip","20":"percut",
+ "21":"percut","22":"perclip","23":"percut","24":"perclip","25":"percut","26":"percut","27":"percut","28":"percut","29":"percut","30":"percut",
+ "31":"perclip","32":"perclip","33":"percut","34":"unclear","35":"perclip","36":"percut","37":"percut","38":"perclip","39":"perclip","40":"perclip",
+ "41":"perclip","42":"perclip","43":"perclip","44":"perclip","45":"perclip","46":"perclip","47":"percut","48":"perclip","49":"percut","50":"perclip",
+ "51":"percut","52":"perclip","53":"perclip","54":"percut","55":"percut","56":"perclip","57":"perclip","58":"perclip","59":"perclip","60":"percut"},
+ "notes": "per-clip wrongly merges clear new items (ad credits -> Malappuram bus accident, Kaziranga -> UP voter list, FAA -> UP BJP, promos -> news); per-clip rightly merges debate / interview / one-report continuations that the per-cut check leaves split (Sansad TV tribal report, Sonia Gandhi book debate, CNBC interviews, J&K snowfall)."}

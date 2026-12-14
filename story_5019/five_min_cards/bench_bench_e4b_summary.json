@@ -1,0 +1,35 @@
+{
+ "tag": "bench_e4b",
+ "round": 1,
+ "started": "14:25:26",
+ "sources": 92,
+ "index_device": "cuda",
+ "card_workers": 16,
+ "asr_all_done_s": 233.2,
+ "asr_done_s": {
+  "first": 4.4,
+  "median": 115.0,
+  "last": 233.2
+ },
+ "card_done_s": {
+  "first": 31.6,
+  "median": 187.8,
+  "last": 333.7
+ },
+ "indexed_s": {
+  "first": 31.7,
+  "median": 188.0,
+  "last": 333.7
+ },
+ "ALL_SEARCHABLE_s": 333.7,
+ "cards_after_last_transcript_s": 100.5,
+ "card_secs_each": {
+  "median": 49.8,
+  "max": 100.3
+ },
+ "card_errors": 1,
+ "asr_errors": 0,
+ "no_text": 0,
+ "items_indexed": 883,
+ "out_tokens_mean": 802
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "tick": 0,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 194.3,
+  "indic_done_s": 194.3,
+  "english_done_s": 23.0,
+  "piece_secs_median": 13.73,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 1,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 188.3,
+  "indic_done_s": 188.3,
+  "english_done_s": 22.6,
+  "piece_secs_median": 13.8,
+  "audio_min": 460.0
+ },
+ {
+  "tick": 2,
+  "pieces": 92,
+  "errors": 0,
+  "wall_s": 208.8,
+  "indic_done_s": 208.8,
+  "english_done_s": 22.9,
+  "piece_secs_median": 14.16,
+  "audio_min": 460.0
+ }
+]

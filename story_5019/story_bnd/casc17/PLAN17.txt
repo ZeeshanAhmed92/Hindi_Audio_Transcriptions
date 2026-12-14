@@ -1,0 +1,20 @@
+PLAN17 (pre-registered 2026-11-30, before any result). User: "yes delete files and do the 31B cascade test". Goal: 31B split
+accuracy in less 31B time, using the PLAN14 boundary model (xlm-roberta-base, ck_xlmr.pt, epoch 1) to decide where it is sure.
+No GPU, no production stop: boundary model on CPU; 31B's own SAVED answers (window cuts, cut-check answers, types) replay 31B.
+Data: DEV = the 19 PLAN14 dev slots (held out from training; 31B files s14/seg + teacher/); GOLD = the 10 hand-labelled hours
+(wtpsplit_test/seg12/*_regional_31b.json, same units). Checked before: 31B final cuts rebuild exactly from the saved files.
+31B pipeline = window split (24 chunks +-2) -> cut check of every cut (NEW/SAME, 4 sentences before + 3 after) -> ad merge.
+Methods (p = boundary p(start), lo/hi grids lo {.005 .01 .02 .03 .05 .08}, hi {.3 .4 .5 .6 .7 .8 .9 .95}):
+ V0      31B windows, NO cut check (exact replay).
+ V1(hi)  31B windows; cut check only for 31B cuts with p < hi; cuts with p >= hi kept unchecked (exact replay).
+ W(lo,hi) a 31B window whose every unit has p <= lo or p >= hi is NOT sent to 31B (its cuts = p >= hi, boundary types);
+         other windows as 31B incl. their cut checks (exact replay).
+ C(lo,hi) UPPER BOUND, no 31B windows: p >= hi cut, p <= lo no cut, lo < p < hi decided by 31B -- replayed with 31B's own
+         FINAL decision (oracle; a real 31B check on a point it never cut is not saved -> C needs a GPU run before use).
+         Boundary types, ad merge.
+Cost (measured 11-29 teacher run, 31B both GPUs np 4): window reading 3445 s / 23215 units = 0.1484 s per unit read; cut
+check 1415 s / 1715 = 0.825 s per check. 28 Nov projection = 123,120 units x the DEV rates (units read, checks per unit).
+Choice on DEV ONLY: per method the cheapest setting with dev mean-language chunk F1 vs 31B's final cuts >= .95.
+GOLD scored ONCE per method with its dev setting (also full 31B = .897 and boundary alone = .750 for reference).
+PASS (31B level): pooled-9 >= .887 AND 28 Nov channel-mix F1 >= .87, with less 31B time than full 31B. V0/V1/W are exact
+replays (a pass = usable as is); C is an upper bound (a pass = worth a GPU run of real 31B checks on the doubtful points).

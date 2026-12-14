@@ -1,0 +1,30 @@
+PLAN16 (pre-registered 2026-11-30, before any result). User: "cannt you do like matching similar same stories with my query
+where this model can be useful?" -> "yes do test 1 and test 2 both, stop the production and fast the process".
+Model: l3cube-pune/indic-sentence-bert-nli (IndicSBERT, mean pooling, normalised, max 128 tokens). Index = :5019's live
+14 Nov index_ctx_31b_ctx_fix15 (11,113 stories). IndicSBERT reads ORIGINAL text: the 4,083 Indian stories split by 31B on
+the regional SaT units (08/13/19; vectors from PLAN15's emb.npz, same model) + all English-channel stories (their English
+text, split into sentences). Indian 09/18 stories (12B split on Sarvam English, no exact regional text) are left out of
+the IndicSBERT pool. Production stopped only for the GPU part (EXIT trap restores, as win14.sh).
+
+TEST 1 -- same story on other channels (twins).
+- Pool = news stories in the IndicSBERT pool. Sample = 50 of them (random.Random(16)).
+- I: story vector = normalised mean of its sentence vectors (IndicSBERT, original text). E: current engine models =
+  per model (Arctic, EmbeddingGemma) normalised mean of the story's passage vectors (Sarvam English), similarity = mean of
+  the two cosines (the 11-15 twins rule). Each method: its 2 most similar news stories on OTHER channels in the pool.
+- Blind: per sample story the union of both methods' candidates, shuffled; my own reading (no LLM). Label
+  S = same event / same news item, T = same topic but a different event, U = unrelated.
+- PASS (IndicSBERT better for twins): S(I) >= S(E) + 5 over the 100 top-2 slots AND U(I) <= U(E).
+  Also reported: top-1 S, S found only by I (what adding I to E would bring).
+
+TEST 2 -- your question against stories (extra net).
+- 30 fresh English questions (questions9.json, written before any run, none of the 273 earlier ones).
+- Live rows = engine COPY on :5064 with the live launcher settings (both tabs, polled like the page).
+- IndicSBERT net: question vector vs every pool story; story score = max cosine over its 3-sentence windows (whole story if
+  shorter); its 30 best stories NOT already live rows are read by the SAME reranker (mxbai-rerank-large-v1, cleaned
+  question, passage with context line) -> Match >= .5986 / Lower >= .3174; a story reaching Lower is re-read without the
+  line, below Lower = Related by context (= engine rule); below Lower = dropped. Added rows = what the page would gain.
+- Also: IndicSBERT's own top 3 new stories per question with NO reranker (raw quality).
+- Blind reading of added rows + raw top-3 (mixed, shuffled per question): good = about the question's topic, border =
+  passing mention / partly, junk = not about it.
+- PASS (useful extra net): added good >= 10 over the 30 questions AND added good >= 2 x added junk.
+Nothing changes on :5019; any build needs the user's OK.

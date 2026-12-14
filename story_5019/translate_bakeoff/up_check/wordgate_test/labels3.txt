@@ -1,0 +1,57 @@
+# PLAN3 labels, my reading of read4.txt (g / b / j)
+1 b sugarcane politics in Western UP
+2 g women take up sugarcane farming
+3 b sugarcane politics
+4 g cane farmers paid record amounts
+5 b farm advice, sugarcane in a list
+6 b political banter about sugarcane
+7 b Trump-Putin-Xi summit, nuclear arms
+8 b same
+9 b Iran nuclear material
+10 j Iran-Israel, 'power' + 'nuclear' apart
+11 j North Korea succession, 'corridors of power'
+12 j same
+13 b summit, nuclear cuts
+14 g founder asked about fundraising
+15 b startup growth interview
+16 b advice to young self
+17 g venture capital funding for startups
+18 g venture capital and IPOs
+19 b startup ecosystem
+20 g pension funds and startups
+21 g venture-funded startups
+22 g startup governance, fast funding rounds
+23 b AI startups
+24 b startup world, money
+25 b FDI, startup ecosystem
+26 b capital for startup IPOs
+27 b advice to start up
+28 g startup fundraising plans
+29 b gaming startups
+30 g property investment, prices up
+31 g Spain housing price protests
+32 b farm among apartments
+33 j sunlight and yoga
+34 b missing people in Balochistan
+35 j phones and child safety
+36 b missing persons office
+37 b Sri Lanka missing persons
+38 j wife kills husband over alcohol
+39 j same
+40 b brother kills sister, reason unclear
+41 j dowry death
+42 b woman killed for refusing advances
+43 j dowry death
+44 g police personnel postings revoked
+45 j village officer forgery
+46 j gang photographer arrested
+47 g 38 IAS officers transferred
+48 j show guests introduced
+49 b authorities ignore High Court order
+50 g sculpture unveiling controversy
+51 b actor's new film, award winner named
+52 g hockey players
+53 b IOA elections, hockey reps
+54 g hockey players
+55 g hockey match
+56 g hockey tournament

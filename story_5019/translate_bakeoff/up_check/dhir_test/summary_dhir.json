@@ -1,0 +1,64 @@
+{
+ "counts": {
+  "stories": 999,
+  "has_context_field": 762,
+  "dhir_line": 433,
+  "g12_line": 998,
+  "tone_same": 264,
+  "cat_same": 520,
+  "tone_missing": 20,
+  "cat_missing": 265,
+  "finish_length": 73
+ },
+ "where_words": {
+  "g12_place_none": 389,
+  "g12_event_own": 846,
+  "g12_place_own": 565,
+  "dhir_event_own": 339,
+  "g12_event_none": 100,
+  "dhir_event_neighbour": 47,
+  "g12_place_neighbour": 34,
+  "dhir_event_none": 45,
+  "g12_event_neighbour": 51,
+  "dhir_place_none": 8,
+  "dhir_place_own": 2
+ },
+ "timing_dhir": {
+  "variant": "old",
+  "stories": 1004,
+  "errors": 0,
+  "wall_s": 170.9,
+  "stories_per_s": 5.874,
+  "workers": 32,
+  "ports": [
+   11462,
+   11463
+  ],
+  "schema": "none",
+  "prompt_tok": 642.7,
+  "answer_tok": 52.5,
+  "prompt_processed": 607.6,
+  "prompt_cached": 35.1,
+  "secs_per_request": 5.4,
+  "finish_length": 73
+ },
+ "timing_12b": {
+  "variant": "old",
+  "stories": 500,
+  "errors": 0,
+  "wall_s": 400.1,
+  "stories_per_s": 1.25,
+  "workers": 32,
+  "ports": [
+   11462,
+   11463
+  ],
+  "schema": "none",
+  "prompt_tok": 737.0,
+  "answer_tok": 39.1,
+  "prompt_processed": 736.3,
+  "prompt_cached": 0.6,
+  "secs_per_request": 25.2,
+  "finish_length": 0
+ }
+}

@@ -1,0 +1,39 @@
+FOURTH TEST, written 2026-11-23 BEFORE any code change or run (user: "go ahead, test the rare words rule", after the
+"anything on rahul dravid son anvay dravid" check: 2 of 7 stories shown; no passage holds rahul + son + anvay + dravid).
+
+RULE RW (general, no word lists, no query fixes): in the word net, a question word group (one word with its forms /
+plural, or one abbreviation / phrase with its full forms) is RARE when at most 0.1% of passages hold it
+(max(1, round(0.001 x passages)) = 23 of 22,908). 0.1% is the usual "common terms" cut-off of search engines
+(Lucene / Elasticsearch common-terms query); it is NOT tuned here. When a question has at least one rare AND at least one
+common group, a passage needs only ALL its rare groups; the common groups leave the word net (they still count in
+similarity and in the reranker). Questions whose groups are all rare or all common: unchanged. A story found only this
+way must pass the live gate (best passage similarity >= .30), like the forms / plural words. Its row level is the
+reranker's, as now (Match if >= .5986, else "Your words").
+VARIANT RF: RW only when the all-words net finds no passage at all.
+BASELINE LC = live :5014 (mxbai-rerank-large-v1 + forms + plural + gate, passage scope).
+
+ENGINE: COPY story_engine_pre.py + story_query.py in wordgate_test on :5064 (GPU 1), same index_ctx and env as live;
+per request rare=0.001 rare_mode=all|fallback (code default OFF). Live story_engine.py / story_query.py / :5014 / :5019
+untouched. No LLM anywhere.
+
+QUESTIONS: topic sets S1 (wordforms_test/questions.json), S2 (questions2.json), S3 (other_ctx_test/questions3.json),
+S4-S6 (wordgate_test/questions4-6.json), IN (Stories on hindu vote / under 19 Asia cup) = 182 questions.
+S7 = questions7.json, 30 NEW name questions written now: the first 30 public figures (politicians, officials,
+athletes, artists, business) among Title-Case names said in >= 2 stories, in md5(name) order, skipping reporters,
+show contestants, people I cannot place and Anvay Dravid; each asked as a user would type it: role + name, in the
+usual spelling (Geoffrey Hinton, Himanta, Warren Buffett, even where the transcript spells it otherwise).
+Reported, NOT scored (seen): "anything on rahul dravid son anvay dravid".
+
+LABELS (my reading): every story whose presence in the Direct tab differs from LC. Topic sets: good / borderline /
+junk for the question, as in PLAN2. S7: good = the story says something about that person (what they did or said, or
+what is said about them); borderline = the name only in a list, a greeting or a credit; junk = a different person, or
+not about them. If one side of one question has > 10 changed rows, I read the 10 with the lowest md5(question|story)
+and scale that side.
+
+SCORE vs LC on the Direct tab: dGood = good entering - good leaving; dJunk likewise.
+PASS, each of RW and RF:
+  1. Topic 182: dGood - dJunk >= 0 AND junk entering Direct <= 9 (1 per 20 questions).
+  2. S7: dGood - dJunk > 0 AND dGood >= 5.
+  3. Median seconds per search (both tabs) <= LC + 1 s, over all questions.
+Both pass -> the higher S7 dGood - dJunk is proposed; tie -> RF (changes less). One passes -> that one. None -> nothing.
+Nothing goes live without the user's OK.

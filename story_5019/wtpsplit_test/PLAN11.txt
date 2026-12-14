@@ -1,0 +1,36 @@
+PLAN11 -- whole 5-minute text, NO numbers, model quotes story starts (user 2026-11-26: "instead of giving chunk by chunk
+... give complete 5 mins transcription or translation and model analyzes this and then separate stories"; then "stop the
+production and test"). Written before any model output of this plan. Same 10 gold hours, Gemma 4 12B (same gguf, same
+llama-server setup as PLAN8: both GPUs, np16, 98304 ctx, q8_0 KV, -ub 256, --kv-unified), production stopped.
+
+CLIPS: 5-minute clips of the hour = DB chunks whose start time falls in [300k, 300k+300) s; context = the 2 chunks before
+the clip (as the 14 Nov live design), no future text.
+ARMS
+ A quote-regional: clip = the DB transcript text joined as one plain paragraph (no numbers, no times). The model lists
+   every item (news / ad / other, same definitions as PLAN8) as "<type> | <first 8 words copied exactly>"; "continued
+   <type> | ..." when the clip starts inside the item running at the end of the context. Code finds each quote in the
+   clip words (char similarity of the quote vs each 8-word window, >= 0.6; best score, ties -> first after the previous
+   quote). Unfound quotes are dropped and counted. Story start = the matched word (can be mid-sentence, mid-chunk).
+ B quote-english: the same on the Sarvam English (per-chunk translation, trans.jsonl) joined as one paragraph.
+ C numbered-regional-5min (control): PLAN8 regional exactly (SaT sentences + chunk starts, numbered "[n] time | text",
+   p1 prompt + label()), only the windows change from 24 chunks (+2/+2 context) to the 5-minute clips (+2 before).
+VERIFY (all arms, as PLAN8): each cut -> NEW/SAME, SAME removed; back-to-back ads merged. C: PLAN8 verify unchanged
+   (4 sentences before / the cut + 3 after). A/B: the same question on words: 50 words before / 50 words from the cut.
+METRIC = PLAN7 primary (eval_seg chunk rule), pooled over the 9 non-English hours; English hour reported apart.
+   Also first pass alone, and (A) +-8-word score on regional words.
+RULES (pre-registered)
+ R1 quote method vs today's best (PLAN8 regional numbered, 24-chunk windows, 0.721): BETTER if the best of A/B pooled
+    >= 0.741 (+0.02) and that arm is not > 0.10 below PLAN8 regional on more than 2 of the 9 hours; SAME if within
+    +-0.02; else WORSE.
+ R2 quote effect at equal clips = A - C (pooled); 5-minute-clip effect = C - 0.721. Reported, no rule.
+ R3 quote reliability: share of quotes not found (reported; if > 10% for an arm, say so with the verdict).
+REPORTED, NO RULE: seconds per phase, prompt / completion tokens, stories vs gold, errors.
+
+ADDENDUM 11b (2026-11-26 ~03:00, written after seeing ONLY the quote-regional v1 outputs of Bengali, Tamil, Odia; nothing
+else of this plan has been seen). v1 quote prompt DEGENERATES: 12B lists the text in consecutive ~8-word pieces (51-71
+lines per 5-min clip vs 2-4 gold stories; Bengali first pass 234 vs 18 gold). To keep the production stop short, v1 is
+stopped after these 3 hours (reported as is, 3 hours) and quote-english v1 is not run. NEW arms with prompt v2 (same as v1
+plus: list ONLY where a new item begins; a report / interview / discussion on one topic is ONE item however long; only a
+headline round-up has many short items; type word written plainly, e.g. "news | ..."), parser also accepts <type>/[type]:
+ A2 quote2-regional, B2 quote2-english (all 10 hours), then C as planned. R1/R3 apply to the best of A2/B2 (v2 is post hoc:
+ the verdict says so). R2 uses A2 - C.

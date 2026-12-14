@@ -1,0 +1,25 @@
+{
+ "tag": "e4b_v3",
+ "ports": [
+  11441,
+  11442
+ ],
+ "workers": 32,
+ "sources": 92,
+ "cards": 114,
+ "seconds": 209,
+ "cards_per_s_after_1min": 0.544,
+ "hour_windows": 1104,
+ "projected_min_per_broadcast_hour": 33.8,
+ "projected_min_per_hour_80_sources": 29.4,
+ "tick_done_s": {
+  "0": 175.1
+ },
+ "bad_json": 2,
+ "errors": 0,
+ "truncated": 2,
+ "items_mean": 9.74,
+ "in_tokens_mean": 1571,
+ "out_tokens_mean": 805,
+ "card_secs_median": 43.94
+}

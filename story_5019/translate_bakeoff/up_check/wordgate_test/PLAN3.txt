@@ -1,0 +1,10 @@
+CONFIRMATION, written 2026-11-23 ~19:55 IST BEFORE the run. PLAN2 found no passing setup; post hoc, LC (mxbai-rerank-
+large-v1 with the calib.py cuts .5986 / .3174 + word step C) looked best: Hindu vote +31 good / 0 junk (22 of 27 misses),
+S5 dGood +13 dJunk -2. Post-hoc results are not passes, so LC is tested here on 30 NEW questions (questions6.json, S6).
+Same engine copy (:5064), same index, same env as live; nothing live changes; no LLM; labels my reading; same reading
+rules and Direct-tab score as PLAN2.txt.
+Setups: A live (base engine) | L, LC, LN (large engine; LN = large + C + near 12, reported only: it already failed PLAN2
+rule 1 with Hindu vote 18/27).
+PASS for LC on S6 (both): 2. dGood - dJunk > 0   3. dGood >= 0.
+(Hindu vote / U19 are not re-scored here: they were seen.) Speed is reported, not a rule.
+If LC passes, it is PROPOSED for :5019; the user decides (speed). Nothing goes live without the user's OK.

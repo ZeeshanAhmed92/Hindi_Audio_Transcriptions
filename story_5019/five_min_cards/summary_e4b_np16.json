@@ -1,0 +1,28 @@
+{
+ "tag": "e4b_np16",
+ "ports": [
+  11441,
+  11442
+ ],
+ "workers": 32,
+ "sources": 92,
+ "cards": 384,
+ "seconds": 565,
+ "cards_per_s_after_1min": 0.689,
+ "hour_windows": 1104,
+ "projected_min_per_broadcast_hour": 26.7,
+ "projected_min_per_hour_80_sources": 23.2,
+ "tick_done_s": {
+  "0": 174.4,
+  "1": 298.7,
+  "2": 407.9,
+  "3": 532.7
+ },
+ "bad_json": 3,
+ "errors": 0,
+ "truncated": 3,
+ "items_mean": 10.34,
+ "in_tokens_mean": 1642,
+ "out_tokens_mean": 787,
+ "card_secs_median": 41.18
+}

@@ -1,0 +1,139 @@
+# my reading, 2026-11-23; n = block number in read.txt; g = good (on the question), b = borderline, j = junk
+1 j RBI / Fed monetary policy, not trade talks
+2 j investor interview, 'conversations in the US'
+3 j 'AI trade' in markets
+4 j defence strategy book
+5 j AI governance
+6 j FDI / global trade in general
+7 j same as 6
+8 j AI race
+9 j market outlook
+10 g US healthcare fraudster and associates arrested
+11 g family arrested in a ransom case, criminal record
+12 g Kannauj murder accused arrested (moves context -> direct)
+13 b large caps / FPI flows, market falling week to week
+14 j AI bubble, 'if the stock market goes down'
+15 j same as 14
+16 b gold and silver price decline (not stocks)
+17 b Nifty short covering, 'market kept coming down'
+18 g Yamuna pollution, dead fish (moves context -> direct)
+19 g same
+20 g same
+21 g film released worldwide (moves context -> direct)
+22 g Ramayana film business, releasing in India
+23 g family films newly released in theatres
+24 b children's song release, not a film
+25 g Ramayana Part 1 box office after release
+26 j Chhath what to donate; 'nor is there any temple'
+27 j fake voter ID, not fake news
+28 j cyber fraud 'fake link'
+29 j forged NOC
+30 j Godhra memoir 'disputed', 'land authority'
+31 j elephants on farm land + poster 'dispute'
+32 g NCP merger (moves context -> direct)
+33 g same
+34 g same
+35 g SP-Congress seat share for UP 2027
+36 j phone tapping, 'Leader of the Opposition'; no meeting
+37 j Sonia / Manmohan history
+38 j Modi-Congress relations
+39 j BJP meeting on Hindu voters; opposition only reacts
+40 j Rahul Gandhi phone tapping
+41 j Rahul Gandhi at investor summit (moves context -> direct)
+42 g SP-Congress seat-sharing meeting on 17 Nov (moves context -> direct)
+43 j BJP meeting on Hindu voters
+44 j Kerala Congress infighting
+45 j Kerala Congress factions
+46 j ransom case; someone 'resigned' from a post
+47 b official resigns in a health-ministry purchase probe (not a minister)
+48 b cyber warfare talk, Operation Sindoor named
+49 b military chiefs, Operation Sindoor
+50 b Iran's new anti-ship missile, no attack
+51 g Houthi drone and ballistic missile attack on Saudi pipeline
+52 g Iran missiles, attack on Diego Garcia
+53 b cyber warfare; Operation Sindoor strikes mentioned
+54 b Israel navy Hormuz, 'drone missiles' threat
+55 g Kalpathy chariot festival preparations
+56 g Chhath preparations, prasad prepared
+57 g Chhath, devotees preparing prasad
+58 j new cold war talk
+59 g cyber warfare discussion
+60 j 'bulk deal', momentum trading
+61 j deals trading at valuations
+62 j same as 61
+63 j Rahul Gandhi's statement (not a CM)
+64 b 'if a Chief Minister is lying' about Yogi's claim
+65 g Karnataka CM DK Shivakumar's Mekedatu statement condemned
+66 j MP Unnithan's statements
+67 g UP CM's 1-crore-voters claim debated
+68 b voter numbers, 'your statement' (panelist)
+69 g DK Shivakumar's dam statement, TN reply
+70 b KPCC president vs Chief Minister
+71 j Unnithan statements
+72 j CPM slogan, CM in a car
+73 j film earnings in crore rupees
+74 b rupee 'fairly stable', markets falling
+75 b rupee 'becoming stable', Asian markets falling
+76 j silver price crash ('rupees' as a unit)
+77 j gold and silver decline
+78 j gold prices fall
+79 j gold and silver fallen
+80 j 'reign of terror' of local strongmen, inspector attacked (not terrorism)
+81 j gang murder, 'spread terror'
+82 g BLA attacks on Pakistani army, hostages
+83 b defence book, 'land borders' with two adversaries (moves context -> direct)
+84 g post-Diwali air pollution, cough (moves context -> direct)
+85 b mandi price report
+86 j share price 'may not fall'
+87 g inflation, rising rates, oil prices
+88 g oil price rise
+89 b portfolio talk, 'inflation is rising'
+90 b energy crisis, 'price rise affecting inflation'
+91 b oil prices, rates may rise
+92 b same as 89
+93 j farmers protest; 'every life has a price, waves rise'
+94 g Chhath airfare hike
+95 j 'share price sometimes falls, sometimes rises' promo
+96 b same as 89
+97 j same as 93
+98 g festival airfares increase
+99 b gold price increases (analysis)
+100 g high gold / silver prices hurt the middle class
+101 j share price promo
+102 j share price promo
+103 b relative wants murderers 'encountered'
+104 b US base 'bombed', Iran war talk
+105 j shooting ('firing'), victims in hospital
+106 j constable shot, in hospital
+107 j shooting, district hospital
+108 j terror attack probe, DG 'fired shots', base hospital
+109 j road-rage shooting
+110 j road accident on the Delhi-Dehradun corridor
+111 j ration 'government scheme', voter list
+112 j 'free on the bottle scheme'
+113 j Pakistan army vs BLA (not India-Pakistan)
+114 b Ukraine evacuation drones for wounded soldiers
+115 b same as 114
+116 b Iran drone exhibition, drones 'brought down'
+117 b same as 116
+118 g retaliation for a drone attack on a ship in Hormuz (moves context -> direct)
+119 b PLA drill with attack drones
+120 b Trump 'limited strike' talk
+121 j wedding, 'across the border'
+122 j farm fires across the border
+123 j migration, rich countries' borders
+124 b Ukraine fires 50 drones at a Russian border city
+125 j war talk, 'cyclone' as a metaphor
+126 j same as 125
+127 g Gohana murder, accused fled
+128 g Nagpur murder accused caught
+129 g Gohana murder
+130 b attempted-murder accused (road rage shooting)
+131 g Madhubani shooting accused, murder case
+132 j BLA raided army posts
+133 j 'ED raided, CBI raided' rhetoric
+134 b child's startup, AI training
+135 b startup governance lessons, AI not the topic (moves context -> direct)
+136 j markets, 'startups to support the IPO'
+137 b DRDO, startups, AI in defence
+138 j IIT Roorkee startups (no AI)
