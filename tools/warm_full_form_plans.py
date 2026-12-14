@@ -109,12 +109,18 @@ def _init(window_filters, deadline, answers):
 
 def _make(full):
     """(full, seconds, rows, the services' new answers, warnings) -- or None
-    after the deadline."""
+    after the deadline. A full form whose plan fails comes back with rows -1
+    and the error, and the run goes on (2026-10-22: a malformed tsquery for a
+    "human ... virus" form stopped every night's run since at least 18 Oct)."""
     if time.time() >= _DEADLINE:
         return None
     before = set(_E._svc_cache)
     t = time.time()
-    res = _E._no_multi_partial(_E._search_typed(full, None, None, _F, "build"), full)
+    try:
+        res = _E._no_multi_partial(_E._search_typed(full, None, None, _F, "build"), full)
+    except Exception as e:
+        new = {k: _E._svc_cache[k] for k in set(_E._svc_cache) - before}
+        return full, time.time() - t, -1, new, [f"{type(e).__name__}: {' '.join(str(e).split())[:160]}"]
     new = {k: _E._svc_cache[k] for k in set(_E._svc_cache) - before}
     return full, time.time() - t, len(res["results"]), new, res.get("warnings") or []
 
@@ -179,7 +185,7 @@ def main():
     print(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} {len(pop)} full forms, {len(todo)} to plan "
           f"({sum(1 for f in todo if ages[f] is None)} missing), until {end:%H:%M}, {a.workers} workers, "
           f"{len(answers)} kept answers, {swept} old files removed; first: {', '.join(todo[:5])}", flush=True)
-    done = skipped = 0
+    done = skipped = failed = 0
     secs = []
     ctx = multiprocessing.get_context("spawn")
     with ctx.Pool(a.workers, initializer=_init, initargs=(window_filters, deadline, answers)) as pool:
@@ -189,6 +195,10 @@ def main():
                 continue
             full, s, rows, new, warns = got
             answers.update(new)
+            if rows < 0:
+                failed += 1
+                print(f"  {full}: FAILED after {s:.1f}s, skipped: {warns[0]}", flush=True)
+                continue
             done += 1
             secs.append(s)
             bad = [w for w in warns if any(m in w for m in hs._PLAN_DEGRADED)]
@@ -198,7 +208,7 @@ def main():
     save_answers(answers)
     left = sum(1 for f in pop if plan_age(f) is None)
     print(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} planned {done} in {time.time() - t0:.0f}s "
-          f"(median {sorted(secs)[len(secs) // 2] if secs else 0:.1f}s each), {skipped} left for the next run "
+          f"(median {sorted(secs)[len(secs) // 2] if secs else 0:.1f}s each), {failed} failed and skipped, {skipped} left for the next run "
           f"(deadline), {left} full forms still without a plan", flush=True)
 
 
