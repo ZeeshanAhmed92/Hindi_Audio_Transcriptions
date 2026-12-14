@@ -153,9 +153,10 @@ def _ts(s, default):
     return datetime.datetime.fromisoformat(s.replace("T", " ")).timestamp()
 
 
-def score(qvecs, frm="", to="", channels=(), min_scores=None, cap=20000):
+def score(qvecs, frm="", to="", channels=(), min_scores=None, cap=20000, per_lang=0):
     """qvecs: {model: (k, 512) float32 unit query vectors}, k leaves in the same order for both models.
-    Returns (per-leaf list of (ids, scores) above min_scores[j], meta {id: (ts, chan, lang, nw)}, rows scanned)."""
+    Returns (per-leaf list of (ids, scores) above min_scores[j], meta {id: (ts, chan, lang, nw)}, rows scanned).
+    per_lang: past the cap, each language's per_lang best are kept as well (sentence search)."""
     sc = scales()
     k = len(qvecs["arc"])
     lo, hi = _ts(frm, 0.0), _ts(to, 4e9)
@@ -199,7 +200,12 @@ def score(qvecs, frm="", to="", channels=(), min_scores=None, cap=20000):
         thr = (min_scores or [7.0] * k)[j]
         ix = np.where(ok & (fused[:, j] >= thr))[0]
         if len(ix) > cap:
-            ix = ix[np.argsort(-fused[ix, j])[:cap]]
+            top = ix[np.argsort(-fused[ix, j])[:cap]]
+            if per_lang:
+                lang_all = np.concatenate([np.asarray(load_day(d)[1]["lang"])[sel] for d, sel in keep_ix])
+                more = [li[np.argsort(-fused[li, j])[:per_lang]] for li in (ix[lang_all[ix] == l] for l in np.unique(lang_all[ix]))]
+                top = np.union1d(top, np.concatenate(more))
+            ix = top
         leaves.append((ids[ix], fused[ix, j]))
         hit.update(ix.tolist())
     meta = {}
@@ -212,3 +218,52 @@ def score(qvecs, frm="", to="", channels=(), min_scores=None, cap=20000):
         for i, t, c, l, w in zip(ids[hit].tolist(), ts.tolist(), chan[hit].tolist(), lang.tolist(), nw.tolist()):
             meta[i] = (t, codes.name("chan", c), codes.name("lang", l), w)
     return leaves, meta, len(ids)
+
+
+# ---------------------------------------------------------------------------
+# Sentence search (2026-10-22, test): raw per-model cosines of a sentence, for chosen ids or the window's best.
+# The stored int8 vector times the scaled query is the cosine of the 512-d renormalised vectors, as in score().
+_order = {}      # day -> (rows, argsort of its ids)
+
+
+def _day_index(day):
+    n, f = load_day(day)
+    hit = _order.get(day)
+    if hit and hit[0] == n:
+        return hit[1], f
+    order = np.argsort(np.asarray(f["ids"]), kind="stable")
+    _order[day] = (n, order)
+    return order, f
+
+
+def sentence_ids(qvecs, ids):
+    """{id: (arc cosine, gem cosine, ts, chan, lang, nw)} for the stored ids among `ids` (any day)."""
+    sc = scales()
+    want = np.unique(np.asarray(list(ids), np.int64))
+    W = {m: (np.asarray(qvecs[m], np.float32).reshape(-1) * sc[m]).astype(np.float32) for m in MODELS}
+    codes, out = Codes(), {}
+    for d in days_on_disk():
+        order, f = _day_index(d)
+        if not len(order):
+            continue
+        dids = np.asarray(f["ids"])
+        pos = np.searchsorted(dids[order], want)
+        pos = np.clip(pos, 0, len(order) - 1)
+        hit = dids[order][pos] == want
+        if not hit.any():
+            continue
+        rows = np.sort(order[pos[hit]])
+        cos = {m: np.asarray(f[m][rows], np.float32) @ W[m] for m in MODELS}
+        for j, r in enumerate(rows.tolist()):
+            out[int(dids[r])] = (float(cos["arc"][j]), float(cos["gem"][j]), float(f["ts"][r]),
+                                 codes.name("chan", int(f["chan"][r])), codes.name("lang", int(f["lang"][r])),
+                                 int(f["nw"][r]))
+    return out
+
+
+def sentence_top(qvecs, frm="", to="", channels=(), k=3000, per_lang=0):
+    """The window's k best chunks for a sentence -- and each language's per_lang best: candidates from score() (the
+    fused z, the same fast pass the Related tabs use), then their raw cosines (sentence_ids)."""
+    got, _meta, _n = score(qvecs, frm, to, channels, [-1e9], cap=k, per_lang=per_lang)
+    ids, _z = got[0]
+    return sentence_ids(qvecs, ids.tolist())

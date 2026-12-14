@@ -523,6 +523,79 @@ exactly to tsquery distances for **two** phrases, but three or more fall back to
 plain conjunction, which *widens* (same segment rather than within 3 tokens).
 It affects only the bottom-ranked search band.
 
+## Sentence search (Search page, Sentence / Keyword switch)
+
+Keyword is the default. Sentence is used only when the operator picks it on the
+Search page's **Sentence / Keyword** switch (shown when the search service runs
+with `HSEARCH_SENTENCE=1`); the page then asks `hsearch_app` for
+`/api/dash/search?mode=sentence`. A request without `mode` is a keyword search
+(`HSEARCH_SENTENCE_DEFAULT_MODE=keyword`).
+
+Retrieval only, no generated answer: the sentence is embedded (Arctic +
+EmbeddingGemma, the Related store), the window's best 3,000 chunks plus each
+language's best 300 are retrieved, up to 1,200 are reranked against the whole
+sentence (BAAI/bge-reranker-v2-m3, related_service `/rerank`), and only rows on
+one calibrated scale are shown: **Highly relevant** (p >= 0.80) and **Relevant**
+(p >= 0.50). Nothing below the line is offered; an empty answer says "no
+sufficiently relevant results". A company or institution named in the sentence
+(an approved institution, an abbreviation, a company name read from the
+transcripts, or ai4bharat/IndicNER ORG >= 0.6) must be said in the chunk or
+within 60 s, by verified spellings only.
+
+```
+HSEARCH_SENTENCE=1                        # sentence mode available (the switch appears)
+HSEARCH_SENTENCE_RERANK=1
+HSEARCH_SENTENCE_RETRIEVAL=semantic
+HSEARCH_SENTENCE_RERANK_MAX=1200
+HSEARCH_SENTENCE_RERANK_PER_LANG=100
+HSEARCH_SENTENCE_NAME_CACHE=1
+HSEARCH_SENTENCE_CALIB=search_lists/sentence_calibration.json   # sigmoid(0.187 + 0.334 x reranker score)
+RELATED_RERANKER=BAAI/bge-reranker-v2-m3  # related_service (:5011)
+RELATED_NER=ai4bharat/IndicNER            # related_service (:5011)
+# experimental, OFF: did not improve the frozen held-out test (2026-10-22)
+HSEARCH_SENTENCE_GUARD_ANCHOR=0           # 2+ companies: only the least-mentioned one required
+HSEARCH_SENTENCE_COMPANY_ADJACENT=0       # 2+ word company names: words side by side only
+HSEARCH_SENTENCE_PERSON_CHECK=0           # person names checked inside the meaning pool
+HSEARCH_SENTENCE_XLING_RESCUE=0           # below-0.50 chunks re-read with the translated question
+```
+
+Frozen held-out test (20 questions written after the design was frozen, read
+blind): Highly relevant 92%, Relevant 59%, wrong company 0, wrong person 1 of
+114 Relevant rows; first search 8 s median, repeat 3 s.
+
+Known issues (not blocking; entity detection to be fixed in a follow-up):
+- The name detector can require the wrong word. Seen in the held-out test:
+  **"shri"** (an honorific, in "Shri Lotus Developers"; 3 rows shown),
+  **"leela"** (only the first word of "Leela Palaces"), and **"mv"** (the ship
+  prefix in "MV Sunshine", read as an abbreviation; no Highly relevant row).
+- A question typed in Hindi over multi-headline bulletins can rank
+  neighbouring headlines as Highly relevant.
+- Many questions get 0-1 Highly relevant rows while their answers sit in
+  Relevant.
+- Each 25 s chunk is scored on its own, so a results-style question can show
+  few rows when the figures are said in the next chunk (e.g. "tell me about
+  hfcl results", last 14 days: 6 Relevant, about a dozen genuine HFCL rows at
+  0.40-0.49). Sentence mode shows chunks that answer the question; Keyword
+  mode finds every mention.
+- An English question can lose a story's Indian-language coverage: the
+  reranker scores those chunks lower than English ones, and Bengali far lower.
+  "tell me about durga pooja stampede" (Kolkata, 17 Oct) shows 213 rows,
+  197 English, no Bengali; of about 1,970 Bengali chunks on the story, 1 would
+  clear 0.50 even if every one were reranked (the same in fp32, so not a
+  precision fault). Lead-ins like "tell me about" lower every language's scores
+  by about 2 logits.
+
+Follow-ups (after launch; thresholds unchanged until then):
+1. Next-segment scoring: score a chunk together with the next chunk of the
+   same broadcast; test on a new held-out question set, results-style
+   questions especially.
+2. A collapsed "possibly relevant" section (0.40-0.50): only if a blind sample
+   shows it is precise enough.
+3. Name detector false positives: "shri", "leela", "mv".
+4. Cross-language ranking: English questions over Indian-language chunks
+   (Bengali especially), and question lead-ins ("tell me about"); test any fix
+   on a new held-out set.
+
 ## Notes / limitations
 
 - Indic languages are transcribed by the indic-transcribe-core service

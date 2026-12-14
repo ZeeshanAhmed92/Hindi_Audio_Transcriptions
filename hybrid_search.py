@@ -59,6 +59,12 @@ import translit_letters
 
 TRANSLIT_URL = os.environ.get("TRANSLIT_SERVICE_URL", "http://127.0.0.1:5004").rstrip("/")
 TRANSLATE_URL = os.environ.get("TRANSLATE_SERVICE_URL", "http://127.0.0.1:5008").rstrip("/")
+# Copies of each service, comma-separated (2026-10-30, ask mode on dedicated search GPUs; empty = the one above, as
+# before). Each service decodes one language after another (~110 ms a word a language for transliteration, ~0.3 s a
+# language for translation) and one request at a time, so a new name's 3-5 calls queued for 7-12 s; a request's
+# languages are now split across the copies and asked at once, the answers merged (the same {language: forms}).
+TRANSLIT_URLS = [u.strip().rstrip("/") for u in os.environ.get("TRANSLIT_SERVICE_URLS", "").split(",") if u.strip()] or [TRANSLIT_URL]
+TRANSLATE_URLS = [u.strip().rstrip("/") for u in os.environ.get("TRANSLATE_SERVICE_URLS", "").split(",") if u.strip()] or [TRANSLATE_URL]
 SERVICE_TIMEOUT = float(os.environ.get("HSEARCH_SERVICE_TIMEOUT", "25"))
 TRANSLIT_TOPK = int(os.environ.get("HSEARCH_TRANSLIT_TOPK", "5"))
 # Operator decisions, 2026-09-23. This is a WORD search: the term, its
@@ -1343,18 +1349,30 @@ class Engine:
         with self._lock:
             if key in self._svc_cache:
                 return self._svc_cache[key], None
-        try:
+        urls = TRANSLIT_URLS if kind == "translit" else TRANSLATE_URLS
+
+        def ask(url, part):
             if kind == "translit":
-                r = requests.get(f"{TRANSLIT_URL}/transliterate", timeout=SERVICE_TIMEOUT,
-                                 params={"word": word, "topk": TRANSLIT_TOPK, "langs": ",".join(langs)})
+                r = requests.get(f"{url}/transliterate", timeout=SERVICE_TIMEOUT,
+                                 params={"word": word, "topk": TRANSLIT_TOPK, "langs": ",".join(part)})
             elif kind == "alternates":
-                r = requests.get(f"{TRANSLATE_URL}/alternates", timeout=TRANSLATE_ALT_WAIT,
-                                 params={"word": word, "n": TRANSLATE_ALT_N, **({"langs": ",".join(langs)} if langs else {})})
+                r = requests.get(f"{url}/alternates", timeout=TRANSLATE_ALT_WAIT,
+                                 params={"word": word, "n": TRANSLATE_ALT_N, **({"langs": ",".join(part)} if part else {})})
             else:
-                r = requests.get(f"{TRANSLATE_URL}/translate", timeout=SERVICE_TIMEOUT,
-                                 params={"word": word, **({"langs": ",".join(langs)} if langs else {})})
+                r = requests.get(f"{url}/translate", timeout=SERVICE_TIMEOUT,
+                                 params={"word": word, **({"langs": ",".join(part)} if part else {})})
             r.raise_for_status()
-            data = r.json() or {}
+            return r.json() or {}
+        try:
+            k = min(len(urls), len(langs)) if langs else 1
+            if k > 1:                                # the languages split across the copies, asked at once
+                with ThreadPoolExecutor(k) as ex:
+                    parts = list(ex.map(ask, urls[:k], [langs[i::k] for i in range(k)]))
+                data = {}
+                for part in parts:
+                    data.update(part)
+            else:
+                data = ask(urls[0], langs)
         except Exception as e:                       # loud, and never cached
             if kind == "alternates" and isinstance(e, requests.exceptions.Timeout):
                 return {}, "translation alternates unavailable: still being prepared, the next search has them"

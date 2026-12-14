@@ -50,12 +50,22 @@ HUB = os.path.expanduser("~/.cache/huggingface/hub")
 # (repo, dtype name, query prompt name, document prompt name); Gemma 3 has no fp16
 SPEC = {"arc": ("Snowflake/snowflake-arctic-embed-l-v2.0", "float16", "query", None),
         "gem": ("google/embeddinggemma-300m", "bfloat16", "query", "document")}
+# Sentence search reranker (test, 2026-10-22; "" = none): a cross-encoder that reads the question and a chunk together,
+# for POST /rerank. BAAI/bge-reranker-v2-m3 (Apache-2.0, multilingual XLM-R large, ~1.1 GB in fp16).
+RERANKER = os.environ.get("RELATED_RERANKER", "")
+RERANK_TOKENS = int(os.environ.get("RELATED_RERANK_TOKENS", "8192"))     # tokens per GPU batch
+# Sentence search v5 (test, 2026-10-22; "" = none): which names a sentence gives are companies or institutions, for
+# POST /ner. ai4bharat/IndicNER (MIT, mBERT, PER / LOC / ORG; trained on 11 Indian languages, reads typed English
+# questions too: HFCL, Bajaj Finance, Jio ORG; Rahul Gandhi PER; Kolkata LOC).
+NER = os.environ.get("RELATED_NER", "")
 
 app = Flask(__name__)
 _gpu = threading.Lock()
 _models = {}
 _len_tok = {}          # a tokenizer copy per model for counting tokens: a fast tokenizer used by two threads at once
                       # raises "Already borrowed" (a query's encode vs the embed loop, 2026-10-20 19:46)
+_rr = {"lock": threading.Lock()}          # RERANKER: model, tok, dev
+_ner = {}                                 # NER: pipe
 _state = {"cursor": None, "newest": None, "embedded": 0, "rounds": 0, "waiting_for_english": False,
           "last_error": None, "started": time.strftime("%Y-%m-%d %H:%M:%S"), "phase": "loading"}
 
@@ -87,6 +97,45 @@ def _load():
         _models[k] = m
         _len_tok[k] = copy.deepcopy(m.tokenizer)
     _log(f"models loaded on {dev}" + (f", {torch.cuda.memory_allocated() / 2**30:.2f} GiB" if dev == "cuda" else ""))
+    if RERANKER:
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        path = _snapshot(RERANKER)
+        m = AutoModelForSequenceClassification.from_pretrained(
+            path, local_files_only=True, **{dk: torch.float16 if dev == "cuda" else torch.float32}).to(dev).eval()
+        _rr.update(model=m, tok=AutoTokenizer.from_pretrained(path, local_files_only=True), dev=dev)
+        _log(f"reranker {RERANKER} loaded" + (f", {torch.cuda.memory_allocated() / 2**30:.2f} GiB" if dev == "cuda" else ""))
+    if NER:
+        from transformers import AutoModelForTokenClassification, AutoTokenizer, pipeline
+        path = _snapshot(NER)
+        m = AutoModelForTokenClassification.from_pretrained(
+            path, local_files_only=True, **{dk: torch.float16 if dev == "cuda" else torch.float32}).to(dev).eval()
+        _ner["pipe"] = pipeline("token-classification", model=m, tokenizer=AutoTokenizer.from_pretrained(path, local_files_only=True),
+                                aggregation_strategy="simple", device=0 if dev == "cuda" else -1)
+        _log(f"NER {NER} loaded" + (f", {torch.cuda.memory_allocated() / 2**30:.2f} GiB" if dev == "cuda" else ""))
+
+
+def _rerank(query, passages):
+    """The reranker's logit for each (query, passage): length-sorted batches of RERANK_TOKENS, the GPU lock per batch."""
+    import torch
+    with _rr["lock"]:                       # one tokenizer, two requests at once: "Already borrowed"
+        enc = _rr["tok"]([query] * len(passages), passages, truncation="only_second", max_length=512)
+    ids = enc["input_ids"]
+    order = sorted(range(len(passages)), key=lambda i: len(ids[i]))
+    out = [0.0] * len(passages)
+    b = 0
+    while b < len(order):
+        bs = 1
+        while b + bs < len(order) and (bs + 1) * len(ids[order[b + bs]]) <= RERANK_TOKENS:
+            bs += 1
+        idx = order[b:b + bs]
+        batch = _rr["tok"].pad({"input_ids": [ids[i] for i in idx], "attention_mask": [enc["attention_mask"][i] for i in idx]},
+                               return_tensors="pt")
+        with _gpu, torch.inference_mode():
+            logits = _rr["model"](**{k: v.to(_rr["dev"]) for k, v in batch.items()}).logits.view(-1).float().cpu().tolist()
+        for i, s in zip(idx, logits):
+            out[i] = s
+        b += bs
+    return out
 
 
 def _encode(key, texts, query=False):
@@ -262,8 +311,59 @@ def score_route():
                     "encode_secs": round(t1 - t0, 3), "secs": round(time.time() - t0, 3), "ready": True})
 
 
+@app.route("/sentence", methods=["POST"])
+def sentence_route():
+    """Sentence search (test, 2026-10-22): {"text", "ids": [...]} -> raw cosines of those chunks; or {"text", "from",
+    "to", "channels", "top": k} -> the window's k best. Each: [id, arc, gem, said_ts, channel, language, words]."""
+    t0 = time.time()
+    body = request.get_json(force=True) or {}
+    text = str(body.get("text") or "").strip()
+    if not text or not _models:
+        return jsonify({"rows": [], "ready": bool(_models)})
+    q = {}
+    for m in rs.MODELS:
+        v = _encode(m, [text], query=True)[:, :rs.DIM]
+        q[m] = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
+    t1 = time.time()
+    if body.get("ids") is not None:
+        got = rs.sentence_ids(q, [int(i) for i in body["ids"]])
+    else:
+        got = rs.sentence_top(q, body.get("from") or "", body.get("to") or "", body.get("channels") or (),
+                              int(body.get("top") or 3000), int(body.get("per_language") or 0))
+    rows = [[i, round(a, 4), round(g, 4), ts, ch, lang, nw] for i, (a, g, ts, ch, lang, nw) in got.items()]
+    return jsonify({"rows": rows, "encode_secs": round(t1 - t0, 3), "secs": round(time.time() - t0, 3), "ready": True})
+
+
+@app.route("/rerank", methods=["POST"])
+def rerank_route():
+    """Sentence search (test, 2026-10-22): {"text", "passages": [...]} -> {"scores": [logit per passage]} from
+    RELATED_RERANKER; 404 when no reranker is loaded."""
+    if not _rr.get("model"):
+        return jsonify({"error": "no reranker loaded (RELATED_RERANKER)"}), 404
+    t0 = time.time()
+    body = request.get_json(force=True) or {}
+    text = str(body.get("text") or "").strip()
+    passages = [str(p or "") for p in body.get("passages") or []]
+    scores = _rerank(text, passages) if text and passages else []
+    return jsonify({"scores": [round(s, 4) for s in scores], "secs": round(time.time() - t0, 3)})
+
+
+@app.route("/ner", methods=["POST"])
+def ner_route():
+    """Sentence search v5 (test, 2026-10-22): {"text"} -> {"spans": [[start, end, "ORG" | "PER" | "LOC", score]]} from
+    RELATED_NER (character offsets into the text); 404 when no NER model is loaded."""
+    if not _ner.get("pipe"):
+        return jsonify({"error": "no NER model loaded (RELATED_NER)"}), 404
+    text = str((request.get_json(force=True) or {}).get("text") or "")
+    with _gpu:
+        got = _ner["pipe"](text) if text.strip() else []
+    return jsonify({"spans": [[int(g["start"]), int(g["end"]), g["entity_group"], round(float(g["score"]), 3)] for g in got]})
+
+
 if __name__ == "__main__":
     logging.getLogger("werkzeug").setLevel(logging.WARNING)     # no line per /health or /score
     _load()
-    threading.Thread(target=_embed_loop, daemon=True, name="embed").start()
+    # RELATED_EMBED=0: a read-only copy (tests) that scores but never writes the store
+    if os.environ.get("RELATED_EMBED", "1") == "1":
+        threading.Thread(target=_embed_loop, daemon=True, name="embed").start()
     app.run(host="127.0.0.1", port=PORT, threaded=True)

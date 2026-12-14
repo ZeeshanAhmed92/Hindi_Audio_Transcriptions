@@ -60,7 +60,7 @@ CODE_RANGES = {'as': (0x0980, 0x09FF), 'bn': (0x0980, 0x09FF),
                'pa': (0x0A00, 0x0A7F), 'sa': (0x0900, 0x097F),
                'ta': (0x0B80, 0x0BFF), 'te': (0x0C00, 0x0C7F),
                'ur': (0x0600, 0x06FF)}
-PORT = 5004
+PORT = int(os.environ.get("TRANSLIT_PORT", "5004"))     # extra copies on other ports: hybrid_search TRANSLIT_SERVICE_URLS
 # Dictionary rescoring re-ranks beam candidates but holds ~4 GB of word
 # dictionaries in RAM. Off by default; set TRANSLIT_RESCORE=1 to enable.
 RESCORE = os.environ.get("TRANSLIT_RESCORE", "0") == "1"

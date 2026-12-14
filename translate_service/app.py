@@ -70,7 +70,7 @@ LANGS = {
     "urdu":     "urd_Arab",
 }
 SRC = "eng_Latn"
-PORT = 5008
+PORT = int(os.environ.get("TRANSLATE_PORT", "5008"))    # extra copies on other ports: hybrid_search TRANSLATE_SERVICE_URLS
 MODEL = os.environ.get("TRANSLATE_MODEL", "ai4bharat/indictrans2-en-indic-1B")
 # GPU by default, with a memory floor below which it falls back to CPU.
 #

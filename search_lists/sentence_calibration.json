@@ -1,0 +1,18 @@
+{
+ "coef": {
+  "b0": -1.4873,
+  "arc": 1.6774,
+  "gem": 1.5886,
+  "has_name": -0.1269,
+  "other_names": -0.1269
+ },
+ "rerank": {
+  "b0": 0.187,
+  "rr": 0.334
+ },
+ "target": "G: answers the question; P and N not relevant; C left out. One probability scale for every language (no language offsets: v4's offsets cost Highly relevant precision 90% -> 81%)",
+ "fitted": "2026-10-22 on rounds 1-4 read rows (1,140: rounds 1-3 inside the gate + round-4 v4 tier rows), 31 sentences; leave-one-sentence-out on round-4 rows: Highly relevant 89%, Relevant 61%",
+ "rows": 1140,
+ "genuine": 507,
+ "model": "one scale"
+}
